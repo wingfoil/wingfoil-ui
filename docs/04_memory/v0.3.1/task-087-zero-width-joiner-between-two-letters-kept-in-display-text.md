@@ -238,3 +238,24 @@ format and public-text checks run on that temporary correction also passed (68 p
 tests), but no correction is claimed as delivered. This review changes only this task's body.
 R1 belongs to the task's own change and is tracked by the following `memory park --reason`
 commit, without a new bug. Neither the task nor bug-045 is submitted by this rejected review.
+
+### Rework of review round 2 (2026-11-28, developer)
+
+- **R1 (example encoding).** Done by hand on the task branch at the approver's closing of N-036:
+  `d8b966a7` (visible escapes written as `‌`/`‍`, a real em dash and `§` in spec-010).
+  Re-checked at `d8b966a7d4f02836e29166804b57490a17592294`: the reviewer's class search
+  (`\\u2014|\\u00a7|[ZWNJ ZWJ raw]` over `CHANGELOG.md`, `docs/04_memory/design/specs`,
+  `docs/user-guide.md`, by the Grep tool) finds no match.
+- **R2 (evidence) on that head**, run in the worktree: `npm run format:check`, `npm run typecheck`,
+  `npm run lint` exit 0. Targeted `npm run test -- test/server/git/redact.test.ts
+  test/server/git/redact-joiner-review.test.ts test/web/project/join.test.ts
+  test/server/http/serialise.test.ts test/server/tool-messages.test.ts test/docs/public-text.test.ts`:
+  6 files, 171 tests passed. A full `npm test` started on this head did **not** finish: the machine
+  was at load average 37, `test/server/reads/alias-bound.test.ts` failed its 20 s child-process limit
+  ("a 5 MiB file of alias keys is answered within 20 s", 20247 ms; a timing test, in a file this task
+  does not touch) and I stopped the run after about 25 minutes. The last complete full run
+  (291 files, 5293 tests passed, 3 skipped) is the one recorded in the round 1 rework, before the
+  docs-only commits.
+- **Not done, for the approver's hand-off (`wingfoil-cli` rule 12):** no push, so no task-head CI
+  run (run id, full head SHA, conclusion, jobs of `gates.yml`) and the heavy gates are unchecked.
+  To be obtained on `d8b966a7` (or its successor) before acceptance.
