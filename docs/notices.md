@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:halt-trunk-forbidden-task-087-zero-width-joiner-between-two-letters-kept-in-display-text-review-2 -->
 ### N-035 · 2026-11-28 · trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
 
-- **Status:** open
+- **Status:** closed 2026-11-28T13:05:42Z — resumed by the approver
 - **Kind:** halt
 - **Opened:** 2026-11-28T12:03:30Z
 - **Line:** trunk
 - **Element:** trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
 - **Reason:** backlog-item.review@task:task-087-zero-width-joiner-between-two-letters-kept-in-display-text ran a command no role may run: /bin/bash -lc "sed -n '1338,1361p' scripts/runner/run.mjs"
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:blocked-trunk-task-085-repository-keys-escaped-where-the-page-renders-them/done/1 -->
 ### N-034 · 2026-11-28 · trunk:task-085-repository-keys-escaped-where-the-page-renders-them
