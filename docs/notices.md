@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:blocked-trunk-task-087-zero-width-joiner-between-two-letters-kept-in-display-text/start/3 -->
 ### N-036 · 2026-11-28 · trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
 
-- **Status:** open
+- **Status:** closed 2026-11-28T13:11:15Z — The four R1 lines (CHANGELOG.md:35, spec-004:613, spec-010:183 and 185) and the same class in CHANGELOG.md:23 written by hand on the task branch: d8b966a7 (written escapes, real em dash and section sign); prettier and test/docs 69/69 pass. Resume the rework: R1 is done, R2 (execution and CI evidence) remains.
 - **Kind:** blocked
 - **Opened:** 2026-11-28T13:07:01Z
 - **Line:** trunk
 - **Element:** trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
 - **Reason:** blocked (run task-087-zero-width-joiner-between-two-letters-kept-in-display-text/start/3): the editing tools normalise `\uXXXX` escapes and sed/perl/python need approval, so the four documentation corrections of R1 (CHANGELOG.md:35, spec-004:613, spec-010:183 and 185) cannot be written in a headless run
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-036 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:halt-trunk-forbidden-task-087-zero-width-joiner-between-two-letters-kept-in-display-text-review-2 -->
 ### N-035 · 2026-11-28 · trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
