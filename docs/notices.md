@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-task-087-zero-width-joiner-between-two-letters-kept-in-display-text/start/3 -->
+### N-036 · 2026-11-28 · trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-11-28T13:07:01Z
+- **Line:** trunk
+- **Element:** trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
+- **Reason:** blocked (run task-087-zero-width-joiner-between-two-letters-kept-in-display-text/start/3): the editing tools normalise `\uXXXX` escapes and sed/perl/python need approval, so the four documentation corrections of R1 (CHANGELOG.md:35, spec-004:613, spec-010:183 and 185) cannot be written in a headless run
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-036 --how "<what solved it>"`
+
 ## Closed
 
 <!-- runner:closed -->
