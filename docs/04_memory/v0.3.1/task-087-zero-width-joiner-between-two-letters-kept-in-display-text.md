@@ -259,3 +259,75 @@ commit, without a new bug. Neither the task nor bug-045 is submitted by this rej
 - **Not done, for the approver's hand-off (`wingfoil-cli` rule 12):** no push, so no task-head CI
   run (run id, full head SHA, conclusion, jobs of `gates.yml`) and the heavy gates are unchecked.
   To be obtained on `d8b966a7` (or its successor) before acceptance.
+
+### Review round 3 (2026-11-28, independent reviewer) — awaiting CI decision
+
+Reviewed `trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text` at task-branch
+head `d8b966a7d4f02836e29166804b57490a17592294` (`git rev-parse HEAD`). Read this current line
+copy, the supplied reviewer session resource, all reviewer directives and
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` in the line clone; that command
+lists this review as ready. The task branch was clean before and after the checks
+(`git status --short`). No code or tests were changed in this review.
+
+- **Scope and AC-1 / AC-2.** `git diff --stat design/dev-loop_v0.3.1...HEAD` lists eight files;
+  the full diff, `cat server/src/git/redact.ts test/server/git/redact-joiner-review.test.ts
+  web/src/project/join.ts`, and `rg -n 'UNSAFE|ESCAPED|neutraliseKeepingBackslashes|neutralise\('
+  server web test/server/git test/server/http/serialise.test.ts` establish that the contextual
+  exception is confined to the display escape. The two redaction boundaries and regex-source
+  escape still use `UNSAFE`. The tests exercise both joiners, start/end/non-letter/repeated
+  cases, other format characters, supplementary letters and combining marks, shell quoting,
+  and the independent credential/folder redaction probes.
+- **Tests.** `npm run test -- test/server/git/redact.test.ts
+  test/server/git/redact-joiner-review.test.ts test/web/project/join.test.ts
+  test/server/http/serialise.test.ts test/server/tool-messages.test.ts
+  test/docs/public-text.test.ts` exited 0: six files, 171 tests passed on the head above.
+- **AC-3 / previous R1.** `git diff design/dev-loop_v0.3.1...HEAD -- CHANGELOG.md
+  docs/04_memory/design/specs docs/user-guide.md` confirms the dated spec-004 and spec-010
+  Process Notes, the visible escape examples and real prose punctuation, and the guide and
+  changelog's unreleased scope. The class search was repeated with
+  `rg --pcre2 -n -g '*.md' '\\u2014|\\u00a7|[\x{200C}\x{200D}]' CHANGELOG.md
+  docs/04_memory/design/specs docs/user-guide.md`: exit 1, no matches. The original documentation
+  and example-encoding findings are resolved in the reviewed files.
+- **Local gates.** `npm run typecheck`, `npm run lint`, `npm run format:check` and
+  `npm run docs:api` all exited 0; API HTML was generated in the ignored `docs-api` directory.
+  No full-suite, coverage, contract, browser or smoke run was performed in this review. The
+  previous rework's incomplete full run is not reported as a pass.
+- **CI still unchecked.** The current rework notes and N-036 in `docs/notices.md` leave the CI
+  evidence outstanding. `git show-ref --verify
+  refs/remotes/origin/task/task-087-zero-width-joiner-between-two-letters-kept-in-display-text`
+  found no local tracking ref (exit 128); this is not a query of GitHub. No push, dispatch or
+  remote CI query was made here. `git diff --name-only design/dev-loop_v0.3.1...HEAD -- test/e2e`
+  is empty, so the dispatch below selects the existing How to join and git-message scenarios
+  explicitly for Firefox and WebKit; the task scope runs the full Chromium suite as well.
+
+No new product-code finding was established. The remaining acceptance prerequisite is the
+task-head CI evidence required by `definition-of-done` and `wingfoil-cli` rule 12. This is an
+approver decision, not another developer rejection. This body is committed separately, without
+submitting or parking the task or moving its bug; both remain `in-progress`.
+
+**CI hand-off for the approver (not executed).** From a terminal the approver started, use the
+runner home, not the line clone or task worktree (`wingfoil-cli` rules 12 and 14). The path labels
+below stand for the machine's configured runner home and line clone. Run each command separately:
+
+```sh
+cd "<runner home>"
+node scripts/runner/run.mjs --line trunk --check-git
+git fetch "<line clone>" refs/heads/task/task-087-zero-width-joiner-between-two-letters-kept-in-display-text
+git rev-parse FETCH_HEAD
+```
+
+Before pushing, compare the fetched SHA with `d8b966a7d4f02836e29166804b57490a17592294` and review
+the runner-file changes the push carries, as rule 14 requires. Then:
+
+```sh
+git push origin FETCH_HEAD:refs/heads/task/task-087-zero-width-joiner-between-two-letters-kept-in-display-text
+gh workflow run gates.yml --ref task/task-087-zero-width-joiner-between-two-letters-kept-in-display-text -f scope=task -f specs='test/e2e/how-to-join.spec.ts test/e2e/git-status.spec.ts test/e2e/update-push.spec.ts'
+gh run list --workflow gates.yml --branch task/task-087-zero-width-joiner-between-two-letters-kept-in-display-text --limit 5 --json databaseId,headSha,status,conclusion,event
+```
+
+For the dispatch's run id, use `gh run watch <run-id>` and `gh run view <run-id> --json
+headSha,status,conclusion,jobs`; on failure, `gh run view <run-id> --log-failed`. Record the run id,
+full head SHA, conclusion and each job result: checks, coverage, contract, both Chromium shards,
+own-specs Firefox and WebKit, smoke and publish-smoke; wave and repeat are skipped in this scope.
+The dispatch may cancel the push-triggered run by workflow concurrency; the completed dispatch
+is the evidence to return in the ruling. Review can then resume on the same task head.
