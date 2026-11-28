@@ -181,3 +181,60 @@ No check result of those sessions is claimed here beyond what the run record sta
   is **no task-head CI run** (run id, full head SHA, conclusion, jobs of `gates.yml`) and the heavy
   gates (`test:coverage`, `test:contract`, `test:e2e:chromium`, own specs on Firefox and WebKit, both
   smokes) are **unchecked**. They are to be obtained on the corrected head before acceptance.
+
+### Review round 2 (2026-11-28, independent reviewer) — rejected
+
+Reviewed `trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text` at
+`554c3c56289ff0f2094eb4f484e3b748d7b8a171`. Read this current line copy of the task, the reviewer
+directives and `npx --no-install wingfoil workflow next sw-life-cycle-1-plan` in the line clone.
+`git diff --stat design/dev-loop_v0.3.1...HEAD` lists eight task-change files; the full diff and
+`cat server/src/git/redact.ts test/server/git/redact-joiner-review.test.ts` establish the reviewed
+implementation and test scope. The phase-branch merge is present (`git log --oneline -16`).
+
+- **AC-1 / AC-2:** `npm run test -- test/server/git/redact.test.ts
+  test/server/git/redact-joiner-review.test.ts test/web/project/join.test.ts
+  test/server/http/serialise.test.ts test/server/tool-messages.test.ts
+  test/docs/public-text.test.ts` exited 0: six files, 171 tests passed. These include both joiners
+  between letters, the boundary and non-letter cases, combining marks, supplementary letters,
+  strict regex-source escaping, shell quoting, and the independent credential/folder redaction
+  probes. `rg -n 'UNSAFE|ESCAPED|neutraliseKeepingBackslashes|neutralise\('
+  server web test/server/git test/server/http/serialise.test.ts` confirms that only the display
+  escape uses the contextual exception; the two redaction patterns and regex-source escape
+  retain `UNSAFE`. No new product-code finding was established by these checks.
+- **Local gates:** `npm run typecheck`, `npm run lint`, `npm run format:check`,
+  `npm run docs:api`, and `git diff --check` all exited 0. The API documentation command generated
+  `docs-api`. No full-suite, coverage, contract, browser, smoke or CI run was performed in this
+  review. The earlier full-suite result remains the developer's recorded evidence above.
+- **Previous R1 / R2:** the dated Process Notes, release-scoped guide text and changelog fix now
+  exist (`git diff design/dev-loop_v0.3.1...HEAD`), and this task now contains the explicitly
+  retrospective Red/Green/Refactor reconstruction and local check results. The documentation
+  examples still have the defect below. The task-head CI evidence is still unchecked: the
+  rework notes explicitly report none, and `git show-ref --verify
+  refs/remotes/origin/task/task-087-zero-width-joiner-between-two-letters-kept-in-display-text`
+  found no local tracking ref; this is not a fresh query of GitHub. After the documentation is
+  corrected, `wingfoil-cli` rule 12 still requires the approver's push/CI hand-off, with run id,
+  full head SHA, conclusion and jobs before acceptance. CI absence alone calls for a blocked
+  decision at that point, rather than another developer rejection.
+
+**R1 — documentation example encoding drift (AC-3, documentation).** The examples newly added in
+`CHANGELOG.md:35` and spec-004's Process Note (`:613`) claim to show a visible escape, but the
+backticks contain the raw invisible U+200C / U+200D characters. The sanitizer tests above assert
+literal backslash-u output for these cases. In spec-010 `:183` and `:185`, prose punctuation and
+the section reference instead contain literal backslash-u sequences for U+2014 and U+00A7;
+Markdown does not decode those into an em dash or section sign. Class search before any proposed
+edit: `rg -n -g '*.md' '\\u2014|\\u00a7|[‌‍]' CHANGELOG.md
+docs/04_memory/design/specs docs/user-guide.md` finds exactly these four lines.
+
+Structural correction: use literal `\u200c` and `\u200d` in the visible-output examples, and real
+punctuation/`§5` in prose. Check the edited Markdown examples against the sanitizer tests and read
+their rendered text, so the documentation distinguishes the preserved input spelling from its
+escaped output. Keep the unreleased scope and the strict redaction/regex-source rules already
+documented. No red amendment is needed.
+
+I briefly prepared these documentation-only corrections, then restored all three files after
+checking the runner's `config/runner.yaml` reviewer scope (`docs/` only; the full correction also
+touches `CHANGELOG.md`). `git status --short` confirmed the task worktree was clean again; the
+format and public-text checks run on that temporary correction also passed (68 public-text
+tests), but no correction is claimed as delivered. This review changes only this task's body.
+R1 belongs to the task's own change and is tracked by the following `memory park --reason`
+commit, without a new bug. Neither the task nor bug-045 is submitted by this rejected review.
