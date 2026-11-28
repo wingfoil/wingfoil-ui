@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-087-zero-width-joiner-between-two-letters-kept-in-display-text/review/3 -->
+### N-037 · 2026-11-28 · trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-11-28T13:49:05Z
+- **Line:** trunk
+- **Element:** trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
+- **Reason:** decision (run task-087-zero-width-joiner-between-two-letters-kept-in-display-text/review/3): Will you execute the committed push and gates.yml task-scope handoff for trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text at d8b966a7d4f02836e29166804b57490a17592294 and provide the run id, head SHA and job results?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-037 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
