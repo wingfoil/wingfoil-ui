@@ -331,3 +331,53 @@ full head SHA, conclusion and each job result: checks, coverage, contract, both 
 own-specs Firefox and WebKit, smoke and publish-smoke; wave and repeat are skipped in this scope.
 The dispatch may cancel the push-triggered run by workflow concurrency; the completed dispatch
 is the evidence to return in the ruling. Review can then resume on the same task head.
+
+### Review resumed after N-037 (2026-11-29, independent reviewer) — accepted
+
+Reviewed `trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text` at
+`d8b966a7d4f02836e29166804b57490a17592294` (`git rev-parse HEAD`), the exact head named in the
+approver's N-037 ruling (`docs/notices.md`). Read the current line copy of this task, the supplied
+reviewer session resource and all reviewer directives. In the line clone,
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` lists this review as ready.
+
+- **AC-1 / AC-2:** reviewed the eight-file change (`git diff --stat
+  design/dev-loop_v0.3.1...HEAD` and the full diff), `server/src/git/redact.ts` and
+  `web/src/project/join.ts`. The contextual joiner exception applies only to the display escape;
+  the two redaction boundaries and regex-source escape retain the strict `UNSAFE` class, confirmed
+  by the round-3 `rg` call-site search repeated in this session. `npm run test --
+  test/server/git/redact.test.ts test/server/git/redact-joiner-review.test.ts
+  test/web/project/join.test.ts test/server/http/serialise.test.ts
+  test/server/tool-messages.test.ts test/docs/public-text.test.ts` exited 0: six files, 171 tests
+  passed. These exercise both joiners, boundary and non-letter cases, supplementary letters and
+  combining marks, other format characters, strict regex-source escaping, credential/folder
+  redaction and shell quoting.
+- **AC-3 / previous findings:** the full diff includes the dated spec-004 and spec-010 Process
+  Notes, corrected visible-output examples, real prose punctuation, the versioned user guide and
+  the unreleased changelog fix. The round-3 documentation encoding class search was repeated with
+  the same `rg --pcre2` pattern and paths: exit 1, no matches. The previous documentation findings
+  remain resolved; the earlier execution-note reconstruction remains explicitly retrospective.
+- **Local gates:** `npm run typecheck`, `npm run lint`, `npm run format:check`,
+  `npm run docs:api` and `git diff --check design/dev-loop_v0.3.1...HEAD` all exited 0. TypeDoc
+  generated the ignored `docs-api` output. The task worktree stayed clean (`git status --short`);
+  no source or test file was changed by this resumed review.
+- **CI evidence, supplied by the approver in N-037:** `gates.yml` run `46155658335`,
+  `workflow_dispatch`, `scope=task`, head `d8b966a7d4f02836e29166804b57490a17592294`, concluded
+  **success**. The selected specs were `test/e2e/how-to-join.spec.ts`,
+  `test/e2e/git-status.spec.ts` and `test/e2e/update-push.spec.ts`. Successful jobs: checks,
+  coverage, contract, both Chromium shards, own-specs Firefox and WebKit, smoke and publish-smoke.
+  The e2e-wave and repeat jobs were skipped by task scope. The push run `46155642757` was cancelled
+  by concurrency as expected. This is the approver's returned hand-off evidence under
+  `wingfoil-cli` rule 12; it closes the remaining review prerequisite on the reviewed head.
+- **Linked bug:** `npx --no-install wingfoil memory search
+  bug-045-a-name-with-a-zero-width-joiner-between-two-letters-shows-the-joiner-as-an-escape`
+  listed one match at `in-progress`; `git ls-files -v` showed its file as `H` (unflagged). The
+  reviewed `memory submit --dry-run` diff targeted only that bug's body and state. Then
+  `npx --no-install wingfoil memory submit
+  bug-045-a-name-with-a-zero-width-joiner-between-two-letters-shows-the-joiner-as-an-escape`
+  exited 0, reporting `in-progress` to `in-review` (commit `6977d19c`; the CLI message was amended
+  only to add the required task citation and provenance trailers).
+
+No new finding was established. The review accepts the implementation and documentation with
+the passing local checks and N-037's CI evidence. The task itself remains `in-progress` until the
+runner submits it after the `completed` result; this session runs no task submit, approval or
+workflow finalization.
