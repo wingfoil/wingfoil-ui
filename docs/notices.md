@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-087-zero-width-joiner-between-two-letters-kept-in-display-text -->
+### N-038 · 2026-11-29 · trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-11-29T20:25:20Z
+- **Line:** trunk
+- **Element:** trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
+- **Reason:** backlog-item.approve@task:task-087-zero-width-joiner-between-two-letters-kept-in-display-text waits for the approver
+- **Ready:** yes
+- **Head:** 23f84782
+- **Evidence:** run task-087-zero-width-joiner-between-two-letters-kept-in-display-text/review/4 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-038 --reason 'Approved backlog-item.approve@task:task-087-zero-width-joiner-between-two-letters-kept-in-display-text at 23f84782: run task-087-zero-width-joiner-between-two-letters-kept-in-display-text/review/4 completed'`
+
 ## Closed
 
 <!-- runner:closed -->
