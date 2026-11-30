@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-096-wave-2-gate-v0.3.1/green/3 -->
 ### N-045 · 2026-11-30 · trunk:task-096-wave-2-gate-v0.3.1
 
-- **Status:** open
+- **Status:** closed 2026-11-30T20:44:47Z — approved by the approver: Done: main pushed at 37a941a68e23d54f09e83794a79bdf2d18b6eda4 (the --no-ff merge of design/dev-loop_v0.3.1 at 8584c033; a fast-forward of origin/main c2ebf037). publish.yml workflow_dispatch on main (dl-011), run 46492553171 on 37a941a6: success — gate and stage passed; promote and release skipped, as for a dispatch on main with no release tag (as run 45574985679). Record it and close AC-5.
 - **Kind:** decision
 - **Opened:** 2026-11-30T19:04:40Z
 - **Line:** trunk
 - **Element:** trunk:task-096-wave-2-gate-v0.3.1
 - **Reason:** decision (run task-096-wave-2-gate-v0.3.1/green/3): Do you approve pushing `main` at 37a941a68e23d54f09e83794a79bdf2d18b6eda4 (the --no-ff merge of design/dev-loop_v0.3.1 at 8584c033, git diff checked) and dispatching `publish.yml` on `main` (dl-011), so that AC-5 closes?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-045 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-096-wave-2-gate-v0.3.1/green/2 -->
 ### N-044 · 2026-11-30 · trunk:task-096-wave-2-gate-v0.3.1
