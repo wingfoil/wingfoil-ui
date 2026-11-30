@@ -38,6 +38,13 @@ tag `v0.3.0` and the npm version `wingfoil-ui@0.3.0`.
   regular-expression-source escape keep the strict class; no response body or contract changes
   (spec-004 §5 and spec-010 §4, Process Notes of 2026-11-28).
 
+- **A broken git configuration is no identity** (task-094): with a repository configuration git
+  cannot read (`fatal: bad config line`, exit 128), the two identity readers answer "no identity"
+  (WingFoil's own rule, W-50); any other git failure keeps its answer, git's stderr is still not
+  passed to the page, and the repository check is unchanged. Not yet delivered: the project routes
+  still answer 500 for such a repository (its state cannot be read), so the console does not yet
+  show it read-only (spec-004 *Process Notes*, 2026-11-30; the header outcome moves to a later release with its own spec, ruling N-040).
+
 ### Changed
 
 - **Development dependencies refreshed** (task-092): `npm update` within ranges and `verdaccio`
