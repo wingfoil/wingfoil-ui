@@ -119,6 +119,11 @@ Tip `8584c033e13d3f15dfe1882382087f8ed8459413`, pushed by the approver (N-043).
   `37a941a68e23d54f09e83794a79bdf2d18b6eda4` on `main` (done in the task's worktree by checking
   `main` out and back, `main` having no worktree of its own). `git diff 8584c033 37a941a6` changes
   one file only, `docs/05_plans/governance-evolution/governance-evolution-15-plan.md`, which only
-  `main` carries (`a6f963b4`, `c2ebf037`), as N-044 expected. `main` is not pushed.
-- **Pending, the approver's:** the push of `main` at `37a941a6` and the `publish.yml`
-  `workflow_dispatch` on it (dl-011); the bugs' `in-review → resolved → closed`.
+  `main` carries (`a6f963b4`, `c2ebf037`), as N-044 expected.
+- **AC-5 (N-045), the push and the dispatch:** `main` pushed by the approver at
+  `37a941a68e23d54f09e83794a79bdf2d18b6eda4` (the `--no-ff` merge of `design/dev-loop_v0.3.1` at
+  `8584c033`; a fast-forward of `origin/main` `c2ebf037`). `publish.yml` `workflow_dispatch` on
+  `main` (dl-011), run 46492553171 on `37a941a6`: success — `gate` and `stage` passed; `promote`
+  and `release` skipped, as for a dispatch on `main` with no release tag (as run 45574985679).
+  AC-5 closed.
+- **Pending, the approver's:** the bugs' `in-review → resolved → closed` (AC-6).
