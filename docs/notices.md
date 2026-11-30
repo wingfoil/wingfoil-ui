@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-096-wave-2-gate-v0.3.1/green/2 -->
+### N-044 · 2026-11-30 · trunk:task-096-wave-2-gate-v0.3.1
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-11-30T18:31:41Z
+- **Line:** trunk
+- **Element:** trunk:task-096-wave-2-gate-v0.3.1
+- **Reason:** decision (run task-096-wave-2-gate-v0.3.1/green/2): Do you approve the `--no-ff` merge of `design/dev-loop_v0.3.1` (tip `8584c033`) into `main`, with the `git diff <tip> <merge>` check, so that you can then push `main` and dispatch `publish.yml` (AC-5)?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-044 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
