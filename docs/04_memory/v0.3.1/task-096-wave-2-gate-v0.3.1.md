@@ -127,3 +127,59 @@ Tip `8584c033e13d3f15dfe1882382087f8ed8459413`, pushed by the approver (N-043).
   and `release` skipped, as for a dispatch on `main` with no release tag (as run 45574985679).
   AC-5 closed.
 - **Pending, the approver's:** the bugs' `in-review → resolved → closed` (AC-6).
+
+### refactor (2026-11-30; reconstructed during review)
+
+The committed runner record `docs/runs/task-096-wave-2-gate-v0.3.1.jsonl`, entry
+`task-096-wave-2-gate-v0.3.1/refactor/1`, reports `completed`, exit 0, with `tests-green`,
+`red-tests-untouched` and `commit-trailers` passing on task head
+`7d2438e0f3fe195ab66fad0f62ecbe642fb89044`. No refactor note was written by that session;
+this paragraph reconstructs only those recorded results. The local checks below were run by the
+reviewer, not attributed retrospectively to refactor.
+
+### review (2026-11-30, Codex; CI hand-off pending)
+
+Reviewed `trunk:task-096-wave-2-gate-v0.3.1` against its six acceptance criteria, the current
+Memory in `<trunk checkout>`, and task branch head `7d2438e0f3fe195ab66fad0f62ecbe642fb89044`.
+
+- **AC-1 to AC-3:** `docs/notices.md` N-043 supplies the approver's results for wave run
+  `46478323908` on `8584c033`, the machine-free timing slot and the runtime audit. These are
+  evidence supplied by the approver; this review did not rerun or query those external checks.
+- **AC-4:** reading the four tasks' `docs/runs/*.jsonl` confirms their review-result totals and
+  start/end records. `git log` confirms the six active dates and the eight park commits. One
+  minor finding, **evidence misattribution**, was corrected in `sprint-002`: those parks record
+  review findings, not decision waits. The class search of this task and the Sprint record found
+  the attribution in that one sentence; the record now distinguishes park reasons from blocked
+  run results.
+- **AC-5:** `git show --no-patch --format=fuller 37a941a6` confirms parents `c2ebf037` and
+  `8584c033`. `git diff --name-status 8584c033 37a941a6` lists only
+  `docs/05_plans/governance-evolution/governance-evolution-15-plan.md`; `git log` of that path
+  confirms the main-only commits `a6f963b4` and `c2ebf037`. N-045 supplies the push and successful
+  publish run `46492553171` on the merge, with `gate`/`stage` passed and `promote`/`release` skipped.
+- **AC-6:** read the close notes and `in-review` frontmatter of bug-039, bug-041 and bug-045;
+  both approver transitions remain explicitly pending. This task has `bug: []`, so its review
+  has no `bug.sync_state` target (`workflow next sw-life-cycle-1-plan`).
+- A second minor finding, **missing step evidence**, is corrected by the labelled refactor
+  reconstruction above. Reading the task headings and its runner record found only this missing
+  applicable phase note; red is skipped by the approved `flow: direct`.
+- **Local verification on the task branch:** `npm run typecheck`, `npm run lint`,
+  `npm run format:check` and `npm run docs:api` exit 0. `npm test -- test/governance test/docs`
+  passes 8 files and 110 tests; `npm test -- test/lint/lint-clean.test.ts` passes its 1 test.
+  `git diff --check HEAD design/dev-loop_v0.3.1` reports no errors.
+  `git diff --name-status HEAD 8584c033 -- server web contracts test scripts .wingfoil package.json
+  package-lock.json` prints nothing: the tested wave tip and the task branch have identical
+  product, test and tooling files. All gate-task changes are Memory or runner records
+  (`git diff --stat HEAD design/dev-loop_v0.3.1`).
+
+The acceptance evidence is consistent after these documentation corrections. The remaining
+review gate is `wingfoil-cli` rule 12: it requires a green CI run for the task-branch head at
+review. N-043 names `8584c033`, not `7d2438e0`; task-head CI is unverified. No task or bug was
+submitted, and no workflow step was finalized by this review.
+
+**Approver hand-off (from `<runner home>`):** run
+`node scripts/runner/run.mjs --line trunk --check-git`, then
+`git fetch <trunk checkout> refs/heads/task/task-096-wave-2-gate-v0.3.1`,
+`git push origin FETCH_HEAD:refs/heads/task/task-096-wave-2-gate-v0.3.1`, and
+`gh workflow run gates.yml --ref task/task-096-wave-2-gate-v0.3.1 -f scope=task`.
+Follow the resulting run with `gh run watch <run-id>` and record its full SHA, conclusion and
+each job's result in the ruling. Expected task head: `7d2438e0f3fe195ab66fad0f62ecbe642fb89044`.

@@ -111,8 +111,10 @@ is the runner task `trunk:task-096-wave-2-gate-v0.3.1`. Phase branch `design/dev
   `completed` (accepted), `blocked` (a decision asked of the approver) or `error`): task-084 8 runs
   (1 rejected, 1 blocked, 5 error, 1 accepted); task-085 6 (4 rejected, 1 blocked, 1 accepted);
   task-087 4 (1 rejected, 1 error, 1 blocked, 1 accepted); task-094 3 (1 rejected, 1 blocked, 1
-  accepted). The tasks were parked (`in-progress → backlog`, `git log`) while a decision
-  waited: task-085 four times, task-087 twice, task-084 and task-094 once each.
+  accepted). The tasks were parked for review findings (`in-progress → backlog`, the reasons in
+  `git show b12eacbf 91cc4ed9 dc73234c 10191828 15c7774c a9d49f9e 33c29130 349e8797`): task-085
+  four times, task-087 twice, task-084 and task-094 once each. These parks are distinct from the
+  review runs that ended `blocked` awaiting a decision.
 - **Bugs:** bug-039 (task-084), bug-041 (task-085), bug-045 (task-087) — close notes in each bug;
   all three are `in-review` in the memory, so the approver's `in-review → resolved` and then
   `resolved → closed` are pending, with bug-053's from Wave 1. task-094 closes no bug (dl-020
