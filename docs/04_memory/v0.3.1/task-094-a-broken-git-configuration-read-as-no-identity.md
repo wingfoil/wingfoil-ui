@@ -264,3 +264,95 @@ unreadable repository state, with `repository` nullable (or an `unavailable` mar
 no-identity, `readOnly: [not-in-team, repository-unavailable]`, the web handling it, and the
 warm-cache rule (a failed check clears the cached member identity). Alternative: narrow AC-1 to the
 identity readers (done) and move the header outcome to a later release with its own spec.
+
+### review round 2 (2026-11-30, independent reviewer) — awaiting CI decision
+
+Reviewed `trunk:task-094-a-broken-git-configuration-read-as-no-identity` after ruling N-040
+(`docs/notices.md`), against the narrowed AC-1 in this current line copy. Read the supplied
+reviewer session resource, the reviewer directives, spec-004 §3/§5/§6 and its Process Notes,
+and dl-020 action 5. In the line clone, `npx --no-install wingfoil workflow next
+sw-life-cycle-1-plan` lists this review as ready, with `memory.submit` and `bug.sync_state`.
+`bug: []`, so there is no linked bug to move. `git var GIT_AUTHOR_IDENT` shows the agent's address.
+
+**Integration and scope.** Task head `1a6fce66` was merged with phase branch
+`design/dev-loop_v0.3.1` (`2c55b45b`) using `git merge --no-ff`, without conflicts. The reviewed
+head is `b899a81bc798ebee6775d69df7dd4be7afe44639` (`git rev-parse HEAD`). The merge brought in
+only this task's Memory body, notices and its run record. `git diff --stat
+design/dev-loop_v0.3.1...HEAD` lists the eight implementation, test and documentation files;
+the full diff was reviewed. No product source or test file was changed by this review.
+
+- **AC-1 / previous F-1:** the real-git tests of both readers and the local identity-source
+  test with the real pinned CLI pass. The two cold/warm header outcomes remain explicitly
+  skipped as N-040 directs; the passing cold-header characterization still expects 500.
+  Class search with `rg -n 'get-regexp|isNoIdentityExit|exitCode === (1|128)|GitConfigError|create(Local|Snapshot)IdentitySource'
+  over `server/src`, `test/server/identity` and `test/server/git` confirms that the two email
+  readers use the same predicate. The other exit-1 cases concern different reads and retain
+  their existing semantics. N-040 supersedes the earlier wider API criterion.
+- **AC-2:** the status-3, timeout and cut-output tests still pass; a real broken configuration
+  still makes `GitReads.status()` reject. The HTTP characterization omits the private config
+  marker. The security-probe tests pass: unchanged config bytes and recursive `.git` listing,
+  no fsmonitor marker, and status 128 with `fatal:` before any `run_command`/`exec` trace.
+  `server/src/http/project-routes.ts` and `app.ts` still map `GitReadError` to plain 500 and log
+  only kind/end/status. The environment-cleaning and harness-identity tests also pass.
+- **AC-3 / previous F-2:** `git diff design/dev-loop_v0.3.1...HEAD -- CHANGELOG.md
+  docs/04_memory/design/specs/spec-004-server-http-api-and-event-stream.md` confirms the
+  2026-11-30 Process Note and unreleased fix entry. They describe the identity-reader scope,
+  unchanged repository check and deferred header contract. The exported `readGitEmail` and
+  `GitConfigError` comments now describe status 128 accurately. The spec has no Version/Date
+  fields to bump; its change is a dated Process Note.
+- **Previous F-3, reconstructed evidence:** `cat docs/runs/task-094-a-broken-git-configuration-read-as-no-identity.jsonl`
+  establishes separate fresh red, green and refactor sessions: red at `c8d2a9d9` records
+  `tests-red:pass`; green at `c92c2272` and refactor at `11aa00dc` record
+  `tests-green:pass,red-tests-untouched:pass`. All three record `commit-trailers:pass`.
+  `scripts/project-checks/task-tests.mjs` defines those checks as red's targeted tests failing
+  and `npm test` passing, respectively. This is reconstruction from the committed runner record,
+  not recovered historical console output or test counts. `git diff c8d2a9d9..HEAD --
+  test/server/git/git.test.ts test/server/identity/git-email.test.ts` is empty. The previously
+  outstanding probes are now present and were independently run below.
+
+**Local evidence on the reviewed head (all exit 0):**
+
+- `npm run test -- test/server/git/git.test.ts test/server/identity
+  test/server/http/broken-config-review.test.ts test/server/process/git-env.test.ts
+  test/harness/git-identity.test.ts test/docs/public-text.test.ts`: 9 files passed,
+  169 tests passed, 2 deferred header tests skipped. Run with a temporary directory first on
+  PATH containing the strict git wrapper of `test/README.md` *Git identity*: real git with
+  `-c user.useConfigOnly=true`, and remote HEAD completion after successful fetch/pull.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` passed;
+  TypeDoc generated the ignored `docs-api` output.
+- `git diff --check` and `git diff --check design/dev-loop_v0.3.1...HEAD` passed.
+  `git status --short` in the task worktree was empty after the checks.
+
+**Disposition:** no new implementation finding established. Acceptance still needs the task-head
+CI evidence required by `wingfoil-cli` rule 12 and `definition-of-done`. The GitHub connector's
+GET of `repos/wingfoil/wingfoil-ui/actions/runs?head_sha=b899a81bc798ebee6775d69df7dd4be7afe44639&per_page=100`
+returned `total_count: 0`. No coverage, contract, browser or smoke result on this head is claimed.
+No push, dispatch, task submit, park, approval or workflow finalization is performed. This review
+body is committed separately; the task stays `in-progress` while the CI decision is pending.
+
+**CI hand-off for the approver (not executed).** From a terminal the approver started, use the
+runner home (`wingfoil-cli` rules 12 and 14). The path labels below mean the configured runner
+home and line clone. Run each command separately:
+
+```sh
+cd "<runner home>"
+node scripts/runner/run.mjs --line trunk --check-git
+git fetch "<line clone>" refs/heads/task/task-094-a-broken-git-configuration-read-as-no-identity
+git rev-parse FETCH_HEAD
+```
+
+Compare FETCH_HEAD with `b899a81bc798ebee6775d69df7dd4be7afe44639` and review any runner-file
+changes the push carries, as rule 14 requires. Then:
+
+```sh
+git push origin FETCH_HEAD:refs/heads/task/task-094-a-broken-git-configuration-read-as-no-identity
+gh workflow run gates.yml --ref task/task-094-a-broken-git-configuration-read-as-no-identity -f scope=task -f specs='test/e2e/project-header.spec.ts test/e2e/how-to-join.spec.ts'
+gh run list --workflow gates.yml --branch task/task-094-a-broken-git-configuration-read-as-no-identity --limit 5 --json databaseId,headSha,status,conclusion,event
+```
+
+The explicit specs cover the existing identity/header behaviour on Firefox and WebKit; task scope
+also runs the whole Chromium suite. Follow the dispatch with `gh run watch <run-id>` and
+`gh run view <run-id> --json headSha,status,conclusion,jobs`; on failure use
+`gh run view <run-id> --log-failed`. Return its run id, full head SHA, conclusion and job results:
+checks, coverage, contract, both Chromium shards, own-specs Firefox/WebKit, smoke and publish-smoke.
+Wave and repeat are skipped by this scope; concurrency may cancel the push-triggered run.
