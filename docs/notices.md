@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:blocked-trunk-task-087-zero-width-joiner-between-two-letters-kept-in-display-text/done/1 -->
 ### N-039 · 2026-11-30 · trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
 
-- **Status:** open
+- **Status:** closed 2026-11-30T08:02:16Z — Timing flake, not a task-087 defect: test/web/docs/comment-linear.test.ts failed in the full npm test while the machine load was above 30 from other projects' runners; the file passes alone and task-087 changes no file it covers. Retry the done step at normal load.
 - **Kind:** blocked
 - **Opened:** 2026-11-30T08:01:07Z
 - **Line:** trunk
 - **Element:** trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
 - **Reason:** blocked (run task-087-zero-width-joiner-between-two-letters-kept-in-display-text/done/1): full `npm test` on the rebased integration branch failed on test/web/docs/comment-linear.test.ts (a timing assertion, run under machine load above 30); the file passes alone
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-039 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-087-zero-width-joiner-between-two-letters-kept-in-display-text -->
 ### N-038 · 2026-11-29 · trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
