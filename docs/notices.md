@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-096-wave-2-gate-v0.3.1/review/1 -->
+### N-046 · 2026-11-30 · trunk:task-096-wave-2-gate-v0.3.1
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-11-30T21:21:53Z
+- **Line:** trunk
+- **Element:** trunk:task-096-wave-2-gate-v0.3.1
+- **Reason:** decision (run task-096-wave-2-gate-v0.3.1/review/1): Will you run the recorded push and gates.yml scope=task dispatch for task/task-096-wave-2-gate-v0.3.1 at 7d2438e0f3fe195ab66fad0f62ecbe642fb89044, then record the run SHA and each job’s result?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-046 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
