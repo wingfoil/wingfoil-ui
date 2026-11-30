@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-094-a-broken-git-configuration-read-as-no-identity/start/2 -->
+### N-040 · 2026-11-30 · trunk:task-094-a-broken-git-configuration-read-as-no-identity
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-11-30T10:43:47Z
+- **Line:** trunk
+- **Element:** trunk:task-094-a-broken-git-configuration-read-as-no-identity
+- **Reason:** decision (run task-094-a-broken-git-configuration-read-as-no-identity/start/2): Approve widening AC-1 to a header contract change (nullable `repository`, a repository-unavailable read-only reason, web handling, warm-cache clearing) in v0.3.1, or reject and narrow AC-1 to the identity readers with the header outcome moved to a later release?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-040 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
