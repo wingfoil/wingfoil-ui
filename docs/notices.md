@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-096-wave-2-gate-v0.3.1/green/1 -->
+### N-043 · 2026-11-30 · trunk:task-096-wave-2-gate-v0.3.1
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-11-30T17:09:37Z
+- **Line:** trunk
+- **Element:** trunk:task-096-wave-2-gate-v0.3.1
+- **Reason:** decision (run task-096-wave-2-gate-v0.3.1/green/1): Do you run (or authorise) `npm audit --omit=dev`, the push of the phase branch with the `gates.yml` `scope=wave` dispatch, and the `test:timing` slot for the Wave 2 gate (AC-1, AC-2, AC-3), so the build can record them?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-043 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
