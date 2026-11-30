@@ -624,6 +624,11 @@ goes away by itself when the stream reconnects. A network failure is not rendere
   cannot read, e.g. `bad config line`), besides status 1 (no key) — WingFoil's `readGitIdentity`
   rule (`wingfoil-cli` W-50). `GitReads.email()` and `readGitEmail` share one predicate
   (`isNoIdentityExit`); a cut output, a timeout, a kill and any other status still fail, and git's
-  stderr is never read or passed on. `GET /api/p/:pid` answers 200 with `identity.kind =
-  no-identity` (read-only) instead of 500 `internal`. The `repo` check of §6 is unchanged:
-  `status()` and `remotes()` still fail with exit 128. No schema or contract change.
+  stderr is never read or passed on. Scope, as measured by `test/server/http/broken-config-review.test.ts`:
+  the two identity readers answer no identity (`test/server/identity/git-email.test.ts`,
+  `test/server/git/git.test.ts`, and the local identity source with the real pinned CLI), but the
+  project routes still answer 500 `internal` on a repository whose configuration git cannot read —
+  the repository state (`status()`, `remotes()`, `git rev-parse` for a cold snapshot) fails first
+  and a warm snapshot keeps its cached member identity until its next successful check. The
+  header-level "read-only instead of 500" is **not** delivered by this note; it needs a contract
+  change (`repository` of `project.schema.json`) and is open. The `repo` check of §6 is unchanged.
