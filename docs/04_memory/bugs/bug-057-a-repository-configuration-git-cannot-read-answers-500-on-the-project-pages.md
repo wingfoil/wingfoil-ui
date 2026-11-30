@@ -3,12 +3,12 @@ id: bug-057-a-repository-configuration-git-cannot-read-answers-500-on-the-projec
 type: bug
 title: "A repository configuration git cannot read answers 500 on the project pages"              # REQUIRED — short description, e.g. "Approve dialog loses the reason on server error"
 status: draft          # auto-set by wingfoil; memory.submit → open
-severity: ""           # REQUIRED — critical | high | medium | low
-release-origin: ""     # optional — release where the bug was FOUND, e.g. "v0.1"
+severity: "low"      # REQUIRED — critical | high | medium | low
+release-origin: "v0.3.1" # optional — release where the bug was FOUND, e.g. "v0.1"
 release: ""            # optional — fix/implementation release, stamped by release-planning/build-backlog; required once closed, unless closed by a reject
 feature: ""            # optional — related feature ID from docs/01_vision/06_features.md
-module: ""             # optional — server | web | contracts
-wingfoil_version: ""   # optional — `wingfoil --version` of the OBSERVED project (the UI drives its CLI)
+module: "server"     # optional — server | web | contracts
+wingfoil_version: "0.3.2" # optional — `wingfoil --version` of the OBSERVED project (the UI drives its CLI)
 browser: ""            # optional — for `web`: browser name + version, e.g. "Firefox 131"
 contributor: ""        # optional — who originated this contribution, if not the git author; credited for AI-generated work derived from it
 credit: ""             # optional — free-text credit note
@@ -17,38 +17,56 @@ tmpl_version: 260703   # Orignal template version
 
 ## Summary
 
-<!-- One-sentence description of the defect. -->
+With a repository configuration git cannot read (`fatal: bad config line …`, exit 128), every
+project route answers a plain 500 `internal`, so the console shows an error instead of the project
+read-only with no identity. Task-094 made the two identity readers answer no identity on that case;
+the header outcome needs a public contract change and was moved out of v0.3.1 by the approver's
+ruling on task-094's decision N-040.
 
 ## Steps to Reproduce
 
-<!-- Start from the observed project's state (WingFoil version, branch, the elements involved),
-     then the numbered steps in the UI or against the server API.
-  1. ...
-  2. ...
-  3. ... -->
+1. Add a project to the console and break its configuration: append an unparsable line to
+   `.git/config`.
+2. Open the project, cold (a fresh console) or warm (a console that had read the project before,
+   then an explicit repository check).
 
 ## Expected Behavior
 
-<!-- What should happen. -->
+The project header answers 200: no identity, read-only for a repository whose state cannot be
+read; a failed check clears any cached member identity. WingFoil's `readGitIdentity` reads the
+same case as no identity (`wingfoil-cli` W-50).
 
 ## Actual Behavior
 
-<!-- What actually happens. Include error messages or stack traces if available. -->
+- Cold: `GET /api/p/:pid` answers 500 `internal`.
+- Warm: after the repository check fails with `GitReadError`, the header still answers the cached
+  member, its role views and `readOnly: []`.
 
 ## Evidence
 
-<!-- Screenshot or recording (web), browser console output, server log lines, the CLI command the
-     server ran and its JSON output. Never paste secrets (directive security-secrets). -->
+- Task-094's review round 1 (2026-11-30), `test/server/http/broken-config-review.test.ts` on the
+  task's branch (commit `4e4bf2ec`), real kanban fixture, real git and the pinned CLI: the local
+  identity-source case passes, the cold and warm header cases fail as above.
+- Task-094's rework notes: the cause read in `server/src/http/project-routes.ts` (`route`,
+  `header`), `server/src/snapshot/snapshot.ts` (`runCheck`) and `snapshots.ts` (`start`).
 
 ## Notes
 
-<!-- Optional: environment details, related ADRs, suspected root cause, or workaround. -->
+**Cause.** Every project route builds a `SnapshotView` from a `RepoState`, which needs
+`git rev-parse` (layout), `status()` and `remotes()`; all three fail with exit 128 on a
+configuration git cannot read. The header body has a required `repository` object
+(`repository.schema.json`; consumers in `web/`: `GitStatus.tsx`, `preset-control.ts`,
+`api/git.ts`), and spec-004's error table documents a failed git read as 500 `internal` on any
+route.
+
+**Fix (outline, to be specified).** A public contract change, hence not in a patch release
+(N-040): the header answers 200 for an unreadable repository state, with `repository` nullable or
+an `unavailable` marker, `identity` no identity, `readOnly` adding a `repository-unavailable`
+reason; the web handles it; a failed check clears the cached member identity; the other routes
+keep 500 `internal`. Needs its own spec change in spec-004 and the schemas before a task builds it.
 
 ## Triage & Execution Notes
 
-<!-- Running log, not the retrospective itself.
-     - triage (bug-ingest): severity call, wontfix/duplicate rationale if rejected to `closed`.
-     - fix: once fix task(s) exist (release-planning/build-backlog), day-to-day execution notes
-       live on those tasks (docs/04_memory/{release}/{id}.md, `bug: {this id}`, their own
-       Execution Notes section) — this section only needs a pointer plus anything that doesn't
-       belong on a specific fix task (e.g. why 2 tasks were needed instead of 1). -->
+- capture (bug-ingest): severity `low` — a rare repository state, and the console already refuses
+  writes there (every route fails); no data is exposed: git's stderr is not passed to the page.
+  Release to be chosen at the next release-planning (dl-021 order).
