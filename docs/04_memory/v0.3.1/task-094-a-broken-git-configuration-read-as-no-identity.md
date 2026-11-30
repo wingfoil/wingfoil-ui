@@ -356,3 +356,59 @@ also runs the whole Chromium suite. Follow the dispatch with `gh run watch <run-
 `gh run view <run-id> --log-failed`. Return its run id, full head SHA, conclusion and job results:
 checks, coverage, contract, both Chromium shards, own-specs Firefox/WebKit, smoke and publish-smoke.
 Wave and repeat are skipped by this scope; concurrency may cancel the push-triggered run.
+
+### review round 3 (2026-11-30, independent reviewer) — accepted after N-041
+
+Resumed `trunk:task-094-a-broken-git-configuration-read-as-no-identity` with the approver's
+N-041 ruling (`docs/notices.md`). Read the reviewer session resource and directives, the current
+line copy of this task, N-040, spec-004 and dl-020 action 5. In the line checkout,
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` still offers this review;
+`bug: []`, so `bug.sync_state` has no target. `git var GIT_AUTHOR_IDENT` shows the agent's
+address. In the task worktree, `git rev-parse HEAD` is still
+`b899a81bc798ebee6775d69df7dd4be7afe44639`, the reviewed and tested implementation head.
+
+**CI evidence independently checked through the GitHub connector (GET, no dispatch).**
+`repos/wingfoil/wingfoil-ui/actions/runs/46409044688` returns `workflow_dispatch`,
+`.github/workflows/gates.yml`, that exact head SHA, `status: completed`, `conclusion: success`.
+Its `/jobs?per_page=100` returns success for checks, coverage, contract, e2e-chromium (1),
+e2e-chromium (2), own-specs (firefox), own-specs (webkit), smoke and publish-smoke; every job
+names the same head. The own-specs execution steps ran successfully. `repeat` and `e2e-wave`
+are skipped, as task scope requires. N-041 records the explicit specs as
+`test/e2e/project-header.spec.ts test/e2e/how-to-join.spec.ts` and the two earlier runs as
+cancelled by concurrency; those cancelled runs are not acceptance evidence.
+
+The same run's `/artifacts?per_page=100` returns `coverage-totals` (artifact `15374642114`).
+Downloaded it with the connector and read `coverage-totals.json`: it names the exact reviewed
+head and reports statements 96.8% (9772/10095), above the 80% gate; lines 98.45%, functions
+97.47%, branches 92.11%.
+
+**Acceptance and class check.** Reviewed all eight files from
+`git diff --name-status design/dev-loop_v0.3.1...HEAD` and their diffs. The `rg` search for
+`get-regexp`, `isNoIdentityExit`, identity adapters and exit-status branches confirms both email
+readers use the shared predicate; unrelated git reads retain their own failure handling.
+AC-1 is met by the real-git tests of both readers and the real-CLI local identity-source control.
+AC-2 is covered by the unexpected-status, timeout, cut-output, repository-status and HTTP
+non-disclosure cases, plus the fsmonitor/trace/unchanged-configuration probes and environment
+tests. AC-3 is met by the dated spec-004 Process Note, unreleased CHANGELOG entry and corrected
+API comments. N-040 governs the two skipped header tests and the documented unchanged 500
+behaviour; no header contract change is claimed. No new finding was established.
+
+**Local commands on that unchanged head (all exit 0):**
+
+- `PATH="/tmp/wfui-task094-review-strict/bin:$PATH" npm run test --
+  test/server/git/git.test.ts test/server/identity test/server/http/broken-config-review.test.ts
+  test/server/process/git-env.test.ts test/harness/git-identity.test.ts
+  test/docs/public-text.test.ts`: 9 files passed, 169 tests passed, 2 deferred header tests skipped.
+  The temporary wrapper follows `test/README.md` *Git identity*: real git with
+  `-c user.useConfigOnly=true`, plus remote HEAD completion after successful fetch/pull.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` passed.
+- `git diff c8d2a9d9..HEAD -- test/server/git/git.test.ts
+  test/server/identity/git-email.test.ts` is empty: red's files remain unchanged.
+  `git diff --check design/dev-loop_v0.3.1...HEAD` and `git diff --check` passed;
+  `git status --short` in the task worktree is empty.
+
+**Disposition:** accept the narrowed task. The prior round's CI prerequisite is now satisfied by
+run `46409044688` on the exact task head. Only this review body is changed and committed in the
+line checkout. The reviewer answers `completed`; the runner performs the task's `memory submit`
+to `in-review` after that answer, as directed. No task transition, approval, push or workflow
+finalization is performed by this session.
