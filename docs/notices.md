@@ -15,6 +15,17 @@ command it names.
 
 <!-- runner:closed -->
 
+<!-- key:decision-trunk-task-094-a-broken-git-configuration-read-as-no-identity/start/2 -->
+### N-040 · 2026-11-30 · trunk:task-094-a-broken-git-configuration-read-as-no-identity
+
+- **Status:** closed 2026-11-30T11:01:40Z — rejected by the approver: Narrow AC-1 to the identity readers (git.ts email() and git-email.ts readGitEmail answer no identity on exit 128), as delivered and probed at 1f90d0c2. The header-level outcome (200 with a nullable or unavailable repository, a repository-unavailable read-only reason, web handling, warm-cache clearing) is a public contract change, not for a patch release: it moves to a later release with its own spec. Keep the review's cold/warm header tests out of the task's passing set (remove them or mark them as the later release's expected behaviour), keep the documentation stating that project routes still answer 500 internal, and continue to review.
+- **Kind:** decision
+- **Opened:** 2026-11-30T10:43:47Z
+- **Line:** trunk
+- **Element:** trunk:task-094-a-broken-git-configuration-read-as-no-identity
+- **Reason:** decision (run task-094-a-broken-git-configuration-read-as-no-identity/start/2): Approve widening AC-1 to a header contract change (nullable `repository`, a repository-unavailable read-only reason, web handling, warm-cache clearing) in v0.3.1, or reject and narrow AC-1 to the identity readers with the header outcome moved to a later release?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-040 --reason "<ruling>" [--reject]`
+
 <!-- key:blocked-trunk-task-087-zero-width-joiner-between-two-letters-kept-in-display-text/done/1 -->
 ### N-039 · 2026-11-30 · trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
 
