@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-task-087-zero-width-joiner-between-two-letters-kept-in-display-text/done/1 -->
+### N-039 · 2026-11-30 · trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-11-30T08:01:07Z
+- **Line:** trunk
+- **Element:** trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
+- **Reason:** blocked (run task-087-zero-width-joiner-between-two-letters-kept-in-display-text/done/1): full `npm test` on the rebased integration branch failed on test/web/docs/comment-linear.test.ts (a timing assertion, run under machine load above 30); the file passes alone
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-039 --how "<what solved it>"`
+
 ## Closed
 
 <!-- runner:closed -->
