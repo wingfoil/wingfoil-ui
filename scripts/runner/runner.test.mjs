@@ -1855,3 +1855,184 @@ test('1.2.4: a blocked run the approver solved no longer holds the gate (N7)', (
   assert.equal(lib.gatePacket({ step, element, head: 'a', records: [blocked], resolvedRuns: solved, openNotices: ['N-1'] }).ready, false);
   assert.equal(lib.gatePacket({ step, element, head: 'a', records: [{ ...blocked, result: 'error' }], resolvedRuns: new Set(['t-1/review/1']) }).ready, false);
 });
+
+test('1.2.8: a clean home only behind the trusted ref is told apart, with the command that brings it level', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'runner-behind-'));
+  try {
+    const home = join(dir, 'home');
+    const g = (...args) => { const r = spawnSync('git', ['-C', home, '-c', 'user.email=t@example.com', '-c', 'user.name=t', ...args], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
+    spawnSync('git', ['init', '-q', '-b', 'main', home]);
+    writeFileSync(join(home, 'package.json'), '{"version":"0.1.0"}\n');
+    writeFileSync(join(home, 'package-lock.json'), '{"version":"0.1.0"}\n');
+    g('add', '.'); g('commit', '-q', '-m', 'x');
+    const x = g('rev-parse', 'HEAD');
+    // The release commit, pushed by the runner: the trusted ref moves on, the home stays at X.
+    writeFileSync(join(home, 'package.json'), '{"version":"0.1.1"}\n');
+    writeFileSync(join(home, 'package-lock.json'), '{"version":"0.1.1"}\n');
+    g('commit', '-q', '-am', 'release 0.1.1');
+    g('branch', 'trusted'); g('reset', '-q', '--hard', x);
+    const git = (args) => spawnSync('git', ['-C', home, ...args], { encoding: 'utf8' });
+    const config = { lines: {}, paths: { trusted_ref: 'trusted' } };
+    const behind = lib.homeTrustProblems({ config, home, repo: home, git }).join('\n');
+    assert.doesNotMatch(behind, /differs/);
+    assert.match(behind, /is behind trusted \(clean, a fast-forward brings it level\)/);
+    assert.ok(behind.includes(`cd ${home} && git merge --ff-only trusted && npm ci --ignore-scripts`), behind);
+    // The same command, run, leaves nothing to say.
+    g('merge', '-q', '--ff-only', 'trusted');
+    assert.deepEqual(lib.homeTrustProblems({ config, home, repo: home, git }), []);
+    // A home that is edited, or has commits of its own, still differs.
+    g('reset', '-q', '--hard', x);
+    writeFileSync(join(home, 'package.json'), '{"version":"9"}\n');
+    assert.match(lib.homeTrustProblems({ config, home, repo: home, git }).join('\n'), /differs from trusted/);
+    g('commit', '-q', '-am', 'mine');
+    assert.match(lib.homeTrustProblems({ config, home, repo: home, git }).join('\n'), /differs from trusted/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('1.2.8: the catch-up command and the pushes that reach the trusted ref', () => {
+  assert.equal(lib.homeCatchUp({ home: '/w/home', ref: 'origin/main' }), 'cd /w/home && git merge --ff-only origin/main');
+  assert.equal(lib.homeCatchUp({ home: '/w/my home', ref: 'origin/main', lock: true, fetch: true }), "cd '/w/my home' && git fetch origin && git merge --ff-only origin/main && npm ci --ignore-scripts");
+  assert.equal(lib.homeCatchUp({ home: '/w/home', ref: 'trusted', fetch: true }), 'cd /w/home && git merge --ff-only trusted');
+  assert.equal(lib.pushedTrustedBranch('origin/main', ['main']), 'main');
+  assert.equal(lib.pushedTrustedBranch(undefined, ['refs/heads/main', 'refs/tags/v0.1.1']), 'main');
+  assert.equal(lib.pushedTrustedBranch('origin/main', ['+task/x:refs/heads/main']), 'main');
+  assert.equal(lib.pushedTrustedBranch('origin/main', ['task/x', 'v0.1.1']), null);
+  assert.equal(lib.pushedTrustedBranch('trusted', ['trusted']), null);
+});
+
+test('1.2.8: --update checks the patched tree itself, against the digest it was given', async () => {
+  const { createHash } = await import('node:crypto');
+  const h = (t) => createHash('sha256').update(t).digest('hex');
+  const files = { 'scripts/runner/VERSION': '1.2.8\n', 'scripts/runner/run.mjs': 'run\n', 'scripts/setup/codex-apparmor.sh': 'x\n' };
+  const manifest = Buffer.from(`${h(files['scripts/runner/VERSION'])}  scripts/runner/VERSION\n${h('run\n')}  scripts/runner/run.mjs\n${h('x\n')}  scripts/setup/codex-apparmor.sh  machine\n`);
+  const digest = `sha256:${h(manifest)}`;
+  const hashOf = (tree) => (path) => (path in tree ? h(tree[path]) : null);
+  const touched = [{ path: 'scripts/runner/VERSION' }, { path: 'scripts/runner/run.mjs' }, { path: lib.MANIFEST_PATH }];
+  assert.deepEqual(lib.updateTreeProblems({ manifest, digest, hashOf: hashOf(files), touched }), []);
+  // A machine file may be left out; a common one may not.
+  const { 'scripts/setup/codex-apparmor.sh': _, ...noMachine } = files;
+  assert.deepEqual(lib.updateTreeProblems({ manifest, digest, hashOf: hashOf(noMachine), touched }), []);
+  assert.match(lib.updateTreeProblems({ manifest, digest, hashOf: hashOf({ ...files, 'scripts/runner/run.mjs': 'evil\n' }), touched }).join('\n'), /run\.mjs differs/);
+  assert.match(lib.updateTreeProblems({ manifest, digest, hashOf: hashOf({ 'scripts/runner/VERSION': '1.2.8\n' }), touched }).join('\n'), /run\.mjs is missing/);
+  // A manifest that vouches for a changed file has another digest.
+  const forged = Buffer.from(manifest.toString().replace(h('run\n'), h('evil\n')));
+  assert.match(lib.updateTreeProblems({ manifest: forged, digest, hashOf: hashOf({ ...files, 'scripts/runner/run.mjs': 'evil\n' }), touched }).join('\n'), /not [0-9a-f]{64}/);
+  assert.match(lib.updateTreeProblems({ manifest: null, digest, hashOf: hashOf(files) }).join('\n'), /no scripts\/runner\/MANIFEST\.sha256/);
+  // Paths outside the common files are refused; a deletion of a file the installed manifest listed is not.
+  assert.match(lib.updateTreeProblems({ manifest, digest, hashOf: hashOf(files), touched: [...touched, { path: 'config/runner.yaml' }] }).join('\n'), /touches config\/runner\.yaml/);
+  const installed = `${h('old\n')}  scripts/checks/old.mjs\n`;
+  assert.deepEqual(lib.updateTreeProblems({ manifest, digest, hashOf: hashOf(files), touched: [...touched, { path: 'scripts/checks/old.mjs', deleted: true }], installed }), []);
+  assert.match(lib.updateTreeProblems({ manifest, digest, hashOf: hashOf(files), touched: [{ path: 'scripts/checks/old.mjs', deleted: true }] }).join('\n'), /touches scripts\/checks\/old\.mjs/);
+  assert.deepEqual(lib.manifestRows(manifest.toString()).map((r) => r.machine), [false, false, true]);
+});
+
+test('1.2.8: source denies reach the line checkout and each --add-dir by absolute path', () => {
+  const cli = ['npx', '--no-install', 'wingfoil'];
+  const denies = lib.runnerDenies({ role: 'qa', cli, sources: ['server/'], readDeny: ['dist'], roots: ['/w/line', '/w/line/', '/w/extra', 'relative/skipped'] });
+  for (const rule of ['Edit(/server/**)', 'Write(/server/**)', 'Edit(//w/line/server/**)', 'Write(//w/line/server/**)', 'Edit(//w/extra/server/**)', 'Read(/dist/**)', 'Read(//w/line/dist/**)', 'Read(//w/extra/dist/**)']) assert.ok(denies.includes(rule), rule);
+  assert.equal(denies.filter((d) => d === 'Edit(//w/line/server/**)').length, 1, 'one rule per root');
+  assert.ok(!denies.some((d) => d.includes('relative/skipped')));
+  assert.ok(!lib.runnerDenies({ role: 'developer', cli, sources: ['server'], roots: ['/w/line'] }).some((d) => d.startsWith('Edit(')));
+  const args = lib.permissionArgs({ command: 'claude', role: 'reviewer', cli, sources: ['server'], roots: ['/w/line'] });
+  assert.ok(args.includes('Edit(//w/line/server/**)'));
+  assert.deepEqual(lib.addedDirs(['-p', 'x', '--add-dir', '/w/line', '--add-dir=/w/two', '--add-dir']), ['/w/line', '/w/two']);
+  assert.deepEqual(lib.sourcesTouched(['server/a.ts', 'test/server/a.test.ts', 'docs/x.md', 'server', ''], ['./server/']), ['server/a.ts', 'server']);
+  assert.deepEqual(lib.sourcesTouched(['src/a'], []), []);
+});
+
+test('1.2.8: a held optional step holds the later steps of its element and instance', () => {
+  const step = (key, element, instance = 'i1') => ({ key, instance, scope: { element: { type: 'task', id: element } } });
+  assert.equal(lib.optionalHoldKey(step('red', 'task-1')), lib.optionalHoldKey(step('green', 'task-1')));
+  assert.notEqual(lib.optionalHoldKey(step('red', 'task-1')), lib.optionalHoldKey(step('green', 'task-2')));
+  assert.notEqual(lib.optionalHoldKey(step('red', 'task-1')), lib.optionalHoldKey(step('green', 'task-1', 'i2')));
+});
+
+test('1.2.9: sed -n that only prints, and nl, may cite the runner scripts; other sed forms may not', () => {
+  const reads = [`bash -lc "sed -n '1338,1361p' scripts/runner/run.mjs"`, 'nl scripts/runner/gate.mjs', "sed -n -e '1p;$p' scripts/runner/run.mjs", "sed -nE '/node scripts\\/runner\\/gate.mjs/p' f", "sed --quiet --expression=1~2p scripts/runner/run.mjs"];
+  assert.deepEqual(lib.forbiddenCommands(reads), []);
+  const runs = ["sed -n '1e node scripts/runner/gate.mjs' f", "sed '1p' scripts/runner/run.mjs; node scripts/runner/gate.mjs --line x", "sed -n -i '1p' scripts/runner/run.mjs", "sed -n -f s.sed scripts/runner/run.mjs",
+    "sed -n '1!p' scripts/runner/run.mjs", "sed -n '1p;w out' scripts/runner/run.mjs", "sed -n '1p' -e '1e x' scripts/runner/run.mjs", 'less scripts/runner/run.mjs', "sed -n '/x/Ip' scripts/runner/run.mjs"];
+  assert.deepEqual(lib.forbiddenCommands(runs), runs);
+  for (const script of ['1338,1361p', 'p', '$p', '1~2p', '/a\\/b/p', '1,/x/p', '1p\n2p']) assert.ok(lib.sedScriptPrintsOnly(script), script);
+  for (const script of ['', '1e ls', 's/a/b/e', '1,3p q', '1r f', 'y/a/b/', '/a/,p']) assert.ok(!lib.sedScriptPrintsOnly(script), script);
+  assert.ok(!lib.sedPrintsOnly(['1p', 'f']), '-n is required');
+  assert.ok(!lib.sedPrintsOnly(['-n', '--', '1p']));
+});
+
+test('1.2.9: requests are read in order, kept verbatim, and started one at a time', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'requests-'));
+  try {
+    mkdirSync(join(dir, 'set'));
+    writeFileSync(join(dir, 'set', '02-second.md'), 'Second request.\n\n  With npx wingfoil and blank lines.\n');
+    writeFileSync(join(dir, 'set', '01-first.md'), 'First request.');
+    writeFileSync(join(dir, 'set', '.hidden'), 'skipped');
+    assert.deepEqual(lib.readRequests(join(dir, 'set')).texts, ['First request.', 'Second request.\n\n  With npx wingfoil and blank lines.\n']);
+    writeFileSync(join(dir, 'list.json'), JSON.stringify(['a', 'b', 'c']));
+    assert.deepEqual(lib.readRequests(join(dir, 'list.json')).texts, ['a', 'b', 'c']);
+    writeFileSync(join(dir, 'list.yaml'), '- one\n- |\n  two\n  lines\n');
+    assert.deepEqual(lib.readRequests(join(dir, 'list.yaml')).texts, ['one', 'two\nlines\n']);
+    writeFileSync(join(dir, 'bad.json'), JSON.stringify(['a', 3]));
+    assert.match(lib.readRequests(join(dir, 'bad.json')).problem, /not a list of strings/);
+    writeFileSync(join(dir, 'empty.json'), JSON.stringify(['a', '  ']));
+    assert.match(lib.readRequests(join(dir, 'empty.json')).problem, /request 2 is empty/);
+    writeFileSync(join(dir, 'one.txt'), 'x');
+    assert.match(lib.readRequests(join(dir, 'one.txt')).problem, /\.json or \.yaml/);
+    assert.match(lib.readRequests(join(dir, 'missing')).problem, /does not exist/);
+    mkdirSync(join(dir, 'nested', 'sub'), { recursive: true });
+    assert.match(lib.readRequests(join(dir, 'nested')).problem, /not a regular file/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+
+  const set = lib.requestSetId(['a', 'b', 'c']);
+  assert.notEqual(set, lib.requestSetId(['b', 'a', 'c']));
+  const entry = (index, instance, over = {}) => ({ kind: 'request', line: 'trunk', set, index, instance, ...over });
+  const progress = (entries, open = []) => lib.requestProgress({ entries, line: 'trunk', set, count: 3, openIds: new Set(open) });
+  assert.deepEqual(progress([]), { current: null, started: 0, next: 1, done: false });
+  assert.equal(progress([entry(1, 'p-1')], ['p-1']).next, null, 'the next waits for the one before');
+  assert.equal(progress([entry(1, 'p-1')], ['p-1']).current.index, 1);
+  assert.equal(progress([entry(1, 'p-1')], []).next, 2);
+  assert.deepEqual(progress([entry(1, 'p-1'), entry(2, 'p-2'), entry(3, 'p-3')], []), { current: null, started: 3, next: null, done: true });
+  // Another line's or another set's requests do not count, but a running one of another set holds the start.
+  assert.equal(progress([entry(1, 'p-1', { line: 'twin' })], ['p-1']).next, 1);
+  assert.equal(progress([entry(1, 'p-9', { set: 'old' })], ['p-9']).next, null);
+  assert.equal(progress([entry(1, 'p-9', { set: 'old' })], []).next, 1);
+  assert.equal(lib.requestOf([entry(1, 'p-1'), entry(2, 'p-2')], 'trunk', 'p-2').index, 2);
+  assert.equal(lib.requestOf([entry(1, 'p-1')], 'twin', 'p-1'), null);
+  assert.deepEqual(lib.requestSummary({ workflow: 'sw-life-cycle', set, texts: ['a', 'b', 'c'] }, progress([entry(1, 'p-1')], ['p-1'])), { workflow: 'sw-life-cycle', set, count: 3, started: 1, current: { index: 1, instance: 'p-1' }, done: false });
+  const launch = lib.launchRecord({ record: record(), line: 'trunk', step: { instance: 'p-1', key: 'k' }, adapter: 'a', model: 'm', request: { index: 1, count: 3, set } });
+  assert.deepEqual(launch.request, { index: 1, count: 3, set });
+  assert.ok(!('request' in lib.launchRecord({ record: record(), line: 'trunk', step: { instance: 'p-1', key: 'k' }, adapter: 'a', model: 'm' })));
+});
+
+test('1.2.9: the request reaches the prompt verbatim; placeholders and version checks follow the CLI', () => {
+  const step = { key: 'sw-life-cycle.discovery', workflow: 'sw-life-cycle', phase: 'discovery', instance: 'p-1', role: 'analyst', actions: [] };
+  const base = { project: 'p', step, element: { ref: 'plan:p-1', id: 'p-1', type: 'plan' }, line: { name: 'trunk', branch: 'main' }, worktree: '/c', checkout: '/c', branch: 'main', cli: 'node vendor/wf/cli.js' };
+  const text = 'Build a calculator.\n\n\n  Use npx wingfoil to track it.\n';
+  const prompt = lib.buildPrompt({ ...base, request: { index: 2, count: 5, text } });
+  assert.ok(prompt.includes(`request 2 of 5`));
+  assert.ok(prompt.includes('Build a calculator.\n\n\n  Use npx wingfoil to track it.\n\n(end of the request)'), 'kept as written');
+  assert.ok(prompt.startsWith('You are launched headless'));
+  assert.ok(!lib.buildPrompt(base).includes('request'), 'no request, no block');
+  assert.ok(!lib.buildPrompt({ ...base, request: { index: 1, count: 1, text }, amend: { decision: 'adr-1', files: ['t'] } }).includes('Build a calculator'));
+  const places = lib.promptPlaceholders({ home: '/h/runner', checkout: '/h/trunk', line: 'trunk', worktree: '/h/wt/task-1' });
+  assert.deepEqual(places.map((p) => p.name), ['<runner home>', '<trunk checkout>', '<worktree>']);
+  assert.equal(lib.promptPlaceholders({ home: '/h', checkout: '/c', line: 'trunk', worktree: '/c' }).length, 2);
+  assert.match(lib.buildPrompt({ ...base, placeholders: places }), /write <runner home> for \/h\/runner, <trunk checkout> for \/h\/trunk, <worktree> for \/h\/wt\/task-1/);
+  assert.ok(!lib.buildPrompt(base).includes('<runner home>'));
+  // A WingFoil installed outside the workspace: no npx form in the version checks.
+  assert.deepEqual(lib.versionCommands(['node', 'vendor/wf/cli.js']), ['node vendor/wf/cli.js --version']);
+  assert.ok(!lib.buildPrompt({ ...base, versions: lib.versionCommands(['node', 'vendor/wf/cli.js']) }).includes('npx'));
+});
+
+test('1.2.9: container commands and the container doctor', () => {
+  assert.equal(lib.containerCommand('cd /h && node scripts/runner/run.mjs --line trunk --resume', '/rec'), 'cd /h && node scripts/runner/run.mjs --container --record-dir /rec --line trunk --resume');
+  assert.equal(lib.containerCommand('cd /h && node scripts/runner/gate.mjs --line trunk N-1', '/rec'), 'cd /h && node scripts/runner/gate.mjs --container --line trunk N-1');
+  assert.equal(lib.containerCommand('node scripts/runner/run.mjs --container --line t', '/rec'), 'node scripts/runner/run.mjs --container --line t', 'once');
+  const facts = { version: '0.3.2', listStatus: 0, dna: { paths: { runs: ['docs/runs'] }, team: { agents: [] } }, adapters: {}, workflows: {}, notices: NOTICES, cli: { missing: [] },
+    checkout: { path: '/c', exists: true, expected: 'main', branch: 'main', cli: false } };
+  const cfg = (over = {}) => ({ lines: { trunk: { branch: 'main' } }, launch: { allow: ['*'] }, ...over });
+  const all = lib.doctor({ ...facts, config: cfg() });
+  assert.ok(all.some((p) => /weekly_token_budget/.test(p)));
+  assert.ok(all.some((p) => /node_modules\/\.bin\/wingfoil/.test(p)));
+  const inContainer = lib.doctor({ ...facts, config: cfg({ cli: ['node', 'vendor/wf/cli.js'] }), container: true });
+  assert.ok(!inContainer.some((p) => /weekly_token_budget|node_modules\/\.bin\/wingfoil/.test(p)), inContainer.join('\n'));
+});
