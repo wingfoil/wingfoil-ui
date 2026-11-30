@@ -11,10 +11,14 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-094-a-broken-git-configuration-read-as-no-identity -->
 ### N-042 · 2026-11-30 · trunk:task-094-a-broken-git-configuration-read-as-no-identity
 
-- **Status:** open
+- **Status:** closed 2026-11-30T15:45:12Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-11-30T12:53:11Z
 - **Line:** trunk
@@ -24,10 +28,6 @@ command it names.
 - **Head:** bb6e370d
 - **Evidence:** run task-094-a-broken-git-configuration-read-as-no-identity/review/3 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-042 --reason 'Approved backlog-item.approve@task:task-094-a-broken-git-configuration-read-as-no-identity at bb6e370d: run task-094-a-broken-git-configuration-read-as-no-identity/review/3 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-094-a-broken-git-configuration-read-as-no-identity/review/2 -->
 ### N-041 · 2026-11-30 · trunk:task-094-a-broken-git-configuration-read-as-no-identity
