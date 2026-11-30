@@ -1,7 +1,7 @@
 // REQ-STATE-01/02, REQ-INT-06 (read operations) — the git reads of the snapshot: one
 // `git status --porcelain=v2` for HEAD and the working tree, `git config user.email`, `git
 // rev-parse` for the layout; nothing else, no optional lock (a read never writes `.git/index`).
-import { chmod, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -186,6 +186,35 @@ describe('GitReads — the commands it runs', () => {
   it('a timed-out read is a GitReadError too', async () => {
     const runner = new FakeProcessRunner().answer({ ended: 'timeout', exitCode: null });
     await expect(reads(runner).email()).rejects.toBeInstanceOf(GitReadError);
+  });
+});
+
+// task-094 AC-1/AC-2: a configuration git cannot read (`fatal:`, status 128, W-50) is no identity.
+describe('GitReads.email — a broken git configuration (task-094)', () => {
+  const reads = (runner: FakeProcessRunner): GitReads => new GitReads({ git: '/usr/bin/git', runner, cwd: '/p', env });
+
+  it('AC-1: status 128 is no identity, not a GitReadError', async () => {
+    const runner = new FakeProcessRunner().answer({ exitCode: 128, stderr: 'fatal: bad config line 1 secret' });
+    expect(await reads(runner).email()).toBeUndefined();
+  });
+
+  it('AC-2: any other end still fails (status 3)', async () => {
+    const other = new FakeProcessRunner().answer({ exitCode: 3, stderr: 'fatal: other' });
+    await expect(reads(other).email()).rejects.toBeInstanceOf(GitReadError);
+  });
+
+  it('AC-1 on real git: a bad `.git/config` line answers no identity; the repository check still fails (AC-2)', async () => {
+    const repo = path.join(root, 'broken-config');
+    await mkdir(repo, { recursive: true });
+    await git(repo, ['init', '-q'], env);
+    const configFile = path.join(repo, '.git', 'config');
+    await writeFile(configFile, '[core\n\tbad line secret\n');
+    const before = await readFile(configFile, 'utf8');
+    const r = new GitReads({ git: gitFile, runner: new LocalProcessRunner(), cwd: repo, env });
+    expect(await r.email()).toBeUndefined();
+    // The repository check of spec-004 §6 keeps failing on that configuration (W-50).
+    await expect(r.status()).rejects.toBeInstanceOf(GitReadError);
+    expect(await readFile(configFile, 'utf8')).toBe(before);
   });
 });
 
