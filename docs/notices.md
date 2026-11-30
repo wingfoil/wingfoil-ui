@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-094-a-broken-git-configuration-read-as-no-identity/review/2 -->
 ### N-041 · 2026-11-30 · trunk:task-094-a-broken-git-configuration-read-as-no-identity
 
-- **Status:** open
+- **Status:** closed 2026-11-30T12:48:34Z — approved by the approver: Push of b899a81b done; gates.yml run 46409044688 (workflow_dispatch, scope=task, specs test/e2e/project-header.spec.ts test/e2e/how-to-join.spec.ts) on head b899a81bc798ebee6775d69df7dd4be7afe44639 concluded success: checks, coverage, contract, e2e-chromium 1-2, own-specs firefox and webkit, smoke, publish-smoke; e2e-wave and repeat skipped by scope. The first dispatch 46407661427 and the push run 46407663843 were cancelled by the concurrency. Resume the review with this evidence.
 - **Kind:** decision
 - **Opened:** 2026-11-30T11:11:57Z
 - **Line:** trunk
 - **Element:** trunk:task-094-a-broken-git-configuration-read-as-no-identity
 - **Reason:** decision (run task-094-a-broken-git-configuration-read-as-no-identity/review/2): Will you execute the committed push and gates.yml task-scope handoff for trunk:task-094-a-broken-git-configuration-read-as-no-identity at b899a81bc798ebee6775d69df7dd4be7afe44639 and return the run id, head SHA and job results?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-041 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-094-a-broken-git-configuration-read-as-no-identity/start/2 -->
 ### N-040 · 2026-11-30 · trunk:task-094-a-broken-git-configuration-read-as-no-identity
