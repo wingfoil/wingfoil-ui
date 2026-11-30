@@ -51,3 +51,99 @@ Execution Notes.
 
 <!-- Running log of what actually happened while working this task (`backlog-item`) — filled in
      incrementally per phase, not written after the fact. -->
+
+### design (2026-11-30)
+
+**Read:** this task; the Execution Notes of `task-093`, `task-092`, `task-091` (no constraint on the
+identity read: they touch backlog tools, dependencies and a session scenario); spec-004 §3 (identity
+addendum, row 5 of the error table), §6 (`repo` event) and its Process Notes; directive
+`wingfoil-cli` W-50; `server/src/git/git.ts` (`GitReads.email()`, lines 439–446),
+`server/src/identity/git-email.ts` (`readGitEmail`), `server/src/identity/project-identity.ts`
+(`identify`), `server/src/snapshot/snapshot.ts` (`runCheck`, line 591). No new spec is needed: no
+format, schema, constant set or module API is added (the existing `GitReads.email()` and
+`readGitEmail` signatures keep their types).
+
+**Finding.** Two readers run the same `git config -z --get-regexp '^(author|user)\.email$'` and map
+only exit 1 (no key) to "no identity": `GitReads.email()` (`git.ts:444`, else `this.check` throws
+`GitReadError`) and `readGitEmail` (`git-email.ts:63`, else `GitConfigError`). A configuration git
+cannot read makes `git config` die with `fatal:` — status 128, the status WingFoil's
+`readGitIdentity` maps to no identity (W-50, as the task states). The status itself is not yet
+probed here (no process could be run in this session): red's first test runs the real git on a
+repository whose `.git/config` holds a bad line and asserts the observed status, so the fix keys on
+the measured value, not on the task's text.
+
+**Decision (a map change in both readers, nothing else).**
+- `readGitEmail`: `exitCode === 1 || exitCode === 128` → `undefined`, when the process ended by
+  `exit` and its output is not cut (`drained` still throws first). The stderr is never read or kept
+  (as today). A timeout, a kill, a spawn failure and any other status still throw `GitConfigError`.
+- `GitReads.email()`: the same two statuses → `undefined`; any other end goes through `this.check`
+  (`GitReadError`) as today.
+- One shared predicate (`isNoIdentityExit(code)`) in `server/src/git/git.ts`, used by both, so the
+  two readers cannot drift apart again (this task's own bug).
+- Ambiguity: 128 is git's generic `fatal:` status (not only a broken configuration: also e.g. "not a
+  git repository"). Reading all of 128 as no identity matches WingFoil's own rule (W-50) and is safe
+  for the identity read (read-only is the safe outcome); the repository itself is judged by the
+  repository check, below.
+
+**Repository check (AC-2, spec-004 §6).** `runCheck` runs `git.status()`, `git.email()` and
+`git.remotes()` in one `Promise.all`; on a broken configuration `status()` (and `remotes()`) throw
+`GitReadError` (exit 128), so the `repo` check fails exactly as today whatever `email()` answers.
+The design keeps that behaviour (W-50: "the console's repository check fails in the same case"); it
+is characterized, not changed. Therefore only the identity read (`GET /api/p/:pid`, `identify`)
+changes. Green must also confirm by a real-CLI run that the other half of `identify`
+(`ProjectReads.dna` through `wingfoil`) does not itself fail on a broken configuration; if it does,
+the criterion cannot be met by this change alone and the step ends `RESULT: blocked decision`
+(the approver rules on a wider scope). Open to verify, not assumed.
+
+**Security probes (definition-of-done › design, the git read).** No new command, no new argument:
+the argv stays `[-c core.fsmonitor=false, -c protocol.allow=never, --no-optional-locks, config, -z,
+--get-regexp, <regexp>]` (existing tests `git-email.test.ts` "runs `git config -z --get-regexp`…"
+and `git.test.ts`, line 463, pin it). The environment `gitEnv` passes is unchanged (existing
+`git-env.test.ts` cases). `core.fsmonitor` stays forced off by the argv; an untrusted configuration
+is the very input here (a broken file is read-only evidence; nothing is executed from it). The red
+tests include: stderr text (`fatal: bad config line 1 secret`) absent from the answer and from any
+thrown error. `GIT_TRACE` of the verb and a `.git` snapshot before and after, on a scratch
+repository, are run by red's session in its real-git test (the config file bytes and the `.git`
+listing are compared before and after the read); no hostile-input cost probe applies (no parser
+changes: `authorEmailOfConfig` is not reached on a non-zero exit). Strict-identity recipe
+(`test/README.md` *Git identity*): the real-git tests run with the strict environment of the
+existing fixtures (`env` of `git-email.test.ts`), no `GIT_AUTHOR_*` leaking.
+
+**Size:** well under one active day (two small branches, one predicate, tests, a spec note, a
+changelog line). No split.
+
+**Classification of the acceptance criteria.**
+- AC-1 — red-first. Broken configuration → identity "no identity" instead of an error.
+- AC-2 — mixed. "stderr not passed" and "any other failure keeps today's answer" are
+  characterization (they hold today; written alongside red, they pass); "the repository check
+  behaves as today" is characterization (a test that `GitReads.status()` still rejects on the broken
+  configuration).
+- AC-3 — documentation, no test: spec-004 §3 identity addendum gets a dated Process Note
+  (2026-11-30 or the green day), `CHANGELOG.md` *[0.3.1]* names the fix, version/date bumps
+  (`doc-versioning`); the user guide is touched only if it describes the 500 (green greps it).
+
+**Test plan (scenario → file), for red's session.**
+1. Real git, broken `.git/config` (`[core` then a bad line), strict env: `readGitEmail` →
+   `undefined` — `test/server/identity/git-email.test.ts` (red-first).
+2. Same, `GitReads.email()` → `undefined` — `test/server/git/git.test.ts` (red-first).
+3. Fake runner: exit 128 with stderr `fatal: bad config line 1 secret` → `readGitEmail`
+   `undefined` — `test/server/identity/git-email.test.ts` (red-first; the existing exit-3 case
+   "fails on any other end" at lines 159–168 stays and keeps another status such as 3 and the
+   timeout — characterization).
+4. Fake runner, `GitReads.email()` with exit 128 → `undefined`; with exit 3 and a timeout →
+   `GitReadError` (the timeout case exists, `git.test.ts:186`) — `git.test.ts`.
+5. Identity through the project source with a broken-configuration fake: `identify` →
+   `{ kind: 'no-identity' }` — `test/server/identity/project-identity.test.ts` (red-first; the
+   existing case at line 246 that expects `GitConfigError` is reviewed: it must use a status other
+   than 1/128).
+6. HTTP: `GET /api/p/:pid` with that identity answers 200 with `identity.kind = no-identity`, roleViews
+   empty, not 500 — `test/server/http/role-view.test.ts` (or the project route's suite, red picks the
+   nearest existing one) (red-first).
+7. Repository check on a broken configuration: `GitReads.status()` rejects with `GitReadError` and
+   `runCheck`'s state is not produced — `test/server/git/git.test.ts` (characterization).
+8. The shared predicate: statuses 0, 1, 2, 3, 127, 128, 129, null → table test (red-first for
+   128, characterization for the rest).
+
+**Gates for the task:** `npm run typecheck`, `npm run lint`, `npm run format:check`, targeted `npm
+test -- <files>` (the task text says `npx vitest run <file>`; the runner's rule is `npm test --
+<files>`, dl-026), the heavy gates on `gates.yml`.
