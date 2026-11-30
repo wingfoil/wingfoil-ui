@@ -11,6 +11,7 @@ import {
   authorEmailVariable,
   gitEnv,
   GIT_READ_ARGS,
+  isNoIdentityExit,
   NO_FSMONITOR,
   NO_TRANSPORT,
   READ_GIT_ENV,
@@ -60,7 +61,8 @@ export async function readGitEmail(root: string, options: GitEmailOptions): Prom
   });
   // A cut output may be incomplete (task-034 W4-13).
   if (result.drained) throw new GitConfigError('pipes-held');
-  if (result.ended === 'exit' && result.exitCode === 1) return undefined;
+  // No key (exit 1) or a configuration git cannot read (exit 128, W-50): no identity.
+  if (result.ended === 'exit' && isNoIdentityExit(result.exitCode)) return undefined;
   if (result.ended !== 'exit' || result.exitCode !== 0) {
     // stderr may quote the configuration: only how the process ended is kept.
     throw new GitConfigError(result.ended === 'exit' ? `exit ${String(result.exitCode)}` : result.ended);
