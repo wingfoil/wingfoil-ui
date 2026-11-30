@@ -88,3 +88,25 @@ the push and dispatch (AC-1), one for the slot (AC-2) — they can be asked toge
 runs both —, then AC-5 after the approver's OK. Each stop names its commands and what the approver rules on.
 
 **Size:** within one active day of agent work; the waits are the approver's. No split proposed.
+
+### green (2026-11-30)
+
+Tip `8584c033e13d3f15dfe1882382087f8ed8459413`, pushed by the approver (N-043).
+
+- **AC-1:** `gates.yml` `workflow_dispatch` `scope=wave`, run 46478323908, success at the first
+  attempt: checks, coverage, contract, smoke, publish-smoke, e2e-wave Chromium 1–2, Firefox 1–2,
+  WebKit 1–2; e2e-chromium, own-specs and repeat skipped by the scope. The push run 46478266828 was
+  cancelled by the concurrency and is not evidence.
+- **AC-2:** `npm run test:timing` alone through the machine-free slot, clean checkout of the tip
+  after `npm ci` (Node 24.22.3), by a session outside the runner, 2026-11-30 17:54–18:24 UTC:
+  Vitest 5 files, 6 tests passed; Playwright 32 passed (12.4 min); load average 2.19 at the start,
+  6.47 at the end (12 cores).
+- **AC-3:** `npm audit --omit=dev` on the same checkout: found 0 vulnerabilities.
+- **AC-4:** `sprint-002` › *Wave gates* › *Wave 2 gate — 2026-11-30* written: 6 active days
+  (2026-11-25 to 11-30), 4 tasks closed, review runs per task from `docs/runs/`, the audit, and the
+  deviations (the Sprint at 10 active days against 6: the N-003 condition for task-095, task-089,
+  task-086 holds — the approver rules it before Wave 3).
+- **AC-6:** close notes written in bug-039, bug-041, bug-045 (all `in-review`); their `in-review →
+  resolved` and `resolved → closed` are the approver's, pending. task-094 closes no bug.
+- **AC-5:** not done in this step: the merge into `main`, its push and the `publish.yml` dispatch
+  come next, with the approver's ruling.

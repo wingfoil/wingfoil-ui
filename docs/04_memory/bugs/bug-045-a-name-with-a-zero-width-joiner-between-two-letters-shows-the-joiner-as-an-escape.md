@@ -72,3 +72,9 @@ review accepts task head `d8b966a7d4f02836e29166804b57490a17592294`: six targete
 171 tests; typecheck, lint, format:check and docs:api exited 0. The approver's N-037 ruling in
 `docs/notices.md` supplies successful task-scope `gates.yml` run `46155658335` on that same head.
 The review's `bug.sync_state` submits this bug to `in-review`; resolution remains the approver's gate.
+
+**Close note (2026-11-30).** Fixed by `trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text`
+(`done`; cause, fix and review in its Execution Notes). Evidence on CI: its task-scope `gates.yml`
+run `46155658335` (success on head `d8b966a7`), and the Wave 2 gate's `scope=wave` run
+`46478323908` on `8584c033` (three engines, success). The bug is `in-review`: the approver's
+`in-review → resolved` and then `resolved → closed` are pending.

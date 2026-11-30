@@ -87,6 +87,44 @@ and Wave 3 gates are runner tasks). Phase branch `design/dev-loop_v0.3.1` at `24
     "12 tasks … OK", `check_releases.py` "5 minor + 1 patch … OK", `check_backlog.py` "all checks
     passed" (the v0.3.1 exit criteria of task-093 and of planning finding 4).
 
+### Wave 2 gate — 2026-11-30
+
+Wave 2 (*the security and the text*): task-084, task-085, task-087, task-094, all `done`. The gate
+is the runner task `trunk:task-096-wave-2-gate-v0.3.1`. Phase branch `design/dev-loop_v0.3.1` at
+`8584c033e13d3f15dfe1882382087f8ed8459413`.
+
+- **The wave scope on CI:** `gates.yml` `workflow_dispatch` `scope=wave` on `8584c033`, run
+  46478323908: success at the first attempt — checks, coverage, contract, smoke, publish-smoke,
+  e2e-wave Chromium 1 and 2, Firefox 1 and 2, WebKit 1 and 2; e2e-chromium, own-specs and repeat
+  skipped by the scope. The push-triggered run 46478266828 was cancelled by the concurrency and is
+  not evidence.
+- **Timing:** `npm run test:timing` alone through the machine-free slot on a clean checkout of
+  `8584c033` (Node 24.22.3, after `npm ci`), by a session outside the runner, 2026-11-30
+  17:54–18:24 UTC: Vitest 5 files, 6 tests passed; Playwright 32 passed (12.4 min); load average
+  2.19 at the start, 6.47 at the end (12 cores). The Wave 1 gate took 8.5 min with load 3.43 to
+  1.69: the longer run came with the higher end load; no test failed.
+- **Runtime audit:** `npm audit --omit=dev` on the same checkout: found 0 vulnerabilities.
+- **The wave:** from 2026-11-25 20:20 (task-084 `start`) to 2026-11-30 16:58 (task-094 `done`
+  record), 6 active days (commits on 11-25, 11-26, 11-27, 11-28, 11-29, 11-30); 4 tasks closed.
+  With Wave 1's 4 days the Sprint has used 10 active days against the budget of 6.
+- **Review rounds** (the runner's review run records, `docs/runs/`; a run ends `rejected`,
+  `completed` (accepted), `blocked` (a decision asked of the approver) or `error`): task-084 8 runs
+  (1 rejected, 1 blocked, 5 error, 1 accepted); task-085 6 (4 rejected, 1 blocked, 1 accepted);
+  task-087 4 (1 rejected, 1 error, 1 blocked, 1 accepted); task-094 3 (1 rejected, 1 blocked, 1
+  accepted). The tasks were parked (`in-progress → backlog`, `git log`) while a decision
+  waited: task-085 four times, task-087 twice, task-084 and task-094 once each.
+- **Bugs:** bug-039 (task-084), bug-041 (task-085), bug-045 (task-087) — close notes in each bug;
+  all three are `in-review` in the memory, so the approver's `in-review → resolved` and then
+  `resolved → closed` are pending, with bug-053's from Wave 1. task-094 closes no bug (dl-020
+  action 5, the broken git configuration of task-055).
+- **Deviations and limits the wave showed:**
+  - **Budget.** Wave 2 ended on active day 10 of the Sprint, past day 3 of its own count, so the
+    condition of N-003 holds (*task-095, task-089 and task-086 move to v0.3.2 if Wave 2 ends past day
+    3*): the approver rules it before Wave 3 starts.
+  - **Review runs ended `error`** (task-084 five, task-087 one): not a verdict on the task; each
+    was followed by another review run. The causes are in the run records, not analysed here.
+  - **Rejections:** task-085 was rejected four times; the findings are in its Execution Notes.
+
 ## Sprint Review
 
 <!-- What the Increment showed the stakeholders, and what changes in the Product Backlog. -->

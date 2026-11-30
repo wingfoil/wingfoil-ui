@@ -60,3 +60,10 @@ three engines. Kept out of task-062's split tasks (the approver, 2026-11-11, tas
        live on those tasks (docs/04_memory/{release}/{id}.md, `bug: {this id}`, their own
        Execution Notes section) — this section only needs a pointer plus anything that doesn't
        belong on a specific fix task (e.g. why 2 tasks were needed instead of 1). -->
+
+**Close note (2026-11-30).** Fixed by `trunk:task-084-content-security-policy-on-the-console-pages`
+(`done`; `server/src/http/csp.ts` and the `onSend` hook in `server/src/http/app.ts`; cause, fix and
+review in its Execution Notes). Evidence on CI: its task-scope `gates.yml` run `45983473359`
+(Chromium, Firefox and WebKit passed on head `b2c4a400`), and the Wave 2 gate's `scope=wave` run
+`46478323908` on `8584c033` (three engines, success). The bug is `in-review`: the approver's
+`in-review → resolved` and then `resolved → closed` are pending.
