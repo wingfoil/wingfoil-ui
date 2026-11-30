@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-096-wave-2-gate-v0.3.1/green/1 -->
 ### N-043 · 2026-11-30 · trunk:task-096-wave-2-gate-v0.3.1
 
-- **Status:** open
+- **Status:** closed 2026-11-30T18:26:26Z — approved by the approver: Done, on tip 8584c033e13d3f15dfe1882382087f8ed8459413 (pushed by the approver). AC-1: gates.yml workflow_dispatch scope=wave, run 46478323908, success at the first attempt: checks, coverage, contract, smoke, publish-smoke, e2e-wave chromium 1-2, firefox 1-2, webkit 1-2; e2e-chromium, own-specs and repeat skipped by the scope; the push run 46478266828 was cancelled by the concurrency and is not evidence. AC-2: npm run test:timing alone through the machine-free slot on a clean checkout of the tip after npm ci (Node 24.22.3), by a session outside the runner, 2026-11-30 17:54-18:24 UTC: Vitest 5 files, 6 tests passed; Playwright 32 passed (12.4 min); load average 2.19 at the start, 6.47 at the end (12 cores). AC-3: npm audit --omit=dev on the same checkout: found 0 vulnerabilities. Record them and continue the build (AC-4, AC-6, then AC-5's blocked decision for the merge into main, its push and publish.yml).
 - **Kind:** decision
 - **Opened:** 2026-11-30T17:09:37Z
 - **Line:** trunk
 - **Element:** trunk:task-096-wave-2-gate-v0.3.1
 - **Reason:** decision (run task-096-wave-2-gate-v0.3.1/green/1): Do you run (or authorise) `npm audit --omit=dev`, the push of the phase branch with the `gates.yml` `scope=wave` dispatch, and the `test:timing` slot for the Wave 2 gate (AC-1, AC-2, AC-3), so the build can record them?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-043 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-094-a-broken-git-configuration-read-as-no-identity -->
 ### N-042 · 2026-11-30 · trunk:task-094-a-broken-git-configuration-read-as-no-identity
