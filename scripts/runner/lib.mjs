@@ -191,7 +191,7 @@ export function versionAtLeast(version, minimum) {
 }
 
 /** What a project still lacks to run under the runner: one line per problem, from the facts given. */
-export function doctor({ version, listStatus, config, dna, adapters, workflows, checkout, notices: noticesText, cli, releaseLines = [] }) {
+export function doctor({ version, listStatus, config, dna, adapters, workflows, checkout, notices: noticesText, cli, releaseLines = [], container = false }) {
   const problems = [];
   const lines = Object.entries(config.lines ?? {});
   if (!versionAtLeast(version, '0.3.2')) problems.push(`WingFoil ${version || 'not installed'}: the runner needs 0.3.2 or later`);
@@ -202,7 +202,8 @@ export function doctor({ version, listStatus, config, dna, adapters, workflows, 
   }
   if (!dna?.paths?.runs?.length) problems.push('dna.yaml declares no paths.runs (the run log)');
   for (const [name, l] of lines) {
-    if (!Number.isInteger(l.weekly_token_budget) || l.weekly_token_budget <= 0) problems.push(`line '${name}' has no weekly_token_budget: set it from a pilot task`);
+    // Container mode has no budget: the caller owns the run (1.2.9).
+    if (!container && (!Number.isInteger(l.weekly_token_budget) || l.weekly_token_budget <= 0)) problems.push(`line '${name}' has no weekly_token_budget: set it from a pilot task`);
     if (releaseLines?.length && !releaseLines.includes(releaseLineOf({ name, ...l }))) problems.push(`line '${name}' names release-line '${releaseLineOf({ name, ...l })}', which this project does not have (it has ${releaseLines.join(', ')})`);
   }
   if (!String(noticesText ?? '').includes(OPEN_MARK) || !String(noticesText).includes(CLOSED_MARK)) problems.push(`${settings(config).notices} is missing, or lacks its open and closed markers`);
@@ -219,7 +220,8 @@ export function doctor({ version, listStatus, config, dna, adapters, workflows, 
   if (!checkout.exists) problems.push(`the line's checkout ${checkout.path} is missing`);
   else {
     if (checkout.branch !== checkout.expected) problems.push(`the line's checkout is on ${checkout.branch}, not on ${checkout.expected}`);
-    if (!checkout.cli) problems.push('the checkout has no node_modules/.bin/wingfoil: run npm ci there');
+    // Only a CLI run through npx needs the checkout's copy (1.2.9): a WingFoil installed elsewhere does not.
+    if (!checkout.cli && settings(config).cli[0] === 'npx') problems.push('the checkout has no node_modules/.bin/wingfoil: run npm ci there');
   }
   for (const name of cli.missing) problems.push(`the CLI '${name}' is not on the PATH`);
   return problems;
@@ -523,9 +525,43 @@ export function homeTrustProblems({ config, home: runnerHome, repo, git, drift: 
   if (!judgeDrift) return problems;
   const ref = config.paths?.trusted_ref ?? 'origin/main';
   if (git(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]).status !== 0) return [...problems, `the trusted ref ${ref} does not exist in the runner home ${runnerHome} (paths.trusted_ref)`];
-  const drift = homeDrift(git(['status', '--porcelain', '--untracked-files=all', '--', ...HOME_PATHS]).stdout, git(['diff', '--name-only', ref, 'HEAD', '--', ...HOME_PATHS]).stdout);
-  if (drift.length) problems.push(`the runner home ${runnerHome} differs from ${ref} in what decides what runs: ${drift.slice(0, 5).join(', ')}${drift.length > 5 ? ', …' : ''}`);
+  const status = git(['status', '--porcelain', '--untracked-files=all', '--', ...HOME_PATHS]).stdout;
+  const diff = git(['diff', '--name-only', ref, 'HEAD', '--', ...HOME_PATHS]).stdout;
+  const drift = homeDrift(status, diff);
+  if (!drift.length) return problems;
+  const list = `${drift.slice(0, 5).join(', ')}${drift.length > 5 ? ', …' : ''}`;
+  // 1.2.8: a clean home that is only behind the trusted ref (after a push of the runner's own, or of
+  // the approver's) is told apart from one that differs, with the command that brings it level.
+  const behind = !homeDrift(status, '').length && git(['merge-base', '--is-ancestor', 'HEAD', ref]).status === 0;
+  if (behind) problems.push(`the runner home ${runnerHome} is behind ${ref} (clean, a fast-forward brings it level) in what decides what runs: ${list}; to bring it level: ${homeCatchUp({ home: runnerHome, ref, lock: drift.includes('package-lock.json') })}`);
+  else problems.push(`the runner home ${runnerHome} differs from ${ref} in what decides what runs: ${list}`);
   return problems;
+}
+
+/**
+ * The approver's command that brings a clean runner home level with the trusted ref (1.2.8): a
+ * fast-forward, after a fetch when `fetch` is set, and the dependencies installed again when the lock
+ * changed.
+ */
+export function homeCatchUp({ home, ref, lock = false, fetch = false }) {
+  const remote = /^([^/]+)\//.exec(ref)?.[1];
+  return [
+    `cd ${shellWord(home)}`,
+    ...(fetch && remote ? [`git fetch ${shellWord(remote)}`] : []),
+    `git merge --ff-only ${shellWord(ref)}`,
+    ...(lock ? ['npm ci --ignore-scripts'] : []),
+  ].join(' && ');
+}
+
+/**
+ * The branch of the trusted ref a push reaches (1.2.8): `origin/main` and refspecs `main`,
+ * `refs/heads/main` or `x:main` → 'main'; null when the ref is not origin's or no refspec reaches it.
+ */
+export function pushedTrustedBranch(ref, refspecs) {
+  const branch = /^origin\/(.+)$/.exec(String(ref ?? 'origin/main'))?.[1];
+  if (!branch) return null;
+  const dest = (spec) => String(spec).replace(/^\+/, '').split(':').pop().replace(/^refs\/heads\//, '');
+  return (refspecs ?? []).some((spec) => dest(spec) === branch) ? branch : null;
 }
 
 /**
@@ -924,7 +960,7 @@ export const FORBIDDEN_WF = Object.freeze(['memory approve', 'memory reject', 'w
  * `readDeny` names. Other CLIs have no per-command allowlist: their commands are audited after the
  * run (forbiddenCommands, readScopeCommands).
  */
-export function permissionArgs({ command, role, cli, sources = [], extra = [], sourcesReadOnly = ['reviewer', 'qa'], readDeny = [] }) {
+export function permissionArgs({ command, role, cli, sources = [], extra = [], sourcesReadOnly = ['reviewer', 'qa'], readDeny = [], roots = [] }) {
   if (command !== 'claude') return [];
   // Read-only version checks, matched exactly (no `:*`): nothing else opens with them (1.2.0).
   const versions = versionCommands(cli).map((c) => `Bash(${c})`);
@@ -934,7 +970,7 @@ export function permissionArgs({ command, role, cli, sources = [], extra = [], s
   const reviewing = role === 'reviewer';
   const allow = ['Read', 'Glob', 'Grep', 'Edit', 'Write', 'Bash(npm test:*)', 'Bash(npm run:*)', ...git(GIT_READ), ...git(GIT_RECORD), ...wf(WF_READ),
     ...wf(reviewing ? WF_REVIEW : WF_WRITE), ...(reviewing ? [] : git(GIT_WRITE)), ...versions, ...extra];
-  return ['--allowedTools', ...allow, '--disallowedTools', ...runnerDenies({ role, cli, sources, sourcesReadOnly, readDeny })];
+  return ['--allowedTools', ...allow, '--disallowedTools', ...runnerDenies({ role, cli, sources, sourcesReadOnly, readDeny, roots })];
 }
 
 /**
@@ -946,16 +982,35 @@ export function permissionArgs({ command, role, cli, sources = [], extra = [], s
  * (git show, git grep, npm run): ADOPTION.md lists those limits. Each path is anchored at the worktree
  * root (`/src/**`), so a folder of the same name deeper down (test/src/) stays writable and readable.
  */
-export function runnerDenies({ role, cli, sources = [], sourcesReadOnly = ['reviewer', 'qa'], readDeny = [] }) {
+export function runnerDenies({ role, cli, sources = [], sourcesReadOnly = ['reviewer', 'qa'], readDeny = [], roots = [] }) {
   const forms = [...new Set([cli.join(' '), 'npx wingfoil', 'npx --no-install wingfoil'])];
   // Anchored at the worktree, where the step is launched (1.2.7): Claude Code reads a rule without a
-  // leading slash at any depth, so `src/**` would also deny test/src/….
-  const glob = (path) => `/${String(path).replace(/^(?:\.\/)+/, '').replace(/^\/+|\/+$/g, '')}/**`;
+  // leading slash at any depth, so `src/**` would also deny test/src/…. From 1.2.8 each other
+  // folder the step can reach (`roots`: the line's checkout, every --add-dir) gets the same rules
+  // by absolute path (`//<root>/src/**`), or its src/ stays writable by absolute path.
+  const plain = (path) => String(path).replace(/^(?:\.\/)+/, '').replace(/^\/+|\/+$/g, '');
+  const anchors = ['', ...[...new Set((roots ?? []).filter((r) => typeof r === 'string' && r.startsWith('/')).map((r) => `/${r.replace(/\/+$/, '')}`))]];
+  const globs = (path) => anchors.map((anchor) => `${anchor}/${plain(path)}/**`);
   return ['Bash(git push:*)', 'Bash(git -C:*)', 'Bash(git remote:*)', 'Bash(git config:*)', 'Bash(npm publish:*)',
     ...forms.flatMap((form) => FORBIDDEN_WF.map((verb) => `Bash(${form} ${verb}:*)`)),
     ...RUNNER_SCRIPTS.flatMap((script) => [`Bash(node ${script}:*)`, `Bash(${script}:*)`]),
-    ...((sourcesReadOnly ?? []).includes(role) ? sources.flatMap((path) => [`Edit(${glob(path)})`, `Write(${glob(path)})`]) : []),
-    ...(readDeny ?? []).map((path) => `Read(${glob(path)})`)];
+    ...((sourcesReadOnly ?? []).includes(role) ? sources.flatMap((path) => globs(path).flatMap((g) => [`Edit(${g})`, `Write(${g})`])) : []),
+    ...(readDeny ?? []).flatMap((path) => globs(path).map((g) => `Read(${g})`))];
+}
+
+/** The absolute folders an agent CLI's argv adds to its reach (`--add-dir <dir>`, `--add-dir=<dir>`). */
+export function addedDirs(argv) {
+  const words = (argv ?? []).map(String);
+  return words.flatMap((word, i) => (word === '--add-dir' && words[i + 1] ? [words[i + 1]] : word.startsWith('--add-dir=') ? [word.slice('--add-dir='.length)] : []));
+}
+
+/**
+ * The project's sources a read-only role changed (1.2.8): `files` are paths relative to a root
+ * (the task's worktree or the line's checkout), `sources` are dna.yaml paths.sources.
+ */
+export function sourcesTouched(files, sources) {
+  const dirs = (sources ?? []).map((s) => String(s).replace(/^(?:\.\/)+/, '').replace(/^\/+|\/+$/g, '')).filter(Boolean);
+  return [...new Set((files ?? []).filter((file) => file && dirs.some((dir) => file === dir || file.startsWith(`${dir}/`))))];
 }
 
 /**
@@ -1173,15 +1228,90 @@ export function unwrapCommand(argv) {
 }
 
 /**
+ * Whether a sed script only prints lines (1.2.9): commands `p`, each after no address, one or two
+ * (`N`, `N~S`, `$`, `/re/`), separated by `;`, newlines or blanks. No other command (`e`, `w`, `r`,
+ * `s///e`…), no `!`, no flag on a /re/.
+ */
+export function sedScriptPrintsOnly(script) {
+  const text = String(script ?? '');
+  let i = 0;
+  const address = () => {
+    if (/\d/.test(text[i] ?? '')) {
+      while (/\d/.test(text[i] ?? '')) i += 1;
+      if (text[i] === '~') { i += 1; if (!/\d/.test(text[i] ?? '')) return false; while (/\d/.test(text[i] ?? '')) i += 1; }
+      return true;
+    }
+    if (text[i] === '$') { i += 1; return true; }
+    if (text[i] === '/') {
+      i += 1;
+      while (i < text.length && text[i] !== '/') { if (text[i] === '\n') return false; i += text[i] === '\\' ? 2 : 1; }
+      if (text[i] !== '/') return false;
+      i += 1;
+      return true;
+    }
+    return null; // no address here
+  };
+  let commands = 0;
+  for (;;) {
+    while (/[\s;]/.test(text[i] ?? '')) i += 1;
+    if (i >= text.length) return commands > 0;
+    const first = address();
+    if (first === false) return false;
+    if (first && text[i] === ',') { i += 1; if (!address()) return false; }
+    while (text[i] === ' ' || text[i] === '\t') i += 1;
+    if (text[i] !== 'p') return false;
+    i += 1;
+    if (i < text.length && !/[\s;]/.test(text[i])) return false;
+    commands += 1;
+  }
+}
+
+/**
+ * Whether a sed argv (after `sed`) only prints (1.2.9): -n given, each script print-only
+ * (sedScriptPrintsOnly), from -e, --expression or the first operand; only the options -n, --quiet,
+ * --silent, -E, -r, --regexp-extended, -s, --separate, -u, --unbuffered, -z, --null-data, joined or
+ * not (-nE). No -i (it writes), no -f (a script this check does not see), no --.
+ */
+export function sedPrintsOnly(args) {
+  const scripts = [];
+  let quiet = false;
+  let operands = 0;
+  const long = { '--quiet': 'n', '--silent': 'n', '--regexp-extended': 'E', '--separate': 's', '--unbuffered': 'u', '--null-data': 'z' };
+  for (let k = 0; k < args.length; k += 1) {
+    const word = String(args[k]);
+    if (word.startsWith('--expression=')) { scripts.push(word.slice('--expression='.length)); continue; }
+    if (word === '--expression') { if (k + 1 >= args.length) return false; scripts.push(args[(k += 1)]); continue; }
+    if (word.startsWith('--')) { if (!long[word]) return false; if (long[word] === 'n') quiet = true; continue; }
+    if (word.startsWith('-') && word.length > 1) {
+      const flags = word.slice(1);
+      const e = flags.indexOf('e');
+      const own = e === -1 ? flags : flags.slice(0, e);
+      if (!/^[nErsuz]*$/.test(own)) return false;
+      if (own.includes('n')) quiet = true;
+      if (e !== -1) {
+        const rest = flags.slice(e + 1);
+        if (rest) scripts.push(rest); else { if (k + 1 >= args.length) return false; scripts.push(args[(k += 1)]); }
+      }
+      continue;
+    }
+    operands += 1;
+    if (!scripts.length && operands === 1) scripts.push(word);
+  }
+  return quiet && scripts.length > 0 && scripts.every(sedScriptPrintsOnly);
+}
+
+/**
  * Whether an argv only reads or prints its arguments (1.2.6, G-1): its text may cite a forbidden
  * command without running it. A short list, each with the options that would run something: rg
  * without --pre, grep, cat, head, tail, wc, echo, printf, and git commit, tag, log, show, diff, grep
  * or status without a global option (-c, --config-env, --exec-path), --ext-diff, --textconv or
- * grep's -O. sed (its `e` command, `w`) and less (`!`) run commands: they are not readers.
+ * grep's -O. From 1.2.9 nl, and sed -n whose every script only prints (sedPrintsOnly). less (`!`)
+ * runs commands: it is not a reader.
  */
 function readsOnly(words) {
   const name = base(words[0] ?? '');
-  if (['grep', 'egrep', 'fgrep', 'cat', 'head', 'tail', 'wc', 'echo', 'printf'].includes(name)) return true;
+  if (['grep', 'egrep', 'fgrep', 'cat', 'head', 'tail', 'wc', 'echo', 'printf', 'nl'].includes(name)) return true;
+  if (name === 'sed') return sedPrintsOnly(words.slice(1));
   if (name === 'rg') return !words.some((w) => /^--pre(?:-glob)?(?:=|$)/.test(w));
   if (name === 'git') {
     if (words[1]?.startsWith('-')) return false;
@@ -1345,9 +1475,100 @@ export function ledgerForMode(entries, container = false) {
   return (entries ?? []).filter((e) => Boolean(e?.container) === Boolean(container));
 }
 
-/** A launch's record for the caller's --record-dir: the run record, the agent's stream, its exit (R4). */
-export function launchRecord({ record, line, step, adapter, model, stdout = '', stderr = '' }) {
-  return { record, line, instance: step.instance, step: step.key, adapter, model,
+/** The most requests one --requests input holds, and the longest request, in bytes (1.2.9). */
+export const REQUESTS_MAX = 1000;
+export const REQUEST_BYTES = 64 * 1024;
+
+/**
+ * The ordered requests of a scenario (1.2.9, `--requests <file|dir>`): a folder, each regular file one
+ * request, in the order of their names (01-…, 02-…); or a .json or .yaml file holding a list of strings.
+ * Each text is kept exactly as written. `{ texts }`, or `{ problem }` when the input cannot be used.
+ */
+export function readRequests(path, { fs = require('node:fs') } = {}) {
+  if (!path) return { problem: 'name the requests: --requests <file|dir>' };
+  let st;
+  try { st = fs.lstatSync(path); } catch { return { problem: `--requests ${path} does not exist` }; }
+  let texts;
+  if (st.isDirectory()) {
+    const names = fs.readdirSync(path).filter((n) => !n.startsWith('.')).sort();
+    texts = [];
+    for (const name of names) {
+      const file = `${String(path).replace(/\/+$/, '')}/${name}`;
+      if (!fs.lstatSync(file).isFile()) return { problem: `--requests ${path}: ${name} is not a regular file (a link or a folder): each request is a file of its own` };
+      texts.push(fs.readFileSync(file, 'utf8'));
+    }
+  } else if (st.isFile()) {
+    const raw = fs.readFileSync(path, 'utf8');
+    let list;
+    try { list = /\.json$/i.test(path) ? JSON.parse(raw) : /\.ya?ml$/i.test(path) ? require('js-yaml').load(raw, { schema: require('js-yaml').JSON_SCHEMA }) : undefined; } catch (error) { return { problem: `--requests ${path} does not parse: ${String(error.message).split('\n')[0]}` }; }
+    if (list === undefined) return { problem: `--requests ${path}: a file is a .json or .yaml list of strings; for one file per request name a folder` };
+    if (!Array.isArray(list) || list.some((t) => typeof t !== 'string')) return { problem: `--requests ${path} is not a list of strings` };
+    texts = list;
+  } else return { problem: `--requests ${path} is neither a regular file nor a folder` };
+  if (!texts.length) return { problem: `--requests ${path} holds no request` };
+  if (texts.length > REQUESTS_MAX) return { problem: `--requests ${path} holds ${texts.length} requests: at most ${REQUESTS_MAX}` };
+  const bad = texts.findIndex((t) => !t.trim() || Buffer.byteLength(t, 'utf8') > REQUEST_BYTES);
+  if (bad !== -1) return { problem: `--requests ${path}: request ${bad + 1} is ${texts[bad].trim() ? `longer than ${REQUEST_BYTES} bytes` : 'empty'}` };
+  return { texts };
+}
+
+/** The identity of an ordered list of requests: the same texts in the same order, the same set. */
+export function requestSetId(texts) {
+  return createHash('sha256').update(JSON.stringify(texts)).digest('hex').slice(0, 16);
+}
+
+/**
+ * Where a line stands on its requests (1.2.9), from the ledger's `request` entries: each started
+ * request is signed there with the instance it started. `current`: the last started, while its
+ * instance is open (`openIds`: the ids WingFoil lists open and not complete). `next`: the index (1-based)
+ * of the request to start now, or null while one runs or when the set is done. Requests of another set
+ * (a changed input) are not counted, but one still running holds the next start all the same.
+ */
+export function requestProgress({ entries = [], line, set, count, openIds = new Set() }) {
+  const ofLine = (entries ?? []).filter((e) => e?.kind === 'request' && e.line === line);
+  const last = ofLine.at(-1) ?? null;
+  const running = last && openIds.has(last.instance) ? last : null;
+  const started = ofLine.filter((e) => e.set === set).reduce((most, e) => Math.max(most, Number(e.index) || 0), 0);
+  const next = running || started >= count ? null : started + 1;
+  return { current: running, started, next, done: !running && started >= count };
+}
+
+/** The request an instance serves, from the ledger, or null (1.2.9). */
+export function requestOf(entries, line, instance) {
+  return (entries ?? []).filter((e) => e?.kind === 'request' && e.line === line && e.instance === instance).at(-1) ?? null;
+}
+
+/** What waiting.json says of the run's requests (1.2.9): how many, how many started, which one runs, whether all are served. */
+export function requestSummary(requests, progress) {
+  const current = progress?.current ? { index: progress.current.index, instance: progress.current.instance } : null;
+  return { workflow: requests.workflow, set: requests.set, count: requests.texts.length, started: progress?.started ?? 0, current, done: Boolean(progress?.done) };
+}
+
+/**
+ * The names a prompt gives for this machine's paths (1.2.9), as the notices write them: the runner
+ * home, the line's checkout and the step's worktree, when it has one of its own.
+ */
+export function promptPlaceholders({ home, checkout, line, worktree }) {
+  return [
+    home ? { name: '<runner home>', path: home } : null,
+    checkout ? { name: `<${line} checkout>`, path: checkout } : null,
+    worktree && worktree !== checkout ? { name: '<worktree>', path: worktree } : null,
+  ].filter(Boolean);
+}
+
+/**
+ * A runner command printed in container mode (1.2.9): run.mjs and gate.mjs take --container there,
+ * and run.mjs the caller's --record-dir too, or the command refuses to run in the container.
+ */
+export function containerCommand(text, recordDir) {
+  return String(text ?? '')
+    .replace(/(node scripts\/runner\/run\.mjs)(?! --container)/g, `$1 --container --record-dir ${shellWord(String(recordDir ?? ''))}`)
+    .replace(/(node scripts\/runner\/gate\.mjs)(?! --container)/g, '$1 --container');
+}
+
+/** A launch's record for the caller's --record-dir: the run record, the agent's stream, its exit (R4), and the request it serves (1.2.9). */
+export function launchRecord({ record, line, step, adapter, model, stdout = '', stderr = '', request = null }) {
+  return { record, line, instance: step.instance, step: step.key, adapter, model, ...(request ? { request } : {}),
     tokens: record.tokens, exit_status: record.exit_status, duration_ms: record.duration_ms, result: record.result,
     stdout: String(stdout ?? ''), stderr: String(stderr ?? '') };
 }
@@ -1658,6 +1879,14 @@ export function optionalFirst(steps) {
     if (first < from) { out.splice(from, 1); out.splice(first, 0, optional); }
   }
   return out;
+}
+
+/**
+ * What an optional step that is held holds with it (1.2.8): the later steps of its element and
+ * instance, the ones `optionalFirst` put after it.
+ */
+export function optionalHoldKey(step) {
+  return `${step.instance}|${stepElement(step).ref}`;
 }
 
 /** The minutes each closed gate waited, from docs/notices.md. */
@@ -2196,13 +2425,16 @@ export function cliPackage(cli = ['npx', '--no-install', 'wingfoil']) {
   if (first === 'npx') return rest.find((a) => !a.startsWith('-')) ?? null;
   const path = cli.find((a) => a.includes('node_modules/'));
   if (path) return /node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(path)?.[1] ?? null;
+  // node with a script outside node_modules names no package (1.2.9): not `npm view node`.
+  if (/(?:^|\/)node$/.test(first ?? '')) return null;
   return /(?:^|\/)([^/]+)$/.exec(first ?? '')?.[1] ?? null;
 }
 
 /** The read-only version checks an agent may run, exactly in these forms (1.2.0). */
 export function versionCommands(cli = ['npx', '--no-install', 'wingfoil']) {
   const pkg = cliPackage(cli);
-  const forms = [...new Set([cli.join(' '), 'npx --no-install wingfoil'])].map((form) => `${form} --version`);
+  // The npx form only for a CLI run through npx (1.2.9): a WingFoil installed elsewhere has no npx copy.
+  const forms = [...new Set([cli.join(' '), ...(cli[0] === 'npx' ? ['npx --no-install wingfoil'] : [])])].map((form) => `${form} --version`);
   return pkg ? [...forms, `npm view ${pkg} versions`, `npm view ${pkg} versions --json`] : forms;
 }
 
@@ -2224,7 +2456,7 @@ export function createRule(step, { raising = false } = {}) {
   return `${which} takes --workflow ${step.instance} --step ${step.key}. ${other}`;
 }
 
-export function buildPrompt({ project, step, element, line, worktree, checkout, branch, stateRef, returned = null, decided = [], exit = '', author = null, amend = null, amended = null, push = false, lineBranchNames = [], integrate = false, raising = true, sessionContext = true, runsTests = 'npm test', elementPath = null, liveResults = [], cli = 'npx wingfoil', rulings = [], decisions = [], unblocked = null, merge = 'ff', versions = [] }) {
+export function buildPrompt({ project, step, element, line, worktree, checkout, branch, stateRef, returned = null, decided = [], exit = '', author = null, amend = null, amended = null, push = false, lineBranchNames = [], integrate = false, raising = true, sessionContext = true, runsTests = 'npm test', elementPath = null, liveResults = [], cli = 'npx wingfoil', rulings = [], decisions = [], unblocked = null, merge = 'ff', versions = [], request = null, placeholders = null }) {
   if (amend) { exit = ''; }
   const amendText = amend
     ? [
@@ -2278,6 +2510,9 @@ export function buildPrompt({ project, step, element, line, worktree, checkout, 
     /^task:/.test(element.ref) && raising
       ? `If the step needs an element it cannot settle itself (another task, an adr: the task or the specification calls a choice architectural, or the work adds a dependency or changes a public contract; a decision-log; a bug: a defect outside this task), look for it first in ${checkout}: npx wingfoil memory search <keyword>. One that exists and is still open (a task not done, an adr not accepted, a decision-log not ready, a bug not resolved): add its id to the task's needs: list in its frontmatter, commit, and answer RESULT: blocked needs <id>[, <id>…]. One that is missing: raise it, npx wingfoil memory add --type <adr|decision-log|bug> --title "<the decision or the defect, nothing else>" WITHOUT --workflow and --step, write origin: ${element.id} and its Context in the draft, commit, and answer RESULT: blocked raised <id>[, <id>…]. Never a duplicate of an open element. In both cases do not move the task (no memory submit) unless this is start, which pulls it first: dev-loop holds it until each is closed. What you raise never goes in the task's needs: its own gate holds the task, and listing it there stalls the task.`
       : '',
+    placeholders?.length
+      ? `This machine's paths never go into text you commit (Memory bodies, notes, commit messages, docs): there write ${placeholders.map((p) => `${p.name} for ${p.path}`).join(', ')}, as the notices do. Commands you run keep the real paths.`
+      : '',
     'Your git identity is already set: commit in small commits (directive git-conventions).',
     `Before you answer, commit everything you changed, in ${checkout} and in ${worktree === checkout ? 'it' : worktree} alike: Memory body edits (notes, Execution Notes, sections of the element) are committed too, by memory submit when the step moves the element, otherwise in a commit of their own. The runner fails a step that leaves uncommitted files, and every other transition refuses them.`,
     author
@@ -2294,7 +2529,13 @@ export function buildPrompt({ project, step, element, line, worktree, checkout, 
     'RESULT: completed | rejected <reasons> | blocked <reason> | blocked decision <question>',
     '(rejected: a review that does not accept the work; blocked: you cannot do the step; blocked decision: a directive or the element asks for the approver\'s ruling before you go on, so commit what you prepared and ask one question the approver can approve or reject, naming what they rule on). Before it, state the evidence of what you did (directive claim-evidence).',
   ];
-  return lines.filter((text, i, all) => text !== '' || (i > 0 && all[i - 1] !== '')).join('\n').trim().replaceAll('npx wingfoil', cli);
+  const text = lines.filter((text, i, all) => text !== '' || (i > 0 && all[i - 1] !== '')).join('\n').trim().replaceAll('npx wingfoil', cli);
+  if (!request || amend) return text;
+  // The request goes in as the user wrote it (1.2.9): after the runner's own text, so neither the
+  // CLI's name nor the blank lines of the runner's text are changed in it.
+  const at = text.indexOf('\n\n');
+  const block = `This instance serves request ${request.index} of ${request.count} of the run's requests. Do this step for it. The user's request, exactly as the user wrote it:\n\n${request.text.replace(/\s+$/, '')}\n\n(end of the request)`;
+  return at === -1 ? `${text}\n\n${block}` : `${text.slice(0, at)}\n\n${block}${text.slice(at)}`;
 }
 
 /** The RESULT line of an agent's answer: { result, reason }. */
@@ -2659,6 +2900,43 @@ export function updatePlan({ patch, digest, branch = null }) {
   if (!/^sha256:[0-9a-f]{64}$/.test(String(digest ?? ''))) return { problem: '--digest takes the release\'s sha256:<64 hex>' };
   if (branch !== null && !/^(?!-)(?!.*\.\.)(?!.*\/\/)(?!.*@\{)[A-Za-z0-9._/-]+(?<![./])$/.test(String(branch))) return { problem: `--branch '${branch}' is not a branch name` };
   return { patch, digest, branch, problem: null };
+}
+
+/** The manifest's own path in a project. */
+export const MANIFEST_PATH = 'scripts/runner/MANIFEST.sha256';
+
+/** The rows of a MANIFEST.sha256: { sum, path, machine }. */
+export function manifestRows(text) {
+  return String(text ?? '').trim().split('\n').filter(Boolean).map((row) => {
+    const [sum, path, kind] = row.split(/\s+/);
+    return { sum, path, machine: kind === 'machine' };
+  });
+}
+
+/**
+ * Why a patched tree is not the announced runner (1.2.8): nothing from the patch runs to say so.
+ * The digest the approver gave pins MANIFEST.sha256 (`manifest`, its bytes); that manifest pins each
+ * file (`hashOf(path)` → its sha256 hex, or null when missing; a machine file may be missing); and
+ * every path the patch touches (`touched`: { path, deleted }) is the manifest itself, a file it lists,
+ * or a deletion of a file the installed manifest (`installed`, its text) listed.
+ */
+export function updateTreeProblems({ manifest, digest, hashOf, touched = [], installed = '' }) {
+  if (manifest == null) return [`the patched tree has no ${MANIFEST_PATH}`];
+  const sum = createHash('sha256').update(manifest).digest('hex');
+  const expected = String(digest ?? '').replace(/^sha256:/i, '').toLowerCase();
+  if (sum !== expected) return [`${MANIFEST_PATH} after the patch has sha256 ${sum}, not ${expected}`];
+  const rows = manifestRows(manifest.toString());
+  const problems = rows.flatMap(({ sum: want, path, machine }) => {
+    const got = hashOf(path);
+    if (got == null) return machine ? [] : [`${path} is missing`];
+    return got === want ? [] : [`${path} differs from the announced runner`];
+  });
+  const listed = new Set([MANIFEST_PATH, ...rows.map((r) => r.path)]);
+  const before = new Set(manifestRows(installed).map((r) => r.path));
+  for (const { path, deleted } of touched) {
+    if (!listed.has(path) && !(deleted && before.has(path))) problems.push(`the patch touches ${path}, which is not one of the runner's common files`);
+  }
+  return problems;
 }
 
 /** The branch an update goes on when the approver names none. */
