@@ -147,3 +147,12 @@ changelog line). No split.
 **Gates for the task:** `npm run typecheck`, `npm run lint`, `npm run format:check`, targeted `npm
 test -- <files>` (the task text says `npx vitest run <file>`; the runner's rule is `npm test --
 <files>`, dl-026), the heavy gates on `gates.yml`.
+
+### refactor (2026-11-30)
+
+Reviewed the green diff (`c92c2272`): one shared predicate `isNoIdentityExit` in `server/src/git/git.ts`
+used by `GitReads.email()` and `readGitEmail`; no duplication left, no further refactor needed.
+AC-3 done on the task branch: spec-004 *Process Notes* (2026-11-30) and `CHANGELOG.md`
+*[Unreleased]* › Fixed (the user guide does not describe the 500: `grep` of `docs/user-guide.md`
+found nothing). Checks: `npm run typecheck`, `npm run lint`, `npm run format:check` clean;
+`npm test -- test/server/git/git.test.ts test/server/identity` 4 files, 87 tests passed.
