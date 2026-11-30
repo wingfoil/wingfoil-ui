@@ -156,3 +156,64 @@ AC-3 done on the task branch: spec-004 *Process Notes* (2026-11-30) and `CHANGEL
 *[Unreleased]* › Fixed (the user guide does not describe the 500: `grep` of `docs/user-guide.md`
 found nothing). Checks: `npm run typecheck`, `npm run lint`, `npm run format:check` clean;
 `npm test -- test/server/git/git.test.ts test/server/identity` 4 files, 87 tests passed.
+
+### review (2026-11-30)
+
+Independent review of `trunk:task-094-a-broken-git-configuration-read-as-no-identity`, implementation
+head `11aa00dc` (red `c8d2a9d9`, green `c92c2272`). `git var GIT_AUTHOR_IDENT` shows the agent's
+address. `workflow next sw-life-cycle-1-plan` in the line checkout offers this review with
+`memory.submit` and `bug.sync_state`; `bug: []`, so there is no bug to move. The reviewer does not
+submit the task.
+
+**F-1 — incomplete recovery at the API boundary (AC-1, blocking).** Added
+`test/server/http/broken-config-review.test.ts`, committed as `4e4bf2ec`. With a real kanban fixture,
+real git and the pinned CLI, its local identity-source test passes: DNA remains readable and the
+local adapter returns `{ kind: 'no-identity' }`. Its two header tests fail:
+
+- Cold snapshot: `GET /api/p/:pid` still answers 500 `internal`, not 200.
+- Warm snapshot: after an explicit repository check fails with `GitReadError`, the header still
+  answers the cached member, populated role views and `readOnly: []`, not no identity/read-only.
+
+Both response bodies omit the private configuration marker. The class search (`rg` for
+`createSnapshotIdentitySource`, `createLocalIdentitySource`, `GitReadError`, `GitConfigError` and
+the identity status branches in `server/src` and the relevant tests) found both adapters.
+`Snapshots.start` calls `git.layout()` before any view; `ProjectSnapshot.runCheck` requires
+`status()`, `email()` and `remotes()` together. Every project read route opens that snapshot;
+`createSnapshotIdentitySource` also depends on its view. Changing the leaf email readers therefore
+does not deliver the claimed API behaviour. Structural solution: handle the unavailable repository
+state explicitly at the snapshot/header identity boundary, preserving the failed repository check
+and refusing stale member identity. Keep these cold/warm regressions and the local-source control;
+specify any necessary contract change before implementing it. This is missing behaviour inside
+this task's promised fix, not a separate out-of-scope bug.
+
+**F-2 — documentation drift (AC-3, `documentation`).** `git diff
+design/dev-loop_v0.3.1...HEAD` adds a spec-004 Process Note and CHANGELOG entry claiming that the
+header answers no identity/read-only instead of 500; F-1 disproves that claim. `cat
+server/src/identity/git-email.ts` also shows that the exported `readGitEmail` doc comment still
+lists only exit 1 as no identity and calls every other end an error; `GitConfigError` still names a
+broken configuration as its example. Align the public API comments and the spec/changelog claims
+with the completed behaviour and cite the boundary tests as evidence.
+
+**F-3 — missing execution evidence (`definition-of-done`, `claim-evidence`).** Reading this current
+task body shows design and refactor records but no red or green record. The design delegates its
+`GIT_TRACE` and before/after `.git` listing probes to red; the committed new tests compare only the
+config bytes in one case and record neither trace nor listing evidence. Recover the actual
+red/green commands and results from their runs, and run/record the outstanding security probes;
+do not infer their outcomes from the small code diff. The real-CLI DNA question left by design is
+now settled by the passing review control above. `git diff c8d2a9d9..HEAD --
+test/server/git/git.test.ts test/server/identity/git-email.test.ts` is empty, confirming that green
+and refactor left red's files unchanged.
+
+**Commands run in the task worktree:**
+
+- `npm run test -- test/server/git/git.test.ts test/server/identity`: 4 files, 87 tests passed.
+- `npm run test -- test/server/http/broken-config-review.test.ts`: 1 passed, 2 failed, exactly the
+  cold/warm cases of F-1. The failing regressions remain committed for rework; product code and
+  red's files are untouched by this review.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` and
+  `git diff --check`: exit 0. The formatter changed only the new review file; `git status --short`
+  was empty after its commit.
+
+**Disposition:** reject and record F-1/F-2/F-3 with `memory park --reason`. No CI acceptance is
+claimed: the corrected head will need the task-scope gates and phase-branch integration before
+acceptance (`wingfoil-cli` rule 12). No approval, workflow finalization or push is performed.
