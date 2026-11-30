@@ -124,6 +124,13 @@ is the runner task `trunk:task-096-wave-2-gate-v0.3.1`. Phase branch `design/dev
   - **Review runs ended `error`** (task-084 five, task-087 one): not a verdict on the task; each
     was followed by another review run. The causes are in the run records, not analysed here.
   - **Rejections:** task-085 was rejected four times; the findings are in its Execution Notes.
+  - **task-094 narrowed (N-040).** The approver's ruling N-040 narrowed task-094; the header
+    outcome of the broken git configuration moved to bug-057.
+  - **The script runner moved to 1.2.9 before the gate** (`governance-evolution-15-plan`,
+    `dl-031`): the Wave 2 tip carries the runner change.
+  - **A timing assertion failed under load (N-039).** An assertion of
+    `test/web/docs/comment-linear.test.ts` failed under machine load above 30 at task-087's
+    `done` and passed on the retry; the gate's `test:timing` slot ran at load 2.19 to 6.47.
 
 ## Sprint Review
 
