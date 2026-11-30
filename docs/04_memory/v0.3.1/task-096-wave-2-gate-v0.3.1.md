@@ -60,3 +60,31 @@ each check with its evidence.
   `RESULT: blocked decision`, one question per stop, naming the commands.
 
 ## Execution Notes
+
+### design (2026-11-30, developer as architect)
+
+**Read:** the task; the Execution Notes of its `depends_on` tasks (task-084, task-085, task-087,
+task-094); `definition-of-done` › *The direct path*, *The wave gate*, *At every wave gate*;
+`sprint-002` › *Wave gates* (the Wave 1 record, the shape AC-4 repeats). No tech-spec, ADR or
+product code is involved: a gate task adds no file format, schema, constant set or module API.
+
+**Classification** (`flow: direct`, set at planning and approved with the task; no criterion is
+red-first, so the design does not touch the flow):
+
+| AC | Kind | How green does it |
+|----|------|-------------------|
+| AC-1 wave scope on CI | check, no red | needs the push of the phase branch and the `workflow_dispatch` `scope=wave`: the agent asks with `RESULT: blocked decision` (names `git push`, `gh workflow run gates.yml`, `gh run watch`); the run id, SHA and each job's result go to the notes |
+| AC-2 timing | check, no red | the machine-free slot is outside the runner: asked with `RESULT: blocked decision`; result and load recorded |
+| AC-3 runtime audit | check, no red | `npm ci`, then `npm audit --omit=dev` on the tip, run by the agent through `npm run`-permitted forms; result recorded |
+| AC-4 wave record | documentation | a `### Wave 2 gate` section in `sprint-002` › *Wave gates*, shaped as Wave 1's: active days, start and end dates, tasks closed, review rounds per task (from `docs/runs/`), audit, deviations and limits |
+| AC-5 into `main` | check, no red | `git merge --no-ff` of the phase branch; `git diff <tip> <merge>` empty except the files only `main` carries (named); the push of `main` and dl-011's `publish.yml` dispatch are the approver's: asked with `RESULT: blocked decision` |
+| AC-6 the bugs | documentation | the close note of each bug the four tasks resolved; `resolved → closed` listed as pending or done (the approver's) |
+
+**Test plan:** none (no scenario → spec file); the evidence of each check is its command and output
+in these notes, per `claim-evidence`.
+
+**Order for green:** AC-3 (local) first; AC-4 and AC-6 drafted; then one `blocked decision` stop for
+the push and dispatch (AC-1), one for the slot (AC-2) — they can be asked together if the approver
+runs both —, then AC-5 after the approver's OK. Each stop names its commands and what the approver rules on.
+
+**Size:** within one active day of agent work; the waits are the approver's. No split proposed.
