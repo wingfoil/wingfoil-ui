@@ -217,3 +217,39 @@ and refactor left red's files unchanged.
 **Disposition:** reject and record F-1/F-2/F-3 with `memory park --reason`. No CI acceptance is
 claimed: the corrected head will need the task-scope gates and phase-branch integration before
 acceptance (`wingfoil-cli` rule 12). No approval, workflow finalization or push is performed.
+
+### rework after the park (2026-11-30)
+
+**F-3 — red/green evidence.** The red and green runs were not recorded at the time and their
+outputs are not recoverable now; what the history shows is commit `c8d2a9d9` (red tests in
+`test/server/git/git.test.ts` and `test/server/identity/git-email.test.ts`) before `c92c2272`
+(the fix), with the red files unchanged since (the review's empty `git diff c8d2a9d9..HEAD` on
+them). Evidence of the current head, run in the task worktree: `npm run test --
+test/server/identity/git-email-probes.test.ts` 2 passed; `npm run typecheck`, `npm run lint`,
+`npm run format:check` exit 0. Outstanding security probes, now committed as
+`test/server/identity/git-email-probes.test.ts` (commit `1f90d0c2`): on a real repository whose
+`.git/config` holds `core.fsmonitor = touch EXECUTED` and an unparsable line, `readGitEmail`
+answers `undefined`; the config bytes and the recursive `.git` listing (paths and sizes) are
+identical before and after; no `EXECUTED` file appears; the same argv with `GIT_TRACE=1` ends with
+status 128, git printing only `fatal:` (it stops on the bad line before tracing any command) and
+no `run_command`/`exec` trace line.
+
+**F-2 — documentation drift fixed.** The `readGitEmail` and `GitConfigError` comments, the spec-004
+Process Note and the CHANGELOG entry now state the measured scope: the two identity readers answer
+no identity; the project routes still answer 500 `internal`; the header-level read-only outcome is
+not delivered.
+
+**F-1 — not implemented; the approver's ruling is needed.** The review's cold and warm header
+tests (`test/server/http/broken-config-review.test.ts`, still failing: 2 failed, 1 passed) cannot
+pass by a change at the identity boundary alone. Reading `server/src/http/project-routes.ts`
+(`route`, `header`), `server/src/snapshot/snapshot.ts` (`runCheck`) and `snapshots.ts` (`start`):
+every project route builds a `SnapshotView` from a `RepoState`, which needs `git rev-parse`
+(layout), `status()` and `remotes()`, and these fail with exit 128 on a configuration git cannot
+read. The header body has a required `repository` object (`repository.schema.json`; `web/`
+consumers `GitStatus.tsx`, `preset-control.ts`, `api/git.ts`) and spec-004's error table documents
+a failed git read as 500 `internal` on any route (logged as `git-read`). Delivering AC-1 therefore
+means a public contract change in a patch release: the header (only) answers 200 for an
+unreadable repository state, with `repository` nullable (or an `unavailable` marker), `identity`
+no-identity, `readOnly: [not-in-team, repository-unavailable]`, the web handling it, and the
+warm-cache rule (a failed check clears the cached member identity). Alternative: narrow AC-1 to the
+identity readers (done) and move the header outcome to a later release with its own spec.
