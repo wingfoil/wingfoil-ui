@@ -619,3 +619,11 @@ goes away by itself when the stream reconnects. A network failure is not rendere
   Proved by `test/server/git/redact.test.ts`, `test/server/git/redact-joiner-review.test.ts` and
   `test/web/project/join.test.ts`. v0.3.0 behaviour (the joiner shown as an escape) is recorded as a
   known limitation in the user guide and CHANGELOG *[0.3.0]*.
+- 2026-11-30 — v0.3.1, task-094: the identity read (§3 addendum, row 5 of the error table) maps a
+  second `git config -z --get-regexp` end to "no identity": status 128 (`fatal:`, a configuration git
+  cannot read, e.g. `bad config line`), besides status 1 (no key) — WingFoil's `readGitIdentity`
+  rule (`wingfoil-cli` W-50). `GitReads.email()` and `readGitEmail` share one predicate
+  (`isNoIdentityExit`); a cut output, a timeout, a kill and any other status still fail, and git's
+  stderr is never read or passed on. `GET /api/p/:pid` answers 200 with `identity.kind =
+  no-identity` (read-only) instead of 500 `internal`. The `repo` check of §6 is unchanged:
+  `status()` and `remotes()` still fail with exit 128. No schema or contract change.
