@@ -108,5 +108,17 @@ Tip `8584c033e13d3f15dfe1882382087f8ed8459413`, pushed by the approver (N-043).
   task-086 holds — the approver rules it before Wave 3).
 - **AC-6:** close notes written in bug-039, bug-041, bug-045 (all `in-review`); their `in-review →
   resolved` and `resolved → closed` are the approver's, pending. task-094 closes no bug.
-- **AC-5:** not done in this step: the merge into `main`, its push and the `publish.yml` dispatch
-  come next, with the approver's ruling.
+- **AC-4 (N-044):** three deviations added to the Wave 2 record: task-094 narrowed by N-040 with
+  the header outcome moved to bug-057; the script runner moved to 1.2.9 before the gate
+  (`governance-evolution-15-plan`, `dl-031`); the timing assertion of
+  `test/web/docs/comment-linear.test.ts` that failed under load above 30 at task-087's `done`
+  (N-039) and passed on the retry.
+- **AC-5 (N-044), the merge:** local `main` was 293 commits behind `origin/main` (an ancestor of
+  it), so it was fast-forwarded to `origin/main` (`git merge --ff-only origin/main`, no fetch);
+  then `git merge --no-ff 8584c033e13d3f15dfe1882382087f8ed8459413` made merge
+  `37a941a68e23d54f09e83794a79bdf2d18b6eda4` on `main` (done in the task's worktree by checking
+  `main` out and back, `main` having no worktree of its own). `git diff 8584c033 37a941a6` changes
+  one file only, `docs/05_plans/governance-evolution/governance-evolution-15-plan.md`, which only
+  `main` carries (`a6f963b4`, `c2ebf037`), as N-044 expected. `main` is not pushed.
+- **Pending, the approver's:** the push of `main` at `37a941a6` and the `publish.yml`
+  `workflow_dispatch` on it (dl-011); the bugs' `in-review → resolved → closed`.
