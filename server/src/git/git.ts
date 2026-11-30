@@ -440,8 +440,9 @@ export class GitReads {
     const fromEnv = authorEmailVariable(this.base);
     if (fromEnv !== undefined) return fromEnv.trim() || undefined;
     const result = await this.run(GIT_READ_ARGS.email);
-    // `git config --get-regexp` exits 1 when no key matches.
-    if (result.ended === 'exit' && result.exitCode === 1) return undefined;
+    // `git config --get-regexp` exits 1 when no key matches, 128 (`fatal:`) when it cannot read the
+    // configuration (W-50, task-094); a cut output is never read.
+    if (!result.drained && result.ended === 'exit' && isNoIdentityExit(result.exitCode)) return undefined;
     return authorEmailOfConfig(this.check(result).stdout);
   }
 
@@ -827,6 +828,15 @@ export function absolutePath(
             .filter((e) => e !== '' && isAbsolute(e))
             .join(sep),
   };
+}
+
+/**
+ * Whether a finished `git config --get-regexp` for the author email means "no identity": status 1
+ * (no key) or 128 (`fatal:`, a configuration git cannot read — WingFoil's `readGitIdentity`,
+ * `wingfoil-cli` W-50). Shared by both identity readers (task-094).
+ */
+export function isNoIdentityExit(exitCode: number | null): boolean {
+  return exitCode === 1 || exitCode === 128;
 }
 
 /** `GIT_AUTHOR_EMAIL` of `env` (any letter case on Windows), or `undefined` when it is not set. */

@@ -11,6 +11,7 @@ import {
   authorEmailVariable,
   gitEnv,
   GIT_READ_ARGS,
+  isNoIdentityExit,
   NO_FSMONITOR,
   NO_TRANSPORT,
   READ_GIT_ENV,
@@ -18,7 +19,11 @@ import {
 } from '../git/git.js';
 import type { ProcessRunner } from '../process/runner.js';
 
-/** `git config` failed other than "unset" (a broken configuration, a timeout, a kill). */
+/**
+ * `git config` failed other than "unset" or "unreadable configuration" (a timeout, a kill, a cut
+ * output, an unexpected status). Status 128 — a configuration git cannot read — is no identity,
+ * not this error (task-094, W-50).
+ */
 export class GitConfigError extends Error {
   constructor(
     /** How the process ended (`exit <status>`, `timeout`, …); never git's own text. */
@@ -43,8 +48,11 @@ export interface GitEmailOptions {
  * The author email in `root` (the environment cleaned by `gitEnv` of `git/git.ts`, so the
  * project's own repository configuration is the one read): `GIT_AUTHOR_EMAIL` when set (trimmed,
  * blank → `undefined`, no process), else one `git config -z --get-regexp '^(author|user)\.email$'`
- * — `undefined` when nothing matches (exit 1) or the value is blank. Any other end is a
- * {@link GitConfigError}.
+ * — `undefined` when nothing matches (exit 1), when git cannot read the configuration (exit 128,
+ * `fatal:`; W-50, task-094) or when the value is blank. Any other end is a {@link GitConfigError}.
+ * This is the identity read only: a repository whose configuration git cannot read still fails the
+ * repository state (`status()`, `remotes()`), which the project routes answer as 500 `internal`
+ * (spec-004 §6 and Process Notes, task-094).
  */
 export async function readGitEmail(root: string, options: GitEmailOptions): Promise<string | undefined> {
   const base = gitEnv(options.env ?? process.env);
@@ -60,7 +68,8 @@ export async function readGitEmail(root: string, options: GitEmailOptions): Prom
   });
   // A cut output may be incomplete (task-034 W4-13).
   if (result.drained) throw new GitConfigError('pipes-held');
-  if (result.ended === 'exit' && result.exitCode === 1) return undefined;
+  // No key (exit 1) or a configuration git cannot read (exit 128, W-50): no identity.
+  if (result.ended === 'exit' && isNoIdentityExit(result.exitCode)) return undefined;
   if (result.ended !== 'exit' || result.exitCode !== 0) {
     // stderr may quote the configuration: only how the process ended is kept.
     throw new GitConfigError(result.ended === 'exit' ? `exit ${String(result.exitCode)}` : result.ended);

@@ -168,6 +168,29 @@ describe('readGitEmail — through the runner port', () => {
   });
 });
 
+// task-094 AC-1/AC-2: a configuration git cannot read (`fatal:`, status 128, W-50) is no identity.
+describe('readGitEmail — a broken git configuration (task-094)', () => {
+  it('AC-1: status 128 is no identity, and its stderr is not kept', async () => {
+    const runner = new FakeProcessRunner().answer({ exitCode: 128, stderr: 'fatal: bad config line 1 secret' });
+    expect(await readGitEmail('/p', { runner, git: '/g', env: NO_AUTHOR })).toBeUndefined();
+  });
+
+  it('AC-1 on real git: a bad `.git/config` line is no identity', async () => {
+    const broken = path.join(root, 'broken-config');
+    await mkdir(broken);
+    await git(broken, ['init', '-q'], env);
+    await writeFile(path.join(broken, '.git', 'config'), '[core\n\tbad line secret\n');
+    const strict = { ...env };
+    for (const k of Object.keys(strict)) if (/^GIT_(AUTHOR|COMMITTER)_/i.test(k)) delete strict[k];
+    expect(await readGitEmail(broken, { runner: new LocalProcessRunner(), git: gitFile, env: strict })).toBeUndefined();
+  });
+
+  it('AC-2: a cut answer with status 128 is still refused', async () => {
+    const runner = new FakeProcessRunner().answer({ exitCode: 128, drained: true });
+    await expect(readGitEmail('/p', { runner, git: '/g', env: NO_AUTHOR })).rejects.toBeInstanceOf(GitConfigError);
+  });
+});
+
 describe('resolveGit (the shared resolver)', () => {
   it('finds an executable `git` on the absolute PATH entries only', async () => {
     const bin = path.join(root, 'bin');

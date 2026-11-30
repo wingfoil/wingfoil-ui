@@ -258,11 +258,14 @@ Repository texts (v0.3, release-planning v0.3 step 5c K1, spec-012 §9; implemen
 task, the same class; widened to the whole class by bug-035's task): every display string a read
 body takes from the repository passes through
 the sanitiser's character escape (`neutralise`, without the folder redaction) where the route
-serialises it. A *display string* is any string a body takes from the project — a committed or
+serialises it. The escape keeps one character it would otherwise write: a zero width non-joiner or
+joiner (U+200C, U+200D) whose two neighbours are letters or marks (`\p{L}`, `\p{M}`), where it is
+part of a name's spelling (v0.3.1, task-087, bug-045; Process Note of 2026-11-28). A *display string* is any string a body takes from the project — a committed or
 working-tree file (the DNA, a directive, a workflow, `memory.yaml`, `ui.yaml`, an element), a file
 or folder name, the project's `origin`, the user's git email, or the console's stored copy of one —
 that the page only shows; a *key* is a value the page sends back, builds an address from, or
-compares with another key, and stays raw; a value that is both is sent raw with a display sibling
+compares with another key, and stays raw in the body (the page escapes it where it renders it, task-085
+Process Note of 2026-11-27); a value that is both is sent raw with a display sibling
 (a document's `label` next to its `path`). Among the display strings: element **titles** (`/elements`, `/elements/:eid`, the Today rows, the candidates
 of spec-011 §3, spec-012's `ElementRef` and rows), the **pattern reference** values of
 `/progress` and `/traceability`, and the **`ui.yaml` strings** `/config` echoes in `ui`
@@ -576,3 +579,58 @@ goes away by itself when the stream reconnects. A network failure is not rendere
   missing: 404 `not-found` under `/assets/`, the application for any other path (bug-031). §2: the
   fragment is removed by rebuilding the page's whole URL without it (absolute, of the page's
   origin), never from `pathname + search` (task-063 AC-8, the approver: "stripFragment a").
+- 2026-11-26 — amended in task-084 (bug-039; design decision of 2026-11-25): §1 / §5 response
+  headers — every `text/html` response (the application, the client-route fallback) carries
+  `Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-<theme script>';
+  style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self';
+  object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action
+  'none'`. The hash is that of `<script id="wfui-theme">` in the `index.html` served, computed at
+  start (`server/src/http/csp.ts`); styles keep `'unsafe-inline'` (React Aria and `style` props set
+  styles at run time; a nonce cannot cover style attributes), scripts stay strict. JSON and the
+  event stream carry no policy.
+- 2026-11-27 — amended in task-085 (bug-041; design decision D85-1 of 2026-11-27): §5 *Repository
+  texts* — a key (element id, type, state, role, category, path key, directive id and path) stays
+  raw in every body, as before, and is no longer shown raw: the page escapes it where it renders it
+  (visible text and accessible names alike) with one function, `keyText` (`web/src/text/key-text.ts`),
+  the rule of `neutralise` restated for the web (a parity test, `test/web/text/key-text.test.ts`,
+  keeps the two equal). The raw value stays the address, filter value, React key and `data-*`. A
+  display field stays escaped once, by the server, and the page shows it as received — never
+  escaped twice (`dnaBody`: module paths, methodology phases and path values are display; role
+  names, a member's roles, an agent's `executes_as` and the path categories are keys). No response
+  body, schema or contract changes.
+- 2026-11-28 — corrects the 2026-11-27 note (task-085 round 2, R2-F2): "no response body, schema or
+  contract changes" holds but for one additive field — `element` on each `figures.completion.references[]`
+  entry (spec-012 §3), the provenance of a reference id: raw key (`true`, escaped by the page) or escaped
+  display value (`false`, shown as served); completion keeps one reference per id (no number changes). Server-escaped display values — the `/config` `ui` strings,
+  `progress.scope.type`, pattern reference ids — are shown as received, never escaped a second time;
+  raw element keys — ids, types, states, the current element's `ElementRef`, the `unreadable` and
+  `capped` id lists — are escaped exactly once.
+- 2026-11-28 — v0.3.1, task-087 (bug-045): the character escape of §5 (`neutralise`) keeps one
+  character it wrote as an escape before: a zero width non-joiner or joiner (U+200C, U+200D) whose
+  preceding and following characters are both letters or marks (`\p{L}`, `\p{M}`), where it is part
+  of a name's spelling (Persian, several Indic scripts). It is no bidirectional control: it reorders,
+  hides and re-directs nothing. At the start or end of a text, beside a digit, a space or
+  punctuation, or repeated, it stays an escape (`\u200c`, `\u200d`), and every other format
+  character — the bidi controls and marks, U+200B, U+FEFF, U+00AD — stays an escape. The exception
+  belongs to the display escape only: the redaction boundaries of `server/src/git/redact.ts` (the
+  folder end, the scheme-less `user:password@` start) and the regular-expression-source escape
+  (`neutraliseKeepingBackslashes`, `ui.yaml` patterns) keep the strict class, and *How to join*'s
+  `shellWord` single-quotes a name that holds a joiner. No response body, schema or contract changes.
+  Proved by `test/server/git/redact.test.ts`, `test/server/git/redact-joiner-review.test.ts` and
+  `test/web/project/join.test.ts`. v0.3.0 behaviour (the joiner shown as an escape) is recorded as a
+  known limitation in the user guide and CHANGELOG *[0.3.0]*.
+- 2026-11-30 — v0.3.1, task-094: the identity read (§3 addendum, row 5 of the error table) maps a
+  second `git config -z --get-regexp` end to "no identity": status 128 (`fatal:`, a configuration git
+  cannot read, e.g. `bad config line`), besides status 1 (no key) — WingFoil's `readGitIdentity`
+  rule (`wingfoil-cli` W-50). `GitReads.email()` and `readGitEmail` share one predicate
+  (`isNoIdentityExit`); a cut output, a timeout, a kill and any other status still fail, and git's
+  stderr is never read or passed on. Scope, as measured by `test/server/http/broken-config-review.test.ts`:
+  the two identity readers answer no identity (`test/server/identity/git-email.test.ts`,
+  `test/server/git/git.test.ts`, and the local identity source with the real pinned CLI), but the
+  project routes still answer 500 `internal` on a repository whose configuration git cannot read —
+  the repository state (`status()`, `remotes()`, `git rev-parse` for a cold snapshot) fails first
+  and a warm snapshot keeps its cached member identity until its next successful check. The
+  header-level "read-only instead of 500" is **not** delivered by this note; it needs a contract
+  change (`repository` of `project.schema.json`) and, by the approver's ruling (N-040), moves to
+  a later release with its own spec (its tests are skipped in the same file). The `repo` check of
+  §6 is unchanged.

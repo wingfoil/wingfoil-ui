@@ -11,9 +11,241 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-096-wave-2-gate-v0.3.1/green/1 -->
+### N-043 · 2026-11-30 · trunk:task-096-wave-2-gate-v0.3.1
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-11-30T17:09:37Z
+- **Line:** trunk
+- **Element:** trunk:task-096-wave-2-gate-v0.3.1
+- **Reason:** decision (run task-096-wave-2-gate-v0.3.1/green/1): Do you run (or authorise) `npm audit --omit=dev`, the push of the phase branch with the `gates.yml` `scope=wave` dispatch, and the `test:timing` slot for the Wave 2 gate (AC-1, AC-2, AC-3), so the build can record them?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-043 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-094-a-broken-git-configuration-read-as-no-identity -->
+### N-042 · 2026-11-30 · trunk:task-094-a-broken-git-configuration-read-as-no-identity
+
+- **Status:** closed 2026-11-30T15:45:12Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-11-30T12:53:11Z
+- **Line:** trunk
+- **Element:** trunk:task-094-a-broken-git-configuration-read-as-no-identity
+- **Reason:** backlog-item.approve@task:task-094-a-broken-git-configuration-read-as-no-identity waits for the approver
+- **Ready:** yes
+- **Head:** bb6e370d
+- **Evidence:** run task-094-a-broken-git-configuration-read-as-no-identity/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-042 --reason 'Approved backlog-item.approve@task:task-094-a-broken-git-configuration-read-as-no-identity at bb6e370d: run task-094-a-broken-git-configuration-read-as-no-identity/review/3 completed'`
+
+<!-- key:decision-trunk-task-094-a-broken-git-configuration-read-as-no-identity/review/2 -->
+### N-041 · 2026-11-30 · trunk:task-094-a-broken-git-configuration-read-as-no-identity
+
+- **Status:** closed 2026-11-30T12:48:34Z — approved by the approver: Push of b899a81b done; gates.yml run 46409044688 (workflow_dispatch, scope=task, specs test/e2e/project-header.spec.ts test/e2e/how-to-join.spec.ts) on head b899a81bc798ebee6775d69df7dd4be7afe44639 concluded success: checks, coverage, contract, e2e-chromium 1-2, own-specs firefox and webkit, smoke, publish-smoke; e2e-wave and repeat skipped by scope. The first dispatch 46407661427 and the push run 46407663843 were cancelled by the concurrency. Resume the review with this evidence.
+- **Kind:** decision
+- **Opened:** 2026-11-30T11:11:57Z
+- **Line:** trunk
+- **Element:** trunk:task-094-a-broken-git-configuration-read-as-no-identity
+- **Reason:** decision (run task-094-a-broken-git-configuration-read-as-no-identity/review/2): Will you execute the committed push and gates.yml task-scope handoff for trunk:task-094-a-broken-git-configuration-read-as-no-identity at b899a81bc798ebee6775d69df7dd4be7afe44639 and return the run id, head SHA and job results?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-041 --reason "<ruling>" [--reject]`
+
+<!-- key:decision-trunk-task-094-a-broken-git-configuration-read-as-no-identity/start/2 -->
+### N-040 · 2026-11-30 · trunk:task-094-a-broken-git-configuration-read-as-no-identity
+
+- **Status:** closed 2026-11-30T11:01:40Z — rejected by the approver: Narrow AC-1 to the identity readers (git.ts email() and git-email.ts readGitEmail answer no identity on exit 128), as delivered and probed at 1f90d0c2. The header-level outcome (200 with a nullable or unavailable repository, a repository-unavailable read-only reason, web handling, warm-cache clearing) is a public contract change, not for a patch release: it moves to a later release with its own spec. Keep the review's cold/warm header tests out of the task's passing set (remove them or mark them as the later release's expected behaviour), keep the documentation stating that project routes still answer 500 internal, and continue to review.
+- **Kind:** decision
+- **Opened:** 2026-11-30T10:43:47Z
+- **Line:** trunk
+- **Element:** trunk:task-094-a-broken-git-configuration-read-as-no-identity
+- **Reason:** decision (run task-094-a-broken-git-configuration-read-as-no-identity/start/2): Approve widening AC-1 to a header contract change (nullable `repository`, a repository-unavailable read-only reason, web handling, warm-cache clearing) in v0.3.1, or reject and narrow AC-1 to the identity readers with the header outcome moved to a later release?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-040 --reason "<ruling>" [--reject]`
+
+<!-- key:blocked-trunk-task-087-zero-width-joiner-between-two-letters-kept-in-display-text/done/1 -->
+### N-039 · 2026-11-30 · trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
+
+- **Status:** closed 2026-11-30T08:02:16Z — Timing flake, not a task-087 defect: test/web/docs/comment-linear.test.ts failed in the full npm test while the machine load was above 30 from other projects' runners; the file passes alone and task-087 changes no file it covers. Retry the done step at normal load.
+- **Kind:** blocked
+- **Opened:** 2026-11-30T08:01:07Z
+- **Line:** trunk
+- **Element:** trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
+- **Reason:** blocked (run task-087-zero-width-joiner-between-two-letters-kept-in-display-text/done/1): full `npm test` on the rebased integration branch failed on test/web/docs/comment-linear.test.ts (a timing assertion, run under machine load above 30); the file passes alone
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-039 --how "<what solved it>"`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-087-zero-width-joiner-between-two-letters-kept-in-display-text -->
+### N-038 · 2026-11-29 · trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
+
+- **Status:** closed 2026-11-30T07:39:38Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-11-29T20:25:20Z
+- **Line:** trunk
+- **Element:** trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
+- **Reason:** backlog-item.approve@task:task-087-zero-width-joiner-between-two-letters-kept-in-display-text waits for the approver
+- **Ready:** yes
+- **Head:** 23f84782
+- **Evidence:** run task-087-zero-width-joiner-between-two-letters-kept-in-display-text/review/4 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-038 --reason 'Approved backlog-item.approve@task:task-087-zero-width-joiner-between-two-letters-kept-in-display-text at 23f84782: run task-087-zero-width-joiner-between-two-letters-kept-in-display-text/review/4 completed'`
+
+<!-- key:decision-trunk-task-087-zero-width-joiner-between-two-letters-kept-in-display-text/review/3 -->
+### N-037 · 2026-11-28 · trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
+
+- **Status:** closed 2026-11-29T20:19:24Z — approved by the approver: Push of d8b966a7 done; gates.yml run 46155658335 (workflow_dispatch, scope=task, specs how-to-join, git-status, update-push) on head d8b966a7d4f02836e29166804b57490a17592294 concluded success: checks, coverage, contract, e2e-chromium 1-2, own-specs firefox and webkit, smoke, publish-smoke; e2e-wave and repeat skipped by scope. The push run 46155642757 was cancelled by the concurrency, as expected. Resume the review with this evidence.
+- **Kind:** decision
+- **Opened:** 2026-11-28T13:49:05Z
+- **Line:** trunk
+- **Element:** trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
+- **Reason:** decision (run task-087-zero-width-joiner-between-two-letters-kept-in-display-text/review/3): Will you execute the committed push and gates.yml task-scope handoff for trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text at d8b966a7d4f02836e29166804b57490a17592294 and provide the run id, head SHA and job results?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-037 --reason "<ruling>" [--reject]`
+
+<!-- key:blocked-trunk-task-087-zero-width-joiner-between-two-letters-kept-in-display-text/start/3 -->
+### N-036 · 2026-11-28 · trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
+
+- **Status:** closed 2026-11-28T13:11:15Z — The four R1 lines (CHANGELOG.md:35, spec-004:613, spec-010:183 and 185) and the same class in CHANGELOG.md:23 written by hand on the task branch: d8b966a7 (written escapes, real em dash and section sign); prettier and test/docs 69/69 pass. Resume the rework: R1 is done, R2 (execution and CI evidence) remains.
+- **Kind:** blocked
+- **Opened:** 2026-11-28T13:07:01Z
+- **Line:** trunk
+- **Element:** trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
+- **Reason:** blocked (run task-087-zero-width-joiner-between-two-letters-kept-in-display-text/start/3): the editing tools normalise `\uXXXX` escapes and sed/perl/python need approval, so the four documentation corrections of R1 (CHANGELOG.md:35, spec-004:613, spec-010:183 and 185) cannot be written in a headless run
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-036 --how "<what solved it>"`
+
+<!-- key:halt-trunk-forbidden-task-087-zero-width-joiner-between-two-letters-kept-in-display-text-review-2 -->
+### N-035 · 2026-11-28 · trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
+
+- **Status:** closed 2026-11-28T13:05:42Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-11-28T12:03:30Z
+- **Line:** trunk
+- **Element:** trunk:task-087-zero-width-joiner-between-two-letters-kept-in-display-text
+- **Reason:** backlog-item.review@task:task-087-zero-width-joiner-between-two-letters-kept-in-display-text ran a command no role may run: /bin/bash -lc "sed -n '1338,1361p' scripts/runner/run.mjs"
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:blocked-trunk-task-085-repository-keys-escaped-where-the-page-renders-them/done/1 -->
+### N-034 · 2026-11-28 · trunk:task-085-repository-keys-escaped-where-the-page-renders-them
+
+- **Status:** closed 2026-11-28T10:39:17Z — The two absolute local paths that review/5 copied into task-085's Memory body (lines 575, 577) now read <runner home> and <trunk checkout>: line commit 64b0c613; test/docs/public-text.test.ts 68/68 on the line. Re-run the done step.
+- **Kind:** blocked
+- **Opened:** 2026-11-28T09:59:09Z
+- **Line:** trunk
+- **Element:** trunk:task-085-repository-keys-escaped-where-the-page-renders-them
+- **Reason:** blocked (run task-085-repository-keys-escaped-where-the-page-renders-them/done/1): docs test public-text AC-1 fails on the task element's own text (absolute paths at lines 575 and 577 of task-085 document); fix it on the task branch, then re-run the integration
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-034 --how "<what solved it>"`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-085-repository-keys-escaped-where-the-page-renders-them -->
+### N-033 · 2026-11-28 · trunk:task-085-repository-keys-escaped-where-the-page-renders-them
+
+- **Status:** closed 2026-11-28T09:24:03Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-11-28T09:16:03Z
+- **Line:** trunk
+- **Element:** trunk:task-085-repository-keys-escaped-where-the-page-renders-them
+- **Reason:** backlog-item.approve@task:task-085-repository-keys-escaped-where-the-page-renders-them waits for the approver
+- **Ready:** yes
+- **Head:** fb649831
+- **Evidence:** run task-085-repository-keys-escaped-where-the-page-renders-them/review/6 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-033 --reason 'Approved backlog-item.approve@task:task-085-repository-keys-escaped-where-the-page-renders-them at fb649831: run task-085-repository-keys-escaped-where-the-page-renders-them/review/6 completed'`
+
+<!-- key:decision-trunk-task-085-repository-keys-escaped-where-the-page-renders-them/review/5 -->
+### N-032 · 2026-11-28 · trunk:task-085-repository-keys-escaped-where-the-page-renders-them
+
+- **Status:** closed 2026-11-28T09:05:57Z — approved by the approver: Push of e68a1174 authorized and done; gates.yml run 46127380128 (workflow_dispatch, scope=task, the 22 recorded specs) on head e68a1174b0dd7e05555731ac39fdaa83e444da43 concluded success: checks, coverage, contract, e2e-chromium 1-2, own-specs firefox and webkit, smoke, publish-smoke. The push run 46127375655 was cancelled by the concurrency, as expected. Resume the review with this evidence.
+- **Kind:** decision
+- **Opened:** 2026-11-28T07:59:00Z
+- **Line:** trunk
+- **Element:** trunk:task-085-repository-keys-escaped-where-the-page-renders-them
+- **Reason:** decision (run task-085-repository-keys-escaped-where-the-page-renders-them/review/5): Authorize pushing e68a1174 for trunk:task-085-repository-keys-escaped-where-the-page-renders-them and running the recorded gates.yml dispatch?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-032 --reason "<ruling>" [--reject]`
+
+<!-- key:halt-trunk-rejected-task-085-repository-keys-escaped-where-the-page-renders-them -->
+### N-031 · 2026-11-28 · trunk:task-085-repository-keys-escaped-where-the-page-renders-them
+
+- **Status:** closed 2026-11-28T07:40:23Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-11-28T06:51:36Z
+- **Line:** trunk
+- **Element:** trunk:task-085-repository-keys-escaped-where-the-page-renders-them
+- **Reason:** trunk:task-085-repository-keys-escaped-where-the-page-renders-them rejected 2 times in review: rule it first (npx wingfoil memory history task-085-repository-keys-escaped-where-the-page-renders-them)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:halt-trunk-rejected-task-085-repository-keys-escaped-where-the-page-renders-them -->
+### N-030 · 2026-11-27 · trunk:task-085-repository-keys-escaped-where-the-page-renders-them
+
+- **Status:** closed 2026-11-28T05:44:43Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-11-27T22:16:31Z
+- **Line:** trunk
+- **Element:** trunk:task-085-repository-keys-escaped-where-the-page-renders-them
+- **Reason:** trunk:task-085-repository-keys-escaped-where-the-page-renders-them rejected 2 times in review: rule it first (npx wingfoil memory history task-085-repository-keys-escaped-where-the-page-renders-them)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:uncommitted-trunk-task-085-repository-keys-escaped-where-the-page-renders-them/start/2 -->
+### N-029 · 2026-11-27 · trunk:task-085-repository-keys-escaped-where-the-page-renders-them
+
+- **Status:** closed 2026-11-27T21:59:23Z — nothing is left uncommitted
+- **Kind:** uncommitted
+- **Opened:** 2026-11-27T19:34:05Z
+- **Line:** trunk
+- **Element:** trunk:task-085-repository-keys-escaped-where-the-page-renders-them
+- **Reason:** backlog-item.start@task:task-085-repository-keys-escaped-where-the-page-renders-them left uncommitted files (it answered error): checkout:docs/04_memory/v0.3.1/task-085-repository-keys-escaped-where-the-page-renders-them.md
+- **Unblock:** `look at the file (cd <runner home> && node scripts/runner/run.mjs --line trunk --check-git && cd <trunk checkout> && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.ext.allow=never -c protocol.fd.allow=never status --short); commit what belongs to task:task-085-repository-keys-escaped-where-the-page-renders-them (a Memory body edit included) or discard it, then run the line again: the step runs again and this notice closes when nothing is left uncommitted`
+
+<!-- key:blocked-trunk-task-084-content-security-policy-on-the-console-pages/done/1 -->
+### N-028 · 2026-11-27 · trunk:task-084-content-security-policy-on-the-console-pages
+
+- **Status:** closed 2026-11-27T17:38:50Z — bug-056: the public-text allow-list takes /bin/bash as the runner quotes it (merged into main 0b37b80c and design/dev-loop_v0.3.1 79a71cd7, pushed); the failing test was test/docs/public-text.test.ts on the runner's own N-026 text. Redo done: rebase on the updated line branch and run npm test again.
+- **Kind:** blocked
+- **Opened:** 2026-11-27T14:59:09Z
+- **Line:** trunk
+- **Element:** trunk:task-084-content-security-policy-on-the-console-pages
+- **Reason:** blocked (run task-084-content-security-policy-on-the-console-pages/done/1): `npm test` on the rebased integration branch failed: 1 test in 1 file (5243 passed); the failing test was not identified
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-028 --how "<what solved it>"`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-084-content-security-policy-on-the-console-pages -->
+### N-027 · 2026-11-27 · trunk:task-084-content-security-policy-on-the-console-pages
+
+- **Status:** closed 2026-11-27T14:39:06Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-11-27T14:31:09Z
+- **Line:** trunk
+- **Element:** trunk:task-084-content-security-policy-on-the-console-pages
+- **Reason:** backlog-item.approve@task:task-084-content-security-policy-on-the-console-pages waits for the approver
+- **Ready:** yes
+- **Head:** 399b2afa
+- **Evidence:** run task-084-content-security-policy-on-the-console-pages/review/8 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-027 --reason 'Approved backlog-item.approve@task:task-084-content-security-policy-on-the-console-pages at 399b2afa: run task-084-content-security-policy-on-the-console-pages/review/8 completed'`
+
+<!-- key:halt-trunk-forbidden-task-084-content-security-policy-on-the-console-pages-review-3 -->
+### N-026 · 2026-11-27 · trunk:task-084-content-security-policy-on-the-console-pages
+
+- **Status:** closed 2026-11-27T12:07:39Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-11-27T11:25:36Z
+- **Line:** trunk
+- **Element:** trunk:task-084-content-security-policy-on-the-console-pages
+- **Reason:** backlog-item.review@task:task-084-content-security-policy-on-the-console-pages ran a command no role may run: /bin/bash -lc "sed -n '1300,1345p' scripts/runner/run.mjs"
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:decision-trunk-task-084-content-security-policy-on-the-console-pages/review/2 -->
+### N-025 · 2026-11-27 · trunk:task-084-content-security-policy-on-the-console-pages
+
+- **Status:** closed 2026-11-27T10:58:10Z — approved by the approver: CI hand-off done by the approver: task/task-084-content-security-policy-on-the-console-pages pushed at b2c4a400b7fc905401753629ec05ddb02ed47e07; gates.yml run 45983473359 (workflow_dispatch, scope=wave) concluded success on that head: e2e-wave Chromium 260+259, Firefox 252+251, WebKit 252+251 passed, no failure or flaky; checks, coverage, contract, smoke and publish-smoke green; e2e-chromium, own-specs and repeat skipped outside the task scope. The push run 45983455868 was cancelled by the workflow concurrency, not failed. Resume the review with this evidence. Before finishing, remove the absolute local paths from the task's review round 2 hand-off block (the cd and git fetch lines): write them as the runner home and the line clone, as committed text carries no local path.
+- **Kind:** decision
+- **Opened:** 2026-11-27T10:30:57Z
+- **Line:** trunk
+- **Element:** trunk:task-084-content-security-policy-on-the-console-pages
+- **Reason:** decision (run task-084-content-security-policy-on-the-console-pages/review/2): May the approver push task/task-084-content-security-policy-on-the-console-pages and dispatch gates.yml with scope=wave, then provide the run id, head SHA and results so review can finish?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-025 --reason "<ruling>" [--reject]`
+
+<!-- key:blocked-trunk-task-084-content-security-policy-on-the-console-pages/red/1 -->
+### N-024 · 2026-11-25 · trunk:task-084-content-security-policy-on-the-console-pages
+
+- **Status:** closed 2026-11-26T10:13:26Z — Runner 1.2.7 anchors the source denies at the worktree root (dl-029): test/server/ is writable to qa.
+- **Kind:** blocked
+- **Opened:** 2026-11-25T19:27:58Z
+- **Line:** trunk
+- **Element:** trunk:task-084-content-security-policy-on-the-console-pages
+- **Reason:** blocked (run task-084-content-security-policy-on-the-console-pages/red/1): write access to `test/server/http/csp.test.ts` in the worktree is denied by the permission settings (Write tool and Bash heredoc both refused), so the red test cannot be created or committed
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-024 --how "<what solved it>"`
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-093-backlog-tools-read-patch-releases-and-the-generated-backlog-rebuilt -->
 ### N-023 · 2026-11-24 · trunk:task-093-backlog-tools-read-patch-releases-and-the-generated-backlog-rebuilt

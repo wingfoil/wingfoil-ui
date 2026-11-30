@@ -8,6 +8,43 @@ tag `v0.3.0` and the npm version `wingfoil-ui@0.3.0`.
 
 ## [Unreleased]
 
+### Security
+
+- **Content Security Policy on the console pages** (task-084, bug-039): every HTML response carries a
+  `Content-Security-Policy` header — scripts, styles, fonts, images and connections from the console's
+  own origin only, the inline theme script allowed by its hash (computed from the served
+  `index.html`), no object, frame or remote image; styles keep `'unsafe-inline'` (spec-004 *Process
+  Notes*, 2026-11-26).
+
+### Fixed
+
+- **Repository keys are escaped where the page renders them** (task-085, bug-041): an element id,
+  type, state, role, category, path key or directive id holding control, bidirectional or format
+  characters is shown as a visible escape (`\x1b`, `\u202e`, `\u200b`) on every screen and in every
+  accessible name — Memory, Today, the notification bell, the header's role view, the element page
+  and side panel, Traceability, Configuration, DNA, Team and Directives — through one function,
+  `keyText`; the raw value still addresses and filters. Display fields stay escaped once by the
+  server, and the page shows them as served. One additive contract change: each reference of
+  `/progress` and `/traceability` `figures.completion.references[]` carries `element` (`true` for an
+  element reference contributes, a raw key; `false` for pattern references only, an escaped display
+  value; completion's one-reference-per-id aggregation and percentages are unchanged), so the
+  page escapes the one and never the other twice (spec-004 and spec-012 *Process Notes*, 2026-11-28).
+
+- **A zero width joiner between two letters of a name is shown as written** (task-087, bug-045): the
+  display escape (`neutralise`) keeps U+200C and U+200D when both neighbours are letters or marks
+  (Persian, several Indic scripts) instead of writing `\u200c`; at the start or end, beside a
+  digit, a space or punctuation, or repeated they stay escapes, as does every other format
+  character (the bidirectional controls among them). The redaction boundaries and the
+  regular-expression-source escape keep the strict class; no response body or contract changes
+  (spec-004 §5 and spec-010 §4, Process Notes of 2026-11-28).
+
+- **A broken git configuration is no identity** (task-094): with a repository configuration git
+  cannot read (`fatal: bad config line`, exit 128), the two identity readers answer "no identity"
+  (WingFoil's own rule, W-50); any other git failure keeps its answer, git's stderr is still not
+  passed to the page, and the repository check is unchanged. Not yet delivered: the project routes
+  still answer 500 for such a repository (its state cannot be read), so the console does not yet
+  show it read-only (spec-004 *Process Notes*, 2026-11-30; the header outcome moves to a later release with its own spec, ruling N-040).
+
 ### Changed
 
 - **Development dependencies refreshed** (task-092): `npm update` within ranges and `verdaccio`
