@@ -3,7 +3,7 @@ id: dl-031-the-script-runner-1.2.9-with-print-only-sed-as-a-reader-and-path-plac
 type: decision-log
 title: "The script runner 1.2.9 with print-only sed as a reader and path placeholders in the prompt"              # REQUIRED — e.g. "Retrospective v0.1" or "Initialise WingFoil before inception"
 status: draft          # auto-set by wingfoil
-context: ""            # optional — short label for the context, e.g. "retrospective", "planning", "ad-hoc"
+context: "governance"  # optional — short label for the context, e.g. "retrospective", "planning", "ad-hoc"
 release: ""            # optional — implementation release this DL is assigned to (stamped at release-planning/build-backlog), e.g. "v0.1"
 contributor: ""        # optional — who originated this contribution, if not the git author; credited for AI-generated work derived from it
 credit: ""             # optional — free-text credit note
@@ -12,20 +12,58 @@ tmpl_version: 260703   # Orignal template version
 
 ## Context
 
-<!-- The situation or question that prompted this decision. -->
+dl-029 (runner 1.2.7) left three defects met in Wave 2 of v0.3.1, all reported to the runner's
+source: an optional red held by a notice was passed over and then skipped for good (finding of
+`governance-evolution-14-plan`); a Codex reviewer's read-only `sed -n '<a>,<b>p'` of the runner's
+`run.mjs` was taken for a forbidden command and halted the line (N-026, N-035), losing the step's
+work; and a reviewer copied the prompt's absolute paths into a task body, failing the public-text
+check at `done` (N-034). Facts on 2026-11-30:
+
+- `runner-1.2.8` holds the later steps behind a held optional step, reports a home behind
+  `trusted_ref` with its fast-forward command, checks `--update` with the installed runner only
+  (G-1 of dl-029), and repeats the source denies by absolute path in the line's clone with a
+  post-step `sources-read-only` check (G-2 of dl-029).
+- `runner-1.2.9` (tag commit `75cc00d`, patches commit `c73cbf0`, manifest sha256
+  `af99f5fdf467019128c9a0d7fabd2df72a110b379b439de8beb5b458cb59632f`) adds `sed -n` with print-only
+  scripts and `nl` to the readers, the path placeholders in the prompt under `notices.paths:
+  relative`, `--requests`, and container-mode fixes. No configuration key has to change.
+- On a temporary worktree of `main` the patch 1.2.7 → 1.2.9 applies cleanly, `manifest.mjs --check
+  --digest` answers `ok`, the manifest equals the tag's, and the runner's tests give 125 passed,
+  0 skipped; N-026's command passes the forbidden-command check, writing and executing `sed` forms
+  stay refused.
+- An independent, read-only security review of the diff: adoptable with conditions. G-3 (medium,
+  not new): a shell fed by a pipe is checked only against the command just before it; `push: false`
+  with the push guard and the CLI's refusal of approvals under the agent identity (W-39) still hold.
+  G-4 (low): `sources-read-only` misses a quoted (non-ASCII) path; the reviewer stays held by
+  `role_scope` `reject`. G-2, G-5 low; G-1, G-6 … G-8 info.
 
 ## Decision
 
-<!-- What was decided. State it directly, in the present tense.
-     Do NOT mark the body as unratified (no "proposed, not yet ratified" preamble): `status:` already
-     says whether the decision is `in-discussion` or `ready`, and `memory approve` changes only
-     `status`, so a body marker would stay wrong. Where options are still open, present them as
-     options; the approver's choice is recorded in the approve commit's `Reason:`. -->
+1. **Move the runner to `runner-1.2.9`** through `patches/from-1.2.7-to-1.2.9.patch` (its five
+   common files unchanged; no machine patch; 1.2.8 not adopted on its own), checked by
+   `manifest.mjs --check` and `--digest` against the sha256 above. `config/runner.yaml`, the DNA, the
+   adapters, and the Memory, workflow, binding and role models stay as they are.
+2. **The rules follow** (`wingfoil-cli` 1.37): rule 10, a held optional step holds the later steps;
+   rule 11, the absolute-path denies, `sources-read-only`, and the placeholders in committed text;
+   rule 14, the "behind" message of the home; rule 15 re-checked.
+3. **Left unused:** `run.mjs --update` (this move is a hand apply), `--requests`, `gate_windows`,
+   `needs.open_states`, `phases.raising`, `sources_read_only` (its default), container mode.
+4. **To the runner's source:** G-3 and G-4, with the report after the first real run on 1.2.9.
+5. **Where:** on `main` and on `design/dev-loop_v0.3.1`; the approver fast-forwards the runner home
+   with the line stopped, and Wave 2's gate (task-096) runs on 1.2.9.
 
 ## Rationale
 
-<!-- Why this option was chosen over alternatives. Include the key trade-offs considered. -->
+- The three defects cost Wave 2 three halts and a lost step; the fixes keep each protection they
+  narrow: writing or executing `sed` forms stay forbidden, the placeholders change the text, not the
+  commands.
+- 1.2.8 also closes dl-029's G-1 and G-2, which this repository relayed.
+- Nothing in the configuration changes, and none of the new keys is turned on.
 
 ## Actions
 
-<!-- Optional: follow-up actions that result from this decision, with owners and deadlines. -->
+- Facilitator (the agent), `governance-evolution-15-plan` step 4: decisions 1–2 on
+  `design/governance-evolution-15`; `manifest.mjs --check` and `--digest`, the runner's own tests,
+  the local checks and `gates.yml` on the pushed branch; the `--no-ff` merges into `main` and into
+  `design/dev-loop_v0.3.1`; `workflow end`; decision 4's report.
+- Approver: this decision's approve; the pushes; the runner home's fast-forward; the loop's restart.
