@@ -631,4 +631,6 @@ goes away by itself when the stream reconnects. A network failure is not rendere
   the repository state (`status()`, `remotes()`, `git rev-parse` for a cold snapshot) fails first
   and a warm snapshot keeps its cached member identity until its next successful check. The
   header-level "read-only instead of 500" is **not** delivered by this note; it needs a contract
-  change (`repository` of `project.schema.json`) and is open. The `repo` check of §6 is unchanged.
+  change (`repository` of `project.schema.json`) and, by the approver's ruling (N-040), moves to
+  a later release with its own spec (its tests are skipped in the same file). The `repo` check of
+  §6 is unchanged.

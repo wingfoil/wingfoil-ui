@@ -43,7 +43,7 @@ tag `v0.3.0` and the npm version `wingfoil-ui@0.3.0`.
   (WingFoil's own rule, W-50); any other git failure keeps its answer, git's stderr is still not
   passed to the page, and the repository check is unchanged. Not yet delivered: the project routes
   still answer 500 for such a repository (its state cannot be read), so the console does not yet
-  show it read-only (spec-004 *Process Notes*, 2026-11-30; open in task-094).
+  show it read-only (spec-004 *Process Notes*, 2026-11-30; the header outcome moves to a later release with its own spec, ruling N-040).
 
 ### Changed
 
