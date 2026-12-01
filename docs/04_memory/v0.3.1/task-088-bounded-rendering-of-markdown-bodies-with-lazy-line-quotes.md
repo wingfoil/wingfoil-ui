@@ -358,3 +358,52 @@ the order the park fixes (this step changes no code and no test):
   notice, CHANGELOG, UX reference and user guide.
 - **R3-2:** test first, then the shared element component tells a summary skipped by the budget
   from a parsed body with no summary (the page and the side panel), retaining *Open document*.
+
+### review (2026-12-01, reviewer, round 4)
+
+**Reject.** Reviewed `trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes`
+at task-branch head `f95b8556`. `git log -16 --oneline` shows the same head as review round 3:
+there is no implementation or test amendment after that review. The authoritative task in
+`<trunk checkout>` records the N-050 ruling and the start step's intended rework, but that rework
+is not present on the task branch. `npx --no-install wingfoil workflow next sw-life-cycle-1-plan`
+selected this review. Both previous findings remain reproducible:
+
+- **R4-1 (P1), availability / accepted structural-bound decision not implemented**
+  (`web/src/docs/render.ts:215-328`). The render-or-Source decision still depends on
+  `quoteDepth`, `certainQuoteDepth` and quote-lazy candidates times lines. Replacing `>` with `x`
+  in the 5 000-pair example preserves bytes and lines but changes the bound's decision. The
+  production-entry-point regressions also show both `markdownToSafeHtml` configurations and
+  `summaryHtml` invoking the parser for that ordinary body. **Structural solution:** implement
+  N-050's conservative body-level budget independent of Markdown container recognition, applying
+  it to ordinary bodies too; justify its accepted boundary with measurements under both renderer
+  configurations and `summaryHtml`. Update the design/Execution Notes, notice, CHANGELOG, UX
+  reference and guide for that budget. The search
+  `rg -n 'renderBound|plainMarkdown|commentFreeMarkdown|markdownToSafeHtml|summaryHtml' web/src test/web/docs/render-bound.test.ts test/web/docs/render-bound-class.test.ts`
+  traced the shared guard across the three views and summary and located the contradictory
+  large-body acceptance tests.
+- **R4-2 (P2), UX / skipped content reported as absent**
+  (`web/src/element/document.tsx:68,109-112`, `web/src/element/summary.ts:14`). A budget-skipped
+  summary still becomes the same empty string as a parsed body without a paragraph. Both the
+  element page and side panel display *No summary in the document.* for a body beginning with
+  an actual summary paragraph. **Structural solution:** distinguish skipped and absent summaries
+  in the shared component, omitting the summary or explaining the skip, retaining *Open document*.
+  The existing regression exercises both surfaces and still fails on each.
+
+Red amendment (trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes): test/web/docs/render-bound.test.ts
+
+The red amendment requested in round 3 remains necessary: original red still promises acceptance
+of 1 MB of ordinary text and 5 000 fully prefixed quotes. Amend those syntax-specific promises in
+a fresh red session for the N-050 independent budget; green and refactor must not edit red's
+file. Align the later `render-bound-class.test.ts` characterization with the ruling too.
+
+**Evidence:** `npm test -- test/web/docs/render-bound-review-3.test.ts
+test/web/element/document-bound-review.test.tsx` exited 1: 2 files, all 6 tests failed (4 budget /
+parser-invocation cases and 2 summary cases). These are the committed round-3 regressions; no new
+test or source edit was needed. `npm run typecheck`, `npm run lint`, `npm run format:check` and
+`npm run docs:api` each exited 0 in `<worktree>`. No new parse-time, browser, axe or CI result is
+claimed; the corrected head still needs its required CI gates and three-engine evidence before
+acceptance. `git status --short` in `<worktree>` printed nothing after the checks.
+
+Both findings are inside this change; their tracked record is this review's `memory park --reason`
+commit. No separate bug or bug state move applies to rejection. Resolve R4-1 through the required
+red amendment and implementation, and R4-2 test first, before resubmission.
