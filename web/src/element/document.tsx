@@ -61,6 +61,8 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
   const [target, setTarget] = useState('');
   const empty = body.trim() === '';
   const outOfBound = useMemo(() => !renderBound(body).within, [body]);
+  // Out of the bound the document is Source and Rendered is unavailable, whatever mode was chosen.
+  const effectiveMode = outOfBound ? SOURCE : mode;
 
   const documentHtml = useMemo(() => (empty ? '' : markdownToSafeHtml(body, { comments: 'drop' })), [body, empty]);
   const summary = useMemo(() => summaryHtml(body) ?? '', [body]);
@@ -149,14 +151,14 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
                     className="segmented element-document-mode"
                     selectionMode="single"
                     disallowEmptySelection
-                    selectedKeys={[mode]}
+                    selectedKeys={[effectiveMode]}
                     onSelectionChange={(keys) => {
                       const [next] = [...keys];
                       if (typeof next === 'string') setMode(next);
                     }}
                     aria-label={intl.formatMessage({ id: 'element.document.view' })}
                   >
-                    <ToggleButton id={RENDERED} className="segmented-option">
+                    <ToggleButton id={RENDERED} className="segmented-option" isDisabled={outOfBound}>
                       <FormattedMessage id="element.document.rendered" />
                     </ToggleButton>
                     <ToggleButton id={SOURCE} className="segmented-option">
@@ -169,7 +171,7 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
                     </p>
                   ) : outOfBound ? (
                     <BoundedSource source={body} label={intl.formatMessage({ id: 'element.document.source' })} />
-                  ) : mode === SOURCE ? (
+                  ) : effectiveMode === SOURCE ? (
                     // The body as written (comments included), as React text: nothing is interpreted.
                     <pre
                       className="element-document-source"

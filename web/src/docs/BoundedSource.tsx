@@ -4,7 +4,6 @@
  */
 import type { ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { LAZY_QUOTE_LIMIT } from './render.js';
 
 /** Props of {@link BoundedSource}. */
 export interface BoundedSourceProps {
@@ -19,7 +18,7 @@ export function BoundedSource({ source, label }: BoundedSourceProps): ReactNode 
   return (
     <>
       <p role="status" className="docs-bound-notice">
-        <FormattedMessage id="docs.bound.notice" values={{ limit: LAZY_QUOTE_LIMIT }} />
+        <FormattedMessage id="docs.bound.notice" />
       </p>
       <pre className="element-document-source" role="region" tabIndex={0} aria-label={label || intl.formatMessage({ id: 'element.document.source' })}>
         {source}

@@ -224,6 +224,14 @@ function quoteDepth(source: string, from: number, to: number): number {
 }
 
 /**
+ * The most parsing work a body may cost: quote-lazy candidates times lines. markdown-it's cost of
+ * this shape is about `candidates × lines × 40 ns` (task-088 review R2: 1 000 × 2 000 → 83 ms,
+ * 1 000 × 51 000 → 1.98 s, 1 000 × 101 000 → 4.5 s), so 4 000 000 keeps the worst accepted body
+ * near 0.2 s.
+ */
+export const RENDER_WORK_LIMIT = 4_000_000;
+
+/**
  * Whether `source` is rendered by markdown-it (task-088, bug-047): a body with more than
  * {@link LAZY_QUOTE_LIMIT} quote-lazy candidates — a line inside a block quote followed by a
  * non-blank line with fewer `>` prefixes, the shape whose parse time grows quadratically — is shown
@@ -231,14 +239,28 @@ function quoteDepth(source: string, from: number, to: number): number {
  */
 export function renderBound(source: string): RenderBound {
   let count = 0;
+  let lines = 0;
   let start = 0;
   const n = source.length;
   let depth = -1;
   while (start <= n) {
-    let end = source.indexOf('\n', start);
-    if (end < 0) end = n;
+    // markdown-it's line ends (CR, CRLF, LF) and blank lines (space and tab only).
+    let end = start;
+    while (end < n) {
+      const c = source.charCodeAt(end);
+      if (c === 10 || c === 13) break;
+      end++;
+    }
+    lines++;
+    let thisBlank = true;
+    for (let i = start; i < end; i++) {
+      const c = source.charCodeAt(i);
+      if (c !== 32 && c !== 9) {
+        thisBlank = false;
+        break;
+      }
+    }
     // The previous line (if quoted) against this one.
-    const thisBlank = source.slice(start, end).trim() === '';
     const thisDepth = thisBlank ? 0 : quoteDepth(source, start, end);
     if (depth > 0 && !thisBlank && thisDepth < depth) {
       count++;
@@ -247,7 +269,12 @@ export function renderBound(source: string): RenderBound {
       }
     }
     depth = thisBlank ? -1 : thisDepth;
-    start = end + 1;
+    // CRLF is one line end.
+    start = end + (source.charCodeAt(end) === 13 && source.charCodeAt(end + 1) === 10 ? 2 : 1);
+  }
+  // The cost is about candidates × lines (review R2): bound the product, not only the candidates.
+  if (count * lines > RENDER_WORK_LIMIT) {
+    return { within: false, reason: `${count} quote-lazy lines in ${lines} lines` };
   }
   return { within: true };
 }
