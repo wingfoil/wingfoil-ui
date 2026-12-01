@@ -205,8 +205,56 @@ export function sanitiseMarkdownHtml(html: string): string {
   });
 }
 
-/** Markdown → sanitised HTML (step 1). */
+/** The most quote-lazy candidates a body may hold and still be rendered (task-088, bug-047). */
+export const LAZY_QUOTE_LIMIT = 1000;
+
+/** Whether markdown-it may render a body ({@link renderBound}). */
+export type RenderBound = { within: true } | { within: false; reason: string };
+
+/** The block-quote depth of a line: the `>` among its container prefixes (`>`, list markers, blanks). */
+function quoteDepth(source: string, from: number, to: number): number {
+  let depth = 0;
+  for (let i = from; i < to; i++) {
+    const c = source.charCodeAt(i);
+    if (c === 62) depth++; // >
+    else if (c === 32 || c === 9 || c === 45 || c === 42 || c === 43 || c === 46 || c === 41 || (c >= 48 && c <= 57)) continue;
+    else break;
+  }
+  return depth;
+}
+
+/**
+ * Whether `source` is rendered by markdown-it (task-088, bug-047): a body with more than
+ * {@link LAZY_QUOTE_LIMIT} quote-lazy candidates — a line inside a block quote followed by a
+ * non-blank line with fewer `>` prefixes, the shape whose parse time grows quadratically — is shown
+ * as Source instead. One linear pass over the lines; markdown-it is never called.
+ */
+export function renderBound(source: string): RenderBound {
+  let count = 0;
+  let start = 0;
+  const n = source.length;
+  let depth = -1;
+  while (start <= n) {
+    let end = source.indexOf('\n', start);
+    if (end < 0) end = n;
+    // The previous line (if quoted) against this one.
+    const thisBlank = source.slice(start, end).trim() === '';
+    const thisDepth = thisBlank ? 0 : quoteDepth(source, start, end);
+    if (depth > 0 && !thisBlank && thisDepth < depth) {
+      count++;
+      if (count > LAZY_QUOTE_LIMIT) {
+        return { within: false, reason: `more than ${LAZY_QUOTE_LIMIT} quote-lazy lines` };
+      }
+    }
+    depth = thisBlank ? -1 : thisDepth;
+    start = end + 1;
+  }
+  return { within: true };
+}
+
+/** Markdown → sanitised HTML (step 1). A body out of the bound ({@link renderBound}) gives `''`. */
 export function markdownToSafeHtml(source: string, options: MarkdownOptions = {}): string {
+  if (!renderBound(source).within) return '';
   const md = options.comments === 'drop' ? commentFreeMarkdown : markdown;
   return sanitiseMarkdownHtml(md.render(source));
 }

@@ -45,6 +45,12 @@ tag `v0.3.0` and the npm version `wingfoil-ui@0.3.0`.
   still answer 500 for such a repository (its state cannot be read), so the console does not yet
   show it read-only (spec-004 *Process Notes*, 2026-11-30; the header outcome moves to a later release with its own spec, ruling N-040).
 
+- **A Markdown body of quotes with lazy lines no longer blocks the page** (task-088, bug-047): the
+  Documentation, element document and Directives views count the quote-lazy lines of a body in one
+  linear pass (`renderBound`, limit 1 000) and, above it, show the body as source under a notice
+  instead of asking markdown-it, whose parse time grows quadratically on that shape; no Worker, no
+  server or contract change.
+
 ### Changed
 
 - **Development dependencies refreshed** (task-092): `npm update` within ranges and `verdaccio`

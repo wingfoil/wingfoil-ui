@@ -11,7 +11,8 @@ import { FormattedMessage } from 'react-intl';
 import { directivesQuery, projectHeaderQuery } from '../api/queries.js';
 import { RulesError } from '../dna/DnaView.js';
 import { RenderedArticle, useRenderTexts } from '../docs/RenderedArticle.js';
-import { finishDocument, markdownToSafeHtml, type FinishOptions } from '../docs/render.js';
+import { BoundedSource } from '../docs/BoundedSource.js';
+import { finishDocument, markdownToSafeHtml, renderBound, type FinishOptions } from '../docs/render.js';
 import { directiveQuery } from '../routes/directives.js';
 import { useProjectTitle } from '../shell/page-title.js';
 import { keyText } from '../text/key-text.js';
@@ -44,6 +45,7 @@ export function DirectivePage(): ReactNode {
     [list.data, list.error],
   );
   const safeHtml = useMemo(() => (detail.data ? markdownToSafeHtml(detail.data.body) : ''), [detail.data]);
+  const outOfBound = useMemo(() => (detail.data ? !renderBound(detail.data.body).within : false), [detail.data]);
   const options = useMemo<FinishOptions>(
     () => ({
       pid,
@@ -76,14 +78,18 @@ export function DirectivePage(): ReactNode {
             <span className="rules-path">{keyText(entry.frontmatter.id)}</span>
             <DirectiveRoles entry={{ ...entry, mine: false }} current={current} />
           </div>
-          <RenderedArticle
-            html={html}
-            label={detail.data.frontmatter.title}
-            pageKey={did}
-            hash={hash}
-            hrefOf={hrefOf}
-            onNavigate={navigate}
-          />
+          {outOfBound ? (
+            <BoundedSource source={detail.data.body} label={detail.data.frontmatter.title} />
+          ) : (
+            <RenderedArticle
+              html={html}
+              label={detail.data.frontmatter.title}
+              pageKey={did}
+              hash={hash}
+              hrefOf={hrefOf}
+              onNavigate={navigate}
+            />
+          )}
         </>
       ) : (
         <p className="muted" role="status">
