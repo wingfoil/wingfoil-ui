@@ -47,3 +47,49 @@ Execution Notes.
 
 <!-- Running log of what actually happened while working this task (`backlog-item`) — filled in
      incrementally per phase, not written after the fact. -->
+
+### design (2026-12-01)
+
+Read: this task; bug-044; `web/src/project/project-header.css` (`.shell-header-end`, `.current-user*`),
+`web/src/theme/base.css` (`.shell-header`: fixed `--header-height`, `display: flex`, no wrap, padding
+`0 var(--space-5)`), `web/src/project/ProjectHeader.tsx` (`CurrentUser`: avatar, `.current-user-text`
+with `.current-user-name` and optional `.current-user-sub`, optional badge), `test/e2e/accessibility.spec.ts`
+(theme scan pattern, `scanThemes`). The `depends_on` tasks (084, 085, 087, 094, 096) touch the server,
+escaping and gates, no shared file.
+
+**Cause (from the CSS, to be confirmed by the red test).** `.current-user-name` already has
+`overflow: hidden; text-overflow: ellipsis`, but `.current-user-sub` (role / email) is `nowrap` with
+no overflow rule, the badge is `flex: none; nowrap`, and `.shell-header-end` has `min-width: 0` but
+sits in a non-wrapping header whose other children do not shrink: the row's min-content width
+exceeds 400 px, so the document's `scrollWidth` grows (438 reported).
+
+**Decisions**
+
+- CSS only, in `project-header.css` (and, if the red test shows the header row itself is the
+  overflowing box, one rule in `base.css` `.shell-header`: `min-width: 0` on the end slot is already
+  there; add `overflow: hidden` is NOT used, it would clip the focus ring).
+- `.current-user-sub`: add `overflow: hidden; text-overflow: ellipsis` (same as the name).
+- `.current-user-text`: `flex: 0 1 auto; min-width: 0`, so the text block is the part that shrinks.
+- `.shell-header-end`: `flex: 0 1 auto` with `min-width: 0`; below 480 px the badge may shrink
+  (`flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis`) rather than `flex: none`.
+- **Accessible name / reachability (AC-2).** The group already carries `aria-label` (full name, role,
+  email), so the accessible name is unchanged. Add `title` with the same full text on the name and sub
+  spans (`ProjectHeader.tsx`, the `main`/`sub` strings; no new message id: reuse the already
+  formatted `label`). Keyboard path unchanged (no new focusable element).
+- No fixed width, no `@media` hack unless the red test shows the shrink rules are not enough.
+
+**Test plan**
+
+- red: new `test/e2e/header-narrow.spec.ts` (Chromium first, then the three engines): viewport
+  400×800, a fixture project whose git user name is ~80 characters, for Today, Memory, an element
+  page, Configuration, in light and dark (`page.emulateMedia`): `scrollWidth <= innerWidth`; the name
+  element has `title` equal to the full name and its text is truncated (`scrollWidth > clientWidth`);
+  `axe` (the `scanThemes` helper of `accessibility.spec.ts`) on the header, 0 serious/critical. It
+  must fail on the current code (the sideways scroll).
+- green: the CSS and the `title`; then `typecheck`, `lint`, `format:check`, `test:e2e:chromium`, the
+  new spec on Firefox and WebKit.
+- docs: `CHANGELOG.md` *[0.3.1]* names the fix; `docs/user-guide.md` needs no change (the screen
+  matches ux-reference §3 but for the truncation, AC-3); bump versions per `doc-versioning`.
+
+**Open risks:** if the overflow comes from another header child (switcher, bell) and not from the
+user block, the red test names it and green extends the shrink rule to it; the fix stays CSS.
