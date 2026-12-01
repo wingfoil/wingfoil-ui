@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width -->
+### N-049 · 2026-12-01 · trunk:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-01T12:40:35Z
+- **Line:** trunk
+- **Element:** trunk:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width
+- **Reason:** backlog-item.approve@task:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width waits for the approver
+- **Ready:** yes
+- **Head:** a0ba79a5
+- **Evidence:** run task-086-header-user-name-without-sideways-scroll-at-a-narrow-width/review/2 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-049 --reason 'Approved backlog-item.approve@task:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width at a0ba79a5: run task-086-header-user-name-without-sideways-scroll-at-a-narrow-width/review/2 completed'`
+
 ## Closed
 
 <!-- runner:closed -->
