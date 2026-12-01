@@ -183,3 +183,52 @@ submitted, and no workflow step was finalized by this review.
 `gh workflow run gates.yml --ref task/task-096-wave-2-gate-v0.3.1 -f scope=task`.
 Follow the resulting run with `gh run watch <run-id>` and record its full SHA, conclusion and
 each job's result in the ruling. Expected task head: `7d2438e0f3fe195ab66fad0f62ecbe642fb89044`.
+
+### review continuation (2026-12-01, Codex; PASS)
+
+Resumed `trunk:task-096-wave-2-gate-v0.3.1` after the approver's ruling N-046 in
+`docs/notices.md`. That ruling closes the preceding CI hand-off: it accepts the existing
+`gates.yml` push run `46469417232` on `design/dev-loop_v0.3.1`, at full SHA
+`7d2438e0f3fe195ab66fad0f62ecbe642fb89044`, as the task-head CI evidence, without another push
+or dispatch. The run's overall result and individual job results below are supplied by the
+approver in N-046; this session did not query CI or rerun those gates.
+
+| Job | Result |
+|-----|--------|
+| checks | success |
+| coverage | success |
+| contract | success |
+| e2e-chromium (1) | success |
+| e2e-chromium (2) | success |
+| own-specs (firefox) | success |
+| own-specs (webkit) | success |
+| smoke | success |
+| publish-smoke | success |
+| e2e-wave | skipped (task scope) |
+| repeat | skipped (task scope) |
+
+- **Branch verification:** `git log -1 --format=fuller` confirms that the task branch still
+  points at that full SHA; `git rev-list --count design/dev-loop_v0.3.1..HEAD` prints `0`.
+  `git diff --name-status HEAD 8584c033e13d3f15dfe1882382087f8ed8459413 -- server web contracts
+  test scripts .wingfoil package.json package-lock.json` prints nothing. The successful wave run
+  `46478323908` on that descendant tip remains the AC-1 evidence supplied by N-043 and reaffirmed
+  by N-046; the prior review's local check results apply to the unchanged task branch.
+- **Acceptance evidence rechecked:** read N-043 through N-046, the current task and
+  `sprint-002`'s Wave 2 record. `git show --no-patch --format=raw 37a941a6` confirms the merge's
+  two parents; `git diff --name-status 8584c033 37a941a6` lists only the main-only
+  `docs/05_plans/governance-evolution/governance-evolution-15-plan.md`, as AC-5 permits.
+  `git diff --check HEAD design/dev-loop_v0.3.1` exits 0 with no output.
+- **AC-6 and synchronization:** `rg -n '^status:|^###|close|Close|pending|resolved'` over
+  bug-039, bug-041 and bug-045 confirms each close note and the explicitly pending approver
+  transitions from `in-review`. The task's `bug: []` and
+  `npx --no-install wingfoil workflow next sw-life-cycle-1-plan` name no bug synchronization
+  target for this review.
+- **Continuation validation:** `npm run format:check` in `<worktree>` exits 0; `git diff --check`
+  in `<trunk checkout>` exits 0. `.prettierignore` excludes Memory documents; the latter command
+  checks this review note's whitespace.
+
+**Verdict:** PASS on all six acceptance criteria, with external check results attributed to
+the approver's rulings. N-046 resolves the only remaining gate from the preceding review;
+no further finding arose in this continuation. The review accepts by answering `completed`;
+the runner owns `memory submit task-096-wave-2-gate-v0.3.1` after this answer. This session
+changes only the task's review evidence and performs no state transition.
