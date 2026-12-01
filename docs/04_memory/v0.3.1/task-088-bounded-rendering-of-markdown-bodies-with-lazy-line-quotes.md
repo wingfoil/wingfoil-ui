@@ -407,3 +407,21 @@ acceptance. `git status --short` in `<worktree>` printed nothing after the check
 Both findings are inside this change; their tracked record is this review's `memory park --reason`
 commit. No separate bug or bug state move applies to rejection. Resolve R4-1 through the required
 red amendment and implementation, and R4-2 test first, before resubmission.
+
+### resume after review round 4 (2026-12-01, developer, start step)
+
+The task moves `backlog → in-progress` again (`memory submit`). This step changes no code and no
+test; the red amendment of `test/web/docs/render-bound.test.ts` is already on the task branch
+(`b0a67fd2`, red session 2) and is red's file: green and refactor do not edit it. Plan for the steps
+that follow, for the whole class and not the reproduced cases:
+
+- **R4-1:** design records the body-level work budget of N-050 (bytes and lines, independent of any
+  Markdown container recognition, ordinary bodies included), with its boundary justified by parse
+  times measured under both `markdownToSafeHtml` configurations and `summaryHtml`. Green replaces
+  `quoteDepth` / `certainQuoteDepth` / `candidates × lines` in `web/src/docs/render.ts` with that
+  budget, so the guard in the three views and in the summary is one decision; it makes the red
+  amendment and `render-bound-review-3.test.ts` pass, aligns `render-bound-class.test.ts` with the
+  ruling, and updates the notice, `CHANGELOG.md`, UX reference §4.2, §4.6, §4.9 and the user guide.
+- **R4-2:** test first (`test/web/element/document-bound-review.test.tsx` already fails on both
+  surfaces), then the shared element component tells a summary skipped by the budget from a parsed
+  body with no summary, on the page and the side panel, retaining *Open document*.
