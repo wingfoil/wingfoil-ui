@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
-// task-088, review round 2 (R2-1): the whole class — whatever precedes a literal `>` on a line, the
-// bound counts every line the parser takes as a lazy continuation, under both parser configurations.
-import { describe, expect, it } from 'vitest';
-import { commentFreeMarkdown, plainMarkdown, renderBound } from '../../../web/src/docs/render.js';
+// task-088, review round 2 (R2-1), aligned with the approver ruling N-050: the decision does not read
+// container syntax, so whatever precedes a literal `>` on a line — decoy prefixes included — the body's
+// decision is the one of the same bytes and lines with the `>` replaced by a letter, and a body above the
+// budget reaches neither parser configuration.
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { commentFreeMarkdown, markdownToSafeHtml, plainMarkdown, renderBound } from '../../../web/src/docs/render.js';
 
 const CHARS = [' ', '\t', '.', ')', '-', '*', '+', '1', '9', '#', '`', '|', ':', '=', '_', '!', '\\', '[', '<', '~'];
 const prefixes: string[] = [''];
@@ -15,57 +17,49 @@ prefixes.push('1. ', '- ', '* ', '+ ', '1) ', '  - ', '- - ', '   ', '    ', '12
 const heads = ['> # h', '> > # h', '> para', '- > para'];
 const tails = ['> lazy', '> > lazy'];
 
-type Parser = typeof plainMarkdown;
-
-/** The container stack at each inline token, as `type` strings. */
-function stacks(parser: Parser, src: string): { stack: string; content: string }[] {
-  const out: { stack: string; content: string }[] = [];
-  const open: string[] = [];
-  for (const t of parser.parse(src, {})) {
-    if (t.nesting === 1 && /^(blockquote|bullet_list|ordered_list|list_item)_open$/.test(t.type)) open.push(t.type);
-    else if (t.nesting === -1 && /^(blockquote|bullet_list|ordered_list|list_item)_close$/.test(t.type)) open.pop();
-    else if (t.type === 'inline') out.push({ stack: open.join('/'), content: t.content });
-  }
-  return out;
-}
-
-/** Whether the parser reads the second line as a lazy continuation that keeps a literal `>`. */
-function hidesLazy(parser: Parser, head: string, line: string): boolean {
-  const alone = stacks(parser, `${head}\n`);
-  const both = stacks(parser, `${head}\n${line}\n`);
-  const headStack = alone[alone.length - 1]?.stack;
-  const last = both[both.length - 1];
-  if (!last || headStack === undefined) return false;
-  const joined = both.length === alone.length; // merged into the head's paragraph
-  const own = both.length === alone.length + 1 && last.stack === headStack && last.content.includes('>');
-  return (joined && last.content.includes('>') && headStack !== '') || own;
-}
-
-describe('render bound against the parser, over decoy prefixes (task-088, review round 2)', () => {
-  for (const [name, parser] of [
-    ['plain', plainMarkdown],
-    ['comment-free', commentFreeMarkdown],
-  ] as const) {
-    for (const head of heads) {
-      it(`${name}: no lazy line hides after ${JSON.stringify(head)}`, () => {
-        const missed: string[] = [];
-        for (const prefix of prefixes) {
-          for (const tail of tails) {
-            const line = prefix + tail;
-            if (hidesLazy(parser, head, line) && renderBound(`${head}\n${line}\n`.repeat(5000)).within) {
-              missed.push(JSON.stringify(line));
-            }
-          }
-        }
-        expect(missed).toEqual([]);
-      });
+/** The prefixes whose body of `n` pairs, or its literal twin, gets the decision `within`'s negation. */
+function wrongDecisions(head: string, n: number, within: boolean): string[] {
+  const wrong: string[] = [];
+  for (const prefix of prefixes) {
+    for (const tail of tails) {
+      const body = `${head}\n${prefix}${tail}\n`.repeat(n);
+      const twin = body.replaceAll('>', 'x');
+      if (renderBound(body).within !== within || renderBound(twin).within !== within) wrong.push(JSON.stringify(prefix + tail));
     }
   }
+  return wrong;
+}
 
-  it('still renders a long quote and a long list of quotes whose lines carry their markers', () => {
-    expect(renderBound('> a\n> b\n'.repeat(3000)).within).toBe(true);
-    expect(renderBound('- > a\n- > b\n'.repeat(3000)).within).toBe(true);
-    expect(renderBound('> > a\n> > b\n'.repeat(3000)).within).toBe(true);
-    expect(renderBound('1. > a\n2. > b\n'.repeat(3000)).within).toBe(true);
+afterEach(() => vi.restoreAllMocks());
+
+describe('render bound over decoy prefixes (task-088, review round 2, N-050)', () => {
+  for (const head of heads) {
+    it(`${JSON.stringify(head)}: 5000 pairs are out of the bound for every prefix, and so is the literal twin`, () => {
+      expect(wrongDecisions(head, 5000, false)).toEqual([]);
+    });
+
+    it(`${JSON.stringify(head)}: 200 pairs are within the bound for every prefix, and so is the literal twin`, () => {
+      expect(wrongDecisions(head, 200, true)).toEqual([]);
+    });
+  }
+
+  it.each([
+    ['keep', plainMarkdown],
+    ['drop', commentFreeMarkdown],
+  ] as const)('comments=%s: no decoy-prefixed body above the budget reaches the parser', (comments, parser) => {
+    const parse = vi.spyOn(parser, 'parse');
+    const render = vi.spyOn(parser, 'render');
+    for (const prefix of ['', '.', '123', '-', '*', '+', ')', '1. ', '- ']) {
+      markdownToSafeHtml(`> # h\n${prefix}> lazy\n`.repeat(5000), { comments });
+      markdownToSafeHtml(`> > # h\n> ${prefix}> lazy\n`.repeat(5000), { comments });
+    }
+    expect(parse.mock.calls.length + render.mock.calls.length).toBe(0);
+  });
+
+  it('refuses long quotes and lists of quotes above the budget like any other body, and keeps small ones', () => {
+    for (const pair of ['> a\n> b\n', '- > a\n- > b\n', '> > a\n> > b\n', '1. > a\n2. > b\n']) {
+      expect(renderBound(pair.repeat(3000)).within).toBe(false);
+      expect(renderBound(pair.repeat(300)).within).toBe(true);
+    }
   });
 });
