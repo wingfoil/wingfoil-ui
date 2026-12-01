@@ -45,6 +45,13 @@ tag `v0.3.0` and the npm version `wingfoil-ui@0.3.0`.
   still answer 500 for such a repository (its state cannot be read), so the console does not yet
   show it read-only (spec-004 *Process Notes*, 2026-11-30; the header outcome moves to a later release with its own spec, ruling N-040).
 
+- **The page no longer scrolls sideways at a narrow width because of the header** (task-086,
+  bug-044): at 400 px the header's current user, its role (sub line) and badge shrink and are
+  truncated with an ellipsis, the full text is the element's `title` (the group keeps its full
+  `aria-label`); below 480 px the header's padding and gap are tighter, the product name and the
+  role view's label stay for assistive technology only, and the project switcher and the role
+  button truncate. CSS and a `title` only; the screen otherwise matches ux-reference §3.
+
 ### Changed
 
 - **Development dependencies refreshed** (task-092): `npm update` within ranges and `verdaccio`
