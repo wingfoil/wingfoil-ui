@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-096-wave-2-gate-v0.3.1 -->
+### N-047 · 2026-12-01 · trunk:task-096-wave-2-gate-v0.3.1
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-01T08:12:51Z
+- **Line:** trunk
+- **Element:** trunk:task-096-wave-2-gate-v0.3.1
+- **Reason:** backlog-item.approve@task:task-096-wave-2-gate-v0.3.1 waits for the approver
+- **Ready:** yes
+- **Head:** 8702c173
+- **Evidence:** run task-096-wave-2-gate-v0.3.1/review/2 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a wave gate task: no red-first criterion, its checks run in green: no red-first criterion, red is skipped
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-047 --reason 'Approved backlog-item.approve@task:task-096-wave-2-gate-v0.3.1 at 8702c173: run task-096-wave-2-gate-v0.3.1/review/2 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a wave gate task: no red-first criterion, its checks run in green: no red-first criterion, red is skipped'`
+
 ## Closed
 
 <!-- runner:closed -->
