@@ -282,3 +282,65 @@ under both `markdownToSafeHtml` configurations and `summaryHtml`. Documents abov
 ordinary ones included, are shown as *Source* with the notice; that cost is accepted. Fix R2-2
 (`docs/00_reference/ux-reference.md` §4.2, §4.6, §4.9 and `docs/user-guide.md`) in the same
 round. A Worker remains out of scope.
+
+### review (2026-12-01, reviewer, round 3)
+
+**Reject.** Reviewed task-branch head `6412d858` (rework `ff21cb63`, documentation `6412d858`) for
+`trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes`. The authoritative task
+in `<trunk checkout>` contains the N-050 ruling above; the task branch's older copy does not.
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` selected this review and named
+bug-047 for synchronization on acceptance only. No bug transition applies to this rejection.
+
+- **R3-1 (P1), availability / accepted structural-bound decision not implemented**
+  (`web/src/docs/render.ts:215-328`). The rework adds `certainQuoteDepth`, retains `quoteDepth`,
+  and still admits bodies according to recognized quote/list prefixes and `candidates × lines`.
+  N-050 explicitly forbids recognizing Markdown container syntax as the render-or-Source
+  decision. Changing only `>` to `x` in `'> # h\nlazy\n'.repeat(5000)` preserves UTF-8 bytes,
+  line count and individual line lengths, but switches the decision from Source to rendered.
+  Both `markdownToSafeHtml` configurations and the direct parse in `summaryHtml` follow this
+  syntax-dependent decision. The new decoy-prefix matrix does not implement the ruling.
+  **Structural solution:** replace the syntax counters with a conservative body-level parsing
+  work budget independent of container recognition, justify its accepted boundary with measured
+  costs under both renderer configurations and `summaryHtml`, and apply it to ordinary bodies
+  too. Update the design/Execution Notes, notice, CHANGELOG, UX reference and guide around that
+  budget; the latest implementation and documentation commits have no corresponding rework
+  Execution Notes or measurements for an independent budget.
+- **R3-2 (P2), UX / skipped content reported as absent**
+  (`web/src/element/document.tsx:68,109-112`, `web/src/element/summary.ts:14`). A refused body makes
+  `summaryHtml` return `undefined`, which becomes the same empty string as a document containing
+  no paragraph. Both the element page and side panel then say *No summary in the document.*,
+  even for a body beginning with an actual summary paragraph. The updated UX reference §4.2
+  explicitly says this claim is not made when the summary is omitted.
+  **Structural solution:** distinguish a summary skipped by the work budget from a parsed body
+  with no summary; omit it or explain the skip, retaining *Open document*. Cover both element
+  surfaces through their shared component.
+
+**Red amendment required for the N-050 ruling recorded in this task.** Red commit `5d87296c`'s
+`test/web/docs/render-bound.test.ts` still requires 1 MB of ordinary text and 5 000 fully prefixed
+quotes to be accepted, while rejecting the smaller 5 000-pair lazy body. These syntax-specific
+acceptance promises conflict with the new conservative body budget. Amend them in a fresh red
+session to test the chosen independent budget and ordinary-body fallback. Green and refactor must
+not edit that red file. The later green-authored `render-bound-class.test.ts` characterization of
+large quotes must also follow the ruling.
+
+Red amendment (trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes): test/web/docs/render-bound.test.ts
+
+**Evidence:** review regression commit `f95b8556` adds only
+`test/web/docs/render-bound-review-3.test.ts` and
+`test/web/element/document-bound-review.test.tsx`. Before these additions,
+`npm test -- test/web/docs test/web/element test/web/directives` passed: 26 files, 488 tests,
+including the previous reviews' regressions and the new prefix matrix. Then
+`npm test -- test/web/docs/render-bound-review-3.test.ts test/web/element/document-bound-review.test.tsx`
+exited 1: all 6 regressions failed (4 independent-budget/production-entry-point cases, 2 summary
+cases). Parser spies establish invocation without running expensive parses in failing tests.
+`npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run docs:api` passed; the first
+format check identified the new review test's formatting, which was corrected before the final
+passing check. `git diff --name-only 6412d858 -- web/src server/src contracts
+test/web/docs/render-bound.test.ts test/web/docs/comment-linear.test.ts` printed nothing.
+
+The review searched all `renderBound` / parser call sites in the three views and summary, and
+reproduced the summary class on both the page and side panel. No production source or original
+red file was changed, and no new parser-time, browser, axe or CI result is claimed. Head-specific
+heavy CI and three-engine evidence remain unverified and are required before acceptance of the
+corrected implementation. These findings are inside this change; their tracked record is the
+`memory park --reason` commit, with no separate bug.
