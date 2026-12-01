@@ -425,3 +425,51 @@ that follow, for the whole class and not the reproduced cases:
 - **R4-2:** test first (`test/web/element/document-bound-review.test.tsx` already fails on both
   surfaces), then the shared element component tells a summary skipped by the budget from a parsed
   body with no summary, on the page and the side panel, retaining *Open document*.
+
+### review (2026-12-01, reviewer, round 5)
+
+**Reject.** Reviewed `trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes`
+at task-branch head `b0a67fd2`. `git log -18 --oneline` and
+`git diff --name-only f95b8556..HEAD` establish that the only change after review round 3 is the
+red amendment of `test/web/docs/render-bound.test.ts` and `render-bound-class.test.ts`. That
+amendment implements N-050's test expectations; no production rework follows it. The authoritative
+task and current directives were read in `<trunk checkout>`;
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` selected this review.
+
+- **R5-1 (P1), availability / accepted structural-bound decision not implemented**
+  (`web/src/docs/render.ts:215-328`). `renderBound` still uses `quoteDepth`,
+  `certainQuoteDepth` and quote-lazy candidates times lines. Replacing `>` with `x` in the
+  5 000-pair example preserves bytes and lines but changes the bound's decision; ordinary large
+  bodies still reach both renderer configurations and `summaryHtml`. The amended tests also
+  expose acceptance of large fully prefixed quotes, long ordinary lines and multibyte text above
+  the intended budget. **Structural solution:** implement N-050's conservative body-level work
+  budget independent of Markdown container recognition, applying it to ordinary bodies too.
+  Justify its accepted boundary with measured costs under both `markdownToSafeHtml`
+  configurations and `summaryHtml`, then update the design/Execution Notes, notice, CHANGELOG,
+  UX reference and guide around that budget. Make the committed amendment and review regressions
+  pass; do not edit red's files. The search
+  `rg -n 'renderBound|plainMarkdown|commentFreeMarkdown|markdownToSafeHtml|summaryHtml|docs.bound.notice|No summary' web/src test/web/docs/render-bound-class.test.ts`
+  traced the guard across all three views and the summary and checked the prefix class.
+- **R5-2 (P2), UX / skipped content reported as absent**
+  (`web/src/element/document.tsx:68,109-112`, `web/src/element/summary.ts:14`). A refused body
+  still produces `undefined`, which becomes the same empty string as a parsed body without a
+  paragraph. Both the element page and side panel therefore say *No summary in the document.*
+  for a body beginning with an actual summary paragraph. **Structural solution:** distinguish
+  budget-skipped from parsed-and-absent summaries in the shared component, omitting the summary
+  or explaining the skip, retaining *Open document*. The existing regression still fails on
+  both surfaces.
+
+**Evidence:** in `<worktree>`,
+`npm run test -- test/web/docs test/web/element test/web/directives` exited 1: 28 files,
+484 tests passed and 28 failed. The failures are the amended budget tests (15), amended class
+tests (7), round-3 budget/entry-point regressions (4) and skipped-summary regressions (2).
+`npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run docs:api` each exited 0.
+`git status --short` in `<worktree>` printed nothing after those checks. This review changes no
+source or test and claims no new parse-time, browser, axe or CI result; the corrected head still
+needs its required heavy CI gates and three-engine evidence before acceptance.
+
+Both findings belong to this change; their tracked record is this review's `memory park --reason`
+commit. No separate bug or bug state move applies to rejection, and no further red amendment is
+requested. The next `start` must do the complete rework test first, as the current
+`definition-of-done` *start* requires (dl-032); it must not defer that work to already finalized
+design, green or refactor steps.
