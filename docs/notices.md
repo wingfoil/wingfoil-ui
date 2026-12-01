@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-086-header-user-name-without-sideways-scroll-at-a-narrow-width/review/1 -->
+### N-048 · 2026-12-01 · trunk:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-01T11:41:00Z
+- **Line:** trunk
+- **Element:** trunk:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width
+- **Reason:** decision (run task-086-header-user-name-without-sideways-scroll-at-a-narrow-width/review/1): Will you run the recorded push and gates.yml scope=task dispatch for trunk:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width at 6d6129e874d6031d2a96a6f119b7ee980be4fba3, then record the run id, SHA and each job’s result?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-048 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
