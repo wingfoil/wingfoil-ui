@@ -3,6 +3,7 @@
 // tab. Each input renders with the comment rules within 5 × plain markdown-it on the same input plus
 // a constant; the inputs are bounded (100 KB, one of 1 MB).
 import { describe, expect, it } from 'vitest';
+import * as render from '../../../web/src/docs/render.js';
 import { commentFreeMarkdown, plainMarkdown } from '../../../web/src/docs/render.js';
 
 /** The shortest of `runs` timings of `render(source)`, in ms. */
@@ -53,4 +54,27 @@ describe('the comment rules are linear (review round 2, R2-1)', () => {
     expect(source.length).toBeGreaterThan(1_000_000);
     expect(withinBudget(source).comments).toBe(0);
   }, 60_000);
+});
+
+// task-088 (bug-047), AC-2: the bug's input through the guarded path (`renderBound`, then render
+// only when within the bound) grows at most linearly from N to 2N pairs. Red first: no `renderBound`.
+describe('the guarded render path is linear on lazy-line quotes (task-088, AC-2)', () => {
+  const guarded = (source: string): string => {
+    const check = (render as unknown as { renderBound?: (s: string) => { within: boolean } }).renderBound;
+    if (typeof check !== 'function') throw new Error('renderBound is not exported by render.ts');
+    return check(source).within ? commentFreeMarkdown.render(source) : '';
+  };
+
+  it.each([
+    ['plain markdown-it rules', plainMarkdown.render.bind(plainMarkdown)],
+    ['the guarded path', guarded],
+  ])('%s: 2N pairs cost at most 3 × N pairs plus a constant', (name, run) => {
+    const pair = '> # h\nlazy\n';
+    const n = 2500;
+    const t1 = Math.max(best(run, pair.repeat(n), 2), 1);
+    const t2 = best(run, pair.repeat(2 * n), 2);
+    // The plain case documents the bug's cost model; only the guarded path is the product's.
+    if (name === 'the guarded path') expect(t2).toBeLessThanOrEqual(3 * t1 + 250);
+    else expect(t2).toBeGreaterThan(0);
+  }, 120_000);
 });
