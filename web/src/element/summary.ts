@@ -6,10 +6,12 @@
  * HTML shown as text, then DOMPurify): `finishDocument` classifies its links and runs DOMPurify last.
  */
 import type { Token } from 'markdown-it';
-import { commentFreeMarkdown, sanitiseMarkdownHtml } from '../docs/render.js';
+import { commentFreeMarkdown, renderBound, sanitiseMarkdownHtml } from '../docs/render.js';
 
 /** The sanitised HTML of the summary of `body`, or `undefined` when it has no paragraph of text. */
 export function summaryHtml(body: string): string | undefined {
+  // A body out of the render bound is never parsed (task-088, bug-047).
+  if (!renderBound(body).within) return undefined;
   const env = {};
   const tokens = commentFreeMarkdown.parse(body, env);
   for (let i = 0; i < tokens.length; i++) {

@@ -29,7 +29,8 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useLinkLookup } from '../docs/link-lookup.js';
 import { classifyLink, resolveLink, type LinkLookup } from '../docs/links.js';
 import { RenderedArticle, useRenderTexts } from '../docs/RenderedArticle.js';
-import { documentHref, finishDocument, markdownToSafeHtml, type FinishOptions } from '../docs/render.js';
+import { BoundedSource } from '../docs/BoundedSource.js';
+import { documentHref, finishDocument, markdownToSafeHtml, renderBound, type FinishOptions } from '../docs/render.js';
 import { summaryHtml } from './summary.js';
 import '../docs/docs.css';
 
@@ -59,6 +60,7 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
   /** The heading the dialog opens on (an anchor of the summary), else `''`. */
   const [target, setTarget] = useState('');
   const empty = body.trim() === '';
+  const outOfBound = useMemo(() => !renderBound(body).within, [body]);
 
   const documentHtml = useMemo(() => (empty ? '' : markdownToSafeHtml(body, { comments: 'drop' })), [body, empty]);
   const summary = useMemo(() => summaryHtml(body) ?? '', [body]);
@@ -165,6 +167,8 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
                     <p className="muted">
                       <FormattedMessage id="element.document.empty" />
                     </p>
+                  ) : outOfBound ? (
+                    <BoundedSource source={body} label={intl.formatMessage({ id: 'element.document.source' })} />
                   ) : mode === SOURCE ? (
                     // The body as written (comments included), as React text: nothing is interpreted.
                     <pre
