@@ -255,3 +255,19 @@ it('shows the CLI warnings as verbatim blocks', async () => {
   expect(block.tagName).toBe('PRE');
   expect(block.classList.contains('verbatim')).toBe(true);
 });
+
+// task-088 review R4: the directive page through its production caller (AC-1).
+it('shows a directive body out of the render bound as source under the notice (task-088)', async () => {
+  const body = '> # h\nlazy\n'.repeat(5000);
+  stubApi(
+    projectApi({
+      [BASE]: { status: 200, body: header(BO, 'r-dev') },
+      [`${BASE}/directives`]: { status: 200, body: DIRECTIVES },
+      [`${BASE}/directives/d-dev`]: { status: 200, body: { ...D_DEV, body } },
+    }),
+  );
+  renderApp(`/p/${PID}/directives/d-dev`);
+  expect(await screen.findByText(/shown as source/)).toBeTruthy();
+  expect(screen.getByRole('region', { name: 'Title of d-dev' }).textContent).toBe(body);
+  expect(screen.queryByRole('article')).toBeNull();
+});

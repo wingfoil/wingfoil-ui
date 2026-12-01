@@ -373,3 +373,19 @@ it('keeps an out-of-bound document in Source without a Rendered action (task-088
   const source = within(dialog).queryByRole('radio', { name: 'Source' });
   if (source) expect(source.getAttribute('aria-checked')).toBe('true');
 });
+
+// task-088 review R3/R4: the mode derives from the bound, also on reopening and for the summary.
+it('keeps Source selected and Rendered disabled when reopened (task-088)', async () => {
+  const body = '> # h\rlazy\r'.repeat(5000);
+  stubApi(api(body));
+  renderApp(`/p/${PID}/e/${EID}`);
+  for (let round = 0; round < 2; round++) {
+    await userEvent.click(await screen.findByRole('button', { name: 'Open document' }));
+    const dialog = await screen.findByRole('dialog', { name: TITLE });
+    expect(within(dialog).getByRole('radio', { name: 'Source' }).getAttribute('aria-checked')).toBe('true');
+    expect(within(dialog).getByRole('radio', { name: 'Rendered' }).hasAttribute('disabled')).toBe(true);
+    expect(within(dialog).getByRole('status').textContent).toContain('shown as source');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: TITLE })).toBeNull());
+  }
+});
