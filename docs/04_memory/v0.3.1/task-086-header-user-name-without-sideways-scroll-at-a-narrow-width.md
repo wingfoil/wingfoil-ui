@@ -91,5 +91,20 @@ exceeds 400 px, so the document's `scrollWidth` grows (438 reported).
 - docs: `CHANGELOG.md` *[0.3.1]* names the fix; `docs/user-guide.md` needs no change (the screen
   matches ux-reference §3 but for the truncation, AC-3); bump versions per `doc-versioning`.
 
+### green (2026-12-01)
+
+Done in `<worktree>`: `project-header.css` (the end slot, text block, sub line and badge shrink; an
+`@media (max-width: 480px)` block tightens the header, keeps the product name and the role view label
+for assistive technology only, truncates the switcher and the role button), `ProjectHeader.tsx`
+(`title` on the name and the sub line), `CHANGELOG.md` [Unreleased]. The shrink rules of the plan were
+not enough for H-086.2 (67 px over with a role): the role view, switcher and home link did not shrink,
+as the open risk foresaw.
+
+Results: `npm run test:e2e:chromium -- test/e2e/header-narrow.spec.ts` 2 passed (was 1 failed on the
+user block alone); `npm run typecheck`, `npm run lint`, `npm run format:check` clean; `npm test` 293
+files passed, 5303 tests. Not done: the full `npm run test:e2e:chromium` run was stopped at the 10 minute
+background limit with no result, and the Firefox and WebKit runs of the new spec were not run; both go to
+the gates workflow / review.
+
 **Open risks:** if the overflow comes from another header child (switcher, bell) and not from the
 user block, the red test names it and green extends the shrink rule to it; the fix stays CSS.
