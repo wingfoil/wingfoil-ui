@@ -118,11 +118,14 @@ is the runner task `trunk:task-096-wave-2-gate-v0.3.1`. Phase branch `design/dev
 - **Bugs:** bug-039 (task-084), bug-041 (task-085), bug-045 (task-087) — close notes in each bug;
   all three are `in-review` in the memory, so the approver's `in-review → resolved` and then
   `resolved → closed` are pending, with bug-053's from Wave 1. task-094 closes no bug (dl-020
-  action 5, the broken git configuration of task-055).
+  action 5, the broken git configuration of task-055). The approver closed bug-039, bug-041 and
+  bug-045 on 2026-12-01 (`in-review → resolved → closed`, `memory approve`; `git show 08c0f96b
+  d6cb320f 00af8e7c ca90c427 94f9b66e be3608e5`).
 - **Deviations and limits the wave showed:**
   - **Budget.** Wave 2 ended on active day 10 of the Sprint, past day 3 of its own count, so the
-    condition of N-003 holds (*task-095, task-089 and task-086 move to v0.3.2 if Wave 2 ends past day
-    3*): the approver rules it before Wave 3 starts.
+    condition of N-003 held (*task-095, task-089 and task-086 move to v0.3.2 if Wave 2 ends past day
+    3*). The approver ruled on 2026-12-01, before Wave 3 started: task-095, task-089 and task-086
+    stay in v0.3.1 and in this Sprint, and the Sprint runs past its budget of 6 active days.
   - **Review runs ended `error`** (task-084 five, task-087 one): not a verdict on the task; each
     was followed by another review run. The causes are in the run records, not analysed here.
   - **Rejections:** task-085 was rejected four times; the findings are in its Execution Notes.
