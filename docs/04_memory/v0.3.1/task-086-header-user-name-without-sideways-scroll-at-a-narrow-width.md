@@ -163,3 +163,63 @@ gh workflow run gates.yml --ref task/task-086-header-user-name-without-sideways-
 Record the run id, full head SHA and each job's result in the ruling; review resumes on that
 evidence. The push may start a run that the explicit dispatch cancels by workflow concurrency;
 the completed dispatch must cover the named head and own spec.
+
+### review resumed (2026-12-01, Codex; PASS)
+
+The approver's N-048 ruling (`docs/notices.md`, commit `75d83ac7`) supplies the requested push and
+CI hand-off. Independently checked with the GitHub connector's GET of
+`https://api.github.com/repos/wingfoil/wingfoil-ui/actions/runs/46643062759` and its
+`/jobs?per_page=100` endpoint: run
+[46643062759](https://github.com/wingfoil/wingfoil-ui/actions/runs/46643062759), attempt 1,
+`workflow_dispatch`, `gates.yml`, completed with `success` on task-branch SHA
+`6d6129e874d6031d2a96a6f119b7ee980be4fba3`. N-048 records `scope=task` and
+`specs=test/e2e/header-narrow.spec.ts`; each job reports that same head SHA:
+
+| Job | Result |
+|-----|--------|
+| checks | success |
+| coverage | success |
+| contract | success |
+| e2e-chromium (1) | success |
+| e2e-chromium (2) | success |
+| own-specs (firefox) | success |
+| own-specs (webkit) | success |
+| smoke | success |
+| publish-smoke | success |
+| e2e-wave | skipped (task scope) |
+| repeat | skipped (no repeat requested) |
+
+Both own-specs jobs report their spec-selection and engine-test steps as successful.
+The connector's GET of `/actions/runs/46643013950` confirms the push-triggered run is `cancelled`
+on the same SHA; N-048 attributes this to concurrency. It is not passing gate evidence. The
+remaining gate in the preceding review entry is now satisfied by run 46643062759.
+
+Rechecked in `<worktree>`: `git rev-parse HEAD` still returns the CI SHA;
+`git diff --name-only design/dev-loop_v0.3.1...HEAD` lists only the four files reviewed above;
+`git diff 798061902afe4f707302c936416a20a56ea95624..HEAD -- test/e2e/header-narrow.spec.ts`
+and `git diff --check design/dev-loop_v0.3.1...HEAD` both exit 0 with no output. Red's tests are
+unchanged. Re-read the complete diff, the header siblings and identity branches, the shared
+switcher and focus styles, `test/e2e/support/axe.ts` and ux-reference §3. No confirmed finding in
+the shrink/overflow, full-text reachability or focus-clipping classes, including their other
+header cases. The acceptance scenario map in the preceding review still applies: H-086.1 and
+H-086.2 cover the narrow layout, H-086.1 checks truncation, titles and the two-theme axe scan,
+and S-22.1/S-22.2 cover the existing role-selector keyboard path. The CI Chromium shards and
+own-specs jobs supply the browser gate evidence; no separate manual browser check is claimed.
+
+Repeated local verification on the unchanged task branch:
+
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`: exit 0.
+- `npm run test -- test/web/project/project-header.test.tsx test/docs/public-text.test.ts test/docs/api-docs.test.ts`:
+  3 files, 91 tests passed, exit 0. JSDOM again printed its `Window.scrollTo()` not-implemented
+  messages; no test failed.
+- `git status --short --branch`: only the branch heading, no uncommitted file.
+
+**Outcome:** accept the review of
+`trunk:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width`; no finding requires
+parking or a red amendment. The linked bug was listed once by `npx --no-install wingfoil memory
+search bug-044-the-page-scrolls-sideways-at-a-narrow-width-because-of-the-header-user-name`;
+its dry-run showed only `in-progress → in-review`. The actual `npx --no-install wingfoil memory
+submit bug-044-the-page-scrolls-sideways-at-a-narrow-width-because-of-the-header-user-name`
+exited 0 with that transition (commit `d9ceacb9`; the commit message alone was amended to add the
+required task citation and provenance trailers). The task itself remains for the runner's
+`memory submit` after this session answers `completed`; this session does not submit it.
