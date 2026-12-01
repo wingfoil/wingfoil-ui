@@ -96,3 +96,11 @@ limits) is unchanged: the server still returns up to 5 MiB; only the page decide
 and `renderBound` are an internal module API of `web`, not a file format, schema or contract.
 
 **Size:** one active day (a pure function, three call sites, one string, tests); no split proposed.
+
+### refactor (2026-12-01, developer)
+
+Reviewed the green commit (`1a1de74d`) for duplication and clarity; no code change needed: `renderBound`
+is one linear pass, `BoundedSource` is the single Source-plus-notice component shared by the three views,
+and the guard in `markdownToSafeHtml` is kept as a safety net for any caller that skips `renderBound`
+(a second linear scan, negligible). `npm run format:check`, `npm run lint`, `npm run typecheck` pass;
+`npm test -- test/web/docs test/web/element`: 21 files, 422 tests pass.
