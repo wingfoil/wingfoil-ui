@@ -106,5 +106,12 @@ files passed, 5303 tests. Not done: the full `npm run test:e2e:chromium` run was
 background limit with no result, and the Firefox and WebKit runs of the new spec were not run; both go to
 the gates workflow / review.
 
+### refactor (2026-12-01)
+
+Reviewed the green diff (`project-header.css`, `ProjectHeader.tsx`) for duplication and clarity: the
+shrink rules are one `@media (max-width: 480px)` block with a comment naming bug-044, the `title`
+attributes reuse the already formatted strings, no new message id and no dead rule. No code change
+needed. `npm run format:check` clean; the worktree has no uncommitted file.
+
 **Open risks:** if the overflow comes from another header child (switcher, bell) and not from the
 user block, the red test names it and green extends the shrink rule to it; the fix stays CSS.
