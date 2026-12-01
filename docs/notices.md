@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-096-wave-2-gate-v0.3.1/review/1 -->
 ### N-046 · 2026-11-30 · trunk:task-096-wave-2-gate-v0.3.1
 
-- **Status:** open
+- **Status:** closed 2026-12-01T08:09:10Z — approved by the approver: Approved without a new push: task/task-096-wave-2-gate-v0.3.1 has no commits of its own and points at 7d2438e0f3fe195ab66fad0f62ecbe642fb89044, which gates.yml already ran: run 46469417232 (push on design/dev-loop_v0.3.1, head 7d2438e0f3fe195ab66fad0f62ecbe642fb89044) success — checks, coverage, contract, e2e-chromium (1) and (2), own-specs (firefox) and (webkit), smoke, publish-smoke success; e2e-wave and repeat skipped (task scope). The wave run 46478323908 (scope=wave, 8584c033, a descendant of 7d2438e0) is success on every job (N-043). A new push and dispatch would rerun the same SHA. Record these as the task-head CI and continue.
 - **Kind:** decision
 - **Opened:** 2026-11-30T21:21:53Z
 - **Line:** trunk
 - **Element:** trunk:task-096-wave-2-gate-v0.3.1
 - **Reason:** decision (run task-096-wave-2-gate-v0.3.1/review/1): Will you run the recorded push and gates.yml scope=task dispatch for task/task-096-wave-2-gate-v0.3.1 at 7d2438e0f3fe195ab66fad0f62ecbe642fb89044, then record the run SHA and each job’s result?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-046 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-096-wave-2-gate-v0.3.1/green/3 -->
 ### N-045 · 2026-11-30 · trunk:task-096-wave-2-gate-v0.3.1
