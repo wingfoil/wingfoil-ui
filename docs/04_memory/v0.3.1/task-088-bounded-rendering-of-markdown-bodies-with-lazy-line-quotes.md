@@ -52,3 +52,47 @@ three engines; commands and results in the Execution Notes.
 
 <!-- Running log of what actually happened while working this task (`backlog-item`) — filled in
      incrementally per phase, not written after the fact. -->
+
+### design (2026-12-01, developer as architect)
+
+**Read:** the task, bug-047, `web/src/docs/render.ts`, `test/web/docs/comment-linear.test.ts`, the
+three callers of `markdownToSafeHtml` (`web/src/docs/DocumentView.tsx`, `web/src/element/document.tsx`,
+`web/src/directives/pages.tsx`), and task-084's Execution Notes (CSP `default-src 'none'`, `script-src
+'self'`: a Worker would need a `worker-src` the policy does not have). The other `depends_on` tasks
+(085, 087, 094, 096) touch other files; none constrains render.ts.
+
+**Choice (AC-1): a deterministic pre-scan bound, no Worker, no server change.** A Worker with a time
+limit needs a CSP change (task-084), a bundle entry and a non-deterministic cutoff (directive
+`determinism`); the bound below is linear, deterministic and one active day. spec-004 (the read's
+limits) is unchanged: the server still returns up to 5 MiB; only the page decides how to show it.
+
+- `web/src/docs/render.ts` exports `renderBound(source): { within: true } | { within: false; reason }`
+  and a constant `LAZY_QUOTE_LIMIT = 1000`. One linear pass over the lines counts the *quote-lazy
+  candidates*: a line whose first non-space characters (container prefixes `>`, `-`, `*`, digits+`.`
+  skipped) include a `>` and whose next line is non-blank and carries no `>` prefix. Over-approximates
+  the bug's spellings (`> # h`+lazy, `` > ``` ``+lazy, `> > # h`+`> lazy`, `> - # h`+lazy,
+  `> <!--`+lazy); a count above the limit puts the body out of bound. 1 000 pairs cost about 100 ms on
+  markdown-it 15.0.3 (bug-047's re-probe), so the worst accepted body costs about 0.1 s.
+- Out of bound, the three views do not call markdown-it: they show the body as *Source* (the element
+  document already has a Source mode; the Documentation and Directives views get the same read-only
+  `<pre>`) under a notice (`role="status"`, catalogue string `docs.bound.notice` in
+  `web/src/i18n`, naming the limit), reached with no toggle to *Rendered*.
+- Hostile-input cost probe (dl-020 action 2), to run in red/green before the limit is final: each
+  spelling above at 1 250 / 2 500 / 5 000 pairs plus a 1 MB body of ordinary text, plain and with the
+  comment rules; the candidates counter itself at 5 MiB must stay linear. If a spelling the counter
+  misses is still superlinear, the counter's prefix rule widens (design-level change, noted here).
+- Security: availability only; nothing the console runs on projects, no git access. Source is shown
+  as text (`textContent`), not HTML.
+
+**Classification of the acceptance criteria**
+
+| AC | Kind | Test (scenario → file) |
+|----|------|------------------------|
+| AC-1 | red-first | `test/web/docs/render-bound.test.ts`: `renderBound` of `'> # h\nlazy\n'.repeat(5000)` is out of bound, of 500 pairs within; the helper that views call returns the Source + notice (fails now: no such export). `test/web/docs/docs.test.tsx` (and the element document's test): a 5 000-pair body shows the notice and the source, and renders in under 1 s |
+| AC-2 | red-first | `test/web/docs/comment-linear.test.ts` (extended): the bug's input at N and 2N pairs through the guarded render path (`renderBound` then render) grows at most linearly (ratio of 2N to N ≤ 3 plus a constant); the counter's own time at 5 MiB is linear |
+| AC-3 | characterization | existing `render.test.ts`, `docs.test.tsx`, comment-linear cases and the documentation and element-page e2e specs on three engines pass unchanged; axe on the notice in both themes (`test/e2e/`, the documentation spec); `CHANGELOG.md` *[0.3.1]* line (green) |
+
+`flow` is not `direct`: AC-1 and AC-2 are red-first. No new tech-spec is needed: `LAZY_QUOTE_LIMIT`
+and `renderBound` are an internal module API of `web`, not a file format, schema or contract.
+
+**Size:** one active day (a pure function, three call sites, one string, tests); no split proposed.
