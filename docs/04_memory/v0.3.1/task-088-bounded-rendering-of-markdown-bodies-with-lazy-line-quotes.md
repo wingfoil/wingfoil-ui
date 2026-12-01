@@ -104,3 +104,63 @@ is one linear pass, `BoundedSource` is the single Source-plus-notice component s
 and the guard in `markdownToSafeHtml` is kept as a safety net for any caller that skips `renderBound`
 (a second linear scan, negligible). `npm run format:check`, `npm run lint`, `npm run typecheck` pass;
 `npm test -- test/web/docs test/web/element`: 21 files, 422 tests pass.
+
+### review (2026-12-01, reviewer, round 1)
+
+**Reject.** Reviewed implementation `1a1de74d` and red `5d87296c` against this task and the reviewer
+directives. `npx --no-install wingfoil workflow next sw-life-cycle-1-plan` selected this review in
+`<trunk checkout>`. The findings below belong to this change; their tracked record is the
+`memory park --reason` commit, with no separate bug and no bug state move on rejection.
+
+- **R1, availability / parser-precheck disagreement** (`web/src/docs/render.ts:238`): the scan
+  splits only LF and uses JavaScript `trim()` for blank lines, whereas markdown-it normalizes CR
+  and CRLF to LF and treats only ASCII space/tab as blank. CR and mixed CR/LF variants of the bug,
+  and lazy lines containing only NBSP, vertical tab, form feed, em space or BOM, pass the bound at
+  5 000 pairs. The shared guard therefore leaves all three views and the element summary exposed.
+  Structural solution: match the parser's normalization and blank-line semantics in the precheck,
+  or use a conservative bound independent of those semantics. The review searched both newline
+  and whitespace spellings and the direct parse in `summaryHtml`.
+- **R2, availability / incomplete work budget** (`web/src/docs/render.ts:244`): 1 000 transitions
+  do not bound the cost of the lines scanned after each quote. The accepted body
+  `('> # h\n' + 'x\n'.repeat(L)).repeat(1000)` with L = 50 or 100 still parses synchronously for
+  seconds. Structural solution: constrain total parsing work with a justified size/line/work
+  bound (or isolate parsing off the main thread), and update the design's false inference that
+  every accepted body costs about 0.1 s. Cover long lazy runs as well as many short pairs, with
+  both parser configurations.
+- **R3, UX / inconsistent mode state** (`web/src/element/document.tsx:148`): the out-of-bound
+  dialog shows Source while Rendered is selected and remains an enabled action. Structural
+  solution: derive the effective mode and available actions from the bound, keeping Source
+  selected and Rendered unavailable, including reopening and changed bodies.
+- **R4, acceptance coverage / missing integration evidence:**
+  `git diff design/dev-loop_v0.3.1...HEAD -- test/e2e test/web/docs/docs.test.tsx
+  test/web/element/document.test.tsx test/web/directives` was empty at the reviewed implementation.
+  Neither the promised fallback component scenarios nor the notice's axe scans in both themes
+  were added; the isolated growth helper does not exercise production callers. Add tests through
+  the rendering entry points, summary and all three views, and an e2e closure table mapping the
+  notice and ordinary-document scenarios to tests. Obtain the required three-engine and axe
+  evidence on CI before resubmission. This task's red and green Execution Notes are also absent;
+  record their actual commands and results as required by `definition-of-done`.
+
+**Regression evidence:** committed review tests as `f0fde2b4` on the task branch, without changing
+production sources or red's files. `npm test -- test/web/docs test/web/element test/web/directives`
+exited 1: 24 files, 447 passed and 11 failed; all failures are the new R1/R2/R3 regressions (8
+lexical bypasses, 2 long-run cases, 1 mode case). Existing scenarios passed. `npm run typecheck`,
+`npm run lint`, `npm run format:check` and `npm run docs:api` passed locally. No CI or axe result is
+claimed, and no push was made.
+
+**Cost probe:** `npm test -- test/web/docs/render-bound-probe.test.ts` ran a temporary diagnostic
+test in isolation; it asserted that the three inputs passed `renderBound`, then timed each
+parser's `parse(source, {})`. The probe was removed after replacing it with deterministic R2
+regressions in `test/web/docs/render-bound-review.test.ts`. `cat /proc/loadavg` before the isolated
+run reported 4.45 / 5.86 / 11.09; these are observations, not timing assertions or a timing gate.
+
+| Lazy lines per quote | Source bytes | Plain parse | Comment-dropping parse |
+|---|---:|---:|---:|
+| 1 | 8 000 | 83 ms | 53 ms |
+| 50 | 106 000 | 1 978 ms | 2 268 ms |
+| 100 | 206 000 | 4 537 ms | 4 919 ms |
+
+The probe contradicts the design's worst-accepted-body claim even below 0.2 MiB. Before
+resubmission, make these review regressions pass test first, add the missing acceptance evidence,
+and record the revised bound and its cost probe. No red amendment is requested: no finding is
+caused by red contradicting an accepted decision.
