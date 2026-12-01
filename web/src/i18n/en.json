@@ -38,7 +38,7 @@
   "dna.technologies.title": "Technologies",
   "dna.technology.meta": "{category} · {version}",
   "dna.title": "DNA",
-  "docs.bound.notice": "This document is shown as source: it holds more than {limit, number} quoted lines followed by unquoted ones, which the page does not render.",
+  "docs.bound.notice": "This document is shown as source: it holds too many quoted lines followed by unquoted ones for the page to render.",
   "docs.document.back": "← Index",
   "docs.document.loading": "Loading the document…",
   "docs.document.refused": "{kind, select, outside {This path is outside the repository.} missing {This document does not exist.} other {This file is not shown in the UI.}}",
