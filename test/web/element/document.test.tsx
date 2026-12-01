@@ -354,3 +354,22 @@ it('a link to the element’s own file closes the dialog, the page kept (F-5)', 
   expect(router.state.location.pathname).toBe(`/p/${PID}/e/${EID}`);
   expect(screen.getByRole('region', { name: TITLE })).toBeTruthy();
 });
+
+// task-088 review R3: the design fixes an out-of-bound document in Source mode.
+it('keeps an out-of-bound document in Source without a Rendered action (task-088, AC-1)', async () => {
+  const body = '> # h\nlazy\n'.repeat(5000);
+  stubApi(api(body));
+  renderApp(`/p/${PID}/e/${EID}`);
+  const button = await screen.findByRole('button', { name: 'Open document' });
+  await userEvent.click(button);
+  const dialog = await screen.findByRole('dialog', { name: TITLE });
+  expect(within(dialog).getByRole('status').textContent).toContain('shown as source');
+  expect(within(dialog).getByRole('region', { name: 'Source' }).textContent).toBe(body);
+  const rendered = within(dialog).queryByRole('radio', { name: 'Rendered' });
+  expect(rendered?.getAttribute('aria-checked')).not.toBe('true');
+  expect(
+    rendered === null || rendered.hasAttribute('disabled') || rendered.getAttribute('aria-disabled') === 'true',
+  ).toBe(true);
+  const source = within(dialog).queryByRole('radio', { name: 'Source' });
+  if (source) expect(source.getAttribute('aria-checked')).toBe('true');
+});
