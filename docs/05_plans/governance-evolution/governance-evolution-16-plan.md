@@ -15,7 +15,7 @@ tmpl_version: 260703   # Orignal template version
 
 ## Context
 
-**Version:** 0.2 · **Date:** 2026-12-01 (0.1: the run started, the assessment; 0.2: Codex stays the trunk line's reviewer — the approver's ruling, dl-032 rejected and revised; 0.3: the session log — the apply, the gates run, the merges)
+**Version:** 0.3 · **Date:** 2026-12-01 (0.1: the run started, the assessment; 0.2: Codex stays the trunk line's reviewer — the approver's ruling, dl-032 rejected and revised; 0.3: the session log — the apply, the gates run, the merges)
 **Workflow:** `governance-evolution` (assess · propose · approve · apply), started by `workflow
 start`; the rework after a review's park settled by a decision-log. The approver first asked on
 2026-12-01 for the trunk line's reviews by Claude, for good, and the `codex` agent removed (dl-032,
