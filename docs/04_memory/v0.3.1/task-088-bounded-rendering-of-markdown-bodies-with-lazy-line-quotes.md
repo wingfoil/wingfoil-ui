@@ -521,3 +521,83 @@ files untouched (the amendment `b0a67fd2` is red's).
   after the push, which an agent does not make; no browser, axe or CI result is claimed. The
   e2e hostile document (5 000 pairs, 10 001 lines) is above the new budget by lines, so its scenario
   still shows the notice.
+
+### review (2026-12-01, reviewer, round 6)
+
+**Reject.** Reviewed implementation `d6635d9f` for
+`trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes` against the authoritative
+task, N-050 and the current reviewer directives. In `<trunk checkout>`,
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` selected this review. The previous
+syntax-dependent decision and skipped-summary findings are fixed: the new decision reads bytes
+and lines only, and the previous regressions pass. The revised budget still admits seconds of
+synchronous parsing, however.
+
+- **R6-1 (P1), availability / incomplete aggregate parsing-work budget**
+  (`web/src/docs/render.ts:207-250`). Independent limits of 4 000 lines and 256 KiB do not bound
+  their interaction. The accepted body
+  ``(`> # h\n${'-'.repeat(120)}y\n`).repeat(1999)`` has 255 872 UTF-8 bytes and 3 999 lines,
+  but both parsers repeatedly scan its long failed horizontal-rule prefixes while finding the
+  end of each quote. The same class occurs with `*`, `_`, failed backtick fences, and a single
+  long final lazy line. `blockquote.mjs` invokes the termination rules repeatedly; `hr.mjs`
+  scans the marker run and `fence.mjs` scans the backticks and info string. The guard accepts
+  every measured shape below, so the three views and the summary still synchronously parse it.
+  The Execution Notes' and module comment's inference that the whole accepted budget costs
+  about 0.1 s is false: the line-only model omits rescanned characters.
+  **Structural solution:** constrain aggregate parsing work with a conservative body-level
+  budget that also bounds the byte/line interaction (for example a justified combined work
+  measure or tighter independent caps), keeping N-050's syntax independence and ordinary-body
+  fallback. Measure the combined accepted boundary through both configurations and the summary,
+  with distributed and concentrated long lazy lines and all failed-terminator classes; do not
+  blacklist these spellings. Update the design/Execution Notes, module rationale, notice,
+  CHANGELOG, UX reference and guide for the justified budget. Make the new regressions pass
+  test first without changing red's files.
+
+**Isolated diagnostic:** `npm run test -- test/web/docs/render-bound-review-probe.test.ts` verified
+that each input passed `renderBound`, then measured `plainMarkdown.parse(source, {})`,
+`commentFreeMarkdown.parse(source, {})` and the real `summaryHtml(source)`. The temporary probe
+was removed and replaced by deterministic regressions; its second run saved observations to a
+temporary JSON file because the first run's default reporter did not display console output.
+Both runs passed their bound assertions. `cat /proc/loadavg` before the first run reported
+12.88 / 12.15 / 12.32; during the second, 8.35 / 11.00 / 11.91. These are observations under
+machine load, never timing assertions or a timing gate. Renderer sanitization adds work after
+the measured raw parses.
+
+| Accepted shape | UTF-8 bytes | Lines | Plain parse (ms) | Comment-dropping parse (ms) | Summary (ms) |
+|---|---:|---:|---:|---:|---:|
+| Short lazy line, 1 999 pairs | 21 989 | 3 999 | 394 | 300 | 333 |
+| 120 ordinary characters + `y`, 1 999 pairs | 255 872 | 3 999 | 430 | 599 | 540 |
+| 120 `-` + `y`, 1 999 pairs | 255 872 | 3 999 | 2 018 | 2 017 | 1 628 |
+| 120 `*` + `y`, 1 999 pairs | 255 872 | 3 999 | 2 336 | 2 019 | 1 877 |
+| 120 `_` + `y`, 1 999 pairs | 255 872 | 3 999 | 2 011 | 1 468 | 2 940 |
+| 115 backticks + y + backtick + y, 1 999 pairs | 249 875 | 3 999 | 2 285 | 2 501 | 2 679 |
+| 120 digits + `y`, 1 999 pairs | 255 872 | 3 999 | 600 | 627 | 504 |
+| 1 998 short pairs, then quote and 240 000 `-` + `y` | 261 985 | 3 998 | 2 917 | 3 091 | 3 620 |
+
+**Regression evidence:** task-branch commit `ac39b291` adds only
+`test/web/docs/render-bound-work-review.test.ts`: five deterministic refusal cases (the three
+horizontal-rule markers, a failed backtick fence and a long final lazy line), their literal twins,
+two renderer-invocation cases and one summary-invocation case. Parser spies avoid expensive
+parsing in failing regressions. `npm run test -- test/web/docs/render-bound-work-review.test.ts`
+exited 1: all 8 tests failed; each production entry point was invoked for all five shapes and
+their twins. Before adding these tests,
+`npm run test -- test/web/docs test/web/element test/web/directives test/web/text` passed:
+34 files, 544 tests, including the previous review and skipped-summary regressions.
+`npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run docs:api` passed;
+typecheck, lint and format were also rerun successfully after the regression addition.
+`git diff --name-only HEAD -- web/src server/src contracts` printed nothing before the test
+commit, and `git diff --name-only b0a67fd2..d6635d9f -- test/web/docs/render-bound.test.ts
+test/web/docs/render-bound-class.test.ts test/web/docs/comment-linear.test.ts` printed nothing.
+No production source or red file was changed by this review.
+
+**Other review prerequisites:** the GitHub Actions API query
+`GET /repos/wingfoil/wingfoil-ui/actions/runs?head_sha=d6635d9fe699c92d3a6bc99dfe161976399c9e71&per_page=10`
+returned `total_count: 0`; no browser, axe or CI result is claimed. Before acceptance, the
+corrected head still needs its heavy CI gates and the documentation and element specs on three
+engines. `git merge-base --is-ancestor design/dev-loop_v0.3.1 HEAD` exited 1 in `<worktree>`:
+merge the current phase branch into the task branch before resubmission as `definition-of-done`
+requires, then obtain CI evidence for that head.
+
+R6-1 belongs to this change; its tracked record is the `memory park --reason` commit, with no
+separate bug or bug state move on rejection. No red amendment is required: the new finding does
+not contradict an accepted decision or require changes to red's files. The next `start` does
+the complete rework test first under `definition-of-done` (dl-032).
