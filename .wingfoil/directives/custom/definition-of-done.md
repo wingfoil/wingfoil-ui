@@ -9,7 +9,7 @@ tags: [custom, scrum, testing, review]
 
 # Directive — Definition of Done of WingFoil UI
 
-**Version:** 1.10 · **Date:** 2026-11-25 (1.0: replaces `methodology/scrum`'s generic
+**Version:** 1.11 · **Date:** 2026-12-01 (1.0: replaces `methodology/scrum`'s generic
 `definition-of-done` with this repository's, at the packs' adoption —
 governance-alignment-rel-v0.3-plan step 3; 1.1: the bugs' moves after GA3-11 R-3, the source of
 `docs:api` — the adoption's review round 1, m2; 1.2: the gates of the former `dev-loop` procedure,
@@ -17,7 +17,7 @@ one section per `backlog-item` phase, its file removed — task-049; 1.3: review
 the `memory add --type tech-spec --title` form; 1.4: the heavy gates on `.github/workflows/gates.yml`
 where it exists on the branch, the local checks, a run as a gate's evidence, the wave gate on the
 phase branch's tip — `governance-evolution-3-plan`, dl-016; 1.5: the wave scope's engine × shard
-jobs — `governance-evolution-5-plan`, dl-018; 1.6: the parser cost probe, deferrals, the audit and the wave record at the wave gate, the UX reference alone — dl-022, dl-020 actions 1 … 5; 1.7: a task's bugs moved by `bug.sync_state` at start and review, the approver's moves of the bugs, the wave gate and the phase branch as tasks under the script runner — `governance-evolution-10-plan`, dl-025; 1.8: targeted runs through `npm test -- <files>`, a finding in the task's own change recorded in the park's reason — `governance-evolution-11-plan`, dl-026; 1.9: the Execution Notes committed in the step that writes them — `governance-evolution-12-plan`, dl-027; 1.10: design, red, green and refactor as steps of `backlog-item` version 2, the `direct` path, the runner's submit after the review — `governance-evolution-13-plan`, dl-028)
+jobs — `governance-evolution-5-plan`, dl-018; 1.6: the parser cost probe, deferrals, the audit and the wave record at the wave gate, the UX reference alone — dl-022, dl-020 actions 1 … 5; 1.7: a task's bugs moved by `bug.sync_state` at start and review, the approver's moves of the bugs, the wave gate and the phase branch as tasks under the script runner — `governance-evolution-10-plan`, dl-025; 1.8: targeted runs through `npm test -- <files>`, a finding in the task's own change recorded in the park's reason — `governance-evolution-11-plan`, dl-026; 1.9: the Execution Notes committed in the step that writes them — `governance-evolution-12-plan`, dl-027; 1.10: design, red, green and refactor as steps of `backlog-item` version 2, the `direct` path, the runner's submit after the review — `governance-evolution-13-plan`, dl-028; 1.11: the rework after a review's park done by the start — `governance-evolution-16-plan`, dl-032)
 
 A Sprint Backlog item (a task, run through `backlog-item` version 2: start · design · red · green ·
 refactor · review · approve · done, deviation R-11) is done only when every rule below holds; until
@@ -48,6 +48,14 @@ runs, and `red-tests-untouched` passes with "red skipped". Every other task runs
   `sync` verb: the commit reads `submit` (`wingfoil-cli` W-55).
 - A branch `task/<task-id>` from the phase branch the stage's plan names, in its own worktree
   `.worktrees/<task-id>` (dl-014 G1, G2) — parallel tasks never share a checkout.
+- **After a review's park** (dl-032): the park returns the task to `start`, and the step offered
+  after it is `review` — design, red, green and refactor stay finalized (`wingfoil-cli` W-58). This
+  start does the rework: every point of the park's reasons, test first, as green would — product
+  code and tests, never red's files. A change to red's tests is made only by the red amendment the
+  approver orders (`run.mjs --red-amend`) before this start, when the reasons carry a *Red
+  amendment* line. It runs green's local checks (`npm test -- <files>` of what it touched,
+  `typecheck`, `lint`, `format:check`, `docs:api` when exports change) and records the rework, with
+  its evidence, in the Execution Notes.
 
 ## design (developer, as architect)
 
@@ -138,7 +146,7 @@ and for `test:timing` everywhere, the load and the wait for the slot are written
   (`in-progress → in-review`) itself; the reviewer runs no `memory submit` of the task. Then the
   step's `bug.sync_state` (R-10): `memory submit <bug>` (`in-progress → in-review`) for each bug
   `workflow next` names. A review that rejects (`memory park`) moves no bug, and the task goes back
-  to green.
+  to `start`, which does the rework (*start*, dl-032).
 
 ## approve (the approver)
 
