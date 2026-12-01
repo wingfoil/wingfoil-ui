@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-086-header-user-name-without-sideways-scroll-at-a-narrow-width/review/1 -->
 ### N-048 · 2026-12-01 · trunk:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width
 
-- **Status:** open
+- **Status:** closed 2026-12-01T12:35:28Z — approved by the approver: Done: pushed task/task-086-header-user-name-without-sideways-scroll-at-a-narrow-width at 6d6129e874d6031d2a96a6f119b7ee980be4fba3 and dispatched gates.yml scope=task specs=test/e2e/header-narrow.spec.ts: run 46643062759 on 6d6129e874d6031d2a96a6f119b7ee980be4fba3 success — checks, coverage, contract, e2e-chromium (1) and (2), own-specs (firefox) and (webkit), smoke, publish-smoke success; e2e-wave and repeat skipped by the scope. The push-triggered run 46643013950 was cancelled by the concurrency and is not evidence. Record it and continue the review.
 - **Kind:** decision
 - **Opened:** 2026-12-01T11:41:00Z
 - **Line:** trunk
 - **Element:** trunk:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width
 - **Reason:** decision (run task-086-header-user-name-without-sideways-scroll-at-a-narrow-width/review/1): Will you run the recorded push and gates.yml scope=task dispatch for trunk:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width at 6d6129e874d6031d2a96a6f119b7ee980be4fba3, then record the run id, SHA and each job’s result?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-048 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-096-wave-2-gate-v0.3.1 -->
 ### N-047 · 2026-12-01 · trunk:task-096-wave-2-gate-v0.3.1
