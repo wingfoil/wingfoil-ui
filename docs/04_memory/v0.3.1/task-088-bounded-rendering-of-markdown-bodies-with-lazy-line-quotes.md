@@ -209,3 +209,66 @@ The probe contradicts the design's worst-accepted-body claim even below 0.2 MiB.
 resubmission, make these review regressions pass test first, add the missing acceptance evidence,
 and record the revised bound and its cost probe. No red amendment is requested: no finding is
 caused by red contradicting an accepted decision.
+
+### review (2026-12-01, reviewer, round 2)
+
+**Reject.** Reviewed rework `37a0f549` / `5fdcce6e` for
+`trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes` against the current
+task, the first review and the reviewer directives. In `<trunk checkout>`,
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` selected this review and named
+bug-047 for synchronization only on acceptance. No bug transition applies to this rejection.
+
+- **R2-1 (P1), availability / parser-precheck disagreement remains**
+  (`web/src/docs/render.ts:216-226`, `quoteDepth`). The scanner skips punctuation and digits
+  without checking container syntax. It therefore treats the `>` in each of `.> lazy`,
+  `123> lazy`, `-> lazy`, `*> lazy`, `+> lazy` and `)> lazy` as a quote prefix, although both
+  markdown-it configurations parse those lines as unquoted paragraph text. In
+  `'> # h\n.> lazy\n'.repeat(5000)` the precheck counts zero quote-lazy candidates, bypassing
+  both limits; the nested spelling `'> > # h\n> .> lazy\n'` has the same defect. The review
+  checked all six prefix classes, nested quotes, both configurations of `markdownToSafeHtml`
+  and the direct parse in `summaryHtml`. **Structural solution:** make the bound conservative
+  across actual container syntax, so literal text cannot hide a lazy transition, or use a
+  justified body/line/work bound independent of this syntax. Fix the shared guard and probe the
+  entire prefix class under both parser configurations, rather than blacklisting the examples.
+  The design's worst-accepted-body claim is still disproved by these accepted inputs.
+- **R2-2 (P2), documentation / UX reference drift** (`docs/00_reference/ux-reference.md` §4.2,
+  §4.6, §4.9; `docs/user-guide.md` *The element*, *Directives*, *Documentation*). These sections
+  still describe rendered bodies and a Rendered-by-default dialog without the new forced Source
+  mode, notice or unavailable Rendered action. `git diff design/dev-loop_v0.3.1...5fdcce6e --
+  docs/00_reference/ux-reference.md docs/user-guide.md` is empty;
+  `rg -n 'Source|Rendered|Markdown|render|Documentation|Directives' docs/user-guide.md` locates
+  the affected claims. The CHANGELOG addition does not update the reference or guide.
+  **Structural solution:** document the shared fallback and summary behavior in the affected
+  sections, citing this task as the accepted exception, mark the guide's new behavior unreleased
+  v0.3.1 and bump each document's Version/Date (directives `documentation`, `ux-consistency`,
+  `doc-versioning`).
+
+**Regression evidence:** `ae401e24` commits
+`test/web/docs/render-bound-review-2.test.ts` on the task branch: seven deterministic bound
+regressions (six prefixes and nesting), two renderer invocation regressions and one summary
+invocation regression. Parser spies avoid running an expensive parse in the failing tests.
+`npm test -- test/web/docs test/web/element test/web/directives` exited 1: 24 files / 469 tests
+passed, one new file / 10 tests failed, all on the bypass. The focused
+`npm test -- test/web/docs/render-bound-review-2.test.ts` also failed all 10 after shortening its
+failure output. `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`
+passed. `git diff --name-only 5fdcce6e..HEAD -- web/src server/src contracts
+test/web/docs/render-bound.test.ts test/web/docs/comment-linear.test.ts` was empty: this review
+changed no production source or original red test.
+
+**Isolated cost probe:** before replacing the temporary diagnostic with these regressions,
+`npm test -- test/web/docs/render-bound-review-2.test.ts --silent=false` verified that
+`'> # h\n.> lazy\n'.repeat(n)` passed the bound, then timed `parse(source, {})` for each
+configuration. `cat /proc/loadavg` before probing reported 4.11 / 6.14 / 7.73. These measurements
+are observations, not timing assertions or a timing gate:
+
+| Pairs | Source bytes | Plain parse | Comment-dropping parse |
+|---|---:|---:|---:|
+| 5 000 | 70 000 | 2 104 ms | 1 643 ms |
+| 10 000 | 140 000 | 6 780 ms | 6 620 ms |
+
+Both findings belong to this change and are recorded by `memory park --reason`; no separate bug
+or red amendment is needed. The earlier newline/whitespace, long-run and mode regressions now
+pass among the 469 existing tests. The required three-engine and heavy CI evidence remains
+unverified for the rework; obtain it for the corrected implementation before accepting the next
+review. No CI, browser or axe result is claimed by this review. Resolve R2-1 test first and R2-2
+before resubmission.
