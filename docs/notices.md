@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:halt-trunk-rejected-task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes -->
 ### N-050 · 2026-12-01 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
 
-- **Status:** open
+- **Status:** closed 2026-12-01T14:53:12Z — resumed by the approver
 - **Kind:** halt
 - **Opened:** 2026-12-01T14:39:26Z
 - **Line:** trunk
 - **Element:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
 - **Reason:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes rejected 2 times in review: rule it first (npx wingfoil memory history task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes)
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width -->
 ### N-049 · 2026-12-01 · trunk:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width
