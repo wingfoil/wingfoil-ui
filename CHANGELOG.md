@@ -45,14 +45,15 @@ tag `v0.3.0` and the npm version `wingfoil-ui@0.3.0`.
   still answer 500 for such a repository (its state cannot be read), so the console does not yet
   show it read-only (spec-004 *Process Notes*, 2026-11-30; the header outcome moves to a later release with its own spec, ruling N-040).
 
-- **A Markdown body of quotes with lazy lines no longer blocks the page** (task-088, bug-047): the
-  Documentation, element document and Directives views and the element summary count the quote-lazy
-  lines of a body in one linear pass (`renderBound`, with markdown-it's line ends and blank lines,
-  reading container prefixes only where they are certain, so literal `.>` text hides nothing)
-  and, above 1 000 of them or above 4 000 000 candidates × lines (the work markdown-it does), show
-  the body as source under a notice, Rendered unavailable in the element dialog, instead of asking
-  markdown-it, whose parse time grows quadratically on that shape; no Worker, no server or
-  contract change.
+- **A Markdown body of quotes with lazy lines no longer blocks the page** (task-088, bug-047,
+  approver ruling N-050): the Documentation, element document and Directives views and the element
+  summary give markdown-it a body only within a work budget of 4 000 lines and 256 KiB
+  (`renderBound`, one pass over the bytes and the lines, recognising no Markdown syntax); a body
+  above it, an ordinary document included, is shown as source under a notice, Rendered
+  unavailable in the element dialog, and its summary replaced by a line saying it was skipped (not
+  "No summary in the document."), instead of asking markdown-it, whose parse time grows
+  quadratically on the lazy-line shape. Accepted cost: a document longer than the budget is no
+  longer rendered. No Worker, no server or contract change.
 
 ### Changed
 

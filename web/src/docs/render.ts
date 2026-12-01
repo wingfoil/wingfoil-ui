@@ -205,126 +205,49 @@ export function sanitiseMarkdownHtml(html: string): string {
   });
 }
 
-/** The most quote-lazy candidates a body may hold and still be rendered (task-088, bug-047). */
-export const LAZY_QUOTE_LIMIT = 1000;
+/** The most lines a body may hold and still be rendered (task-088, bug-047, N-050). */
+export const RENDER_LINE_LIMIT = 4000;
+
+/** The most UTF-8 bytes a body may hold and still be rendered (task-088, bug-047, N-050). */
+export const RENDER_BYTE_LIMIT = 256 * 1024;
 
 /** Whether markdown-it may render a body ({@link renderBound}). */
-export type RenderBound = { within: true } | { within: false; reason: string };
-
-/** The block-quote depth of a line: the `>` among its container prefixes (`>`, list markers, blanks). */
-function quoteDepth(source: string, from: number, to: number): number {
-  let depth = 0;
-  for (let i = from; i < to; i++) {
-    const c = source.charCodeAt(i);
-    if (c === 62) depth++; // >
-    else if (c === 32 || c === 9 || c === 45 || c === 42 || c === 43 || c === 46 || c === 41 || (c >= 48 && c <= 57)) continue;
-    else break;
-  }
-  return depth;
-}
+export type RenderBound = { within: true } | { within: false; reason: 'lines' | 'size' };
 
 /**
- * The block-quote depth of a line counted only through prefixes that are certainly containers
- * (task-088 review round 2, R2-1): up to three blanks, then `>` (and one optional blank), or a list
- * marker (`-`, `*`, `+`, or 1–9 digits with `.` / `)`) followed by one to four blanks or the line's
- * end. Anything else — a literal `.`, a digit run with no marker, `->`, a tab, deeper indentation —
- * ends the count. It never exceeds the parser's own count of the line's quote markers, so a line
- * the parser reads as a lazy continuation is never given a depth that hides it; the permissive
- * {@link quoteDepth} is used for the line before (over-counting there only adds candidates).
- */
-function certainQuoteDepth(source: string, from: number, to: number): number {
-  let depth = 0;
-  let i = from;
-  while (i < to) {
-    let blanks = 0;
-    while (i < to && source.charCodeAt(i) === 32) {
-      blanks++;
-      i++;
-    }
-    if (blanks > 3 || i >= to) break;
-    const c = source.charCodeAt(i);
-    if (c === 62) {
-      depth++;
-      i++;
-      if (i < to && source.charCodeAt(i) === 32) i++;
-      continue;
-    }
-    let marker = 0;
-    if (c === 45 || c === 42 || c === 43) marker = 1;
-    else if (c >= 48 && c <= 57) {
-      let j = i;
-      while (j < to && j - i < 9 && source.charCodeAt(j) >= 48 && source.charCodeAt(j) <= 57) j++;
-      if (j < to && (source.charCodeAt(j) === 46 || source.charCodeAt(j) === 41)) marker = j + 1 - i;
-    }
-    if (marker === 0) break;
-    i += marker;
-    let after = 0;
-    while (i < to && source.charCodeAt(i) === 32) {
-      after++;
-      i++;
-    }
-    if (after > 4 || (after === 0 && i < to)) break;
-  }
-  return depth;
-}
-
-/**
- * The most parsing work a body may cost: quote-lazy candidates times lines. markdown-it's cost of
- * this shape is about `candidates × lines × 40 ns` (task-088 review R2: 1 000 × 2 000 → 83 ms,
- * 1 000 × 51 000 → 1.98 s, 1 000 × 101 000 → 4.5 s), so 4 000 000 keeps a body whose counted
- * candidates are the parser's own near 0.2 s. Round 2 (R2-1) showed that this holds only when no
- * lazy line escapes the count: with literal `.>` prefixes counted as quotes, 5 000 pairs
- * (70 000 bytes) parsed in about 2 s and 10 000 (140 000 bytes) in about 6.7 s, uncounted. The
- * count now uses {@link certainQuoteDepth} for the line after, which can only over-count.
- */
-export const RENDER_WORK_LIMIT = 4_000_000;
-
-/**
- * Whether `source` is rendered by markdown-it (task-088, bug-047): a body with more than
- * {@link LAZY_QUOTE_LIMIT} quote-lazy candidates — a line inside a block quote followed by a
- * non-blank line with fewer `>` prefixes, the shape whose parse time grows quadratically — is shown
- * as Source instead. One linear pass over the lines; markdown-it is never called.
+ * Whether `source` is rendered by markdown-it (task-088, bug-047; approver ruling N-050): a body-level
+ * work budget of {@link RENDER_LINE_LIMIT} lines and {@link RENDER_BYTE_LIMIT} UTF-8 bytes. The
+ * decision never recognises Markdown container syntax (a quote, a list or a fence is a character like
+ * any other), so no spelling can hide a costly shape, and it applies to ordinary documents too: a body
+ * above the budget is shown as Source with the notice, the accepted cost of the ruling.
+ *
+ * Why these numbers: markdown-it's worst shape (a quote line followed by lazy lines) costs about
+ * `lines² / 2 × 40 ns`, and its cost on prose and on one very long line is linear in the bytes
+ * (measured in the task's Execution Notes under both configurations: 4 000 lines of the worst shapes
+ * parse in 70–100 ms, 256 KiB of prose in about 60 ms and of one line in about 80 ms), so a body at
+ * the budget costs about 0.1 s; 4 000 lines keeps every repository document (the longest has about
+ * 1 050) rendered. Lines are counted as markdown-it's `normalize` splits them (CR, CRLF, LF). One
+ * pass that stops at the first limit crossed: linear, and constant above the budget.
  */
 export function renderBound(source: string): RenderBound {
-  let count = 0;
-  let lines = 0;
-  let start = 0;
-  const n = source.length;
-  let depth = -1;
-  while (start <= n) {
-    // markdown-it's line ends (CR, CRLF, LF) and blank lines (space and tab only).
-    let end = start;
-    while (end < n) {
-      const c = source.charCodeAt(end);
-      if (c === 10 || c === 13) break;
-      end++;
-    }
-    lines++;
-    let thisBlank = true;
-    for (let i = start; i < end; i++) {
-      const c = source.charCodeAt(i);
-      if (c !== 32 && c !== 9) {
-        thisBlank = false;
-        break;
+  // A UTF-16 unit is at least one byte: a longer string is above the byte budget without a pass.
+  if (source.length > RENDER_BYTE_LIMIT) return { within: false, reason: 'size' };
+  let bytes = 0;
+  let lines = 1;
+  for (let i = 0; i < source.length; i++) {
+    const c = source.charCodeAt(i);
+    if (c < 0x80) {
+      bytes += 1;
+      if (c === 10 || (c === 13 && source.charCodeAt(i + 1) !== 10)) {
+        lines++;
+        if (lines > RENDER_LINE_LIMIT) return { within: false, reason: 'lines' };
       }
-    }
-    // The previous line (if quoted) against this one.
-    const thisDepth = thisBlank ? 0 : quoteDepth(source, start, end);
-    // The line after is held to the certain depth: a literal prefix never hides a lazy line (R2-1).
-    const certain = thisBlank ? 0 : certainQuoteDepth(source, start, end);
-    if (depth > 0 && !thisBlank && certain < depth) {
-      count++;
-      if (count > LAZY_QUOTE_LIMIT) {
-        return { within: false, reason: `more than ${LAZY_QUOTE_LIMIT} quote-lazy lines` };
-      }
-    }
-    depth = thisBlank ? -1 : thisDepth;
-    // CRLF is one line end.
-    start = end + (source.charCodeAt(end) === 13 && source.charCodeAt(end + 1) === 10 ? 2 : 1);
-  }
-  // The cost is about candidates × lines (review R2): bound the product, not only the candidates.
-  if (count * lines > RENDER_WORK_LIMIT) {
-    return { within: false, reason: `${count} quote-lazy lines in ${lines} lines` };
+    } else if (c < 0x800) bytes += 2;
+    else if (c >= 0xd800 && c <= 0xdbff) {
+      bytes += 4; // a surrogate pair: four bytes for two units
+      i++;
+    } else bytes += 3;
+    if (bytes > RENDER_BYTE_LIMIT) return { within: false, reason: 'size' };
   }
   return { within: true };
 }

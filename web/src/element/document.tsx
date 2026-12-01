@@ -107,8 +107,14 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
   return (
     <>
       {finishedSummary === '' ? (
+        // A summary skipped by the render budget is not an absent one (task-088, N-050): the body
+        // may well begin with a paragraph, which *Open document* shows as Source.
         <p className="element-summary">
-          <FormattedMessage id="element.summary.none" />
+          {outOfBound && !empty ? (
+            <FormattedMessage id="element.summary.skipped" />
+          ) : (
+            <FormattedMessage id="element.summary.none" />
+          )}
         </p>
       ) : (
         <RenderedArticle
