@@ -3,7 +3,7 @@ id: dl-032-claude-reviews-the-trunk-line-the-codex-agent-removed-and-the-start-a
 type: decision-log
 title: "Claude reviews the trunk line, the codex agent removed, and the start after a review's park does the rework"              # REQUIRED — e.g. "Retrospective v0.1" or "Initialise WingFoil before inception"
 status: draft          # auto-set by wingfoil
-context: ""            # optional — short label for the context, e.g. "retrospective", "planning", "ad-hoc"
+context: "governance"  # optional — short label for the context, e.g. "retrospective", "planning", "ad-hoc"
 release: ""            # optional — implementation release this DL is assigned to (stamped at release-planning/build-backlog), e.g. "v0.1"
 contributor: ""        # optional — who originated this contribution, if not the git author; credited for AI-generated work derived from it
 credit: ""             # optional — free-text credit note
@@ -12,20 +12,58 @@ tmpl_version: 260703   # Orignal template version
 
 ## Context
 
-<!-- The situation or question that prompted this decision. -->
+Two facts of Wave 3 of v0.3.1, 2026-12-01 (`governance-evolution-16-plan` › *Assessment*):
+
+1. **The reviews wait for Codex.** `config/runner.yaml` gives the trunk line `reviewer_agent: codex`
+   (`codex-sol`, `codex-terra`). Run `task-088-…/review/5` ended `error`: Codex reported its usage
+   limit, launches possible again on 2026-12-03 at 13:43 (its run record, `limit=1`). Every review
+   of Wave 3 waits until then, and a usage limit can stop them again.
+2. **A review's park skips the rework.** A rejecting review runs `memory park`
+   (`in-progress → backlog`); the instance then offers `start` and, after it, `review`: design,
+   red, green and refactor stay finalized for the element. `definition-of-done` › *review* says the
+   task goes back to green; it does not. task-088's start/4 and start/5 answered `completed` with
+   a plan for steps that never came, and review/4 rejected an unchanged branch. A red amendment a
+   review asks for is due only on a green or refactor frontier (runner 1.2.9 `amendmentDue`), so
+   after a park it runs only on the approver's `run.mjs --red-amend`.
 
 ## Decision
 
-<!-- What was decided. State it directly, in the present tense.
-     Do NOT mark the body as unratified (no "proposed, not yet ratified" preamble): `status:` already
-     says whether the decision is `in-discussion` or `ready`, and `memory approve` changes only
-     `status`, so a body marker would stay wrong. Where options are still open, present them as
-     options; the approver's choice is recorded in the approve commit's `Reason:`. -->
+1. **Claude reviews the trunk line, for good.** `config/runner.yaml` › `lines.trunk`:
+   `reviewer_agent` and `reviewer_tiers` are removed, so a review runs on the line's agent `claude`
+   at the reviewer's tier (`roles.reviewer: high` → `claude-opus`). Its independence rests on
+   `distinct_from`: a fresh session distinct from red's, green's and refactor's.
+2. **The `codex` agent is removed.** The agent `codex` leaves `.wingfoil/dna.yaml`; its adapters
+   `codex-sol` and `codex-terra` leave `.wingfoil/agents/custom/` and `config/runner.yaml` ›
+   `adapter_extra_args`; `wingfoil-cli`, `.wingfoil/README.md`, `AGENTS.md` and `CLAUDE.md` name
+   `claude` alone. The runner's common files, which name Codex, stay as they are.
+3. **After a review's park, `start` does the rework.** The developer of the `start` that follows a
+   review's `memory park` addresses every point of the park's reasons in that step, test first, as
+   green would: product code and tests, never red's files. A change to red's tests is made only by a
+   red amendment the approver orders (`run.mjs --red-amend`), before that start, when the reasons
+   carry a *Red amendment* line. The step runs green's local checks (`npm test -- <files>` of what
+   it touched, `typecheck`, `lint`, `format:check`, `docs:api` when exports change) and records the
+   rework, with its evidence, in the task's Execution Notes. `definition-of-done` › *start* and
+   *review* say so.
+4. **The gaps go to their sources:** a `wingfoil-cli` *Known behaviours* entry (a park re-offers
+   `start`, then `review`); to the runner's maintainers, with the 1.2.9 report, that no red
+   amendment is run after a park.
 
 ## Rationale
 
-<!-- Why this option was chosen over alternatives. Include the key trade-offs considered. -->
+- **One vendor for the line.** Waiting two days stops Wave 3, and the limit can recur; the approver
+  chose Claude for every step. A reviewer of the same vendor in a fresh session keeps the review's
+  checks (`distinct_from`, the reviewer's directive, the review regressions committed before a
+  park); what is lost is a second model's view, accepted. Keeping `codex` declared but unused was
+  the smaller change; the approver chose to remove it, so the governance names only what runs.
+- **The rework where the runner offers it.** A park returns the task to `start`, and the next step
+  offered is `review`. Doing the rework in `start` matches that and what start/2 and start/3 did.
+  A return of the park to green needs WingFoil or the runner to re-open finalized steps, which
+  neither does in 0.3.2 or 1.2.9.
 
 ## Actions
 
-<!-- Optional: follow-up actions that result from this decision, with owners and deadlines. -->
+- `governance-evolution-16-plan` step 4 (apply): the files of its *Assessment* item 4, on
+  `design/governance-evolution-16`, merged into `main` and `design/dev-loop_v0.3.1`.
+- task-088's next start implements the N-050 budget against red's amended tests (`b0a67fd2`) under
+  decision 3.
+- The report to the runner's maintainers (decision 4), shown to the approver first.
