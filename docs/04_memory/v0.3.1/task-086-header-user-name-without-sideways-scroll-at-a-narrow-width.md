@@ -115,3 +115,51 @@ needed. `npm run format:check` clean; the worktree has no uncommitted file.
 
 **Open risks:** if the overflow comes from another header child (switcher, bell) and not from the
 user block, the red test names it and green extends the shrink rule to it; the fix stays CSS.
+
+### review (2026-12-01, Codex; CI hand-off pending)
+
+Reviewed `trunk:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width` at task-branch
+head `6d6129e874d6031d2a96a6f119b7ee980be4fba3`, in `<worktree>`, against AC-1 to AC-3 and
+`docs/00_reference/ux-reference.md` §3. `git diff design/dev-loop_v0.3.1...HEAD` contains only
+`project-header.css`, `ProjectHeader.tsx`, `test/e2e/header-narrow.spec.ts` and `CHANGELOG.md`.
+Inspected the other header children and every `CurrentUser` identity branch for the same shrink,
+text-reachability and focus-clipping classes; no confirmed code defect found in this static review.
+The DOM's group label and focusable controls are retained; actual narrow-screen keyboard and
+accessibility behaviour remains subject to the browser gate.
+
+Acceptance scenario map: AC-1 maps to H-086.1 (Today, Memory, element, Configuration; long displayed
+email; both themes) and H-086.2 (a multi-role member; Today, Memory, element; both themes) in
+`test/e2e/header-narrow.spec.ts`. AC-2's truncation, full-text title and two-theme axe assertions
+are in H-086.1; the existing role-selector keyboard checks are S-22.1 and S-22.2 in
+`test/e2e/project-header.spec.ts`. AC-3's fix is described in `CHANGELOG.md` [Unreleased].
+`git diff 798061902afe4f707302c936416a20a56ea95624..HEAD -- test/e2e/header-narrow.spec.ts` is empty:
+red's spec is unchanged. The committed runner record `docs/runs/` for this task records
+`tests-red:pass` at red/1 and `tests-green:pass` at green/2 and refactor/2; these are prior-step
+evidence, not a CI run observed by this reviewer.
+
+Local verification on the task branch:
+
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`: exit 0.
+- `npm run test -- test/web/project/project-header.test.tsx test/docs/public-text.test.ts test/docs/api-docs.test.ts`:
+  3 files, 91 tests passed, exit 0. JSDOM printed its `Window.scrollTo()` not-implemented messages;
+  the run reported no failed test.
+- `git diff --check design/dev-loop_v0.3.1...HEAD`: exit 0, no output.
+
+**Remaining gate:** `wingfoil-cli` rule 12 requires a green `gates.yml` run for the task-branch
+head. The GitHub connector's GET of
+`https://api.github.com/repos/wingfoil/wingfoil-ui/actions/runs?head_sha=6d6129e874d6031d2a96a6f119b7ee980be4fba3&per_page=10`
+returned `total_count: 0`, `workflow_runs: []`. The full Chromium suite, own specs on Firefox and
+WebKit, coverage and the other CI jobs are therefore unverified for this head. No acceptance or
+task/bug transition is made in this session; the review waits for the approver's CI hand-off.
+
+**Approver hand-off:** from `<runner home>`, run each command separately:
+
+```sh
+git fetch <trunk checkout> refs/heads/task/task-086-header-user-name-without-sideways-scroll-at-a-narrow-width
+git push origin FETCH_HEAD:refs/heads/task/task-086-header-user-name-without-sideways-scroll-at-a-narrow-width
+gh workflow run gates.yml --ref task/task-086-header-user-name-without-sideways-scroll-at-a-narrow-width -f scope=task -f specs=test/e2e/header-narrow.spec.ts
+```
+
+Record the run id, full head SHA and each job's result in the ruling; review resumes on that
+evidence. The push may start a run that the explicit dispatch cancels by workflow concurrency;
+the completed dispatch must cover the named head and own spec.
