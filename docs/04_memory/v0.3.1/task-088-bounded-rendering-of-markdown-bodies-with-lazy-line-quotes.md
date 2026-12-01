@@ -272,3 +272,13 @@ pass among the 469 existing tests. The required three-engine and heavy CI eviden
 unverified for the rework; obtain it for the corrected implementation before accepting the next
 review. No CI, browser or axe result is claimed by this review. Resolve R2-1 test first and R2-2
 before resubmission.
+
+### approver ruling (2026-12-01, N-050, after two rejected reviews)
+
+Resume with a structural bound: the decision to render or to show *Source* must not depend on
+recognising Markdown container syntax. Use a body-level work budget (bytes and lines, or another
+measure of total parsing work) that literal text cannot evade, justified by measured parse times
+under both `markdownToSafeHtml` configurations and `summaryHtml`. Documents above the budget,
+ordinary ones included, are shown as *Source* with the notice; that cost is accepted. Fix R2-2
+(`docs/00_reference/ux-reference.md` §4.2, §4.6, §4.9 and `docs/user-guide.md`) in the same
+round. A Worker remains out of scope.
