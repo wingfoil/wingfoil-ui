@@ -20,6 +20,9 @@ The fix of bug-052: the completion tooltip (`web/src/progress/Completion.tsx`, `
 delay={300}`) and the reference chip tooltip (`web/src/traceability/ReferenceTable.tsx`,
 `closeDelay={0}`, controlled `open`) close when the pointer moves onto them, against WCAG 1.4.13
 (content on hover is hoverable). Item 7 of `patch-v0.3.1` (decision N-001; dl-021 Decision 3).
+Corrected at design (2026-12-02, ruling N-060): the completion tooltip was probed as already
+hoverable on Chromium, Firefox and WebKit; only the chip tooltip has the defect (*Execution Notes*
+› *design*).
 Screens: Today's progress card and *Traceability* (`docs/00_reference/ux-reference.md` §4.1, §4.8).
 
 **Backlog items:** GOV (governance — the fix of bug-052)
@@ -28,12 +31,16 @@ Screens: Today's progress card and *Traceability* (`docs/00_reference/ux-referen
 
 - **AC-1 — Hoverable.** Both tooltips stay open while the pointer moves from the trigger onto the
   tooltip and while it rests there; they close on pointer leave (after a short delay), on Escape and
-  on blur. One shared hoverable tooltip serves both (bug-052). A web test per tooltip fails before the
-  fix and passes after (the existing hover test: `test/web/today/progress-tooltip.test.tsx`).
+  on blur. One shared hoverable tooltip serves both (bug-052). The chip tooltip, the one with the
+  defect, has a web test and an e2e scenario that fail before the fix and pass after. The completion
+  tooltip, already hoverable, has characterization tests (the existing hover test:
+  `test/web/today/progress-tooltip.test.tsx`) and moves onto the shared tooltip with no behaviour
+  change (narrowed by the approver's ruling N-060).
 - **AC-2 — Keyboard and axe.** The keyboard path opens and closes them as before; 0
   serious/critical axe violations on both screens in both themes; the screens' e2e specs pass on the
   three engines.
-- **AC-3 — Docs.** `CHANGELOG.md` *[0.3.1]* names the fix.
+- **AC-3 — Docs.** `CHANGELOG.md` *[0.3.1]* names the fix and says that the completion tooltip was
+  already hoverable; so does the close note of bug-052 (ruling N-060).
 
 Gates: `npm run typecheck`, `npm run lint`, `npm run format:check`, the changed suites by `npx
 vitest run <file>`; the heavy gates on `.github/workflows/gates.yml`; the task's own e2e specs on the
@@ -82,7 +89,17 @@ it was not reproduced. AC-1's "a web test per tooltip fails before the fix" ther
 for the completion without a fabricated failure (`definition-of-done` › *red*): the approver rules
 before red.
 
-**Design** (as proposed to the ruling):
+**Ruling** (approver, N-060, approved; commit `05615dd1`): AC-1 narrowed as proposed. The completion
+tooltip gets characterization tests and moves onto the shared `HoverableTooltip` with no behaviour
+change; only the chip tooltip gets a red-first web test and e2e; `CHANGELOG.md` *[0.3.1]* and the
+bug-052 close note say the completion was already hoverable. *Description*, AC-1 and AC-3 above are
+edited to match. The bug-052 close note is written at *done* (`definition-of-done` › *done*). The
+design and the classification below are final; no question is left open before red.
+
+**For red** (qa): red's files are `test/web/traceability/chip-tooltip.test.tsx` (new) and the new
+scenario in `test/e2e/traceability.spec.ts`, only the chip rows marked *red* in the test plan.
+
+**Design:**
 
 - `web/src/tooltip/HoverableTooltip.tsx` (new), the one tooltip of both: props `children` (the
   focusable trigger, wrapped by the component in React Aria's `Focusable`), `content`, `className`,
@@ -103,7 +120,7 @@ before red.
   completion explanation was already hoverable, against *[0.3.0]*'s limitation; a close note in
   bug-052 says the same.
 
-**Classification** (proposed):
+**Classification:**
 
 | AC | Part | Kind |
 |----|------|------|
