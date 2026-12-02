@@ -222,3 +222,18 @@ re-run by the second.
 
 **Left for refactor:** the characterization rows of the test plan, coverage, the full Chromium e2e
 and the three-engine run of the own specs.
+
+**After the red amendment** (2026-12-03, a later green session). The amendment asked above is commit
+`e3f20176` (the added `page.mouse.move(1, 1)`, no assertion changed). On it, with no further commit
+and a clean tree, product code as in `9fc6f575`:
+
+- `npm test`: 303 test files passed, 1 skipped; 5410 tests passed, 5 skipped.
+- `npm run -s typecheck`, `npm run -s lint`: exit 0, no diagnostics; `npm run -s format:check`: all
+  files pass; `npm run -s docs:api`: generated, no warning printed.
+- After `npm run -s build`: `npm run -s test:e2e:chromium -- test/e2e/traceability.spec.ts
+  test/e2e/today-progress.spec.ts`: 37 passed.
+- `npm run -s test:e2e -- test/e2e/traceability.spec.ts -g "chip tooltip"`: 6 passed (task-090's
+  and task-067's chip scenarios on Chromium, Firefox, WebKit).
+
+The open point above is closed; green is complete. Not run in this session: the items left for
+refactor.
