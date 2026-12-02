@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/start/7 -->
+### N-053 · 2026-12-02 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-02T08:59:17Z
+- **Line:** trunk
+- **Element:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+- **Reason:** decision (run task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/start/7): Rule on the render budget: (a) 32 KiB / 500 lines per N-052's fallback, which needs a red amendment of `render-bound.test.ts` and `render-bound-class.test.ts`; or (b) keep 64 KiB / 1 000 lines. The measurements are in the Execution Notes. The 64 KiB budget crossed 0.5 s under load (up to 763 ms). Also say whether to bound the unmatched-emphasis single-line shape, which takes 1.1–3 s under both budgets.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-053 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
