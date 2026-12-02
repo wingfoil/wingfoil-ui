@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-090-hoverable-completion-and-chip-tooltips/design/1 -->
+### N-060 · 2026-12-02 · trunk:task-090-hoverable-completion-and-chip-tooltips
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-02T21:15:17Z
+- **Line:** trunk
+- **Element:** trunk:task-090-hoverable-completion-and-chip-tooltips
+- **Reason:** decision (run task-090-hoverable-completion-and-chip-tooltips/design/1): Do you approve narrowing AC-1 so that only the chip tooltip gets a red-first (fails-before-the-fix) test, with the completion tooltip, already hoverable on Chromium, Firefox and WebKit, covered by characterization tests and moved onto the shared tooltip with no behaviour change, and with CHANGELOG [0.3.1] and bug-052 saying so?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-060 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
