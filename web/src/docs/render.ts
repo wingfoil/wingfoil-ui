@@ -205,50 +205,59 @@ export function sanitiseMarkdownHtml(html: string): string {
   });
 }
 
-/** The most lines a body may hold and still be rendered (task-088, bug-047, N-050). */
-export const RENDER_LINE_LIMIT = 4000;
+/** The most lines a body may hold and still be rendered (task-088, bug-047, N-050, N-052). */
+export const RENDER_LINE_LIMIT = 1000;
 
-/** The most UTF-8 bytes a body may hold and still be rendered (task-088, bug-047, N-050). */
-export const RENDER_BYTE_LIMIT = 256 * 1024;
+/** The most UTF-8 bytes a body may hold and still be rendered (task-088, bug-047, N-050, N-052). */
+export const RENDER_BYTE_LIMIT = 64 * 1024;
 
-/** Whether markdown-it may render a body ({@link renderBound}). */
+/** Whether markdown-it may render a body ({@link renderBound}), else the limit the body crossed. */
 export type RenderBound = { within: true } | { within: false; reason: 'lines' | 'size' };
 
 /**
- * Whether `source` is rendered by markdown-it (task-088, bug-047; approver ruling N-050): a body-level
- * work budget of {@link RENDER_LINE_LIMIT} lines and {@link RENDER_BYTE_LIMIT} UTF-8 bytes. The
- * decision never recognises Markdown container syntax (a quote, a list or a fence is a character like
- * any other), so no spelling can hide a costly shape, and it applies to ordinary documents too: a body
- * above the budget is shown as Source with the notice, the accepted cost of the ruling.
+ * Whether `source` is rendered by markdown-it (task-088, bug-047; approver rulings N-050 and N-052): a
+ * body-level budget of {@link RENDER_LINE_LIMIT} lines and {@link RENDER_BYTE_LIMIT} UTF-8 bytes, and
+ * the reason (`lines` or `size`, the limit crossed first) of a refusal. The decision never recognises
+ * Markdown container syntax (a quote, a list or a fence is a character like any other), so no spelling
+ * can hide a costly shape, and it applies to ordinary documents too: a body above the budget is shown
+ * as Source with the notice, the accepted cost of the ruling.
  *
- * Why these numbers: markdown-it's worst shape (a quote line followed by lazy lines) costs about
- * `lines² / 2 × 40 ns`, and its cost on prose and on one very long line is linear in the bytes
- * (measured in the task's Execution Notes under both configurations: 4 000 lines of the worst shapes
- * parse in 70–100 ms, 256 KiB of prose in about 60 ms and of one line in about 80 ms), so a body at
- * the budget costs about 0.1 s; 4 000 lines keeps every repository document (the longest has about
- * 1 050) rendered. Lines are counted as markdown-it's `normalize` splits them (CR, CRLF, LF). One
+ * Why these numbers: no cost model of markdown-it is claimed, because the interaction of the two caps
+ * is not covered by one (review round 6: under 4 000 lines and 256 KiB, the termination checks of a
+ * quote rescan long failed terminators — runs of `-`, `*`, `_`, backticks — and bodies of 255 872
+ * bytes took 1.5–3.6 s). The budget is justified by measurement: the worst shapes of that review,
+ * rescaled to this boundary (distributed and concentrated long lazy lines, every failed-terminator
+ * class, prose, one long line), through both parser configurations and the summary, each accepted
+ * shape under the approver's 0.5 s (task-088's Execution Notes). Lines are counted as markdown-it's
+ * `normalize` splits them (CR, CRLF, LF); a final line break ends the last line and starts none. One
  * pass that stops at the first limit crossed: linear, and constant above the budget.
  */
 export function renderBound(source: string): RenderBound {
   // A UTF-16 unit is at least one byte: a longer string is above the byte budget without a pass.
   if (source.length > RENDER_BYTE_LIMIT) return { within: false, reason: 'size' };
   let bytes = 0;
-  let lines = 1;
+  let lines = 0;
+  let open = false; // the last line has no line break yet
   for (let i = 0; i < source.length; i++) {
     const c = source.charCodeAt(i);
     if (c < 0x80) {
       bytes += 1;
       if (c === 10 || (c === 13 && source.charCodeAt(i + 1) !== 10)) {
+        open = false;
         lines++;
         if (lines > RENDER_LINE_LIMIT) return { within: false, reason: 'lines' };
-      }
-    } else if (c < 0x800) bytes += 2;
-    else if (c >= 0xd800 && c <= 0xdbff) {
-      bytes += 4; // a surrogate pair: four bytes for two units
-      i++;
-    } else bytes += 3;
+      } else open = true;
+    } else {
+      open = true;
+      if (c < 0x800) bytes += 2;
+      else if (c >= 0xd800 && c <= 0xdbff) {
+        bytes += 4; // a surrogate pair: four bytes for two units
+        i++;
+      } else bytes += 3;
+    }
     if (bytes > RENDER_BYTE_LIMIT) return { within: false, reason: 'size' };
   }
+  if (open && lines + 1 > RENDER_LINE_LIMIT) return { within: false, reason: 'lines' };
   return { within: true };
 }
 

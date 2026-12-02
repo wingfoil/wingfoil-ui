@@ -30,7 +30,15 @@ import { useLinkLookup } from '../docs/link-lookup.js';
 import { classifyLink, resolveLink, type LinkLookup } from '../docs/links.js';
 import { RenderedArticle, useRenderTexts } from '../docs/RenderedArticle.js';
 import { BoundedSource } from '../docs/BoundedSource.js';
-import { documentHref, finishDocument, markdownToSafeHtml, renderBound, type FinishOptions } from '../docs/render.js';
+import {
+  documentHref,
+  finishDocument,
+  markdownToSafeHtml,
+  RENDER_BYTE_LIMIT,
+  RENDER_LINE_LIMIT,
+  renderBound,
+  type FinishOptions,
+} from '../docs/render.js';
 import { summaryHtml } from './summary.js';
 import '../docs/docs.css';
 
@@ -60,7 +68,8 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
   /** The heading the dialog opens on (an anchor of the summary), else `''`. */
   const [target, setTarget] = useState('');
   const empty = body.trim() === '';
-  const outOfBound = useMemo(() => !renderBound(body).within, [body]);
+  const bound = useMemo(() => renderBound(body), [body]);
+  const outOfBound = !bound.within;
   // Out of the bound the document is Source and Rendered is unavailable, whatever mode was chosen.
   const effectiveMode = outOfBound ? SOURCE : mode;
 
@@ -110,8 +119,13 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
         // A summary skipped by the render budget is not an absent one (task-088, N-050): the body
         // may well begin with a paragraph, which *Open document* shows as Source.
         <p className="element-summary">
-          {outOfBound && !empty ? (
-            <FormattedMessage id="element.summary.skipped" />
+          {!bound.within && !empty ? (
+            // One catalogue string for each limit crossed (N-052); literal ids, for the key check.
+            bound.reason === 'lines' ? (
+              <FormattedMessage id="element.summary.skipped.lines" values={{ limit: RENDER_LINE_LIMIT }} />
+            ) : (
+              <FormattedMessage id="element.summary.skipped.size" values={{ limit: RENDER_BYTE_LIMIT / 1024 }} />
+            )
           ) : (
             <FormattedMessage id="element.summary.none" />
           )}
@@ -176,7 +190,11 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
                       <FormattedMessage id="element.document.empty" />
                     </p>
                   ) : outOfBound ? (
-                    <BoundedSource source={body} label={intl.formatMessage({ id: 'element.document.source' })} />
+                    <BoundedSource
+                      source={body}
+                      reason={bound.reason}
+                      label={intl.formatMessage({ id: 'element.document.source' })}
+                    />
                   ) : effectiveMode === SOURCE ? (
                     // The body as written (comments included), as React text: nothing is interpreted.
                     <pre

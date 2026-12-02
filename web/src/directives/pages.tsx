@@ -45,7 +45,7 @@ export function DirectivePage(): ReactNode {
     [list.data, list.error],
   );
   const safeHtml = useMemo(() => (detail.data ? markdownToSafeHtml(detail.data.body) : ''), [detail.data]);
-  const outOfBound = useMemo(() => (detail.data ? !renderBound(detail.data.body).within : false), [detail.data]);
+  const bound = useMemo(() => (detail.data ? renderBound(detail.data.body) : undefined), [detail.data]);
   const options = useMemo<FinishOptions>(
     () => ({
       pid,
@@ -78,8 +78,8 @@ export function DirectivePage(): ReactNode {
             <span className="rules-path">{keyText(entry.frontmatter.id)}</span>
             <DirectiveRoles entry={{ ...entry, mine: false }} current={current} />
           </div>
-          {outOfBound ? (
-            <BoundedSource source={detail.data.body} label={detail.data.frontmatter.title} />
+          {bound && !bound.within ? (
+            <BoundedSource source={detail.data.body} reason={bound.reason} label={detail.data.frontmatter.title} />
           ) : (
             <RenderedArticle
               html={html}

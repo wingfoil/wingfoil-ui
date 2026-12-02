@@ -80,7 +80,7 @@ export function DocumentView({
   const hrefOf = useCallback((fragment: string) => documentHref(pid, path, fragment), [pid, path]);
 
   const text = content.data?.content;
-  const outOfBound = useMemo(() => text !== undefined && !renderBound(text).within, [text]);
+  const bound = useMemo(() => (text === undefined ? undefined : renderBound(text)), [text]);
   const kind = refusedKind(content.error);
   return (
     <div className="page docs-document">
@@ -102,8 +102,8 @@ export function DocumentView({
           <FormattedMessage id="docs.document.loading" />
         </p>
       )}
-      {outOfBound && content.data ? (
-        <BoundedSource source={content.data.content} label={content.data.label} />
+      {bound && !bound.within && content.data ? (
+        <BoundedSource source={content.data.content} reason={bound.reason} label={content.data.label} />
       ) : (
         <RenderedArticle
           html={html}
