@@ -11,10 +11,14 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-089-notification-bell-rows-keyed-by-element -->
 ### N-058 · 2026-12-02 · trunk:task-089-notification-bell-rows-keyed-by-element
 
-- **Status:** open
+- **Status:** closed 2026-12-02T19:02:01Z — task-089 already approved by the approver (f83e12a5, memory approve with the gate's reason); the notice was left open
 - **Kind:** gate
 - **Opened:** 2026-12-02T18:49:22Z
 - **Line:** trunk
@@ -24,10 +28,6 @@ command it names.
 - **Head:** 0903073d
 - **Evidence:** run task-089-notification-bell-rows-keyed-by-element/review/3 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-058 --reason 'Approved backlog-item.approve@task:task-089-notification-bell-rows-keyed-by-element at 0903073d: run task-089-notification-bell-rows-keyed-by-element/review/3 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-089-notification-bell-rows-keyed-by-element/review/2 -->
 ### N-057 · 2026-12-02 · trunk:task-089-notification-bell-rows-keyed-by-element
