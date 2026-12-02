@@ -3,10 +3,11 @@
 // not in the team). The expected lists come from the pinned CLI on the same copy, one entry per
 // directive id: the one in force (task-047, bug-025 — a custom directive overriding a built-in one).
 //
-// task-088 (R7-1), closure table — the render budget (64 KiB / 1 000 lines, N-053) and the e2e:
+// task-088 (R7-1), closure table — the render budget (128 KiB / 2 000 lines, the approver's ruling after
+// review round 7) and the e2e:
 //   rendered directive: table, keyboard, link, axe  → R-06.3 on a controlled body within the budget
 //                                                      (`support/directive-bodies.ts`; the repository's own
-//                                                      `wingfoil-cli` is above the budget and is Source)
+//                                                      `wingfoil-cli` is within it today, but grows)
 //   above the budget: Source, reason, notice, axe   → the task-088 scenario below (an oversize directive)
 //   shared screens (axe, catalogue strings, CSP,    → `SCREENS` 'directive page' (controlled body) and
 //   no-write session)                                  'directive page — above the render budget (source)',
@@ -194,8 +195,8 @@ test.describe('US-R-06 — Directives view', () => {
   });
 
   test('R-06.3 — Render a directive body', async ({ page, fixtures, consoles }) => {
-    // A controlled body within the render budget: the repository's own `wingfoil-cli` is above it
-    // and would be shown as Source (task-088, N-053), which the next scenario covers.
+    // A controlled body within the render budget: the repository's own `wingfoil-cli` grows with every
+    // release and would be shown as Source past it (task-088), which the next scenario covers.
     const custom = await fixtures.copy('custom');
     await commitControlledCliDirective(custom);
     const c = await consoles.start({ projects: [custom] });
@@ -242,7 +243,7 @@ test.describe('US-R-06 — Directives view', () => {
     // The reason (the body crossed the line limit) and its value, as a status; no rendered article.
     const notice = page.getByRole('status').filter({ hasText: /shown as source/ });
     await expect(notice).toBeVisible({ timeout: COLD_READ_MS });
-    await expect(notice).toContainText('1,000 lines');
+    await expect(notice).toContainText('2,000 lines');
     await expect(page.getByRole('article')).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(OVERSIZE_DIRECTIVE.title);
     // The body as written, in a focusable region of its own (keyboard).

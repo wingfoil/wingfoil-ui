@@ -49,7 +49,7 @@ export async function behindCopy(fixtures: FixtureBuilds): Promise<Fixture> {
 
 /**
  * The directive screens of `SCREENS` on the custom copy (`pids[1]`): a body within the render
- * budget (the repository's own `wingfoil-cli` is above it, N-053) and one above it, which the page
+ * budget (the repository's own `wingfoil-cli` is within it today but grows) and one above it, which the page
  * shows as Source (task-088, R7-1). Every console that visits `SCREENS` prepares its custom copy so.
  */
 export async function prepareDirectiveScreens(custom: Fixture): Promise<void> {
