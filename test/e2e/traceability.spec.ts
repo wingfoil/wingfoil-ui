@@ -292,6 +292,31 @@ test.describe('task-067 acceptance criteria', () => {
   });
 });
 
+test.describe('task-090 acceptance criteria', () => {
+  // bug-052; WCAG 1.4.13: the pointer's straight way from the chip to the tooltip's bottom left
+  // corner leaves the chip sideways, so it is outside both for a moment.
+  test('AC-1 — the chip tooltip stays open under a pointer moved onto it', async ({ page, fixtures, consoles }) => {
+    const c = await consoles.start({ projects: [await customCopy(fixtures)] });
+    await openPage(page, c);
+    const chip = chips(row(page, 'US-M-01')).first();
+    // A pointer user: the pointer moves on the page first (React Aria's modality).
+    await page.mouse.move(1, 1);
+    await chip.hover();
+    const tip = page.getByRole('tooltip');
+    await expect(tip).toContainText('task-002-memory-list');
+    const box = (await tip.boundingBox())!;
+    // Inside the rounded corner; `steps` sends the positions in between, as a real pointer does.
+    const corner = { x: box.x + 4, y: box.y + box.height - 4 };
+    const chipBox = (await chip.boundingBox())!;
+    expect(corner.x, 'the corner is to the left of the chip').toBeLessThan(chipBox.x);
+    await page.mouse.move(corner.x, corner.y, { steps: 20 });
+    // Past the 500 ms close delay, the pointer at rest on the tooltip.
+    await page.waitForTimeout(800);
+    await expect(tip).toBeVisible();
+    await expect(tip).toContainText('task-002-memory-list');
+  });
+});
+
 /** The row toggle of the reference `id` (task-081, D81-4). */
 function toggle(page: Page, id: string): Locator {
   return row(page, id).getByRole('button', { name: `Details of ${id}` });
