@@ -173,3 +173,52 @@ marked *red* in the test plan; no product code.
   test -- <probe file>`: 3 passed. This covers the sequences, not the real chip (a router `Link`);
   the e2e scenario against the fix is unverified until green.
 - `npm run -s typecheck`, `npm run -s lint`: no output; `npm run -s format:check`: all files pass.
+
+### green (2026-12-02, developer)
+
+**Code:** commit `9fc6f575` on `task/task-090-hoverable-completion-and-chip-tooltips`, made by a first
+green session that the runner stopped at 45 minutes (`docs/runs/…jsonl`, `green/1`,
+`timed_out_after_45_minutes`) before these notes were written. A second session read the diff,
+re-ran the checks below on that commit and changed no file of the branch.
+
+- `web/src/tooltip/HoverableTooltip.tsx` (new), as designed; `Completion.tsx` and the chip of
+  `ReferenceTable.tsx` use it; the chip's trigger is the router `Link`.
+- `CHANGELOG.md` *[0.3.1]* *Fixed* names the chip tooltip (bug-052) and says the completion
+  explanation was already hoverable.
+
+**Checks** (second session, on `9fc6f575`):
+
+- `npm test`: 303 test files passed, 1 skipped; 5410 tests passed, 5 skipped.
+- `npm run -s typecheck`, `npm run -s lint`: no output; `npm run -s format:check`: all files pass;
+  `npm run -s docs:api`: generated, no warning printed.
+- After `npm run -s build`: `npm run -s test:e2e:chromium -- test/e2e/traceability.spec.ts
+  test/e2e/today-progress.spec.ts`: 36 passed, **1 failed** (below).
+- `npm run -s test:e2e -- test/e2e/traceability.spec.ts -g "chip tooltip"`: red's task-090 scenario
+  passes on Chromium, Firefox and WebKit; task-067's *AC-1 — chip tooltip on hover and on focus,
+  closed with Escape* (`test/e2e/traceability.spec.ts:238`) **fails on the three**, at line 244, no
+  tooltip after `chip.hover()`.
+- A temporary spec (not committed, removed after the run), `npm run -s test:e2e -- <probe spec>`, 6
+  passed on the three engines: task-067's chip steps with one `page.mouse.move(1, 1)` before
+  `chip.hover()` all hold (hover opens, one tooltip, still one after 1 s; pointer away closes; focus
+  opens; Escape closes and keeps the focus), blur closes, and a click on the chip still opens the
+  element page. The three "opened after" times printed were 408 to 499 ms from the hover call.
+
+**Open: one red amendment.** React Aria's `useTooltipTrigger` counts a hover only when the
+interaction modality is the pointer's (`onHoverStart`, `react-aria` 3.53.1), that is after the
+pointer has moved on the page. task-067's chip scenario hovers without that first move: it passed on
+the chip's hand-wired hover handler, which this task removes (AC-1: one shared tooltip; design:
+hover stays React Aria's). The completion scenarios already make the move (task-065 F-1;
+`traceability.spec.ts:224-225`, `today-progress.spec.ts:237-238`). The amendment: in that scenario,
+add `await page.mouse.move(1, 1);` before `await chip.hover();`; no assertion changes. Until then
+`tests-green` fails on that file, and green is not complete.
+
+**Behaviour change to know at review:** a chip now opens on hover under the same condition as the
+completion explanation. A hover with no earlier pointer movement on the page opens neither (by the
+source above; the chip case is what the failing scenario shows).
+
+**Design's second check:** a click inside a chip's tooltip toggles the row's detail, before and
+after this change: bug-059 (`open`), outside the ACs. Its evidence is the first session's probe, not
+re-run by the second.
+
+**Left for refactor:** the characterization rows of the test plan, coverage, the full Chromium e2e
+and the three-engine run of the own specs.
