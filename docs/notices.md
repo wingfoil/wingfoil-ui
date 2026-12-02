@@ -11,10 +11,36 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:decision-trunk-task-090-hoverable-completion-and-chip-tooltips/design/1 -->
+### N-060 · 2026-12-02 · trunk:task-090-hoverable-completion-and-chip-tooltips
+
+- **Status:** closed 2026-12-02T21:30:36Z — approved by the approver: Approved: AC-1 narrowed as proposed. The completion tooltip was probed as already hoverable on the three engines, so it gets characterization tests and moves onto the shared HoverableTooltip with no behaviour change. Only the chip tooltip gets a red-first web test and e2e. CHANGELOG [0.3.1] and the bug-052 close note say the completion was already hoverable.
+- **Kind:** decision
+- **Opened:** 2026-12-02T21:15:17Z
+- **Line:** trunk
+- **Element:** trunk:task-090-hoverable-completion-and-chip-tooltips
+- **Reason:** decision (run task-090-hoverable-completion-and-chip-tooltips/design/1): Do you approve narrowing AC-1 so that only the chip tooltip gets a red-first (fails-before-the-fix) test, with the completion tooltip, already hoverable on Chromium, Firefox and WebKit, covered by characterization tests and moved onto the shared tooltip with no behaviour change, and with CHANGELOG [0.3.1] and bug-052 saying so?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-060 --reason "<ruling>" [--reject]`
+
+<!-- key:blocked-trunk-task-089-notification-bell-rows-keyed-by-element/done/2 -->
+### N-059 · 2026-12-02 · trunk:task-089-notification-bell-rows-keyed-by-element
+
+- **Status:** closed 2026-12-02T20:56:04Z — Machine load dropped from about 29 to about 5; rerun done on the same approved task
+- **Kind:** blocked
+- **Opened:** 2026-12-02T20:49:59Z
+- **Line:** trunk
+- **Element:** trunk:task-089-notification-bell-rows-keyed-by-element
+- **Reason:** blocked (run task-089-notification-bell-rows-keyed-by-element/done/2): npm test on the integrated head 75980620 failed 1 of 5413 tests (test/server/reads/alias-bound.test.ts, 20 s wall-clock limit, load average about 29; the file passes alone), so nothing was merged and the task stays approved; rerun the step on a less loaded machine
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-059 --how "<what solved it>"`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-089-notification-bell-rows-keyed-by-element -->
 ### N-058 · 2026-12-02 · trunk:task-089-notification-bell-rows-keyed-by-element
 
-- **Status:** open
+- **Status:** closed 2026-12-02T19:02:01Z — task-089 already approved by the approver (f83e12a5, memory approve with the gate's reason); the notice was left open
 - **Kind:** gate
 - **Opened:** 2026-12-02T18:49:22Z
 - **Line:** trunk
@@ -24,10 +50,6 @@ command it names.
 - **Head:** 0903073d
 - **Evidence:** run task-089-notification-bell-rows-keyed-by-element/review/3 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-058 --reason 'Approved backlog-item.approve@task:task-089-notification-bell-rows-keyed-by-element at 0903073d: run task-089-notification-bell-rows-keyed-by-element/review/3 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-089-notification-bell-rows-keyed-by-element/review/2 -->
 ### N-057 · 2026-12-02 · trunk:task-089-notification-bell-rows-keyed-by-element

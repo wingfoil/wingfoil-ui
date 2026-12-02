@@ -18,6 +18,9 @@ tag `v0.3.0` and the npm version `wingfoil-ui@0.3.0`.
 
 ### Fixed
 
+- **The notification bell keys its rows by commit and element** (task-089, bug-048): a grouped
+  commit touching several elements shows one right row per element after a re-read, as recent
+  activity does (task-080).
 - **Repository keys are escaped where the page renders them** (task-085, bug-041): an element id,
   type, state, role, category, path key or directive id holding control, bidirectional or format
   characters is shown as a visible escape (`\x1b`, `\u202e`, `\u200b`) on every screen and in every

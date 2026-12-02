@@ -20,6 +20,9 @@ The fix of bug-052: the completion tooltip (`web/src/progress/Completion.tsx`, `
 delay={300}`) and the reference chip tooltip (`web/src/traceability/ReferenceTable.tsx`,
 `closeDelay={0}`, controlled `open`) close when the pointer moves onto them, against WCAG 1.4.13
 (content on hover is hoverable). Item 7 of `patch-v0.3.1` (decision N-001; dl-021 Decision 3).
+Corrected at design (2026-12-02, ruling N-060): the completion tooltip was probed as already
+hoverable on Chromium, Firefox and WebKit; only the chip tooltip has the defect (*Execution Notes*
+› *design*).
 Screens: Today's progress card and *Traceability* (`docs/00_reference/ux-reference.md` §4.1, §4.8).
 
 **Backlog items:** GOV (governance — the fix of bug-052)
@@ -28,12 +31,16 @@ Screens: Today's progress card and *Traceability* (`docs/00_reference/ux-referen
 
 - **AC-1 — Hoverable.** Both tooltips stay open while the pointer moves from the trigger onto the
   tooltip and while it rests there; they close on pointer leave (after a short delay), on Escape and
-  on blur. One shared hoverable tooltip serves both (bug-052). A web test per tooltip fails before the
-  fix and passes after (the existing hover test: `test/web/today/progress-tooltip.test.tsx`).
+  on blur. One shared hoverable tooltip serves both (bug-052). The chip tooltip, the one with the
+  defect, has a web test and an e2e scenario that fail before the fix and pass after. The completion
+  tooltip, already hoverable, has characterization tests (the existing hover test:
+  `test/web/today/progress-tooltip.test.tsx`) and moves onto the shared tooltip with no behaviour
+  change (narrowed by the approver's ruling N-060).
 - **AC-2 — Keyboard and axe.** The keyboard path opens and closes them as before; 0
   serious/critical axe violations on both screens in both themes; the screens' e2e specs pass on the
   three engines.
-- **AC-3 — Docs.** `CHANGELOG.md` *[0.3.1]* names the fix.
+- **AC-3 — Docs.** `CHANGELOG.md` *[0.3.1]* names the fix and says that the completion tooltip was
+  already hoverable; so does the close note of bug-052 (ruling N-060).
 
 Gates: `npm run typecheck`, `npm run lint`, `npm run format:check`, the changed suites by `npx
 vitest run <file>`; the heavy gates on `.github/workflows/gates.yml`; the task's own e2e specs on the
@@ -47,3 +54,292 @@ three engines; commands and results in the Execution Notes.
 
 <!-- Running log of what actually happened while working this task (`backlog-item`) — filled in
      incrementally per phase, not written after the fact. -->
+
+### design (2026-12-02, developer as architect)
+
+**Read:** the task; bug-052; task-067's finding F-4; ux-reference §4.1, §4.8; the notes of the
+`depends_on` tasks (task-084, 085, 087 by search for the files and tooltips of this task; task-096
+and the last round of task-094 read; the search of those two for `task-090|bug-052` and the screens'
+specs found nothing); React Aria's tooltip sources (`react-aria` 3.53.1, `react-stately` 3.51.0,
+`react-aria-components` 1.22.1: `useTooltip`, `useTooltipTrigger`, `useTooltipTriggerState`).
+Constraints kept: `keyText`/`referenceText` on every id and state shown, the explanation's React keys
+(task-085); the CSP, inline styles allowed, no violation (task-084).
+
+**Finding — the task's premise holds only in part.** Description, bug-052 and `CHANGELOG.md`
+*[0.3.0]* say that both tooltips close when the pointer moves onto them. A temporary Playwright spec
+(not committed, removed after the run), `npm run -s test:e2e -- <probe spec>` after `npm run build`,
+3 passed (Chromium, Firefox, WebKit), custom fixture with the preset, as Casey, measured:
+
+| Pointer path | Completion on *Today* (the three engines) | Chip tooltip |
+|--------------|-------------------------------------------|--------------|
+| trigger → tooltip centre, then 1.5 s at rest | stays open | stays open (the two boxes overlap by under 1 px) |
+| trigger → the tooltip's four corners | stays open at all four | closed at the bottom left corner (three engines) and the bottom right (Firefox): the path leaves the chip sideways before it reaches the tooltip |
+| tooltip → back onto the trigger | stays open | closes, reopens after the open delay |
+| tooltip → away | closes after about 0.8 s | closes at once (11 to 32 ms) |
+
+The completion on *Traceability*: trigger → tooltip centre and rest, stays open; away, closes after
+about 0.8 s (three engines; corners and the way back measured on *Today* only, same component).
+
+So the completion tooltips already meet AC-1: React Aria's `useTooltip` keeps a tooltip open while it
+is hovered, and `closeDelay` defaults to 500 ms (the sources above). The defect is the chip's:
+`closeDelay={0}` and its own `onHoverEnd` → `setOpen(false)` (`ReferenceTable.tsx`) leave no grace
+when the pointer is outside both boxes for a moment. F-4's record names the chip and calls it "shared
+with the completion tooltip"; no test or probe of the completion is recorded there, and bug-052 says
+it was not reproduced. AC-1's "a web test per tooltip fails before the fix" therefore cannot be met
+for the completion without a fabricated failure (`definition-of-done` › *red*): the approver rules
+before red.
+
+**Ruling** (approver, N-060, approved; commit `05615dd1`): AC-1 narrowed as proposed. The completion
+tooltip gets characterization tests and moves onto the shared `HoverableTooltip` with no behaviour
+change; only the chip tooltip gets a red-first web test and e2e; `CHANGELOG.md` *[0.3.1]* and the
+bug-052 close note say the completion was already hoverable. *Description*, AC-1 and AC-3 above are
+edited to match. The bug-052 close note is written at *done* (`definition-of-done` › *done*). The
+design and the classification below are final; no question is left open before red.
+
+**For red** (qa): red's files are `test/web/traceability/chip-tooltip.test.tsx` (new) and the new
+scenario in `test/e2e/traceability.spec.ts`, only the chip rows marked *red* in the test plan.
+
+**Design:**
+
+- `web/src/tooltip/HoverableTooltip.tsx` (new), the one tooltip of both: props `children` (the
+  focusable trigger, wrapped by the component in React Aria's `Focusable`), `content`, `className`,
+  `placement`; an uncontrolled `TooltipTrigger` with `delay` 300 ms (as today) and `closeDelay`
+  500 ms, set explicitly, both exported constants. Hover, focus, blur, Escape and the one-open
+  rule stay React Aria's.
+- `Completion.tsx` uses it, no behaviour change; the trigger is still rendered only while the figure
+  is shown (task-065 F-1).
+- `ReferenceTable.tsx` › `Chip` uses it and drops the controlled state and its timer. Its trigger
+  becomes the router `Link` (`/p/$pid/e/$eid`, as the *Reference* cell), the wiring the completion
+  link already uses: expected to receive hover from `Focusable` (unverified for a chip; green checks
+  that it opens once, after the delay, on the three engines). Name, class, tone and `href` unchanged.
+- No tech-spec: an internal presentation component of `web`, no file format, schema or server API;
+  the two values are the ones in force today (500 ms is React Aria's default). A search of
+  `docs/04_memory/design/specs` for the two components or "component API" found no match. No ADR.
+- No security or parser probe: nothing the console runs, reads or parses changes.
+- Docs (AC-3): `CHANGELOG.md` *[0.3.1]* *Fixed* names the chip tooltip (bug-052) and says that the
+  completion explanation was already hoverable, against *[0.3.0]*'s limitation; a close note in
+  bug-052 says the same.
+
+**Classification:**
+
+| AC | Part | Kind |
+|----|------|------|
+| AC-1 | chip: stays open across a moment outside both boxes, back and forth; closes after a short delay, not at once | red-first |
+| AC-1 | completion: hoverable, closes after the delay | characterization |
+| AC-1 | Escape and blur close both; one shared component | characterization (the sharing: review, by reading) |
+| AC-2 | keyboard path, axe in both themes, specs on three engines | characterization |
+| AC-3 | `CHANGELOG.md` | documentation |
+
+**Test plan:**
+
+| Scenario | File | Session |
+|----------|------|---------|
+| chip: pointer leaves the chip → still open at once; onto the tooltip → open past 500 ms | `test/web/traceability/chip-tooltip.test.tsx` (new, a file of its own: React Aria's tooltip state is module-wide) | red |
+| chip: leaves both → open at once, closed after the delay | same | red |
+| chip: tooltip → chip, never removed | same | red |
+| chip on the real page: pointer to the tooltip's bottom left corner, rest past 500 ms, visible | `test/e2e/traceability.spec.ts` | red |
+| chip: focus opens, Escape closes, blur closes | the new web file | refactor |
+| completion: trigger → tooltip, open past 500 ms; away, closed after it; blur closes (Escape is covered by `view.test.tsx` and T-14.2) | `test/web/today/progress-tooltip.test.tsx` | refactor; guard removal: `closeDelay={0}` |
+| completion on both screens: pointer onto the tooltip, visible | `test/e2e/today-progress.spec.ts`, `test/e2e/traceability.spec.ts` | refactor |
+
+Own e2e specs: `today-progress.spec.ts`, `traceability.spec.ts` (their axe scans and keyboard
+scenarios cover AC-2). The web tests hover as a pointer user (`hoverAsPointerUser`).
+
+**Observed in the sources, not probed, outside the ACs:** `useTooltip` closes a tooltip when the
+pointer leaves it even while the trigger keeps the focus; a click inside a chip's portal tooltip may
+bubble in React's tree to the row's toggle (`ignoredClick`). Green checks the second; a confirmed
+defect outside this change is a bug (dl-026).
+
+**Size:** under one active day; no split.
+
+### red (2026-12-02, qa)
+
+Commit `83936bfb` on `task/task-090-hoverable-completion-and-chip-tooltips`: tests only, the rows
+marked *red* in the test plan; no product code.
+
+- `test/web/traceability/chip-tooltip.test.tsx` (new), three tests: the chip's tooltip still open when
+  the pointer leaves the chip, and after 700 ms on the tooltip; still open at once when the pointer
+  leaves both, then closed; the same node through tooltip → chip. `npm run test --
+  test/web/traceability/chip-tooltip.test.tsx`: **3 failed** of 3, each on `expected null to be
+  <tooltip>` (the tooltip removed as soon as the pointer left the chip).
+- `test/e2e/traceability.spec.ts`, *task-090 acceptance criteria* › *AC-1 — the chip tooltip stays
+  open under a pointer moved onto it*: from the chip to the tooltip's bottom left corner in 20 steps,
+  800 ms at rest. After `npm run build`: `npm run -s test:e2e:chromium --
+  test/e2e/traceability.spec.ts`, **1 failed** (this one), 18 passed; `npm run -s test:e2e --
+  test/e2e/traceability.spec.ts -g task-090`, **3 failed** (Chromium, Firefox, WebKit), each
+  `getByRole('tooltip')` not found after the rest.
+- **Satisfiable:** the web tests' three pointer sequences, run in a temporary test (not committed,
+  removed) on a bare `TooltipTrigger delay={300} closeDelay={500}` with a `Focusable` link, `npm run
+  test -- <probe file>`: 3 passed. This covers the sequences, not the real chip (a router `Link`);
+  the e2e scenario against the fix is unverified until green.
+- `npm run -s typecheck`, `npm run -s lint`: no output; `npm run -s format:check`: all files pass.
+
+### green (2026-12-02, developer)
+
+**Code:** commit `9fc6f575` on `task/task-090-hoverable-completion-and-chip-tooltips`, made by a first
+green session that the runner stopped at 45 minutes (`docs/runs/…jsonl`, `green/1`,
+`timed_out_after_45_minutes`) before these notes were written. A second session read the diff,
+re-ran the checks below on that commit and changed no file of the branch.
+
+- `web/src/tooltip/HoverableTooltip.tsx` (new), as designed; `Completion.tsx` and the chip of
+  `ReferenceTable.tsx` use it; the chip's trigger is the router `Link`.
+- `CHANGELOG.md` *[0.3.1]* *Fixed* names the chip tooltip (bug-052) and says the completion
+  explanation was already hoverable.
+
+**Checks** (second session, on `9fc6f575`):
+
+- `npm test`: 303 test files passed, 1 skipped; 5410 tests passed, 5 skipped.
+- `npm run -s typecheck`, `npm run -s lint`: no output; `npm run -s format:check`: all files pass;
+  `npm run -s docs:api`: generated, no warning printed.
+- After `npm run -s build`: `npm run -s test:e2e:chromium -- test/e2e/traceability.spec.ts
+  test/e2e/today-progress.spec.ts`: 36 passed, **1 failed** (below).
+- `npm run -s test:e2e -- test/e2e/traceability.spec.ts -g "chip tooltip"`: red's task-090 scenario
+  passes on Chromium, Firefox and WebKit; task-067's *AC-1 — chip tooltip on hover and on focus,
+  closed with Escape* (`test/e2e/traceability.spec.ts:238`) **fails on the three**, at line 244, no
+  tooltip after `chip.hover()`.
+- A temporary spec (not committed, removed after the run), `npm run -s test:e2e -- <probe spec>`, 6
+  passed on the three engines: task-067's chip steps with one `page.mouse.move(1, 1)` before
+  `chip.hover()` all hold (hover opens, one tooltip, still one after 1 s; pointer away closes; focus
+  opens; Escape closes and keeps the focus), blur closes, and a click on the chip still opens the
+  element page. The three "opened after" times printed were 408 to 499 ms from the hover call.
+
+**Open: one red amendment.** React Aria's `useTooltipTrigger` counts a hover only when the
+interaction modality is the pointer's (`onHoverStart`, `react-aria` 3.53.1), that is after the
+pointer has moved on the page. task-067's chip scenario hovers without that first move: it passed on
+the chip's hand-wired hover handler, which this task removes (AC-1: one shared tooltip; design:
+hover stays React Aria's). The completion scenarios already make the move (task-065 F-1;
+`traceability.spec.ts:224-225`, `today-progress.spec.ts:237-238`). The amendment: in that scenario,
+add `await page.mouse.move(1, 1);` before `await chip.hover();`; no assertion changes. Until then
+`tests-green` fails on that file, and green is not complete.
+
+**Behaviour change to know at review:** a chip now opens on hover under the same condition as the
+completion explanation. A hover with no earlier pointer movement on the page opens neither (by the
+source above; the chip case is what the failing scenario shows).
+
+**Design's second check:** a click inside a chip's tooltip toggles the row's detail, before and
+after this change: bug-059 (`open`), outside the ACs. Its evidence is the first session's probe, not
+re-run by the second.
+
+**Left for refactor:** the characterization rows of the test plan, coverage, the full Chromium e2e
+and the three-engine run of the own specs.
+
+**After the red amendment** (2026-12-03, a later green session). The amendment asked above is commit
+`e3f20176` (the added `page.mouse.move(1, 1)`, no assertion changed). On it, with no further commit
+and a clean tree, product code as in `9fc6f575`:
+
+- `npm test`: 303 test files passed, 1 skipped; 5410 tests passed, 5 skipped.
+- `npm run -s typecheck`, `npm run -s lint`: exit 0, no diagnostics; `npm run -s format:check`: all
+  files pass; `npm run -s docs:api`: generated, no warning printed.
+- After `npm run -s build`: `npm run -s test:e2e:chromium -- test/e2e/traceability.spec.ts
+  test/e2e/today-progress.spec.ts`: 37 passed.
+- `npm run -s test:e2e -- test/e2e/traceability.spec.ts -g "chip tooltip"`: 6 passed (task-090's
+  and task-067's chip scenarios on Chromium, Firefox, WebKit).
+
+The open point above is closed; green is complete. Not run in this session: the items left for
+refactor.
+
+### refactor (2026-12-03, developer)
+
+**Commits** on the task branch: `ca9a206b` (characterization tests), `6fe02c85` (user guide). No file
+of `web/`, `server/` or `contracts/` changed: the green diff was reviewed by reading
+(`git diff 2020a8b1 HEAD`) for duplication, dead code and the chip trigger's styling (a search of
+`web/src` for `trace-chip` found no selector that needs React Aria's data attributes), and nothing
+needed simplifying. Both components use `HoverableTooltip` (AC-1, the sharing).
+
+**The test plan's refactor rows.** The plan named two of red's files for some of them; they were
+written elsewhere, so that red's files stay unchanged (`red-tests-untouched`):
+
+| Row | Where |
+|-----|-------|
+| chip: focus opens, Escape closes | existing test of `test/web/traceability/view.test.tsx` (task-067) |
+| chip: blur closes | new test in the same file (not the new web file of red) |
+| completion: onto the tooltip past 500 ms, away closes after the delay; blur closes | `test/web/today/progress-tooltip.test.tsx`, two new tests |
+| completion: pointer onto the tooltip on both screens | `test/e2e/today-progress.spec.ts`, one test each for `today` and `traceability` (not `traceability.spec.ts`) |
+
+**Guard removal:** with `TOOLTIP_CLOSE_DELAY_MS` set to 0 (temporary, restored before the commits),
+`npm test -- test/web/today/progress-tooltip.test.tsx`: 1 failed (*stays open under a pointer moved
+onto it…*, `expected null to be <tooltip>`), 3 passed. The two blur tests have no guard removal: blur
+is React Aria's behaviour, with no code of this repository to remove.
+
+**Docs:** `docs/user-guide.md` 0.56: the *[0.3.0]* limitation now names the chip tooltip alone and
+says it is fixed in the unreleased v0.3.1. `CHANGELOG.md` was written in green.
+
+**Local checks** (the tree of `ca9a206b`; the guide edit came after the suite and the e2e run):
+
+- `npm run -s typecheck`, `npm run -s lint`: no output; `npm run -s format:check`: all files pass
+  (re-run after the guide edit); `npm run -s docs:api`: generated, no warning printed.
+- `npm test`: 303 test files passed, 1 skipped; 5413 tests passed, 5 skipped.
+- `npm test -- test/docs` after the guide edit: 2 files, 69 tests passed.
+- After `npm run -s build`: `npm run -s test:e2e -- test/e2e/traceability.spec.ts
+  test/e2e/today-progress.spec.ts` (Chromium, Firefox, WebKit; their axe scans and keyboard
+  scenarios included): 117 passed in 5.3 min. Load average about 5 (1 min) before the checks, 19.7
+  after the run.
+
+**Not run here:** `test:coverage` and the whole e2e suite on Chromium (and the other heavy gates):
+they run on `gates.yml` after the approver's push (`wingfoil-cli` rule 12). No push from this
+session, so there is no run id yet. For that dispatch, the own specs are
+`test/e2e/traceability.spec.ts test/e2e/today-progress.spec.ts`.
+
+### Review round 1 (reviewer, 2026-12-03) — REJECTED
+
+Reviewed `trunk:task-090-hoverable-completion-and-chip-tooltips` at
+`6fe02c85139ec89f0478913308deac51efc96554` in `<worktree>`, against the current task and N-060
+in `<trunk checkout>`. The review changes no product or test file.
+
+- **F-1 — medium; class: stale integration.** The phase branch has not been merged into the
+  task branch before review, contrary to `definition-of-done` (*done*, integration prerequisite).
+  `git merge-base HEAD design/dev-loop_v0.3.1` returns `2020a8b1`; `git diff --name-status
+  HEAD...design/dev-loop_v0.3.1 -- web server contracts test CHANGELOG.md docs/user-guide.md`
+  lists `web/src/shell/NotificationBell.tsx`, `test/web/shell/notification-bell.test.tsx`, and
+  `CHANGELOG.md`. Reading that incoming diff shows task-089's composite commit/element key,
+  grouped-event regression test and release note, landed in merge `30b7afd0`, missing from the
+  reviewed tree. A gate on this tree would therefore omit an already integrated fix.
+  **Class sweep:** `git diff --name-status HEAD...design/dev-loop_v0.3.1` finds those three
+  product/test/changelog files; the remaining incoming files are Memory, notices and runner
+  records. **Structural solution:** merge the current phase branch into the task branch,
+  resolve conflicts preserving both tasks' fixes and changelog entries, then rerun the affected
+  suites and local checks on the integrated head before resubmitting. Verify that the scoped
+  incoming-diff command above prints nothing. Do not edit red's files for this finding.
+- **Tooltip implementation and provenance.** `git diff 2020a8b1 HEAD -- web/src test/web
+  test/e2e CHANGELOG.md docs/user-guide.md` shows both callers using one uncontrolled
+  `HoverableTooltip`, explicit 300 ms open / 500 ms close delays, and removal of the chip's
+  competing timer and controlled state. Reading the callers and searching `web/src` for
+  `TooltipTrigger`, `trace-chip` and `data-hovered` found no additional finding in the changed
+  tooltip paths or their styling. The unchanged git-status tooltip uses its own popover path.
+  Names, displayed keys, tone classes, focus styles and element-page targets follow
+  `ux-reference.md` sections 4.1 and 4.8. No server, schema, parser, governed write or new secret
+  appears in the reviewed diff. The runner record
+  `docs/runs/task-090-hoverable-completion-and-chip-tooltips.jsonl` records distinct sessions,
+  red's `tests-red:pass`, red/2's scoped amendment, and green/3 and refactor/1's
+  `tests-green:pass` / `red-tests-untouched:pass`. Comparing `83936bfb` with `HEAD` in red's files
+  shows only `e3f20176`'s pointer-modality setup in the e2e file.
+- **Acceptance coverage inspected (browser results not independently rerun).** AC-1's chip
+  hover, delayed close and return path map to `test/web/traceability/chip-tooltip.test.tsx`;
+  its real pointer path maps to `test/e2e/traceability.spec.ts`, *task-090 acceptance criteria*.
+  Completion hover and blur map to `test/web/today/progress-tooltip.test.tsx`, with both screens
+  characterized in `test/e2e/today-progress.spec.ts`. The existing T-14.2 and chip keyboard
+  scenarios check Escape and focus; the new chip blur test is in `test/web/traceability/view.test.tsx`.
+  AC-2's two-theme axe scans are `scanThemes` in T-12.1 and R-01.1 (and the inline-detail
+  scenario); `test/e2e/support/axe.ts` checks serious/critical WCAG 2.1 A/AA violations in light
+  and dark themes. Current-head browser/axe results remain unverified here. AC-3's changelog
+  and the versioned user-guide correction distinguish the fixed chip from the already hoverable
+  completion; bug-052's close note belongs to *done*, as N-060 and the design specify.
+- **Independent local checks on `6fe02c85`.** `npm run typecheck`, `npm run lint`,
+  `npm run format:check`, and `npm run docs:api` each exit 0. `npm run test --
+  test/web/traceability test/web/today test/web/progress test/docs` exits 0: **17 files,
+  258 tests passed**; jsdom prints unimplemented scroll/navigation notices. `git diff --check
+  2020a8b1 HEAD` exits 0. These results establish this pre-integration tree only.
+- **Still required after rework — CI.** GitHub's `fetch_commit_workflow_runs` for
+  `wingfoil/wingfoil-ui`, head `6fe02c85139ec89f0478913308deac51efc96554`, separately for
+  `push` and `workflow_dispatch`, returns an empty `workflow_runs` list for each. The task's
+  refactor notes also record no run id. No heavy gate ran in this review. After integration,
+  follow `wingfoil-cli` rules 12 and 14 for the approver's push/dispatch handoff on the final
+  reviewed head, with own specs `test/e2e/traceability.spec.ts test/e2e/today-progress.spec.ts`;
+  the required evidence is the run id, matching head and job results, including coverage and
+  the three-engine browser checks. A pre-integration run cannot settle this gate.
+
+F-1 concerns this task's delivery and is recorded in the park reason; it needs no new bug.
+The separate pre-existing tooltip-click issue is already tracked by
+`bug-059-a-click-on-a-linked-element-chip-s-tooltip-opens-the-reference-row-detail` (read its
+current file; its historical probe was not rerun here). This rejected review does not move
+bug-052. The runner must not submit the task on this result.

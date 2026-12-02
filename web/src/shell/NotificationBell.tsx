@@ -239,7 +239,7 @@ function Updates({ pid, onNavigate }: { pid: string; onNavigate(): void }): Reac
   return (
     <ul className="bell-list">
       {events.data.events.map((e) => (
-        <UpdateItem key={e.sha} pid={pid} line={updateLine(e)} now={now} onNavigate={onNavigate} />
+        <UpdateItem key={`${e.sha}:${e.id}`} pid={pid} line={updateLine(e)} now={now} onNavigate={onNavigate} />
       ))}
     </ul>
   );
