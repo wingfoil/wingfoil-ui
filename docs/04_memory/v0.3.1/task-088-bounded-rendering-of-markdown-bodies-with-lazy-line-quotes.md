@@ -601,3 +601,23 @@ R6-1 belongs to this change; its tracked record is the `memory park --reason` co
 separate bug or bug state move on rejection. No red amendment is required: the new finding does
 not contradict an accepted decision or require changes to red's files. The next `start` does
 the complete rework test first under `definition-of-done` (dl-032).
+
+### approver ruling (2026-12-02, N-052, after the review of round 6)
+
+Resume with a tighter body-level budget, not a combined work measure: `RENDER_BYTE_LIMIT` is
+64 KiB of UTF-8 and `RENDER_LINE_LIMIT` falls in proportion, to 1 000 lines. N-050 holds: the
+decision reads bytes and lines only, never Markdown syntax, and a body above the budget, ordinary
+or not, is *Source* with the notice. Justify the budget by measurement before keeping it: run every
+shape of the round-6 table, rescaled to the new boundary (distributed and concentrated long lazy
+lines; the `-`, `*`, `_` and failed backtick terminators; ordinary prose, one long line), through
+both `markdownToSafeHtml` configurations and `summaryHtml`. If any accepted shape takes more than
+0.5 s in any of the three, use 32 KiB and 500 lines instead and measure again. Record the measures
+as observations, not assertions (directive `determinism`). The documents above the budget are then
+shown as *Source*, `docs/user-guide.md` among them; that cost is accepted. The notice, and the
+skipped-summary line, carry a label with the reason the document was not rendered: which limit
+the body crossed (too many lines, or too many bytes) and that limit's value; `renderBound` returns
+the reason, and each reason is its own catalogue string with a test. Make the regressions of
+`ac39b291` pass, test first, without changing red's files; correct the module rationale, the
+Execution Notes, the notice `docs.bound.notice`, `CHANGELOG.md`, `docs/00_reference/ux-reference.md`
+and `docs/user-guide.md` for the new budget; merge the phase branch into the task branch before
+resubmission. A Worker remains out of scope.
