@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:blocked-trunk-task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/done/1 -->
 ### N-056 · 2026-12-02 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
 
-- **Status:** open
+- **Status:** closed 2026-12-02T14:18:11Z — Task branch replayed linearly onto design/dev-loop_v0.3.1 (rebase -X theirs; old tip kept as refs/archive/task-088-pre-linear = 1192296b); final tree equals the reviewed head 1192296b merged with the line, red's commits unchanged
 - **Kind:** blocked
 - **Opened:** 2026-12-02T14:09:34Z
 - **Line:** trunk
 - **Element:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
 - **Reason:** blocked (run task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/done/1): rebase of the task branch onto design/dev-loop_v0.3.1 conflicts in CHANGELOG.md (commit 1a1de74d, feat(task-088)); the task branch needs its CHANGELOG entry reconciled with the phase branch
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-056 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes -->
 ### N-055 · 2026-12-02 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
