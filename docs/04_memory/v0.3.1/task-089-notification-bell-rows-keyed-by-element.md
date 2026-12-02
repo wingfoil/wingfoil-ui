@@ -143,3 +143,72 @@ Reviewed `trunk:task-089-notification-bell-rows-keyed-by-element` at
 Both findings concern this task's delivery and are recorded in the park reason, so no additional
 bug is raised. The rejected review leaves bug-048 unchanged; `bug.sync_state` is for an accepted
 review. The runner must not submit this task on this result.
+
+### Review round 2 (reviewer, 2026-12-02) — CI HANDOFF REQUIRED
+
+Reviewed `trunk:task-089-notification-bell-rows-keyed-by-element` at
+`c8914ed8b63a8094965d512f6c540699703d7596` in `<worktree>`; the Memory context in
+`<trunk checkout>` was `ce621f8689b404daafed487bb3fd066b0fc38227`
+(`git rev-parse HEAD design/dev-loop_v0.3.1` in the worktree).
+
+- **F-1 closed — integration.** `git show --stat c8914ed8` records the merge of the phase
+  branch at `b56ba81e`; `git merge-base --is-ancestor b56ba81e HEAD` exits 0.
+  `git diff --name-only HEAD...design/dev-loop_v0.3.1 -- web server contracts test CHANGELOG.md`
+  prints nothing: no upstream product, test or changelog changes remain unmerged. The remaining
+  upstream changes are this task's Memory body and runner record
+  (`git diff --name-status HEAD...design/dev-loop_v0.3.1`). The three-file task diff retains both
+  tasks' changelog entries (`git diff design/dev-loop_v0.3.1...HEAD -- web test CHANGELOG.md`).
+- **F-2 closed — evidence.** The explicitly labelled reconstruction above agrees with
+  `git show --stat 7bf08e92 1e2ab711` and the distinct fresh-session records in
+  `docs/runs/task-089-notification-bell-rows-keyed-by-element.jsonl`: `red/1` records
+  `tests-red:pass`; `green/1` and `refactor/1` record `tests-green:pass` and
+  `red-tests-untouched:pass`. `git diff --name-only 7bf08e92 HEAD -- test/web/shell` prints
+  nothing. These establish the recorded red/green provenance, not unavailable author-session
+  output.
+- **Implementation / class sweep.** The task diff changes only the bell's React key in product
+  code, to the accepted `${sha}:${id}` identity (AC-1, spec-002 section 3 rule 1). The regression
+  test checks both grouped ids, exact order and row count across query invalidation, transition
+  text, and absence of duplicate-key errors. `rg -n 'key=.*sha|events\.map|commits\.map' web/src`
+  finds `RecentActivity` already using the composite identity; `History` reads one element's
+  history, and `write-toast` lists commits (confirmed by reading those components). No remaining
+  source finding. The diff introduces no markup, string, action, API, parser or governed write;
+  the bell's rows still match `ux-reference.md` section 3. No new accessibility claim is made:
+  the current head's browser, keyboard and axe results remain unverified here.
+- **Independent local checks on `c8914ed8`.** `npm run typecheck`, `npm run lint`,
+  `npm run format:check` and `npm run docs:api` each exit 0. `npm run test --
+  test/web/shell/notification-bell.test.tsx test/web/shell/notifications.test.ts
+  test/web/today/recent-activity.test.tsx test/docs/public-text.test.ts` exits 0: 4 files,
+  102 tests passed; jsdom prints its unimplemented `scrollTo` notices.
+  `git diff --check design/dev-loop_v0.3.1...HEAD` exits 0.
+- **AC-2 / remaining gate.** The changelog and unit suites pass the checks above. No CI run for
+  `c8914ed8` is recorded in this task, its runner log or the task-specific notices searched with
+  `rg -n 'task-089|bug-048|c8914ed8'` in `<trunk checkout>`. The existing
+  `test/e2e/notification-bell.spec.ts` covers S-21.1 through S-21.3; S-21.1 includes the Updates
+  order, keyboard path and `scanThemes`. Its current-head results on Chromium, Firefox and
+  WebKit, and the other heavy gates, are pending. `wingfoil-cli` rule 12 requires the approver's
+  push and dispatch handoff before review accepts. This is a blocked decision, not a rejected
+  implementation; no task or bug transition is run in this review.
+
+**Approver handoff** (`wingfoil-cli` rules 12 and 14). From a terminal the approver started, replace
+the folder placeholders below and run each command separately in `<runner home>`. The fetched
+head must equal `c8914ed8b63a8094965d512f6c540699703d7596`; review any runner-file commits the
+push would carry before pushing. The explicit `specs` input is needed because this task changes
+no e2e file, so automatic own-spec selection would omit the bell on Firefox and WebKit.
+
+```sh
+cd '<runner home>'
+git fetch '<trunk checkout>' refs/heads/task/task-089-notification-bell-rows-keyed-by-element
+git rev-parse FETCH_HEAD
+git log -p FETCH_HEAD --not --remotes=origin -- scripts/runner scripts/checks scripts/lib
+git push origin c8914ed8b63a8094965d512f6c540699703d7596:refs/heads/task/task-089-notification-bell-rows-keyed-by-element
+gh workflow run gates.yml --repo wingfoil/wingfoil-ui --ref task/task-089-notification-bell-rows-keyed-by-element -f scope=task -f specs=test/e2e/notification-bell.spec.ts
+gh run list --repo wingfoil/wingfoil-ui --workflow gates.yml --branch task/task-089-notification-bell-rows-keyed-by-element --commit c8914ed8b63a8094965d512f6c540699703d7596 --event workflow_dispatch --limit 5
+```
+
+Return the dispatch run id, head SHA and each job's result after following the run with
+`gh run watch <run-id>`, inspecting failures with `gh run view <run-id> --log-failed`, and reading
+its artifacts with `gh run download <run-id>`. Required: checks, coverage (statements at least
+80%), contract, smoke, publish-smoke, both Chromium shards and own-specs on Firefox and WebKit.
+The wave and repeat jobs may be skipped for this task-scope dispatch. A push-triggered run
+cancelled by the dispatch's concurrency is not gate evidence. Resume this review with the
+completed dispatch's results.
