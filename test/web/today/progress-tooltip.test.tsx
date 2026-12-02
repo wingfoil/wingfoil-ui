@@ -155,3 +155,46 @@ describe('US-T-14 — the completion tooltip’s hover (review round 1, F-1)', (
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
 });
+
+// task-090 AC-1 (bug-052; WCAG 1.4.13) — characterization: the completion explanation was already
+// hoverable (ruling N-060), and stays so on the tooltip it shares with Traceability's chips.
+describe('task-090 AC-1 — the completion tooltip is hoverable', () => {
+  /** Open Today, hover the figure's link as a pointer user does and wait for its tooltip. */
+  async function openTooltip(): Promise<{
+    user: ReturnType<typeof userEvent.setup>;
+    link: HTMLElement;
+    tip: HTMLElement;
+  }> {
+    stubApi(api());
+    const user = userEvent.setup();
+    await openCard();
+    const link = within(figures()).getByRole('link', { name: 'Project completion 25 %' });
+    await hoverAsPointerUser(user, link);
+    return { user, link, tip: await screen.findByRole('tooltip') };
+  }
+
+  it('stays open under a pointer moved onto it, and closes after a delay once it has left', async () => {
+    const { user, link, tip } = await openTooltip();
+    await user.unhover(link);
+    expect(screen.queryByRole('tooltip')).toBe(tip);
+    await user.hover(tip);
+    // Longer than the close delay (500 ms, task-090 design).
+    await new Promise((r) => setTimeout(r, 700));
+    expect(screen.queryByRole('tooltip')).toBe(tip);
+    await user.unhover(tip);
+    expect(screen.queryByRole('tooltip')).toBe(tip);
+    await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull(), { timeout: 2000 });
+  });
+
+  it('closes when the focus leaves the figure', async () => {
+    stubApi(api());
+    const user = userEvent.setup();
+    await openCard();
+    const link = within(figures()).getByRole('link', { name: 'Project completion 25 %' });
+    while (document.activeElement !== link) await user.tab();
+    await screen.findByRole('tooltip');
+    await user.tab();
+    expect(document.activeElement).not.toBe(link);
+    await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull());
+  });
+});
