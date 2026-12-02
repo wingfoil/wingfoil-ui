@@ -10,6 +10,12 @@
  */
 import { expect, type Locator, type Page } from '@playwright/test';
 import { COLD_READ_MS } from './cold-read.js';
+import {
+  CLI_DIRECTIVE,
+  commitControlledCliDirective,
+  commitOversizeDirective,
+  OVERSIZE_DIRECTIVE,
+} from './directive-bodies.js';
 import type { Fixture } from '../../harness/fixtures/index.js';
 import type { RunningConsole } from './console.js';
 import type { Consoles, FixtureBuilds } from './fixtures.js';
@@ -42,6 +48,16 @@ export async function behindCopy(fixtures: FixtureBuilds): Promise<Fixture> {
 }
 
 /**
+ * The directive screens of `SCREENS` on the custom copy (`pids[1]`): a body within the render
+ * budget (the repository's own `wingfoil-cli` is within it today but grows) and one above it, which the page
+ * shows as Source (task-088, R7-1). Every console that visits `SCREENS` prepares its custom copy so.
+ */
+export async function prepareDirectiveScreens(custom: Fixture): Promise<void> {
+  await commitControlledCliDirective(custom);
+  await commitOversizeDirective(custom);
+}
+
+/**
  * The console of the screens: kanban (`pids[0]`) and custom (`pids[1]`), Morgan in both; a kanban
  * copy where the user is Riley (`pids[2]`, task-035); a kanban copy as Morgan whose remote cannot be
  * reached (`pids[3]`, task-039); a kanban copy as Morgan one commit behind (`pids[4]`, task-040).
@@ -53,6 +69,7 @@ export async function startScreensConsole(fixtures: FixtureBuilds, consoles: Con
   await actAs(kanban, 'Morgan');
   await actAs(custom, 'Morgan');
   await actAs(outsider, 'Riley');
+  await prepareDirectiveScreens(custom);
   const offline = await offlineCopy(fixtures);
   const behind = await behindCopy(fixtures);
   return consoles.start({ projects: [kanban, custom, outsider, offline, behind] });
@@ -172,8 +189,18 @@ export const SCREENS: readonly Screen[] = [
     open: (page, c) => project(page, c, `/p/${c.pids[1]}/directives`, (p) => p.locator('.directive-row')),
   },
   {
+    // The rendered page: the controlled body of `commitControlledCliDirective`, within the budget.
     name: 'directive page',
-    open: (page, c) => project(page, c, `/p/${c.pids[1]}/directives/wingfoil-cli`, (p) => p.locator('article h1')),
+    open: (page, c) =>
+      project(page, c, `/p/${c.pids[1]}/directives/${CLI_DIRECTIVE.id}`, (p) => p.locator('article h1')),
+  },
+  {
+    // The fallback (task-088): a body above the budget is Source under its notice, no article.
+    name: 'directive page — above the render budget (source)',
+    open: (page, c) =>
+      project(page, c, `/p/${c.pids[1]}/directives/${OVERSIZE_DIRECTIVE.id}`, (p) =>
+        p.locator('.directive-page .docs-bound-notice'),
+      ),
   },
   {
     name: 'team',

@@ -45,6 +45,26 @@ tag `v0.3.0` and the npm version `wingfoil-ui@0.3.0`.
   still answer 500 for such a repository (its state cannot be read), so the console does not yet
   show it read-only (spec-004 *Process Notes*, 2026-11-30; the header outcome moves to a later release with its own spec, ruling N-040).
 
+- **A Markdown body of quotes with lazy lines no longer blocks the page** (task-088, bug-047,
+  approver rulings N-050 and N-052, the budget raised after review round 7): the Documentation,
+  element document and Directives views and the element summary give markdown-it a body only within
+  a budget of 2 000 lines and 128 KiB
+  (`renderBound`, one pass over the bytes and the lines, recognising no Markdown syntax); a body
+  above it, an ordinary document included, is shown as source under a notice that names the limit
+  it crossed (too many lines, or too many bytes) and its value, Rendered
+  unavailable in the element dialog, and its summary replaced by a line saying it was skipped, with
+  the same reason (not
+  "No summary in the document."), instead of asking markdown-it, whose parse time grows
+  quadratically on the lazy-line shape. Accepted cost: a document longer than the budget is no
+  longer rendered; the repository's own documents (`wingfoil-cli`, `docs/user-guide.md`) are within
+  the budget. No Worker, no server or contract change. Known limitations (accepted for v0.3.1 by the
+  approver, N-053 and the ruling after review round 7; bug-058 for v0.3.2 — parse in a Worker with a
+  timeout): the budget bounds bytes and lines, not the time of one parse, so an accepted body of an
+  adversarial shape took up to 0.8 s (distributed lazy lines) or 0.9–2.4 s (one long final lazy line
+  of `-`, `*` or `_`) under machine load (measured observations, not guarantees), and one line of
+  unmatched emphasis delimiters within the budget takes 1.3–2.6 s, which no byte or line budget
+  bounds.
+
 - **The page no longer scrolls sideways at a narrow width because of the header** (task-086,
   bug-044): at 400 px the header's current user, its role (sub line) and badge shrink and are
   truncated with an ellipsis, the full text is the element's `title` (the group keeps its full

@@ -29,7 +29,16 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useLinkLookup } from '../docs/link-lookup.js';
 import { classifyLink, resolveLink, type LinkLookup } from '../docs/links.js';
 import { RenderedArticle, useRenderTexts } from '../docs/RenderedArticle.js';
-import { documentHref, finishDocument, markdownToSafeHtml, type FinishOptions } from '../docs/render.js';
+import { BoundedSource } from '../docs/BoundedSource.js';
+import {
+  documentHref,
+  finishDocument,
+  markdownToSafeHtml,
+  RENDER_BYTE_LIMIT,
+  RENDER_LINE_LIMIT,
+  renderBound,
+  type FinishOptions,
+} from '../docs/render.js';
 import { summaryHtml } from './summary.js';
 import '../docs/docs.css';
 
@@ -59,6 +68,10 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
   /** The heading the dialog opens on (an anchor of the summary), else `''`. */
   const [target, setTarget] = useState('');
   const empty = body.trim() === '';
+  const bound = useMemo(() => renderBound(body), [body]);
+  const outOfBound = !bound.within;
+  // Out of the bound the document is Source and Rendered is unavailable, whatever mode was chosen.
+  const effectiveMode = outOfBound ? SOURCE : mode;
 
   const documentHtml = useMemo(() => (empty ? '' : markdownToSafeHtml(body, { comments: 'drop' })), [body, empty]);
   const summary = useMemo(() => summaryHtml(body) ?? '', [body]);
@@ -103,8 +116,19 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
   return (
     <>
       {finishedSummary === '' ? (
+        // A summary skipped by the render budget is not an absent one (task-088, N-050): the body
+        // may well begin with a paragraph, which *Open document* shows as Source.
         <p className="element-summary">
-          <FormattedMessage id="element.summary.none" />
+          {!bound.within && !empty ? (
+            // One catalogue string for each limit crossed (N-052); literal ids, for the key check.
+            bound.reason === 'lines' ? (
+              <FormattedMessage id="element.summary.skipped.lines" values={{ limit: RENDER_LINE_LIMIT }} />
+            ) : (
+              <FormattedMessage id="element.summary.skipped.size" values={{ limit: RENDER_BYTE_LIMIT / 1024 }} />
+            )
+          ) : (
+            <FormattedMessage id="element.summary.none" />
+          )}
         </p>
       ) : (
         <RenderedArticle
@@ -147,14 +171,14 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
                     className="segmented element-document-mode"
                     selectionMode="single"
                     disallowEmptySelection
-                    selectedKeys={[mode]}
+                    selectedKeys={[effectiveMode]}
                     onSelectionChange={(keys) => {
                       const [next] = [...keys];
                       if (typeof next === 'string') setMode(next);
                     }}
                     aria-label={intl.formatMessage({ id: 'element.document.view' })}
                   >
-                    <ToggleButton id={RENDERED} className="segmented-option">
+                    <ToggleButton id={RENDERED} className="segmented-option" isDisabled={outOfBound}>
                       <FormattedMessage id="element.document.rendered" />
                     </ToggleButton>
                     <ToggleButton id={SOURCE} className="segmented-option">
@@ -165,7 +189,13 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
                     <p className="muted">
                       <FormattedMessage id="element.document.empty" />
                     </p>
-                  ) : mode === SOURCE ? (
+                  ) : outOfBound ? (
+                    <BoundedSource
+                      source={body}
+                      reason={bound.reason}
+                      label={intl.formatMessage({ id: 'element.document.source' })}
+                    />
+                  ) : effectiveMode === SOURCE ? (
                     // The body as written (comments included), as React text: nothing is interpreted.
                     <pre
                       className="element-document-source"
