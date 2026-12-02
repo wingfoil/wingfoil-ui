@@ -239,6 +239,8 @@ test.describe('task-067 acceptance criteria', () => {
     const c = await consoles.start({ projects: [await customCopy(fixtures)] });
     await openPage(page, c);
     const chip = chips(row(page, 'US-M-01')).first();
+    // A pointer user: the pointer moves on the page first (React Aria's modality, task-065 F-1).
+    await page.mouse.move(1, 1);
     await chip.hover();
     const tip = page.getByRole('tooltip');
     await expect(tip).toBeVisible();
