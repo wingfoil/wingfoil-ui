@@ -59,3 +59,58 @@ Execution Notes.
 - **Checks:** `npm run typecheck`, `npm run lint`, `npm run format:check`,
   `npm test -- test/web/shell/notification-bell.test.tsx`; the bell's e2e spec on Chromium
   (`npm run test:e2e:chromium`) at green. Security: none; accessibility: unchanged markup.
+
+### Review (reviewer, 2026-12-02) — REJECTED
+
+Reviewed `trunk:task-089-notification-bell-rows-keyed-by-element` at
+`1e2ab711b8ce9655dfb1cf77bac340991ec2184f` in `<worktree>`; the phase branch was
+`f359f00f0bac77a2316506ed0d7ad456065fc19b` (`git rev-parse HEAD design/dev-loop_v0.3.1`).
+
+- **Implementation / class sweep:** `git diff design/dev-loop_v0.3.1...HEAD -- web test
+  CHANGELOG.md` shows the composite `${sha}:${id}` key, the grouped-event regression test and
+  the changelog line. `rg -n 'key=|events.map' web/src` finds the other project-wide event list,
+  `RecentActivity`, already using the same composite key. `History` is scoped to one element;
+  the write toast lists commits, not grouped element events. No remaining source finding in
+  this change. The new test checks both ids in order after query invalidation, the transition
+  text and the absence of duplicate-key errors, matching spec-002 section 3 and the bell's
+  Updates rows in the UX reference section 3. Only the React key changes in product code; no
+  new markup, action, string, API or governed write is introduced by this diff.
+- **Independent checks:** `npm run typecheck`, `npm run lint`, `npm run format:check` and
+  `npm run docs:api` each exited 0. `npm run test -- test/web/shell/notification-bell.test.tsx
+  test/web/shell/notifications.test.ts test/web/today/recent-activity.test.tsx
+  test/docs/public-text.test.ts` exited 0: 4 files, 102 tests passed; jsdom printed its
+  unimplemented `scrollTo` notices. `git diff --check design/dev-loop_v0.3.1...HEAD` exited 0.
+- **TDD provenance:** `docs/runs/task-089-notification-bell-rows-keyed-by-element.jsonl` in
+  `<trunk checkout>` records distinct fresh red, green and refactor sessions: red at
+  `7bf08e92483c5d2e87a1408ba333e4e87501411a` has `tests-red:pass`; green and refactor at
+  `1e2ab711b8ce9655dfb1cf77bac340991ec2184f` have `tests-green:pass` and
+  `red-tests-untouched:pass`. `git diff --name-only 7bf08e9 HEAD -- test` is empty. These are
+  the runner's bound-check records, not reconstructed command output from the author sessions.
+- **F-1 — Integration / verification on a stale base.** `git merge-base --is-ancestor
+  design/dev-loop_v0.3.1 HEAD` exited 1. The class sweep, `git diff --name-only
+  HEAD...design/dev-loop_v0.3.1 -- web server contracts`, lists seven upstream source files:
+  `web/src/directives/pages.tsx`, `web/src/docs/BoundedSource.tsx`,
+  `web/src/docs/DocumentView.tsx`, `web/src/docs/render.ts`, `web/src/element/document.tsx`,
+  `web/src/element/summary.ts` and `web/src/i18n/en.json` (the integrated task-088 work).
+  The Definition of Done's *done* section requires the phase branch merged into the task branch
+  before review. Structural remedy: merge `design/dev-loop_v0.3.1` into the task branch,
+  preserve both tasks' changelog entries when resolving conflicts, keep red's files unchanged,
+  and rerun the local checks on the integrated head before resubmitting. The reviewer does not
+  merge source changes under the runner's reviewer source-write restriction.
+- **F-2 — Evidence / missing phase records.** Before this review,
+  `rg -n '^### |Execution Notes' docs/04_memory/v0.3.1/task-089-notification-bell-rows-keyed-by-element.md`
+  in `<trunk checkout>` found only Design under Execution Notes. The class sweep covers all
+  three finalized implementation phases: red, green and refactor have no task-body record.
+  The Definition of Done requires each phase logged and committed. Remedy: add the three
+  records with their commit, command, outcome and source; label any reconstruction explicitly
+  and use the runner records above for what they establish. Rerun a check whose output is
+  unavailable instead of inventing a historical result. Commit the body with the rework.
+- **Still required after rework:** the heavy gates on `gates.yml`, including the existing
+  `test/e2e/notification-bell.spec.ts` on Chromium, Firefox and WebKit. No task-head CI evidence
+  was recorded in the task, runner log or task-specific notices reviewed here; the local run
+  does not establish AC-2's e2e result. Follow `wingfoil-cli` rule 12's approver push/dispatch
+  handoff on the final integrated head. No heavy gate or axe scan was run in this review.
+
+Both findings concern this task's delivery and are recorded in the park reason, so no additional
+bug is raised. The rejected review leaves bug-048 unchanged; `bug.sync_state` is for an accepted
+review. The runner must not submit this task on this result.
