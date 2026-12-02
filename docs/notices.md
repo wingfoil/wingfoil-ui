@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-task-089-notification-bell-rows-keyed-by-element/done/2 -->
+### N-059 · 2026-12-02 · trunk:task-089-notification-bell-rows-keyed-by-element
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-02T20:49:59Z
+- **Line:** trunk
+- **Element:** trunk:task-089-notification-bell-rows-keyed-by-element
+- **Reason:** blocked (run task-089-notification-bell-rows-keyed-by-element/done/2): npm test on the integrated head 75980620 failed 1 of 5413 tests (test/server/reads/alias-bound.test.ts, 20 s wall-clock limit, load average about 29; the file passes alone), so nothing was merged and the task stays approved; rerun the step on a less loaded machine
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-059 --how "<what solved it>"`
+
 ## Closed
 
 <!-- runner:closed -->
