@@ -7,9 +7,9 @@
  * - `shown`: "Project completion 25 %" as a link to the Memory list's figure filter
  *   (`/p/<pid>/memory?figure=completion`, task-066), a thin bar of the percent (decorative), and the
  *   explanation — "Mean of reference completion over 2 references with at least 1 linked element:
- *   US-M-01 50 %, US-S-01 0 %", ", and <n> more" past the listed references — in a React Aria tooltip
- *   that opens on hover and on keyboard focus, closes with Escape, and is the link's accessible
- *   description while open (T-14.1, T-14.2);
+ *   US-M-01 50 %, US-S-01 0 %", ", and <n> more" past the listed references — in a hoverable tooltip
+ *   (`../tooltip/HoverableTooltip.tsx`) that opens on hover and on keyboard focus, closes with
+ *   Escape, and is the link's accessible description while open (T-14.1, T-14.2);
  * - `unavailable`: its reason's text in its place, not a link — `no-reference-categories` with a
  *   link to Configuration › Taxonomy (T-12.2), `no-linked-elements` naming the scope (T-12.6).
  *
@@ -20,9 +20,9 @@
 import type { CompletionFigure } from '@wingfoil-ui/contracts';
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
-import { Focusable, Tooltip, TooltipTrigger } from 'react-aria-components';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { keyText, referenceText } from '../text/key-text.js';
+import { HoverableTooltip } from '../tooltip/HoverableTooltip.js';
 import './progress.css';
 
 /** Props of {@link ProgressCompletion}. */
@@ -84,11 +84,8 @@ export function ProgressCompletion({
   linkToFilter = true,
 }: ProgressCompletionProps): ReactNode {
   const intl = useIntl();
-  // Hover, keyboard focus, Escape, the delay and the one-open-tooltip rule are React Aria's alone:
-  // `Focusable` merges the trigger's handlers into the router link. A hover counts once React Aria's
-  // interaction modality is the pointer's (a pointer that moved on the page), then waits `delay`
-  // (review round 1, F-1). The trigger is not rendered while the figure is not shown, so a figure
-  // that comes back starts closed.
+  // The tooltip's behaviour is `HoverableTooltip`'s. The trigger is not rendered while the figure is
+  // not shown, so a figure that comes back starts closed (review round 1, F-1).
   if (figure.state !== 'shown') {
     return (
       <span className="progress-reason">
@@ -132,30 +129,29 @@ export function ProgressCompletion({
   );
   return (
     <span className="progress-completion">
-      <TooltipTrigger delay={300}>
-        <Focusable>
-          {linkToFilter ? (
-            <Link
-              className="progress-figure-link progress-completion-link"
-              to="/p/$pid/memory"
-              params={{ pid }}
-              search={{ figure: 'completion' }}
-            >
-              {figureText}
-            </Link>
-          ) : (
-            // An image named by the figure's text (an interactive ARIA role for React Aria's
-            // `Focusable`; the tooltip is its accessible description while open — review round 2,
-            // R2-2).
-            <span className="progress-completion-trigger" role="img" aria-label={figureLabel} tabIndex={0}>
-              {figureText}
-            </span>
-          )}
-        </Focusable>
-        <Tooltip className="progress-tooltip" placement="bottom">
-          <CompletionExplanation figure={figure} />
-        </Tooltip>
-      </TooltipTrigger>
+      <HoverableTooltip
+        className="progress-tooltip"
+        placement="bottom"
+        content={<CompletionExplanation figure={figure} />}
+      >
+        {linkToFilter ? (
+          <Link
+            className="progress-figure-link progress-completion-link"
+            to="/p/$pid/memory"
+            params={{ pid }}
+            search={{ figure: 'completion' }}
+          >
+            {figureText}
+          </Link>
+        ) : (
+          // An image named by the figure's text (an interactive ARIA role for React Aria's
+          // `Focusable`; the tooltip is its accessible description while open — review round 2,
+          // R2-2).
+          <span className="progress-completion-trigger" role="img" aria-label={figureLabel} tabIndex={0}>
+            {figureText}
+          </span>
+        )}
+      </HoverableTooltip>
       <span className="progress-bar" aria-hidden="true">
         <span className="progress-bar-fill" style={{ width: `${figure.percent}%` }} />
       </span>
