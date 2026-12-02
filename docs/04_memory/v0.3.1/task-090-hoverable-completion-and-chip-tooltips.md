@@ -151,3 +151,25 @@ bubble in React's tree to the row's toggle (`ignoredClick`). Green checks the se
 defect outside this change is a bug (dl-026).
 
 **Size:** under one active day; no split.
+
+### red (2026-12-02, qa)
+
+Commit `83936bfb` on `task/task-090-hoverable-completion-and-chip-tooltips`: tests only, the rows
+marked *red* in the test plan; no product code.
+
+- `test/web/traceability/chip-tooltip.test.tsx` (new), three tests: the chip's tooltip still open when
+  the pointer leaves the chip, and after 700 ms on the tooltip; still open at once when the pointer
+  leaves both, then closed; the same node through tooltip → chip. `npm run test --
+  test/web/traceability/chip-tooltip.test.tsx`: **3 failed** of 3, each on `expected null to be
+  <tooltip>` (the tooltip removed as soon as the pointer left the chip).
+- `test/e2e/traceability.spec.ts`, *task-090 acceptance criteria* › *AC-1 — the chip tooltip stays
+  open under a pointer moved onto it*: from the chip to the tooltip's bottom left corner in 20 steps,
+  800 ms at rest. After `npm run build`: `npm run -s test:e2e:chromium --
+  test/e2e/traceability.spec.ts`, **1 failed** (this one), 18 passed; `npm run -s test:e2e --
+  test/e2e/traceability.spec.ts -g task-090`, **3 failed** (Chromium, Firefox, WebKit), each
+  `getByRole('tooltip')` not found after the rest.
+- **Satisfiable:** the web tests' three pointer sequences, run in a temporary test (not committed,
+  removed) on a bare `TooltipTrigger delay={300} closeDelay={500}` with a `Focusable` link, `npm run
+  test -- <probe file>`: 3 passed. This covers the sequences, not the real chip (a router `Link`);
+  the e2e scenario against the fix is unverified until green.
+- `npm run -s typecheck`, `npm run -s lint`: no output; `npm run -s format:check`: all files pass.
