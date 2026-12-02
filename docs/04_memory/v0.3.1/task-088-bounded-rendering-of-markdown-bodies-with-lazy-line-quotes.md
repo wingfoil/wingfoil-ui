@@ -854,3 +854,66 @@ stay accepted and tracked by bug-058 (a Worker with a timeout in v0.3.2).
   (including the above-budget scenario with its axe scans in both themes).
 - **Not done here:** the head-specific heavy gates on `.github/workflows/gates.yml` and the own specs on
   the three engines in CI (no push by an agent); no CI result is claimed.
+
+### review (2026-12-02, reviewer, round 8 — CI handoff)
+
+**Pending CI; no new code finding.** Reviewed task-branch head
+`1192296bf28d3003655dc9ee071987dcba6a39f2` for
+`trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes` against the authoritative
+task, the reviewer directives, N-050 and the approver's latest 128 KiB / 2 000-line ruling. Read the
+session resource at state `346f31d74755e57c496a091f012100d36fca1f9a`;
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` in `<trunk checkout>` selected this
+review and named bug-047 for synchronization on acceptance. The timing residuals accepted at
+N-053 and extended by the latest ruling, tracked by bug-058, are not findings of this review.
+
+**Checked in `<worktree>`:**
+
+- `git diff design/dev-loop_v0.3.1...HEAD -- web/src` and the parser-entry-point search
+  `rg -n 'markdownToSafeHtml|summaryHtml|renderBound|\.parse\(|\.render\(' web/src/docs web/src/element web/src/directives`
+  trace the same syntax-independent byte/line decision through both renderer configurations,
+  the summary and the three views. The source fallback is React text; the shared element component
+  derives Source selection and the disabled Rendered action from the bound and distinguishes a
+  skipped summary from an absent paragraph. The UX reference and guide carry the new budget;
+  CHANGELOG also records the accepted residuals.
+- `git diff design/dev-loop_v0.3.1...HEAD -- test/e2e` and
+  `rg -n 'SCREENS|startScreensConsole|prepareDirectiveScreens|wingfoil-cli|Using the pinned' test/e2e`
+  verify the R7-1 structure: controlled rendered-directive bodies, an explicit above-budget
+  directive, and shared-screen preparation in both console setup paths. The fallback participates
+  in the existing axe, catalogue-string, CSP and no-write scenarios. Their execution on the new
+  head still needs CI evidence; reading their assertions is not a browser result.
+- `npm run test -- test/web/docs test/web/element test/web/directives test/web/text test/web/i18n`
+  passed 40 files and 574 tests, including the boundary/reason, parser-invocation, earlier-review,
+  skipped-summary and mode regressions. `npm run typecheck`, `npm run lint`,
+  `npm run format:check` and `npm run docs:api` each exited 0.
+- `git diff b0a67fd2..HEAD -- test/web/docs/render-bound.test.ts test/web/docs/render-bound-class.test.ts test/web/docs/comment-linear.test.ts`
+  printed nothing: the amended red files remain unchanged. `git diff --check
+  design/dev-loop_v0.3.1...HEAD` passed; `git status --short` printed nothing after the checks.
+- The phase merge is `1192296b`. `git log --format='%h %s' --name-only
+  HEAD..design/dev-loop_v0.3.1` lists only the subsequent rework notes, task submit and runner
+  record, in the task's Memory file and run log; no later implementation or governance correction
+  is missing. This review changes only its Execution Notes in `<trunk checkout>`.
+
+**Missing gate evidence:** the GitHub connector query
+`GET /repos/wingfoil/wingfoil-ui/actions/runs?head_sha=1192296bf28d3003655dc9ee071987dcba6a39f2&per_page=10`
+returned `total_count: 0`. The failed run on `dcfe869f` is not evidence for the rework. No new
+browser, axe, coverage, contract or smoke result is claimed. Under `wingfoil-cli` rule 12 and
+`definition-of-done` (*Where the gates run*), this review waits for the approver's push and
+head-specific CI run; it does not park the task for a code defect or move the task or bug.
+
+**Approver handoff:** from a terminal the approver started, review the runner's git check and any
+changes to runner files the push carries, then run each command separately from `<runner home>`
+(placeholders below are local folders, not literal arguments):
+
+```sh
+cd "<runner home>"
+node scripts/runner/run.mjs --line trunk --check-git
+git fetch "<trunk checkout>" refs/heads/task/task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+git push origin FETCH_HEAD:refs/heads/task/task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+gh workflow run gates.yml --repo wingfoil/wingfoil-ui --ref task/task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes -f scope=task -f 'specs=test/e2e/documentation.spec.ts test/e2e/directives.spec.ts test/e2e/element-page.spec.ts test/e2e/element-panel.spec.ts'
+```
+
+Confirm the run's head is `1192296bf28d3003655dc9ee071987dcba6a39f2` and record its run id and
+each job's result. The explicit spec list retains the ordinary element page/panel coverage on
+Firefox and WebKit as well as documentation and directives; the full Chromium jobs cover the
+shared fallback screens. Resume this review with that evidence. No push, dispatch, state change,
+red amendment or production/test edit was made by this review.
