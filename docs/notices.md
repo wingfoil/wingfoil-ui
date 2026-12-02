@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-089-notification-bell-rows-keyed-by-element/review/2 -->
 ### N-057 · 2026-12-02 · trunk:task-089-notification-bell-rows-keyed-by-element
 
-- **Status:** open
+- **Status:** closed 2026-12-02T18:42:58Z — approved by the approver: Pushed and dispatched. gates.yml run 46919258613 (workflow_dispatch, scope=task, specs test/e2e/notification-bell.spec.ts) on head c8914ed8b63a8094965d512f6c540699703d7596: success. Jobs: checks success, coverage success, contract success, smoke success, publish-smoke success, e2e-chromium (1) success, e2e-chromium (2) success, own-specs (firefox) success, own-specs (webkit) success; repeat and e2e-wave skipped by the task scope.
 - **Kind:** decision
 - **Opened:** 2026-12-02T15:21:45Z
 - **Line:** trunk
 - **Element:** trunk:task-089-notification-bell-rows-keyed-by-element
 - **Reason:** decision (run task-089-notification-bell-rows-keyed-by-element/review/2): Will you execute the committed push and gates.yml scope=task handoff for c8914ed8, then provide the run id, SHA and each job’s result?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-057 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:blocked-trunk-task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/done/1 -->
 ### N-056 · 2026-12-02 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
