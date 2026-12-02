@@ -237,3 +237,45 @@ and a clean tree, product code as in `9fc6f575`:
 
 The open point above is closed; green is complete. Not run in this session: the items left for
 refactor.
+
+### refactor (2026-12-03, developer)
+
+**Commits** on the task branch: `ca9a206b` (characterization tests), `6fe02c85` (user guide). No file
+of `web/`, `server/` or `contracts/` changed: the green diff was reviewed by reading
+(`git diff 2020a8b1 HEAD`) for duplication, dead code and the chip trigger's styling (a search of
+`web/src` for `trace-chip` found no selector that needs React Aria's data attributes), and nothing
+needed simplifying. Both components use `HoverableTooltip` (AC-1, the sharing).
+
+**The test plan's refactor rows.** The plan named two of red's files for some of them; they were
+written elsewhere, so that red's files stay unchanged (`red-tests-untouched`):
+
+| Row | Where |
+|-----|-------|
+| chip: focus opens, Escape closes | existing test of `test/web/traceability/view.test.tsx` (task-067) |
+| chip: blur closes | new test in the same file (not the new web file of red) |
+| completion: onto the tooltip past 500 ms, away closes after the delay; blur closes | `test/web/today/progress-tooltip.test.tsx`, two new tests |
+| completion: pointer onto the tooltip on both screens | `test/e2e/today-progress.spec.ts`, one test each for `today` and `traceability` (not `traceability.spec.ts`) |
+
+**Guard removal:** with `TOOLTIP_CLOSE_DELAY_MS` set to 0 (temporary, restored before the commits),
+`npm test -- test/web/today/progress-tooltip.test.tsx`: 1 failed (*stays open under a pointer moved
+onto it…*, `expected null to be <tooltip>`), 3 passed. The two blur tests have no guard removal: blur
+is React Aria's behaviour, with no code of this repository to remove.
+
+**Docs:** `docs/user-guide.md` 0.56: the *[0.3.0]* limitation now names the chip tooltip alone and
+says it is fixed in the unreleased v0.3.1. `CHANGELOG.md` was written in green.
+
+**Local checks** (the tree of `ca9a206b`; the guide edit came after the suite and the e2e run):
+
+- `npm run -s typecheck`, `npm run -s lint`: no output; `npm run -s format:check`: all files pass
+  (re-run after the guide edit); `npm run -s docs:api`: generated, no warning printed.
+- `npm test`: 303 test files passed, 1 skipped; 5413 tests passed, 5 skipped.
+- `npm test -- test/docs` after the guide edit: 2 files, 69 tests passed.
+- After `npm run -s build`: `npm run -s test:e2e -- test/e2e/traceability.spec.ts
+  test/e2e/today-progress.spec.ts` (Chromium, Firefox, WebKit; their axe scans and keyboard
+  scenarios included): 117 passed in 5.3 min. Load average about 5 (1 min) before the checks, 19.7
+  after the run.
+
+**Not run here:** `test:coverage` and the whole e2e suite on Chromium (and the other heavy gates):
+they run on `gates.yml` after the approver's push (`wingfoil-cli` rule 12). No push from this
+session, so there is no run id yet. For that dispatch, the own specs are
+`test/e2e/traceability.spec.ts test/e2e/today-progress.spec.ts`.
