@@ -793,3 +793,20 @@ stays 64 KiB / 1 000 lines (N-053), the residuals stay accepted (bug-058), no re
   `npm run format:check` pass.
 - **Not done here:** the head-specific heavy gates on `.github/workflows/gates.yml` and the own specs
   on the three engines in CI (no push by an agent); no CI result is claimed.
+
+### approver ruling (2026-12-02, after the review of round 7)
+
+The budget becomes 128 KiB of UTF-8 and 2 000 lines (`RENDER_BYTE_LIMIT`, `RENDER_LINE_LIMIT`). It
+replaces N-052's 64 KiB / 1 000 lines and N-053's option (b), and it supersedes round 7's "do not
+raise the approved budget": the repository's own documents must render, `wingfoil-cli` (66–68 KB)
+and `docs/user-guide.md` (about 84 KB, 1 050 lines) among them. N-050 holds: the decision reads
+bytes and lines only. The higher worst case is part of the residual accepted at N-053 and tracked
+by bug-058 (a Worker with a timeout in v0.3.2); the review does not reject on it. Re-measure the
+round-6 shapes at the new boundary through both `markdownToSafeHtml` configurations and
+`summaryHtml` and record them as observations (directive `determinism`), not as a gate. Keep
+round 7's e2e structure: rendered-directive scenarios on controlled bodies within the budget, and
+an explicit above-budget directive shown as *Source* with its reason and notice. Update the
+constants' tests, the notices' values, the module rationale, `CHANGELOG.md`,
+`docs/00_reference/ux-reference.md` and `docs/user-guide.md`; merge the phase branch into the task
+branch; red's files change only if the amended values contradict them, and then through the
+approver's `--red-amend`, asked as a blocked decision.
