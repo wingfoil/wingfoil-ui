@@ -668,3 +668,24 @@ Done on the task branch, test first. Red's files untouched.
 - **Not done here:** merging the phase branch into the task branch, the heavy CI gates and the
   three-engine documentation and element specs (no push by an agent); no browser, axe or CI result is
   claimed.
+
+### approver ruling (2026-12-02, N-053, on the render budget)
+
+Keep 64 KiB and 1 000 lines (option b); no red amendment of `render-bound.test.ts` or
+`render-bound-class.test.ts`. The measured excess over 0.5 s (up to 763 ms under machine load 8–12)
+and the unmatched-emphasis single-line shape (2–3 s; no byte or line budget bounds it) are accepted
+residuals of v0.3.1, recorded as bug-058 for v0.3.2 (parse in a Worker with a timeout). The review
+does not reject on them.
+
+### resume after the ruling (2026-12-02, developer, start step; N-053)
+
+- Ruling and residuals recorded here, in the `CHANGELOG.md` known limitations of the task's entry and
+  in the rationale of `renderBound` (`web/src/docs/render.ts`), which no longer says each accepted
+  shape is under 0.5 s.
+- The phase branch is merged into the task branch (`dcfe869f`; the only conflict, `CHANGELOG.md`, kept
+  both entries).
+- Results after the merge, in the worktree: `npm run test -- test/web/docs test/web/element
+  test/web/directives test/web/text test/web/i18n`: 40 files, 574 tests passed;
+  `npm run format:check` passes.
+- Not done here: heavy CI gates and the three-engine documentation and element specs (no push by an
+  agent); no browser, axe or CI result is claimed.
