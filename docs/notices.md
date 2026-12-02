@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes -->
+### N-055 · 2026-12-02 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-02T13:06:34Z
+- **Line:** trunk
+- **Element:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+- **Reason:** backlog-item.approve@task:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes waits for the approver
+- **Ready:** yes
+- **Head:** bc9fe5fd
+- **Evidence:** run task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/review/15 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-055 --reason 'Approved backlog-item.approve@task:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes at bc9fe5fd: run task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/review/15 completed'`
+
 ## Closed
 
 <!-- runner:closed -->
