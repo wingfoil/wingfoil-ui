@@ -65,6 +65,12 @@ tag `v0.3.0` and the npm version `wingfoil-ui@0.3.0`.
   unmatched emphasis delimiters within the budget takes 1.3–2.6 s, which no byte or line budget
   bounds.
 
+- **The tooltip of a linked element's chip stays open under the pointer** (task-090, bug-052; WCAG
+  1.4.13): on *Traceability* the pointer can move from a chip onto its tooltip, rest on it and go
+  back; the tooltip closes 500 ms after the pointer has left both, on Escape and on blur. The
+  completion explanation on Today and *Traceability* was already hoverable, contrary to the
+  limitation *[0.3.0]* records; both tooltips are now one component.
+
 - **The page no longer scrolls sideways at a narrow width because of the header** (task-086,
   bug-044): at 400 px the header's current user, its role (sub line) and badge shrink and are
   truncated with an ellipsis, the full text is the element's `title` (the group keeps its full
