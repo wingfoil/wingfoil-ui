@@ -17,6 +17,10 @@
 //          the runner: the patch applied on a branch of its own from the trusted ref, the digest checked; tests,
 //          review and merge are the workflow's
 //          [--red-amend <task id> --files <file>[,<file>…] --because <decision id> [--note "<text>"]]
+//        node scripts/runner/run.mjs --line <line> --watch [--max-steps <n>] [--max-hours <h>] [--stop-on-notice]
+//          the loop (1.2.10): runs the line step after step, waits on what passes by itself and tries again,
+//          stops on what it cannot do (config loop:, launch.stop_before) and prints the balance
+//        node scripts/runner/run.mjs --lines <a,b,…|all> --watch   the same for several lines at once
 //   --dry-run  read the next step and print what the run would do; launch and write nothing
 //   --stop-on-notice  with --until-idle, stop after a step whose run opened a new notice (a notice
 //              already open and seen again does not count)
@@ -27,9 +31,12 @@
 //              files, which contradict the accepted decision --because names (directive runner);
 //              --note, optional, is quoted verbatim in the amendment prompt as the approver's instruction
 // Exit 0 when the run did something; 10 when it only waits; 11 when the line is halted; 1 on an
-// unexpected failure; 3 on a bad command line.
-import { spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync, appendFileSync, mkdtempSync } from 'node:fs';
+// unexpected failure; 3 on a bad command line. A loop (--watch): 0 when it ends on nothing left, a
+// stop file, launch.stop_before or a limit; 11 on a halt; 13 on a notice that holds the line.
+// Each step of a loop (--until-idle, --watch) runs as a process of its own (1.2.10): the home, the
+// state folder and the configuration are judged again before every step.
+import { spawn, spawnSync } from 'node:child_process';
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync, appendFileSync, mkdtempSync } from 'node:fs';
 import { cpus, homedir, loadavg, tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
@@ -49,6 +56,10 @@ function arg(name, fallback = null) {
 const DRY = process.argv.includes('--dry-run');
 const RESUME = process.argv.includes('--resume');
 const UNTIL_IDLE = process.argv.includes('--until-idle');
+const WATCH = process.argv.includes('--watch');
+const LINES = arg('--lines');
+/** A step started by a loop (1.2.10): it never loops itself, and the loop printed the versions. */
+const LOOP_CHILD = process.env.WINGFOIL_RUNNER_LOOP_CHILD === '1';
 const STOP_ON_NOTICE = process.argv.includes('--stop-on-notice');
 const CLOSE = arg('--close');
 const CHECK_GIT = process.argv.includes('--check-git');
@@ -66,8 +77,12 @@ const AMEND_ORDER = AMEND_TASK
   ? { decision: arg('--because'), files: String(arg('--files') ?? '').split(',').map((f) => f.trim()).filter(Boolean), by: 'the approver', note: arg('--note') ?? null }
   : null;
 
+/** The run's journal while it runs (1.2.10): every command, every printed line, every notice. */
+let JOURNAL = null;
 function sh(command, args, options = {}) {
+  const t = Date.now();
   const run = spawnSync(command, args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, ...options });
+  if (JOURNAL) JOURNAL.commands.push(lib.journalCommand({ command, args, cwd: options.cwd ?? (args[0] === '-C' ? args[1] : null), status: run.status, signal: run.signal, ms: Date.now() - t, stdout: run.stdout, stderr: run.stderr }));
   return { status: run.status, signal: run.signal, stdout: run.stdout ?? '', stderr: run.stderr ?? '', error: run.error };
 }
 function git(cwd, args, env) {
@@ -95,10 +110,10 @@ function firstLine(run) {
 const now = () => new Date().toISOString();
 // The versions come first in whatever a run prints, once; a run that prints nothing stays silent.
 let versionShown = false;
-const showVersion = () => { if (!versionShown) { versionShown = true; console.log(versionLine()); } };
+const showVersion = () => { if (!versionShown && !LOOP_CHILD) { versionShown = true; console.log(versionLine()); } };
 // The line's name is coloured in a terminal only: a journal or a log file stays plain (1.2.0).
 const COLOUR = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR;
-const print = (ctx, message) => { showVersion(); console.log(`${lib.logStamp()} [${ctx.project} ${lib.lineLabel(ctx.line.name, COLOUR)}] ${lib.renderLabels(message, COLOUR)}`); };
+const print = (ctx, message) => { showVersion(); JOURNAL?.log.push(`${lib.logStamp()} ${lib.renderLabels(message)}`); console.log(`${lib.logStamp()} [${lib.projectLabel(ctx.project, COLOUR)} ${lib.lineLabel(ctx.line.name, COLOUR)}] ${lib.renderLabels(message, COLOUR)}`); };
 const S = (key) => lib.stepLabel(key);
 /** A line that says the run did something: what the run was waiting on is printed before it. */
 const log = (ctx, message) => {
@@ -108,6 +123,37 @@ const log = (ctx, message) => {
 };
 /** A line that says the run only waits: printed at the end of the run, unless it repeats the last one. */
 const waitLine = (ctx, message) => { (ctx.waiting ??= []).push(message); (ctx.waits ??= []).push(message); };
+/**
+ * What a step met when it was not launched (1.2.10): its class in the loop's balance, and what the run
+ * waits on (lib.waitKind). `left-out` is the configuration's choice (launch.allow, launch.optional),
+ * not a wait. A run-wide wait passes no step.
+ */
+function hold(ctx, step, kind, why = '', retryAt = null) {
+  if (step) (ctx.classes ??= new Map()).set(`${step.instance}/${step.key}`, { step: step.key, element: lib.stepElement(step).ref, kind, why: lib.renderLabels(String(why)) });
+  if (kind !== 'left-out') (ctx.waitKinds ??= new Set()).add(kind);
+  if (retryAt) ctx.retryAt = ctx.retryAt ? Math.min(ctx.retryAt, retryAt) : retryAt;
+}
+const waitOf = (ctx) => lib.waitKind({ kinds: [...(ctx.waitKinds ?? [])], launched: ctx.launched, halted: ctx.halted });
+
+/** What a run waits on, for a loop of the project's own (1.2.10): beside the wait's signature. */
+const waitFields = (ctx) => ({ wait: waitOf(ctx), retry_at: ctx.retryAt ?? null });
+/**
+ * What one run left for the loop that started it (1.2.10): in the state folder, beside the ledger,
+ * where no agent writes; the loop reads it after the run, never the checkout's .git.
+ */
+/** What the last run showed of its waits (1.2.11, UI B-3): in the state folder, where no agent writes; .git/…waiting stays for callers. */
+const waitStateFile = (lineName) => join(dirname(lib.ledgerFile(PROJECT)), `waiting-${String(lineName).replace(/[^\w.@-]+/g, '_')}.json`);
+function writeWaitState(lineName, body) {
+  try { mkdirSync(dirname(waitStateFile(lineName)), { recursive: true, mode: 0o700 }); writeFileSync(waitStateFile(lineName), body, { mode: 0o600 }); } catch { /* shown again next time */ }
+}
+const lastRunFile = (lineName) => join(dirname(lib.ledgerFile(PROJECT)), `last-run-${String(lineName).replace(/[^\w.@-]+/g, '_')}.json`);
+function writeLastRun(ctx, exit) {
+  try {
+    mkdirSync(dirname(lastRunFile(ctx.line.name)), { recursive: true, mode: 0o700 });
+    const body = { line: ctx.line.name, at: Date.now(), exit, launched: ctx.lastLaunch ?? null, wait: waitOf(ctx), retry_at: ctx.retryAt ?? null, noticed: Boolean(ctx.noticed), halted: Boolean(ctx.halted), classes: [...(ctx.classes?.values() ?? [])] };
+    writeFileSync(lastRunFile(ctx.line.name), `${JSON.stringify(body)}\n`, { mode: 0o600 });
+  } catch { /* the loop falls back on the exit code */ }
+}
 
 /** At the end of a run: what it waited on, once; a run that acted starts the count again. */
 function finishOutput(ctx) {
@@ -117,16 +163,18 @@ function finishOutput(ctx) {
   if (ctx.acted || lines.length === 0) {
     lines.filter((line) => !ctx.shown?.has(line)).forEach((line) => print(ctx, line));
     // The wait this run has just shown is not shown again by the next one.
-    if (ctx.waits?.length) writeFileSync(file, JSON.stringify(lib.repeatedWait(null, ctx.waits, Date.now(), 0).state));
-    else rmSync(file, { force: true });
+    if (ctx.waits?.length) { const body = JSON.stringify({ ...lib.repeatedWait(null, ctx.waits, Date.now(), 0).state, ...waitFields(ctx) }); writeFileSync(file, body); writeWaitState(ctx.line.name, body); }
+    else { rmSync(file, { force: true }); rmSync(waitStateFile(ctx.line.name), { force: true }); }
     return;
   }
   let previous = null;
-  try { previous = JSON.parse(readFileSync(file, 'utf8')); } catch { /* the first run that waits */ }
+  try { previous = JSON.parse(readFileSync(waitStateFile(ctx.line.name), 'utf8')); } catch { /* the first run that waits */ }
   const everyMs = (ctx.config.limits?.log_repeat_minutes ?? 60) * 60000;
   const { print: out, state } = lib.repeatedWait(previous, lines, Date.now(), everyMs);
   out.forEach((line) => print(ctx, line));
-  writeFileSync(file, JSON.stringify(state));
+  const body = JSON.stringify({ ...state, ...waitFields(ctx) });
+  writeFileSync(file, body);
+  writeWaitState(ctx.line.name, body);
 }
 
 /**
@@ -235,7 +283,8 @@ function notice(ctx, { key, element, reason, command, packet = null }) {
     waitLine(ctx, `${label} open: ${reason}`);
     return;
   }
-  log(ctx, `notice ${label}: ${reason}`);
+  JOURNAL?.events.push({ at: now(), kind: 'notice', id: entry?.id ?? null, key, element, reason });
+  log(ctx, `${lib.verbLabel('notice')} ${label}: ${reason}`);
   ctx.noticed = true; // a new notice: --stop-on-notice ends the loop after this run (1.2.5)
   (ctx.waits ??= []).push(`${label} open: ${reason}`); // what the next run would repeat
   const runnable = String(command).replaceAll('{id}', entry?.id ?? '').replaceAll('npx wingfoil', CLI.join(' '));
@@ -260,7 +309,8 @@ function closeNotices(ctx, keys, how) {
     if (r.closed) { text = r.text; closed.push(key); ids.push(lib.noticeLabel(open.find((n) => n.open && n.key === key)?.id ?? key, key)); }
   }
   if (closed.length === 0) return;
-  log(ctx, `closed ${ids.join(', ')}: ${how}`);
+  JOURNAL?.events.push({ at: now(), kind: 'closed', keys: closed, how });
+  log(ctx, `${lib.verbLabel('closed')} ${ids.join(', ')}: ${how}`);
   if (DRY) return;
   writeFileSync(noticesFile(ctx), text);
   // A closed notice is no longer trusted (1.2.3, F-1): its block copied back under Open is not the runner's.
@@ -467,6 +517,84 @@ function runLiveChecks(ctx, step, cwd) {
   });
 }
 
+/** A file in the line's journal (1.2.10): private, never through a link (lib.writeRecordFile). */
+function journalWrite(ctx, rel, text) {
+  const file = join(lib.journalDir({ project: PROJECT, line: ctx.line.name }), rel);
+  lib.writeRecordFile(dirname(file), basename(file), text);
+}
+/** What one launch was, for studying how agents run (1.2.10): its harness, context, model, use, tools, outcome. */
+function journalStep(ctx, f) {
+  const day = lib.journalDay();
+  const dir = `${day}/step-${String(f.record.id).replace(/[^\w.@-]+/g, '_')}`;
+  const sha = (file) => { try { const st = lstatSync(file); return st.isFile() ? { size: st.size, sha256: createHash('sha256').update(readFileSync(file)).digest('hex') } : null; } catch { return null; } };
+  const context = Object.fromEntries(lib.CONTEXT_FILES.map((name) => [name, sha(join(f.worktree.path, name))]).filter(([, v]) => v));
+  const userContext = sha(join(process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), '.claude'), 'CLAUDE.md'));
+  const stream = lib.streamSummary(f.launch.stdout);
+  const full = ctx.journal.stream === 'full';
+  const run = {
+    run: f.record.id, line: ctx.line.name, at: now(), giro: JOURNAL?.name ?? null,
+    step: { workflow: f.step.workflow, instance: f.step.instance, key: f.step.key, phase: f.step.phase, role: f.step.role, mode: f.step.mode ?? 'fresh', request: f.request ? { index: f.request.index, count: f.request.count, set: f.request.set } : null },
+    element: { ref: f.element.ref, status_before: f.statusBefore ?? null, status_after: elementStatus(ctx.line.checkout, f.element) ?? null },
+    harness: { agent: f.agent, adapter: f.scripted ? 'script' : f.adapter, command: f.scripted ? null : f.manifest.command, argv: f.scripted ? [] : f.argv, manifest: f.manifestText, permissions: { fragment: f.fragment ?? null, runner: f.denies }, mcp_config: f.mcpConfigText, env_names: f.envNames, timeout_minutes: f.minutes, versions: { agent_cli: f.version || null, wingfoil: f.record.wingfoil, runner: versionLine(), node: process.version } },
+    context: { worktree: f.worktree.path, branch: f.worktree.branch, state_ref: f.record.state_ref, files: context, user_claude_md: userContext, prompt_chars: f.prompt.length, session: f.session ?? null, resumed: f.step.mode === 'resume' },
+    model: { expected: f.expected, reported: f.out.model, all: stream.models },
+    use: { tokens: f.out.tokens, cost_usd: stream.cost_usd, turns: stream.turns, duration_ms: f.record.duration_ms, duration_api_ms: stream.duration_api_ms },
+    stream: { format: stream.format, events: stream.events, init: stream.init, tools: stream.tools, mcp: stream.mcp, commands: stream.commands, denials: stream.denials, errors: stream.errors },
+    outcome: { exit: f.record.exit_status, result: f.record.result, reason: lib.parseNotes(f.record.notes).reason ?? null, usage_limit: /limit=1/.test(f.record.notes ?? ''), pre: (f.pre ?? []).map((c) => ({ token: c.token, ok: c.ok })), post: (f.checks ?? []).map((c) => ({ token: c.token, ok: c.ok })), live: (f.liveResults ?? []).map((c) => ({ name: c.name, ok: c.ok })), notes: f.record.notes },
+  };
+  journalWrite(ctx, `${dir}/run.json`, `${JSON.stringify(run, null, 2)}\n`);
+  if (!full) return;
+  journalWrite(ctx, `${dir}/prompt.md`, f.prompt);
+  journalWrite(ctx, `${dir}/stream.jsonl`, String(f.launch.stdout ?? ''));
+  journalWrite(ctx, `${dir}/stderr.txt`, String(f.launch.stderr ?? ''));
+  if (f.scripted) return;
+  for (const file of lib.transcriptCandidates({ command: f.manifest.command, session: f.session })) {
+    try {
+      const st = lstatSync(file);
+      if (!st.isFile() || st.size > 64 * 1024 * 1024) continue;
+      journalWrite(ctx, `${dir}/transcript.jsonl`, readFileSync(file, 'utf8'));
+      break;
+    } catch { /* not this one */ }
+  }
+}
+/** The journal's days past the window, each compressed into archive/<day>.tar.gz; nothing is deleted unless its archive reads back (1.2.10). */
+function compressJournal(ctx) {
+  const root = lib.journalDir({ project: PROJECT, line: ctx.line.name });
+  let names;
+  try { names = readdirSync(root); } catch { return; }
+  for (const day of lib.daysToCompress(names, lib.journalDay(), ctx.journal.compressDays)) {
+    mkdirSync(join(root, 'archive'), { recursive: true, mode: 0o700 });
+    let target = join(root, 'archive', `${day}.tar.gz`);
+    for (let n = 2; existsSync(target); n += 1) target = join(root, 'archive', `${day}-${n}.tar.gz`);
+    const made = spawnSync('tar', ['-czf', target, '-C', root, day], { encoding: 'utf8' });
+    const reads = made.status === 0 && spawnSync('tar', ['-tzf', target], { encoding: 'utf8' }).status === 0;
+    if (reads) { chmodSync(target, 0o600); rmSync(join(root, day), { recursive: true, force: true }); } else rmSync(target, { force: true });
+  }
+}
+/** The run's own page in the journal (1.2.10): what it did and decided, and every command it ran. */
+function journalRun(ctx, exit) {
+  if (!JOURNAL) return;
+  // A run that only waited, as the one before it did, leaves no page: the loop's file has the wait.
+  if (!ctx.acted && !JOURNAL.events.length && [0, 10].includes(exit)) return;
+  const body = { line: ctx.line.name, started: JOURNAL.started, at: now(), args: process.argv.slice(2), exit, launched: ctx.lastLaunch ?? null, wait: waitOf(ctx), retry_at: ctx.retryAt ?? null, classes: [...(ctx.classes?.values() ?? [])], events: JOURNAL.events, log: JOURNAL.log, commands: JOURNAL.commands };
+  try { journalWrite(ctx, `${JOURNAL.name}.json`, `${JSON.stringify(body, null, 2)}\n`); } catch (error) { console.error(`runner: journal: ${error.message}`); }
+}
+
+/** The project's last agent launch, any line (1.2.10): beside the ledger, outside every repository. */
+const launchFile = () => join(dirname(lib.ledgerFile(PROJECT)), 'last-launch.json');
+function lastLaunchOf(ctx, lineName) {
+  try {
+    const last = JSON.parse(readFileSync(launchFile(), 'utf8'));
+    return last.line === lineName ? 0 : Number(last.at) || 0; // a line's own launches are not spaced
+  } catch { return 0; }
+}
+function markLaunch(ctx) {
+  try {
+    mkdirSync(dirname(launchFile()), { recursive: true, mode: 0o700 });
+    writeFileSync(launchFile(), JSON.stringify({ line: ctx.line.name, at: Date.now() }), { mode: 0o600 });
+  } catch { /* the spacing is a courtesy: a launch never fails on it */ }
+}
+
 /** Where an agent's usage-limit hold is kept, per CLI. */
 const limitFile = (ctx, command, legacy = false) => join(ctx.line.checkout, '.git', lib.markName(`.limit-${command}`, legacy));
 /** The hold in force: the runner's own file, or one an older runner left under the old name. */
@@ -486,7 +614,7 @@ function worktreeFor(ctx, element) {
     // A run killed halfway leaves its edits here: they are kept aside, never inherited by the next step.
     if (sh('git', ['-C', path, 'status', '--porcelain']).stdout.trim()) {
       git(path, ['stash', 'push', '-u', '-q', '-m', `${lib.MARK} interrupted ${now()}`], identityEnv(ctx.lineIdentity));
-      log(ctx, `${element.ref}: uncommitted work of an interrupted run kept in the stash of ${path}`);
+      log(ctx, `${lib.elementLabel(element.ref)}: uncommitted work of an interrupted run kept in the stash of ${path}`);
     }
     ensureDependencies(ctx, path);
     guardAfterAgentCode(ctx, path);
@@ -528,13 +656,13 @@ function skipOptional(ctx, step, element, records) {
   if (pre.some((c) => !bindings[c.token]?.run)) return false;
   const lastRun = Math.max(0, ...records.filter((r) => r.element === element.ref).map((r) => Date.parse(lib.parseNotes(r.notes).at ?? '') || 0));
   const earlier = lib.skipsOf(readLedger(), ctx.line.name, element.ref).find((k) => k.step === step.key && k.instance === step.instance && Date.parse(k.at) > lastRun);
-  if (earlier) { waitLine(ctx, `${S(step.key)} skipped for ${element.ref}: pre ${(earlier.tokens ?? []).join(', ')} failed`); return true; }
+  if (earlier) { waitLine(ctx, `${S(step.key)} skipped for ${lib.elementLabel(element.ref)}: pre ${(earlier.tokens ?? []).join(', ')} failed`); return true; }
   const checks = runChecks(ctx, pre, ctx.line.checkout, element);
   guardAfterAgentCode(ctx, ctx.line.checkout);
   const failed = checks.filter((c) => !c.ok);
   if (!failed.length) return false;
   const why = failed.map((c) => `${c.token}: ${c.why}`).join('; ').slice(0, 300);
-  log(ctx, `${S(step.key)} skipped for ${element.ref}: pre ${failed.map((c) => c.token).join(', ')} failed — ${why}`);
+  log(ctx, `${S(step.key)} skipped for ${lib.elementLabel(element.ref)}: pre ${failed.map((c) => c.token).join(', ')} failed — ${why}`);
   if (!DRY) appendLedger({ kind: 'skip', line: ctx.line.name, element: element.ref, instance: step.instance, step: step.key, phase: step.phase, tokens: failed.map((c) => c.token), why });
   ctx.acted = true;
   return true;
@@ -604,7 +732,7 @@ function catchUpLineReleases(ctx) {
       }
       closeNotices(ctx, lib.openNoticeKeys(noticesText(ctx), key), `the trunk is level with ${name}`);
       if (steps === 0) continue;
-      log(ctx, `${id}: ${trunkStatus} on the trunk, ${lineStatus} on ${name}: ${steps} submit(s)`);
+      log(ctx, `${lib.elementLabel(id)}: ${trunkStatus} on the trunk, ${lineStatus} on ${name}: ${steps} submit(s)`);
       if (DRY) continue;
       const env = identityEnv({ name: other.agent, email: ctx.agentEmail(other.agent) });
       for (let i = 0; i < steps; i += 1) {
@@ -897,7 +1025,7 @@ function renumberElement(ctx, oldId, { auto = false } = {}) {
   closeNotices(ctx, lib.openNoticeKeys(noticesText(ctx), `id-clash-${line.name}-${lib.numberedId(`${oldId}.md`)}`), `renumbered as ${newId}`);
   if (ctx.config.push) pushOrigin(ctx, ['--follow-tags'], [line.branch]);
   const status = elementFields(line.checkout, type, newId).status;
-  log(ctx, `${oldId} is now ${newId} (${status}); the old element is deprecated`);
+  log(ctx, `${lib.elementLabel(oldId)} is now ${lib.elementLabel(newId)} (${status}); the old element is deprecated`);
   const others = walkMd(join(line.checkout, lib.memoryDir(memory, type), '..')).filter((f) => f !== oldFile && readFileSync(f, 'utf8').includes(oldId)).map((f) => basename(f, '.md'));
   if (others.length) print(ctx, `  these still cite ${oldId}: ${others.join(', ')}`);
   const approve = `cd ${HOME_REPO} && node scripts/runner/gate.mjs --line ${line.name} --element ${newId} --expect ${lib.shellWord(status)} --reason ${lib.shellQuote(`Renumbered from ${oldId}, the content is unchanged`)}`;
@@ -1056,6 +1184,7 @@ function runOnce(ctx) {
   if (!DRY) {
     const mismatch = originMismatch(ctx);
     if (mismatch) {
+      hold(ctx, null, 'line');
       notice(ctx, { key: `origin-${line.name}`, element: 'runner', reason: `the checkout's origin is ${JSON.stringify(mismatch.own)}, not the runner home's ${JSON.stringify(mismatch.home)}: nothing is fetched or merged from it`, command: `git ${lib.SAFE_GIT_FLAGS} -C ${lib.shellWord(line.checkout)} remote -v; if nothing there is yours: git ${lib.SAFE_GIT_FLAGS} -C ${lib.shellWord(line.checkout)} remote set-url origin ${lib.shellWord(mismatch.home)}` });
       return;
     }
@@ -1064,6 +1193,7 @@ function runOnce(ctx) {
     const branch = git(line.checkout, ['rev-parse', '--abbrev-ref', 'HEAD']);
     if (branch !== line.branch) {
       if (!switchLineBranch(ctx, branch)) {
+        hold(ctx, null, 'line');
         // The branch is the agent's to name: only a plain one reaches a command (1.1.19, H-1).
         if (!lib.safeRef(branch)) notice(ctx, { key: `branch-${line.name}`, element: 'runner', reason: `the checkout is on a branch whose name is not plain (${JSON.stringify(branch)}), not on '${line.branch}', and holds work origin does not have (or uncommitted files)`, command: `no command: an agent named this branch, and its name could run code in a shell. Inspect ${line.checkout} by hand without pasting the name, then put it back on ${line.branch}` });
         if (!existsSync(branchMark(ctx))) writeFileSync(plainFile(branchMark(ctx), line.checkout), JSON.stringify({ branch: lib.safeRef(branch) ? branch : null, at: now() }));
@@ -1080,6 +1210,7 @@ function runOnce(ctx) {
         const merge = sh('git', ['-C', line.checkout, 'merge', '-q', '--no-edit', `origin/${line.branch}`], { env: lineEnv });
         if (merge.status !== 0) {
           sh('git', ['-C', line.checkout, 'merge', '--abort']);
+          hold(ctx, null, 'line');
           notice(ctx, { key: `diverged-${line.name}`, element: 'runner', reason: `origin/${line.branch} does not merge into the checkout: ${firstLine(merge)}`, command: `${lib.approverGit({ home: HOME_REPO, line: line.name, checkout: line.checkout, commands: [['merge', `origin/${line.branch}`]] })} (solve the conflict, commit; push from the runner home: git -C ${HOME_REPO} fetch ${line.checkout} ${lib.shellWord(line.branch)} && git -C ${HOME_REPO} push origin ${lib.shellWord(`FETCH_HEAD:refs/heads/${line.branch}`)})` });
           return;
         }
@@ -1120,6 +1251,7 @@ function runOnce(ctx) {
   const owned = all.steps.filter((s) => lib.ownsStep(s, { line, lifeCycle: config.life_cycle ?? 'sw-life-cycle', releaseLineOfRelease: owner.releaseLineOfRelease, startedHere: owner.startedHere(s.instance) }));
   // Only what the project declares: anything else is neither launched nor proposed to the approver.
   const steps = owned.filter((s) => lib.stepMatches(ctx.set.allow, s));
+  for (const s of owned) if (!steps.includes(s)) hold(ctx, s, 'left-out', 'outside launch.allow');
   if (owned.length > steps.length) waitLine(ctx, `${owned.length - steps.length} step(s) outside launch.allow: ${owned.filter((s) => !steps.includes(s)).map((s) => s.key).slice(0, 3).join(', ')}`);
   const cycle = config.life_cycle ?? 'sw-life-cycle';
   const complete = all.complete.filter((id) => (owner.workflowOf(id) === cycle ? line.name === 'trunk' : owner.startedHere(id)));
@@ -1132,6 +1264,7 @@ function runOnce(ctx) {
 
   // Gates: one notice per step waiting for the approver; the notices of gates ruled are closed.
   const gates = steps.filter(lib.waitsForApprover);
+  for (const gate of gates) hold(ctx, gate, 'approver', 'gate: waits for the approver');
   const gateKey = (s) => lib.gateKey(line.name, s);
   for (const gate of gates) {
     const element = lib.stepElement(gate);
@@ -1153,6 +1286,7 @@ function runOnce(ctx) {
   if (halts.length) {
     const all = lib.notices(noticesText(ctx));
     const why = halts.map((key) => { const n = all.find((e) => e.open && e.key === key); return `${n?.id ?? key} ${/\*\*Reason:\*\* (.*)/.exec(n?.text ?? '')?.[1] ?? ''}`.trim(); });
+    hold(ctx, null, 'line');
     waitLine(ctx, `halted by ${why.join('; ')}`);
     waitLine(ctx, `  → ${CONTAINER ? lib.containerCommand(`cd ${HOME_REPO} && node scripts/runner/run.mjs --line ${line.name} --resume`, RECORD_DIR) : `cd ${HOME_REPO} && node scripts/runner/run.mjs --line ${line.name} --resume`}`);
     ctx.halted = true;
@@ -1182,18 +1316,30 @@ function runOnce(ctx) {
   // steps of its element and instance too, or they would run past it for good (1.2.8).
   const heldOptional = new Map();
   const holdOptional = (candidate, why) => { if (candidate.optional) heldOptional.set(lib.optionalHoldKey(candidate), `${S(candidate.key)} (${why})`); };
-  for (const candidate of AMEND_ORDER ? [] : lib.optionalFirst(ordered)) {
-    if (lib.waitsForApprover(candidate) || lib.waitsOnMemory(candidate)) continue;
+  // The steps that may launch, in order, met lazily (1.2.10): a step held at launch (its adapter at its
+  // usage limit, a pre check, a push or distinct notice) lets the next one run.
+  function* eligible() {
+  for (const candidate of lib.optionalFirst(ordered)) {
+    if (lib.waitsForApprover(candidate)) continue;
+    if (lib.waitsOnMemory(candidate)) { hold(ctx, candidate, 'work', 'waits on Memory'); continue; }
     const holder = heldOptional.get(lib.optionalHoldKey(candidate));
-    if (holder) { blocked += 1; waitLine(ctx, `${S(candidate.key)} waits: the optional ${holder} comes first`); continue; }
-    if (!lib.launchesOptional(candidate, ctx.set.optional)) { waitLine(ctx, `${S(candidate.key)} is optional: passed over (launch.optional)`); continue; }
+    if (holder) { hold(ctx, candidate, 'work', `the optional ${lib.renderLabels(holder)} comes first`); blocked += 1; waitLine(ctx, `${S(candidate.key)} waits: the optional ${holder} comes first`); continue; }
+    if (!lib.launchesOptional(candidate, ctx.set.optional)) { hold(ctx, candidate, 'left-out', 'optional, passed over (launch.optional)'); waitLine(ctx, `${S(candidate.key)} is optional: passed over (launch.optional)`); continue; }
     // An optional step runs before the later steps of its element, or is skipped for it (1.2.6).
     if (candidate.optional) {
       const target = lib.stepElement(candidate);
-      if (lib.laterStepRan({ records, element: target, step: candidate, phases: phaseNames(line, candidate.workflow) })) { waitLine(ctx, `${S(candidate.key)} is optional: passed over, a later step of ${target.ref} already ran`); continue; }
-      if (skipOptional(ctx, candidate, target, records)) continue;
+      if (lib.laterStepRan({ records, element: target, step: candidate, phases: phaseNames(line, candidate.workflow) })) { hold(ctx, candidate, 'left-out', 'optional, a later step already ran'); waitLine(ctx, `${S(candidate.key)} is optional: passed over, a later step of ${target.ref} already ran`); continue; }
+      if (skipOptional(ctx, candidate, target, records)) { hold(ctx, candidate, 'left-out', 'optional, skipped: its pre checks fail'); continue; }
+    }
+    if (lib.stepMatches(ctx.set.stopBefore, candidate)) {
+      // launch.stop_before (1.2.10): never launched by the runner; the loop stops on it.
+      hold(ctx, candidate, 'stop', 'launch.stop_before: launched by hand');
+      holdOptional(candidate, 'launch.stop_before');
+      waitLine(ctx, `${S(candidate.key)} is in launch.stop_before: launch it by hand (cd ${HOME_REPO} && node scripts/runner/run.mjs --line ${line.name} --read workflow next ${candidate.instance})`);
+      continue;
     }
     if (lib.stepMatches(ctx.set.manual, candidate)) {
+      hold(ctx, candidate, 'approver', 'run by hand (launch.manual)');
       manual += 1;
       holdOptional(candidate, 'run by hand');
       notice(ctx, { key: `manual-${line.name}-${candidate.instance}-${candidate.key}`, element: lib.stepElement(candidate).ref, reason: `${candidate.key} is run by hand (launch.manual)`, command: `cd ${lib.shellWord(HOME_REPO)} && node scripts/runner/run.mjs --line ${lib.shellWord(line.name)} --read workflow next ${lib.shellWord(candidate.instance)}` });
@@ -1202,38 +1348,56 @@ function runOnce(ctx) {
     const stateOf = (id) => memoryState(line.checkout, memoryYaml, id);
     const fields = elementFields(line.checkout, lib.stepElement(candidate).type, lib.stepElement(candidate).id);
     const dependencies = lib.openDependencies(fields.depends_on, stateOf);
-    if (dependencies.length) { depending += 1; holdOptional(candidate, `waits for ${dependencies.join(', ')}`); waitLine(ctx, `${S(candidate.key)} waits for ${dependencies.join(', ')}`); continue; }
+    if (dependencies.length) { hold(ctx, candidate, 'work', `waits for ${dependencies.join(', ')}`); depending += 1; holdOptional(candidate, `waits for ${dependencies.join(', ')}`); waitLine(ctx, `${S(candidate.key)} waits for ${lib.elementList(dependencies)}`); continue; }
     // An element waits, whatever its workflow's gates (1.2.5): while an element its needs list is
     // open, and after a run that answered blocked on what it raised or needs, until each is closed.
     const waitsFor = lib.heldFor({ needs: fields.needs, last: records.filter((r) => r.element === lib.stepElement(candidate).ref).at(-1), stateOf, openStates: ctx.set.openStates });
-    if (waitsFor.length) { depending += 1; holdOptional(candidate, `waits for ${waitsFor.join(', ')}`); waitLine(ctx, `${S(candidate.key)} waits for ${waitsFor.join(', ')}`); continue; }
+    if (waitsFor.length) { hold(ctx, candidate, 'work', `waits for ${waitsFor.join(', ')}`); depending += 1; holdOptional(candidate, `waits for ${waitsFor.join(', ')}`); waitLine(ctx, `${S(candidate.key)} waits for ${lib.elementList(waitsFor)}`); continue; }
     // A step that answered blocked waits for the approver to close its notice: it is not relaunched.
     const held = lib.blockedNotice(candidate, openBlocked, line.name);
-    if (held) { blocked += 1; holdOptional(candidate, 'blocked by an open notice'); waitLine(ctx, `${S(candidate.key)} blocked by ${lib.noticeLabel(lib.notices(noticesText(ctx)).find((n) => n.open && n.key === held)?.id ?? held, held)}`); continue; }
+    if (held) { hold(ctx, candidate, 'approver', `blocked by ${held}`); blocked += 1; holdOptional(candidate, 'blocked by an open notice'); waitLine(ctx, `${S(candidate.key)} blocked by ${lib.noticeLabel(lib.notices(noticesText(ctx)).find((n) => n.open && n.key === held)?.id ?? held, held)}`); continue; }
     const target = lib.stepElement(candidate);
     if (lib.limitedMove(candidate, target, memoryYaml)) {
       const probe = wingfoil(line.checkout, ['memory', 'submit', target.id, '--dry-run'], lineEnv);
       if (probe.status !== 0 && lib.wipRefused(`${probe.stdout}\n${probe.stderr}`)) {
+        hold(ctx, candidate, 'work', 'held by a WIP limit');
         limited += 1;
         waitLine(ctx, `${S(candidate.key)} held by a WIP limit`);
         continue;
       }
     }
-    step = candidate;
-    break;
+    yield candidate;
   }
-  if (!step) {
-    const waits = steps.filter(lib.waitsOnMemory).length;
-    if (gates.length || waits || limited || blocked || manual || depending) {
-      const line = lib.waitingLine({ gates: gates.length, waits, limited, blocked: blocked + manual + depending });
-      if (line) waitLine(ctx, line);
-    } else waitLine(ctx, 'no open step');
-    return;
   }
+  let tried = 0;
+  for (const candidate of AMEND_ORDER ? [step] : eligible()) {
+    tried += 1;
+    if (attempt(candidate) !== 'held') return;
+  }
+  const waits = steps.filter(lib.waitsOnMemory).length;
+  if (gates.length || waits || limited || blocked || manual || depending) {
+    const summary = lib.waitingLine({ gates: gates.length, waits, limited, blocked: blocked + manual + depending });
+    if (summary) waitLine(ctx, summary);
+  } else if (!tried && !(ctx.classes?.size)) waitLine(ctx, 'no open step');
+  // Every step the line owns has a class now (1.2.10): one without is the runner's fault, never silent.
+  const missing = AMEND_ORDER ? [] : lib.unaccountedSteps(owned, ctx.classes ?? new Map());
+  if (missing.length) {
+    notice(ctx, { key: `unaccounted-${line.name}-${missing[0]}`, element: 'runner', reason: `the runner neither launched nor held ${missing.join(', ')}: a fault of the runner, to report`, command: `cd ${lib.shellWord(HOME_REPO)} && node scripts/runner/run.mjs --line ${lib.shellWord(line.name)} --dry-run` });
+  }
+  return;
+
+  /** One step taken to its launch; 'held' when something of its own holds it, so the next may run. */
+  function attempt(chosen) {
+  let step = chosen;
   const element = lib.stepElement(step);
-  if (budget) { notice(ctx, { key: budget.key, element: 'runner', reason: budget.reason, command: budget.command }); return; }
+  if (budget) { hold(ctx, null, 'line'); notice(ctx, { key: budget.key, element: 'runner', reason: budget.reason, command: budget.command }); return; }
+  // The project's lines launch one at a time, loop.launch_gap_seconds apart (1.2.10): the load each
+  // reads is the one before the other's agent started.
+  const gapUntil = DRY ? null : lib.launchGapUntil(lastLaunchOf(ctx, line.name), Date.now(), ctx.loop.launchGapSeconds);
+  if (gapUntil) { hold(ctx, null, 'time', '', gapUntil); waitLine(ctx, `another line launched less than ${ctx.loop.launchGapSeconds}s ago: the launch waits`); return; }
   // A dry run launches nothing: it says the machine is busy and still shows the step.
   if (lib.loadTooHigh(loadavg()[0], cpus().length, config.limits?.max_load)) {
+    hold(ctx, null, 'time', '', Date.now() + 60000);
     waitLine(ctx, DRY ? 'the machine is busy: a real run would wait for a lower load' : 'the machine is busy: the launch waits for a lower load');
     if (!DRY) return;
   }
@@ -1243,7 +1407,8 @@ function runOnce(ctx) {
 
   if (lib.needsPush(step, config.push_workflows) && !config.push) {
     notice(ctx, { key: `push-${line.name}-${step.instance}-${step.key}`, element: element.ref, reason: `${step.key} writes the lines' branches and needs push on`, command: 'set push: true in config/runner.yaml (docs/pack-deviations.md D5)' });
-    return;
+    hold(ctx, step, 'approver', 'needs push on');
+    return 'held';
   }
   closeNotices(ctx, lib.pushNoticesToClose(noticesText(ctx), line.name, config.push), 'push is on');
   if (!DRY && Object.keys(config.lines).length > 1) {
@@ -1252,7 +1417,7 @@ function runOnce(ctx) {
     const raises = lib.stepMatches(ctx.set.raising, step);
     const takes = lib.takesIds(step, { rule: config.line_branches, raises });
     const holder = takes ? takeIdLock(ctx) : null;
-    if (holder) { waitLine(ctx, `${S(step.key)} waits: line ${holder} is taking new ids`); return; }
+    if (holder) { hold(ctx, step, 'time', `line ${holder} is taking new ids`, Date.now() + 30000); waitLine(ctx, `${S(step.key)} waits: line ${holder} is taking new ids`); return 'held'; }
     // A step that may raise sees the other lines' ids too (1.2.7, R2-24), unless it moves into a WIP limit.
     lineBranches(ctx, lib.wantsLineBranches(step, { rule: config.line_branches, raises, limited: lib.limitedMove(step, element, memoryYaml) }));
   }
@@ -1278,14 +1443,14 @@ function runOnce(ctx) {
   const sinceWork = amend || !['green', 'refactor'].includes(step.phase) ? null : lib.amendmentSinceWork(records, element.ref);
   const amended = amend ? null : (amendedAsk ? { ...amendedAsk, asked: `${asked.phase} (run ${asked.run})` }
     : lib.amendmentAfter(records, element.ref, returned) ?? (sinceWork ? { ...sinceWork, since: true } : null));
-  const { agent, adapter } = lib.pickAdapter(config, line, step.role);
+  const { agent, adapter } = lib.pickAdapter(config, line, step.role, ctx.team);
   const identity = { name: agent, email: ctx.agentEmail(agent) };
   // The adapter (command, arguments, sandbox) comes from the runner's home, never the checkout (H2).
   const manifestFile = ['custom', 'built-in'].map((kind) => join(HOME_REPO, '.wingfoil/agents', kind, `${adapter}.yaml`)).find(existsSync);
   if (!manifestFile) throw new Error(`adapter manifest '${adapter}' not found under ${HOME_REPO}/.wingfoil/agents/`);
   const manifest = yaml.load(readFileSync(manifestFile, 'utf8'));
   const held = limitHeld(ctx, manifest.command);
-  if (held > Date.now()) { waitLine(ctx, `${manifest.command} is at its usage limit: launches wait until ${lib.logStamp(new Date(held)).slice(11, 16)}`); return; }
+  if (held > Date.now()) { hold(ctx, step, 'time', `${manifest.command} at its usage limit`, held); waitLine(ctx, `${S(step.key)}: ${manifest.command} is at its usage limit: its launches wait until ${lib.logStamp(new Date(held)).slice(11, 16)}`); return 'held'; }
   const worktree = worktreeFor(ctx, element);
   const session = manifest.session?.id === 'assign' ? randomUUID() : null;
   const who = { agent, adapter, role: step.role, line };
@@ -1293,7 +1458,8 @@ function runOnce(ctx) {
   const violation = lib.distinctViolation(records, element.ref, step.distinctFrom, { ...who, session, newSession });
   if (violation) {
     notice(ctx, { key: `distinct-${line.name}-${step.instance}-${step.key}`, element: element.ref, reason: `distinct_from: ${violation}`, command: `map role ${step.role} of line ${line.name} to another adapter in config/runner.yaml, or run ${step.key} by hand` });
-    return;
+    hold(ctx, step, 'approver', 'distinct_from');
+    return 'held';
   }
 
   const stateRef = git(line.checkout, ['rev-parse', 'HEAD']);
@@ -1334,7 +1500,7 @@ function runOnce(ctx) {
   // checkout and each --add-dir of the adapter's extra args, after their placeholders are filled.
   const roots = [...new Set([line.checkout, ...lib.addedDirs(lib.substitute(extra.args ?? [], values))].filter((r) => r && lib.resolveReal(r) !== lib.resolveReal(worktree.path)))];
   const access = { role: step.role, cli: CLI, sources: dna().paths?.sources ?? [], sourcesReadOnly: ctx.set.sourcesReadOnly, readDeny: ctx.set.readDeny?.[step.role] ?? [], roots };
-  const toolArgs = fragment ? (manifest.command === 'claude' ? ['--disallowedTools', ...lib.runnerDenies(access)] : []) : lib.permissionArgs({ command: manifest.command, extra: ctx.set.extraTools, ...access });
+  const toolArgs = fragment ? (manifest.command === 'claude' ? ['--disallowedTools', ...lib.runnerDenies(access)] : []) : lib.permissionArgs({ command: manifest.command, extra: [...ctx.set.extraTools, ...(ctx.set.extraByRole?.[step.role] ?? [])], ...access });
   extra.args = [...lib.withoutToolLists(extra.args ?? []), ...lib.worktreeGitArgs({ command: manifest.command, worktree: worktree.path, checkout: line.checkout, gitDir }), ...toolArgs];
   if (session) extra.args = [...extra.args, ...(manifest.session.assign_args ?? [])];
   const argv = lib.launchArgs(manifest, extra, values, fragment ?? []);
@@ -1355,7 +1521,8 @@ function runOnce(ctx) {
     rmSync(tmp, { recursive: true, force: true });
     const failed = pre.filter((c) => !c.ok).map((c) => `${c.token}: ${c.why}`).join('; ');
     notice(ctx, { key: `pre-${line.name}-${step.instance}-${step.key}`, element: element.ref, reason: `pre checks of ${step.key} fail: ${failed}`, command: `fix the cause, then the next run launches ${step.key}` });
-    return;
+    hold(ctx, step, 'approver', 'pre checks fail');
+    return 'held';
   }
   closeNotices(ctx, lib.openNoticeKeys(noticesText(ctx), `pre-${line.name}-${step.instance}-${step.key}`), 'the pre checks pass');
 
@@ -1366,7 +1533,8 @@ function runOnce(ctx) {
     if (probe.status !== 0) {
       rmSync(tmp, { recursive: true, force: true });
       notice(ctx, { key: sandbox.key, element: element.ref, reason: sandbox.reason, command: sandbox.command });
-      return;
+      hold(ctx, step, 'approver', "the agent's sandbox does not start");
+      return 'held';
     }
     closeNotices(ctx, lib.openNoticeKeys(noticesText(ctx), sandbox.key), "Codex's sandbox works");
   }
@@ -1381,7 +1549,9 @@ function runOnce(ctx) {
   const minutes = config.limits.step_timeout_minutes;
   // `timeout` signals the whole process group: the tests a killed agent left running die with it.
   ctx.launched = true;
-  const launch = scripted ? integrateScripted(ctx, step, element, worktree) : sh('timeout', ['-k', '30', `${minutes}m`, manifest.command, ...argv], { cwd: worktree.path, env: lib.agentEnv(identityEnv(identity, { ...lib.withAliases({ LINE: line.name }), WINGFOIL_AGENT: identity.name })), timeout: (minutes + 2) * 60000 });
+  if (!scripted) markLaunch(ctx);
+  const agentEnvironment = lib.agentEnv(identityEnv(identity, { ...lib.withAliases({ LINE: line.name }), WINGFOIL_AGENT: identity.name }));
+  const launch = scripted ? integrateScripted(ctx, step, element, worktree) : sh('timeout', ['-k', '30', `${minutes}m`, manifest.command, ...argv], { cwd: worktree.path, env: agentEnvironment, timeout: (minutes + 2) * 60000 });
   const duration = Date.now() - started;
   rmSync(tmp, { recursive: true, force: true });
   guardAfterAgentCode(ctx, worktree.path); // before any git after the agent: it can write the checkout's .git and the worktree's (N2, B)
@@ -1408,7 +1578,7 @@ function runOnce(ctx) {
   if (result === 'completed' && !scripted && lib.runnerSubmits(step) && elementStatus(line.checkout, element) === statusBefore) {
     const submitted = wingfoil(line.checkout, ['memory', 'submit', element.id], identityEnv(identity));
     if (submitted.status !== 0) { result = 'blocked'; reason = `memory submit ${element.id} after the review: ${firstLine(submitted)}`; }
-    else log(ctx, `${element.ref}: memory submit after the accepted review`);
+    else log(ctx, `${lib.elementLabel(element.ref)}: memory submit after the accepted review`);
   }
 
   const checksStarted = Date.now();
@@ -1505,6 +1675,10 @@ function runOnce(ctx) {
     result, notes: lib.formatNotes({ line: line.name, week, at: now(), started: new Date(started).toISOString(), check_ms: checksMs, changed: sh('git', ['-C', worktree.path, 'diff', '--shortstat', base, head]).stdout.trim().replace(/[^0-9,]+/g, '-'), step: step.key, instance: step.instance, request: request ? `${request.index}/${request.count}` : undefined, head, amend: amend?.decision, held: holds ? awaited.open.join(',') : undefined, limit: atLimit ? 1 : undefined, outside: outside.length || undefined, ask: lib.askNote(ask), checks: checks.map((c) => `${c.token}:${c.ok ? 'pass' : 'fail'}`).join(','), reason: ctx.set.noticePaths === 'relative' ? lib.publicText(reason, noticePlaces(ctx)) : reason }),
   };
   appendFileSync(logFile, lib.runRecordLine(record));
+  ctx.lastLaunch = { step: step.key, element: element.ref, run: record.id, result, tokens: out.tokens, duration_ms: duration };
+  try {
+    journalStep(ctx, { record, step, element, request, agent, adapter, scripted, manifest, manifestText: readFileSync(manifestFile, 'utf8'), argv: argv.map((a) => (a === prompt ? '<prompt.md>' : a)), prompt, mcpConfigText, fragment, denies: toolArgs, minutes, envNames: Object.keys(agentEnvironment).sort(), worktree, session: ranSession, statusBefore, out, launch, expected, checks, pre, liveResults, version });
+  } catch (error) { print(ctx, `journal: ${error.message}`); }
   if (RECORD_DIR) {
     // The caller's copy of the launch (R4): the record, the agent's whole stream, its exit; private,
     // and never written through a link (1.2.2, C-4).
@@ -1520,7 +1694,7 @@ function runOnce(ctx) {
   const back = lib.checkReturn({ failed, statusBefore, statusAfter, type: element.type, memoryYaml });
   if (back === 'park') {
     const parked = wingfoil(line.checkout, ['memory', 'park', element.id, '--reason', lib.checkReturnReason(step.key, record.id, failed)], lineEnv);
-    if (parked.status === 0) log(ctx, `${element.ref} parked back from ${statusAfter}: a post check failed`);
+    if (parked.status === 0) log(ctx, `${lib.elementLabel(element.ref)} parked back from ${statusAfter}: a post check failed`);
     else notice(ctx, { key: `check-failed-${line.name}-${record.id}`, element: element.ref, reason: `${step.key} moved ${element.ref} to ${statusAfter}, then failed its post checks (${reason}); the park was refused: ${firstLine(parked)}`, command: `fix the step's commits, return ${element.ref} by hand (its history: cd ${lib.shellWord(HOME_REPO)} && node scripts/runner/run.mjs --line ${lib.shellWord(line.name)} --read memory history ${lib.shellWord(element.id)}), then close this notice` });
   } else if (back === 'notice') {
     notice(ctx, { key: `check-failed-${line.name}-${record.id}`, element: element.ref, reason: `${step.key} moved ${element.ref} to ${statusAfter}, then failed its post checks: ${reason}`, command: `fix the step's commits, return ${element.ref} by hand (its history: cd ${lib.shellWord(HOME_REPO)} && node scripts/runner/run.mjs --line ${lib.shellWord(line.name)} --read memory history ${lib.shellWord(element.id)}), then close this notice` });
@@ -1539,7 +1713,7 @@ function runOnce(ctx) {
   // A step that asks for the approver's ruling waits on a decision notice, ruled with gate.mjs.
   const question = result === 'blocked' && !ask ? lib.decisionQuestion(reason) : null;
   if (question) notice(ctx, { key: `decision-${line.name}-${record.id}`, element: element.ref, reason: `decision (run ${record.id}): ${question}`, command: `cd ${lib.shellWord(HOME_REPO)} && node scripts/runner/gate.mjs --line ${lib.shellWord(line.name)} {id} --reason "<ruling>" [--reject]` });
-  if (holds) log(ctx, `${element.ref} waits for ${awaited.open.join(', ')}: not launched again before ${awaited.open.length > 1 ? 'they are' : 'it is'} closed`);
+  if (holds) log(ctx, `${lib.elementLabel(element.ref)} waits for ${lib.elementList(awaited.open)}: not launched again before ${awaited.open.length > 1 ? 'they are' : 'it is'} closed`);
   const unheld = named && !holds ? (awaited.unknown.length ? `; ${awaited.unknown.join(', ')} not found, so nothing holds the step` : '; what it names is already closed, so nothing holds the step') : '';
   if (result === 'blocked' && !question && !holds && !ask) notice(ctx, { key: `blocked-${line.name}-${record.id}`, element: element.ref, reason: `blocked (run ${record.id}): ${reason}${unheld}`, command: `cd ${lib.shellWord(HOME_REPO)} && node scripts/runner/run.mjs --line ${lib.shellWord(line.name)} --close {id} --how "<what solved it>"` });
   if (result === 'blocked' && element.type === 'task' && lib.raisedIds(reason)) {
@@ -1565,6 +1739,7 @@ function runOnce(ctx) {
         log(ctx, `pushed ${b}`);
       }
     }
+  }
   }
 }
 
@@ -1751,12 +1926,18 @@ function main() {
   if (UPDATE) { process.exitCode = updateRunner(config, UPDATE, arg('--digest'), arg('--branch')); return; }
   let line;
   try { line = lib.lineConfig(config, lineName); } catch (error) { console.error(`runner: ${error.message}`); process.exit(2); }
-  const ctx = { config, line, project, set: lib.settings(config) };
+  const ctx = { config, line, project, set: lib.settings(config), loop: lib.loopSettings(config), journal: lib.journalSettings(config) };
+  // The journal of every run that may write (1.2.10): what it did, what it decided, every command.
+  if (!DRY && !DOCTOR && !STATUS && !READ && !CHECK_GIT) {
+    const stamp = lib.logStamp();
+    JOURNAL = { name: `${stamp.slice(0, 10)}/run-${stamp.slice(11).replaceAll(':', '')}-${process.pid}`, started: now(), commands: [], log: [], events: [] };
+    try { compressJournal(ctx); } catch (error) { console.error(`runner: journal: ${error.message}`); }
+  }
   if (REQUESTS && !DOCTOR && !STATUS) {
     // The scenario's requests (1.2.9): read once, at the start; a changed input is a new set.
     const workflow = config.requests?.workflow;
     if (!workflow || !lib.safeId(String(workflow))) { console.error('runner: --requests needs requests.workflow in the configuration: the workflow each request starts'); process.exit(2); }
-    if (!UNTIL_IDLE && !DRY) console.error('runner: --requests without --until-idle runs one step per call: the next request starts on a later call');
+    if (!UNTIL_IDLE && !DRY && !LOOP_CHILD) console.error('runner: --requests without --until-idle runs one step per call: the next request starts on a later call');
     const read = lib.readRequests(resolve(REQUESTS));
     if (read.problem) { console.error(`runner: ${read.problem}`); process.exit(2); }
     ctx.requests = { workflow: String(workflow), texts: read.texts, set: lib.requestSetId(read.texts) };
@@ -1793,6 +1974,8 @@ function main() {
       ? `git clone --single-branch --branch main ${origin} ${line.checkout} && (cd ${line.checkout} && npm ci)`
       : `git clone --single-branch --branch ${line.branch} ${origin} ${line.checkout} && (cd ${line.checkout} && git remote set-branches --add origin main && git fetch -q origin && npm ci)`;
     log(ctx, `the line's checkout is missing: ${cmd}`);
+    hold(ctx, null, 'line');
+    if (!DRY) writeLastRun(ctx, 0);
     if (!DRY && config.notify) sh(config.notify, [`${project} · ${line.name}`, `the line's checkout is missing\n${cmd}`]);
     return;
   }
@@ -1804,6 +1987,7 @@ function main() {
   const homeDna = yaml.load(readFileSync(join(HOME_REPO, '.wingfoil/dna.yaml'), 'utf8')) ?? {};
   const team = lib.identityProblems(homeDna.team);
   if (team.length) { console.error(`runner: ${team.join('; ')} in ${HOME_REPO}/.wingfoil/dna.yaml`); process.exit(2); }
+  ctx.team = homeDna.team ?? null;
   ctx.agentEmail = (name) => {
     const email = homeDna.team?.agents?.find((a) => a.name === name)?.email;
     if (!email) throw new Error(`agent '${name}' has no email in ${HOME_REPO}/.wingfoil/dna.yaml team.agents`);
@@ -1813,7 +1997,7 @@ function main() {
 
   if (STATUS) { printStatus(config, project); return; }
   const lock = takeLock(ctx);
-  if (!lock) { if (ctx.waiting?.length) finishOutput(ctx); return; }
+  if (!lock) { hold(ctx, null, 'time', '', Date.now() + 60000); if (!DRY) writeLastRun(ctx, 0); journalRun(ctx, 0); if (ctx.waiting?.length) finishOutput(ctx); return; }
   try {
     guardCheckout(ctx);
     if (RESUME) {
@@ -1837,7 +2021,7 @@ function main() {
     let loop;
     do {
       let shown = [];
-      try { shown = DRY ? [] : JSON.parse(readFileSync(join(line.checkout, '.git', lib.markName('.waiting')), 'utf8')).signature.split('\n'); } catch { /* nothing shown yet */ }
+      try { shown = DRY ? [] : JSON.parse(readFileSync(waitStateFile(line.name), 'utf8')).signature.split('\n'); } catch { /* nothing shown yet */ }
       refreshLock(lock);
       guardCheckout(ctx); // again before every step: the last one's agent may have changed it (N2)
       Object.assign(ctx, { acted: false, launched: false, halted: false, noticed: false, waiting: [], waits: [], shown: new Set(shown) });
@@ -1855,6 +2039,7 @@ function main() {
     if (CONTAINER && !DRY) lib.writeRecordFile(RECORD_DIR, 'waiting.json', `${JSON.stringify({ line: line.name, at: now(), items: waiting, ...(ctx.requests ? { requests: lib.requestSummary(ctx.requests, ctx.requestProgress) } : {}) }, null, 2)}\n`);
     // Container mode: 12 when the run stops on what its caller must rule (waiting.json).
     process.exitCode = DRY ? 0 : ctx.halted ? 11 : CONTAINER && waiting.length && !ctx.launched ? 12 : ctx.acted || runs > 1 ? 0 : 10;
+    if (!DRY) writeLastRun(ctx, process.exitCode);
   } catch (error) {
     if (error instanceof UnsafeCheckout) {
       // Nothing is written in that checkout, not even a notice: its git would run the program.
@@ -1878,7 +2063,119 @@ function main() {
     } catch { /* the notice itself failed: the exit code reports it */ }
   } finally {
     if (!DRY) rmSync(lock, { force: true });
+    journalRun(ctx, process.exitCode ?? 0);
   }
 }
 
-main();
+// ---- the loop (1.2.10) ---------------------------------------------------------------------------
+
+/** The arguments a loop's step runs with: the loop's own flags out, one line in. */
+function childArgs(lineName) {
+  const valued = new Set(['--lines', '--line', '--max-steps', '--max-hours']);
+  const plain = new Set(['--watch', '--until-idle', '--stop-on-notice']);
+  const out = [];
+  const argv = process.argv.slice(2);
+  for (let i = 0; i < argv.length; i += 1) {
+    if (valued.has(argv[i])) { i += 1; continue; }
+    if (!plain.has(argv[i])) out.push(argv[i]);
+  }
+  return ['--line', lineName, ...out];
+}
+
+/** One step of a loop, as a process of its own: its exit code and what it left in the state folder. */
+function runStep(lineName) {
+  const started = Date.now();
+  return new Promise((done) => {
+    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), ...childArgs(lineName)], { stdio: 'inherit', env: { ...process.env, WINGFOIL_RUNNER_LOOP_CHILD: '1' } });
+    child.on('exit', (code, signal) => {
+      const exit = code ?? (signal ? 1 : 0);
+      let left = null;
+      try { left = JSON.parse(readFileSync(lastRunFile(lineName), 'utf8')); } catch { /* none */ }
+      if (!left || Number(left.at) < started) left = { exit, launched: null, wait: 'none', noticed: false, classes: [] };
+      done({ ...left, exit, launched: left.launched ?? null });
+    });
+  });
+}
+
+async function runLoop() {
+  const config = lib.readConfig(arg('--config', join(REPO, 'config/runner.yaml')));
+  HOME_REPO = lib.expandHome(config.paths?.runner) ?? REPO;
+  PROJECT = JSON.parse(readFileSync(join(HOME_REPO, 'package.json'), 'utf8')).name;
+  const loop = lib.loopSettings(config);
+  const names = LINES === 'all' ? Object.keys(config.lines ?? {}) : LINES ? LINES.split(',').map((n) => n.trim()).filter(Boolean) : [arg('--line')].filter(Boolean);
+  if (!names.length) { console.error('usage: run.mjs --line <line> --watch | --lines <a,b,…|all> --watch'); process.exit(3); }
+  if (CONTAINER && (WATCH || LINES)) { console.error('runner: --watch and --lines are the approver\'s loop: in container mode the caller loops (exit 12, waiting.json)'); process.exit(2); }
+  if (LINES && !WATCH) { console.error('runner: --lines goes with --watch'); process.exit(3); }
+  const lines = [];
+  for (const name of names) {
+    try { lines.push({ name, entry: lib.lineConfig(config, name) }); } catch (error) { console.error(`runner: ${error.message}`); process.exit(2); }
+  }
+  const stopOn = STOP_ON_NOTICE ? 'new' : WATCH ? loop.stopOn : null;
+  const maxSteps = arg('--max-steps') !== null ? Number(arg('--max-steps')) : WATCH ? 0 : 20;
+  const maxHours = arg('--max-hours') !== null ? Number(arg('--max-hours')) : WATCH ? loop.maxHours : 0;
+  const maxParallel = loop.maxParallel || lines.length;
+  const started = Date.now();
+  const loopName = `loop-${lib.logStamp().slice(11).replaceAll(':', '')}-${process.pid}.jsonl`;
+  const note = (name, entry) => {
+    try {
+      const dir = join(lib.journalDir({ project: PROJECT, line: name }), lib.journalDay());
+      mkdirSync(dir, { recursive: true, mode: 0o700 });
+      if (lstatSync(dir).isSymbolicLink() || lstatSync(join(dir, loopName), { throwIfNoEntry: false })?.isSymbolicLink()) return; // never through a link
+      appendFileSync(join(dir, loopName), `${JSON.stringify({ at: now(), ...entry })}\n`, { mode: 0o600 });
+    } catch { /* the journal never stops the loop */ }
+  };
+  const say = (name, message) => { print({ project: PROJECT, line: { name } }, message); note(name, { say: lib.renderLabels(message) }); };
+  showVersion();
+  const state = lines.map(({ name, entry }) => ({ name, checkout: entry.checkout, launches: [], runs: 0, quick: 0, due: 0, running: false, done: false, why: null, exit: 0, classes: [], limited: false }));
+  const globalStop = join(HOME_REPO, '.git', lib.markName('.stop'));
+  const lineStop = (l) => join(l.checkout, '.git', lib.markName('.stop'));
+  const finish = (l, why, exit = 0) => {
+    Object.assign(l, { done: true, why, exit });
+    if (why) say(l.name, `loop ends: ${why}`);
+  };
+  let wake = null;
+  const nap = (ms) => new Promise((r) => { const t = setTimeout(r, ms); wake = () => { clearTimeout(t); r(); }; });
+  if (WATCH) for (const l of state) say(l.name, `loop starts (--watch, stop_on ${stopOn}${maxHours ? `, at most ${maxHours}h` : ''}${maxSteps ? `, at most ${maxSteps} step(s)` : ''})`);
+  while (state.some((l) => !l.done)) {
+    const stopAll = existsSync(globalStop);
+    for (const l of state.filter((x) => !x.done && !x.running)) {
+      if (stopAll || existsSync(lineStop(l))) { rmSync(lineStop(l), { force: true }); finish(l, 'stop asked (stop file)'); continue; }
+      if (l.due > Date.now() || state.filter((x) => x.running).length >= maxParallel) continue;
+      l.running = true;
+      runStep(l.name).then((run) => {
+        l.running = false;
+        l.runs += 1;
+        if (run.launched) { l.launches.push(run.launched); l.lastWait = null; }
+        l.classes = run.launched ? null : run.classes ?? []; // after a launch, what is left is not known yet
+        const open = lib.loopOpenNotices(readLedger(), l.name); // the signed ledger, not the checkout's file (1.2.11, B-2)
+        const noticeStopWhy = stopOn ? lib.noticeStop({ open, stopOn, ignore: loop.ignoreNotices, noticed: run.noticed }) : null;
+        const next = lib.watchNext({ watch: WATCH, run, launches: l.launches.length, maxSteps, startedMs: started, nowMs: Date.now(), maxHours, pollMinutes: loop.pollMinutes, stopAsked: false, noticeStopWhy, quickReruns: l.quick });
+        l.quick = next.action === 'again' && !run.launched ? l.quick + 1 : 0;
+        if (next.action === 'end') {
+          l.limited = /--max-(steps|hours)/.test(next.why ?? '');
+          finish(l, next.why, next.exit === 10 && l.launches.length ? 0 : next.exit);
+        } else if (next.action === 'sleep') {
+          l.due = Date.now() + next.ms;
+          // Said once per wait: the same wait, polled again, prints nothing.
+          const sig = `${run.wait}|${(run.classes ?? []).map((c) => `${c.step}:${c.kind}`).join(',')}`;
+          if (sig !== l.lastWait) say(l.name, `waiting (${run.wait ?? next.why}): tries again every ${Math.max(1, Math.round(next.ms / 60000))} min while it lasts`);
+          l.lastWait = sig;
+        } else l.due = 0;
+        wake?.();
+      });
+    }
+    if (state.every((l) => l.done)) break;
+    const dues = state.filter((l) => !l.done && !l.running).map((l) => l.due - Date.now());
+    await nap(Math.max(200, Math.min(10000, ...dues.filter((ms) => ms > 0), 10000)));
+  }
+  if (existsSync(globalStop) && state.every((l) => l.done)) rmSync(globalStop, { force: true });
+  for (const l of state) note(l.name, { kind: 'end', why: l.why, exit: l.exit, launches: l.launches, classes: l.classes });
+  if (WATCH) for (const l of state) for (const text of lib.balanceLines([{ line: l.name, launches: l.launches, classes: l.classes, why: l.why, limited: l.limited }])) say(l.name, text);
+  const codes = state.map((l) => l.exit);
+  process.exitCode = codes.includes(11) ? 11 : codes.includes(13) ? 13 : codes.find((c) => c !== 0) ?? 0;
+}
+
+const LOOP_WANTED = !LOOP_CHILD && !DRY && (WATCH || LINES || UNTIL_IDLE)
+  && !(CLOSE || RESUME || READ || STATUS || DOCTOR || UPDATE || MIGRATE_STATE || RENUMBER || CHECK_GIT || AMEND_ORDER);
+if (LOOP_WANTED) await runLoop();
+else main();

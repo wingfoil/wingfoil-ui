@@ -15,6 +15,9 @@ import * as lib from './lib.mjs';
 import { versionLine } from '../lib/version.mjs';
 
 console.log(versionLine());
+// Colours and underline in a terminal only, as run.mjs (1.2.10).
+const COLOUR = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR;
+const say = (text) => console.log(lib.renderLabels(text, COLOUR));
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (name) => { const at = process.argv.indexOf(name); return at === -1 ? null : process.argv[at + 1]; };
@@ -104,7 +107,8 @@ let unsigned = false;
 if (entry) {
   if (kind === 'decision' && !entry.key.startsWith(`decision-${lineName}-`)) stop(`${id} is a decision of another line (${entry.key})`);
   const ruledElement = /\*\*Element:\*\* (.*)/.exec(entry.text)?.[1]?.trim() ?? '?';
-  console.log(lib.plainText([`${id} is:`, `  key       ${entry.key}`, `  element   ${ruledElement}`, ...(ruledRun ? [`  run       ${ruledRun}`, `  question  ${ruledQuestion}`] : [])].join('\n')));
+  const field = (name, value) => `  ${lib.roleLabel(name)}${' '.repeat(10 - name.length)}${value}`;
+  say([`${id} is:`, field('key', lib.plainText(entry.key)), field('element', lib.elementLabel(lib.plainText(ruledElement))), ...(ruledRun ? [field('run', lib.plainText(ruledRun)), field('question', lib.plainText(ruledQuestion))] : [])].join('\n'));
   const signedLedger = lib.ledgerForMode(lib.readLedger(project), CONTAINER);
   if (signedLedger.some((e) => e.kind === 'notice-closed' && e.key === entry.key && e.notice === id)) stop(`${id} was closed by the runner: a copy of it under Open is not the runner's, and nothing is ruled`);
   const problem = lib.noticeTrust(lib.openedNotices(signedLedger), entry);
@@ -175,7 +179,7 @@ if (kind === 'element') {
   const run = runCli(['memory', verb, element, '--reason', reason.trim()], { stdio: 'inherit' });
   if (run.status !== 0) stop(`wingfoil memory ${verb} ${element} failed (exit ${run.status})`);
   ledger({ kind: 'element', element, verb, reason: reason.trim(), commit: head() });
-  console.log(`${element}: memory ${verb} done with the runner home's CLI`);
+  say(`${lib.elementLabel(element)}: memory ${lib.outcomeLabel(verb)} done with the runner home's CLI`);
   process.exit(0);
 }
 
@@ -194,7 +198,7 @@ if (kind === 'decision') {
   const done = spawnSync('git', ['-C', co, 'commit', '-q', '-m', message, '--', set.notices], { encoding: 'utf8' });
   if (done.status !== 0) stop(`git commit failed: ${done.stderr.trim()}`);
   ledger({ kind: 'decision', notice: id, run, question, ruling: reject ? 'reject' : 'approve', reason: reason.trim(), commit: head(), unsigned: unsigned || undefined });
-  console.log(`${id} ${reject ? 'rejected' : 'approved'}: the step resumes on the runner's next run`);
+  say(`${id} ${lib.outcomeLabel(reject ? 'rejected' : 'approved')}: the step resumes on the runner's next run`);
   process.exit(0);
 }
 
@@ -208,4 +212,4 @@ for (const argv of lib.gateArgv(step, reason, { reject })) {
   if (run.status !== 0) stop(`wingfoil ${argv.slice(0, 2).join(' ')} failed (exit ${run.status})`);
 }
 ledger({ kind: 'gate', notice: id ?? null, unsigned: unsigned || undefined, container: CONTAINER || undefined, instance: step.instance, step: step.key, element: lib.stepElement(step).ref, ruling: reject ? 'reject' : 'approve', reason: reason.trim(), commit: head() });
-console.log(`${id ?? stepRef} ruled: the runner closes the notice on its next run`);
+say(`${id ?? stepRef} ${lib.outcomeLabel('ruled')}: the runner closes the notice on its next run`);

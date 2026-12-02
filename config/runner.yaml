@@ -54,6 +54,8 @@ launch:
   manual: []
   optional:
   - backlog-item.red
+  stop_before:
+  - end-of-life
 phases:
   integrate:
   - backlog-item.done
@@ -74,6 +76,15 @@ permissions:
   extra:
   - Bash(npm ci:*)
   - Bash(node scripts/checks/:*)
+journal:
+  stream: summary
+loop:
+  poll_minutes: 5
+  max_hours: 12
+  stop_on: open
+  ignore_notices:
+  - failure-
+  - real-agent-check@
 lines:
   trunk:
     release_line: rl-v1
