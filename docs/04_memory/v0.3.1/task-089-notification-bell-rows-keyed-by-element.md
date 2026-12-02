@@ -212,3 +212,55 @@ its artifacts with `gh run download <run-id>`. Required: checks, coverage (state
 The wave and repeat jobs may be skipped for this task-scope dispatch. A push-triggered run
 cancelled by the dispatch's concurrency is not gate evidence. Resume this review with the
 completed dispatch's results.
+
+### Review round 3 (reviewer, 2026-12-02) — PASS
+
+Accepted `trunk:task-089-notification-bell-rows-keyed-by-element` at
+`c8914ed8b63a8094965d512f6c540699703d7596` (`git rev-parse HEAD` in `<worktree>`).
+The approver's N-057 ruling closes the CI handoff of round 2. No remaining finding blocks
+acceptance.
+
+- **AC-1 / implementation:** `git diff design/dev-loop_v0.3.1...HEAD -- web test CHANGELOG.md`
+  shows only the composite `${sha}:${id}` row key, the grouped-event regression test and the
+  changelog entry. The test asserts the exact row ids, order and transition text across query
+  invalidation, with no duplicate-key error. This follows spec-002 section 3 rule 1 and the
+  bell's Updates list in `ux-reference.md` section 3. The class sweep,
+  `rg -n 'key=.*sha|events\.map|commits\.map' web/src`, finds RecentActivity already using the
+  composite key; reading History and write-toast confirms their lists contain one element's
+  history and commits respectively. No new markup, action, string, API, parser or governed write
+  appears in the source diff.
+- **F-1 / F-2 remain closed:** `git merge-base --is-ancestor b56ba81e HEAD` exits 0;
+  `git diff --name-only HEAD...design/dev-loop_v0.3.1 -- web server contracts test CHANGELOG.md`
+  prints nothing. Upstream changes since the integration are this task's Memory, runner record
+  and notices only (`git diff --name-status HEAD...design/dev-loop_v0.3.1`). The explicitly
+  labelled phase reconstruction agrees with `git show --stat 7bf08e92 1e2ab711 c8914ed8` and
+  the distinct fresh-session records in
+  `docs/runs/task-089-notification-bell-rows-keyed-by-element.jsonl`: red's `tests-red:pass`,
+  green/refactor's `tests-green:pass` and `red-tests-untouched:pass`.
+  `git diff --name-only 7bf08e92 HEAD -- test/web/shell` prints nothing.
+- **Independent local checks:** `npm run typecheck`, `npm run lint`, `npm run format:check`
+  and `npm run docs:api` each exit 0. `npm run test --
+  test/web/shell/notification-bell.test.tsx test/web/shell/notifications.test.ts
+  test/web/today/recent-activity.test.tsx test/docs/public-text.test.ts` exits 0: 4 files,
+  102 tests passed; jsdom prints its unimplemented `scrollTo` notices.
+  `git diff --check design/dev-loop_v0.3.1...HEAD` exits 0.
+- **AC-2 / CI:** N-057 in `docs/notices.md` (the approver's ruling, committed in `2979154c`)
+  records successful `gates.yml` run **46919258613**, `workflow_dispatch`, `scope=task`, explicit
+  `specs=test/e2e/notification-bell.spec.ts`, on exactly the reviewed SHA above. Jobs: **checks,
+  coverage, contract, smoke, publish-smoke, e2e-chromium (1), e2e-chromium (2), own-specs
+  (firefox), own-specs (webkit): success**. **repeat and e2e-wave: skipped**, as the task scope
+  permits. This is approver-supplied CI evidence; no remote CI command or heavy gate ran in this
+  session. The coverage job runs the configured 80% thresholds (`.github/workflows/gates.yml`,
+  `vitest.config.ts`); the ruling supplies no exact percentage. The bell spec's S-21.1 covers
+  Updates order, keyboard opening/closing and focus restoration, plus `scanThemes`; S-21.2 and
+  S-21.3 cover the empty count and the count after an action. Its three-engine result and the
+  changelog entry satisfy AC-2.
+- **Workflow action:** `npx --no-install wingfoil workflow next sw-life-cycle-1-plan` names
+  this review and bug-048's `planned -> in-progress -> in-review` sync. The bug was still
+  `planned` (`memory search` and its committed file). Two separate
+  `npx --no-install wingfoil memory submit
+  bug-048-the-notification-bell-keys-its-rows-by-commit-so-a-grouped-commit-shows-wrong-rows`
+  commands report those two edges (commits `ea3e1355`, `2da9e260`). Only their commit messages
+  were amended to add this task's citation and the required attribution trailers; their CLI-made
+  state changes were preserved. The reviewer leaves the task `in-progress`: on `RESULT:
+  completed`, the runner submits the task to `in-review` and checks the step's state evidence.
