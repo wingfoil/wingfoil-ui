@@ -128,7 +128,15 @@ export function lineConfig(config, line) {
  * every line), then the line's adapter for that tier. On a line with a reviewer agent (the trunk:
  * written by claude, reviewed by codex) a reviewer step takes the reviewer agent's tiers.
  */
-export function pickAdapter(config, line, role) {
+export function pickAdapter(config, line, role, team = null) {
+  // `agents: team` (1.2.10, opt-in): the agent and its adapter come from dna.yaml team.agents as
+  // `wingfoil agent execute` picks them, the first entry in order that executes the role and has an
+  // adapter; its name signs the commits, the trailer and the run record.
+  if (config.agents === 'team') {
+    const entry = (team?.agents ?? []).find((a) => a?.adapter && (a.executes_as ?? []).includes(role));
+    if (!entry) throw new Error(`no agent in dna.yaml team.agents with an adapter executes as role '${role}' (config agents: team)`);
+    return { agent: entry.name, adapter: entry.adapter, tier: config.roles?.[role] ?? null };
+  }
   const tier = config.roles?.[role];
   if (!tier) throw new Error(`role '${role}' has no tier in config/runner.yaml roles`);
   const reviewing = role === 'reviewer' && Boolean(line.reviewer_agent);
@@ -158,6 +166,7 @@ export function settings(config = {}) {
     allow: config.launch?.allow ?? [],
     manual: config.launch?.manual ?? [],
     optional: config.launch?.optional ?? [],
+    stopBefore: config.launch?.stop_before ?? [],
     noticePaths: config.notices?.paths ?? 'absolute',
     integrate: config.phases?.integrate ?? ['dev-loop.done'],
     review: config.phases?.review ?? ['*.review'],
@@ -172,6 +181,8 @@ export function settings(config = {}) {
     pushGuard: config.push_guard ?? true,
     cli: config.cli ?? ['npx', '--no-install', 'wingfoil'],
     extraTools: config.permissions?.extra ?? [],
+    // Tools for one role only (1.2.11, Benchmark): { developer: ['Bash(chmod +x:*)'], product-owner: ['WebFetch'] }.
+    extraByRole: Object.fromEntries(Object.entries(config.permissions?.extra_by_role ?? {}).filter(([, tools]) => Array.isArray(tools)).map(([role, tools]) => [role, tools.map(String)])),
     // The roles that never edit the project's sources (paths.sources), and the paths each role may
     // not read (1.2.5): config permissions.sources_read_only and permissions.read_deny.
     sourcesReadOnly: config.permissions?.sources_read_only ?? ['reviewer', 'qa'],
@@ -1032,7 +1043,8 @@ export function adapterPermissions(manifest, role) {
 /** The arguments of a launch that turn the agent CLI's permission checks or sandbox off (1.2.5). */
 export function bypassArgs(argv) {
   const words = (argv ?? []).map(String);
-  return words.filter((word, i) => /^--(?:allow-)?dangerously-skip-permissions$|^--dangerously-bypass-approvals-and-sandbox$|^--yolo$/.test(word)
+  // --trust (codex-cli 0.171.0) saves trust for the folder, MCP commands outside the sandbox included, for good (1.2.10); --trust=… too (1.2.11).
+  return words.filter((word, i) => /^--(?:allow-)?dangerously-skip-permissions$|^--dangerously-bypass-approvals-and-sandbox$|^--yolo$|^--trust(?:=.*)?$/.test(word)
     || /^--permission-mode=bypassPermissions$/.test(word) || (word === '--permission-mode' && words[i + 1] === 'bypassPermissions')
     || /danger-full-access/.test(word) && (/^--sandbox=|sandbox_mode/.test(word) || ['--sandbox', '-s'].includes(words[i - 1])));
 }
@@ -1058,7 +1070,7 @@ export function withoutToolLists(args) {
 /** An agent's environment: no credential to publish with, and git limited to local repositories. */
 export function agentEnv(env, extra = {}) {
   const clean = { ...env };
-  for (const name of ['SSH_AUTH_SOCK', 'GH_TOKEN', 'GITHUB_TOKEN', 'GITLAB_TOKEN', 'NPM_TOKEN', 'NODE_AUTH_TOKEN']) delete clean[name];
+  for (const name of ['SSH_AUTH_SOCK', 'GH_TOKEN', 'GITHUB_TOKEN', 'GITLAB_TOKEN', 'NPM_TOKEN', 'NODE_AUTH_TOKEN', 'WINGFOIL_RUNNER_LOOP_CHILD']) delete clean[name];
   return { ...clean, GIT_ALLOW_PROTOCOL: 'file', GIT_TERMINAL_PROMPT: '0', GIT_ASKPASS: 'false', SSH_ASKPASS: 'false', GIT_SSH_COMMAND: 'false',
     GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'credential.helper', GIT_CONFIG_VALUE_0: '', ...extra };
 }
@@ -1618,6 +1630,22 @@ export function openedNotices(entries) {
 }
 
 /**
+ * The notices the --watch loop counts as open on a line (1.2.11, UI B-2): signed by the runner in the
+ * ledger and neither closed by it nor ruled by gate.mjs (a decision or a gate on that N-id). The
+ * checkout's notices file is not read: an agent could delete a notice there, or forge one.
+ */
+export function loopOpenNotices(entries, line) {
+  const open = new Map();
+  for (const e of entries ?? []) {
+    if (e.line != null && e.line !== line) continue; // N-ids are per line's notices file
+    if (e.kind === 'notice') open.set(e.key, e.notice ?? null);
+    else if (e.kind === 'notice-closed' && open.get(e.key) === (e.notice ?? null)) open.delete(e.key);
+    else if ((e.kind === 'decision' || e.kind === 'gate') && e.notice) for (const [key, id] of open) if (id === e.notice) open.delete(key);
+  }
+  return [...open].map(([key, id]) => ({ key, id: id ?? key, open: true }));
+}
+
+/**
  * Whether an open notice is the one the runner opened (1.2.3, F-1, F-3): a signed entry with its key,
  * its N-id and the seal of its block. Null when it is; otherwise why not.
  */
@@ -1684,6 +1712,7 @@ export function plainText(text) {
     const n = c.codePointAt(0);
     if (n === 9 || n === 10) return true;
     if (n < 32 || n === 127 || (n >= 128 && n < 160)) return false;
+    if (n >= 0xe000 && n <= 0xe003) return false; // the log's own marks (renderLabels), never from a text
     return !((n >= 0x202a && n <= 0x202e) || (n >= 0x2066 && n <= 0x2069) || n === 0x2028 || n === 0x2029);
   }).join('');
 }
@@ -1732,12 +1761,45 @@ export function lineLabel(name, colour = false) {
  * marked when the line is built and drawn when it is printed, so a repeated wait compares equal
  * whether or not the run has a terminal.
  */
+/**
+ * The printed log's other marks (1.2.10), rendered by renderLabels like stepLabel: plain text off a
+ * terminal or with NO_COLOR, so journals, log files and the wrappers read the same words as before.
+ */
+export function styled(code, text) {
+  return `\uE002${code}\uE003${text}\uE001`;
+}
+/** The project's name in a log line's prefix: bold in a terminal. */
+export function projectLabel(name, colour = false) {
+  return colour ? `\u001b[1m${name}\u001b[0m` : String(name);
+}
+/** A verb of the notices (notice, closed): bold. */
+export function verbLabel(verb) {
+  return `\uE000${verb}\uE001`;
+}
+/** An outcome word, coloured by what it means: green done, yellow a choice or a redo, red a fault. */
+const OUTCOME_COLOURS = { completed: '1;32', approved: '1;32', approve: '1;32', blocked: '1;33', 'check-failed': '1;33', rejected: '1;33', reject: '1;33', amend: '1;33', error: '1;31' };
+export function outcomeLabel(word) {
+  return styled(OUTCOME_COLOURS[word] ?? '1', word);
+}
+/** A role or an adapter (its model) in a launch line: underlined. Output keys of gate.mjs too. */
+export function roleLabel(name) {
+  return styled('4', name);
+}
+/** A Memory element (task:T-012, adr-003): bold blue. */
+export function elementLabel(ref) {
+  return styled('1;34', ref);
+}
+/** A list of element ids, each one marked. */
+export function elementList(ids) {
+  return (ids ?? []).map((id) => elementLabel(id)).join(', ');
+}
 export function stepLabel(name) {
   return `\uE000${name}\uE001`;
 }
 export function renderLabels(text, colour = false) {
   return String(text)
-    .replace(/\uE002([\d;]+)\uE003([^\uE001]*)\uE001/g, colour ? '\u001b[$1m$2\u001b[0m' : '$2')
+    // Only the runner's own marks become escapes (1.2.10): bold, underline, bold colours.
+    .replace(/\uE002([\d;]+)\uE003([^\uE001]*)\uE001/g, (all, code, text) => (colour && /^(?:1|4|1;3[1-7])$/.test(code) ? `\u001b[${code}m${text}\u001b[0m` : text))
     .replace(/\uE000([^\uE001]*)\uE001/g, colour ? '\u001b[1m$1\u001b[0m' : '$1');
 }
 
@@ -2714,6 +2776,7 @@ export function parseOutput(stdout) {
       add('input', Math.max(0, (o.usage.input_tokens ?? 0) - (o.usage.cached_input_tokens ?? 0)));
       add('output', o.usage.output_tokens);
       add('cache_read', o.usage.cached_input_tokens);
+      add('cache_write', o.usage.cache_write_input_tokens); // codex-cli 0.171.0 reports it (1.2.10)
     }
     if (o.type === 'turn.failed' || o.type === 'error') { isError = true; errorText = o.error?.message ?? o.message ?? errorText; }
     if (o.type === 'item.completed' && o.item?.type === 'agent_message') text = o.item.text ?? text;
@@ -2964,8 +3027,8 @@ export function logStamp(date = new Date()) {
 
 /** A step's launch: the element is named only when the step's key does not already end with it. */
 export function launchLine(step, element, adapter) {
-  const on = step.key.endsWith(`@${element.ref}`) ? '' : ` on ${element.ref}`;
-  return `${step.key}${on} as ${step.role} with ${adapter}`;
+  const on = step.key.endsWith(`@${element.ref}`) ? '' : ` on ${elementLabel(element.ref)}`;
+  return `${step.key}${on} as ${roleLabel(step.role)} with ${roleLabel(adapter)}`;
 }
 
 /** A step's outcome: how long it took, what it cost, and its reason cut to one readable line. */
@@ -2975,7 +3038,7 @@ export function outcomeLine({ result, reason = '', durationMs, tokens }) {
   const weighted = weightedTokens(tokens ?? {});
   const cost = weighted > 0 ? `, ${(weighted / 1e6).toFixed(2)} M tokens` : '';
   const why = String(reason).replace(/\s+/g, ' ').trim();
-  return `→ ${result} in ${time}${cost}${why ? `: ${why.length > 220 ? `${why.slice(0, 219)}…` : why}` : ''}`;
+  return `→ ${outcomeLabel(result)} in ${time}${cost}${why ? `: ${why.length > 220 ? `${why.slice(0, 219)}…` : why}` : ''}`;
 }
 
 /** Why every open step waits, without the causes at zero; null when each one already has its own line. */
@@ -3073,4 +3136,251 @@ export function liveLock(file, { staleMinutes, alive, read = (f) => require('nod
 export function lockIsStale(lock, { now = Date.now(), staleMinutes, alive }) {
   if (!alive(lock.pid)) return true;
   return now - Date.parse(lock.started) > staleMinutes * 60000;
+}
+
+// ---- 1.2.10: the loop (--watch, --until-idle, --lines) --------------------------------------------
+
+/**
+ * What a run that launched nothing waits on (1.2.10), from what its steps met: `line` (a notice that
+ * holds the whole line, or a halt) first, then `time` (it passes by itself: load, usage limit, ids,
+ * lock), `work` (other steps must move first), `approver`, `stop` (launch.stop_before), `none`.
+ */
+export const WAIT_KINDS = ['line', 'time', 'work', 'approver', 'stop', 'none'];
+export function waitKind({ kinds = [], launched = false, halted = false }) {
+  if (launched) return null;
+  const set = new Set(kinds);
+  if (halted) set.add('line');
+  return WAIT_KINDS.find((k) => set.has(k)) ?? 'none';
+}
+
+/** Notices that hold the whole line, not one element: a loop with stop_on: line stops on them. */
+export const LINE_NOTICE_KINDS = ['origin', 'branch', 'diverged', 'security', 'budget', 'halt', 'lock', 'uncommitted'];
+export function noticeHoldsLine(key) {
+  return LINE_NOTICE_KINDS.includes(noticeKind(key));
+}
+
+/** The loop's settings, with their defaults (config `loop:`). */
+export function loopSettings(config = {}) {
+  const l = config.loop ?? {};
+  const num = (v, d) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : d);
+  return {
+    pollMinutes: num(l.poll_minutes, 5) || 5,
+    maxHours: num(l.max_hours, 12),
+    stopOn: ['line', 'open', 'new'].includes(l.stop_on) ? l.stop_on : 'line',
+    ignoreNotices: Array.isArray(l.ignore_notices) ? l.ignore_notices.map(String) : ['failure-'],
+    maxParallel: num(l.max_parallel, 0),
+    launchGapSeconds: num(l.launch_gap_seconds, 60),
+  };
+}
+
+/**
+ * Whether the open notices stop the loop, by stop_on: `open` any not ignored, `line` those that
+ * hold the line, `new` only those the run opened (the run's own flag). The reason, or null.
+ */
+export function noticeStop({ open = [], stopOn = 'line', ignore = ['failure-'], noticed = false }) {
+  if (stopOn === 'new') return noticed ? 'the run opened a new notice (stop_on: new)' : null;
+  // Anywhere in the key (1.2.11, #95): gate keys start with gate-<line>-<plan>-, so real-agent-check@ sits inside.
+  const live = open.filter((n) => !(ignore ?? []).some((part) => String(n.key).includes(String(part))));
+  const hit = stopOn === 'open' ? live : live.filter((n) => noticeHoldsLine(n.key));
+  return hit.length ? `${hit.map((n) => n.id).join(', ')} open (stop_on: ${stopOn})` : null;
+}
+
+/**
+ * The loop's next move after one run (1.2.10), a pure function. `run` is what the run left
+ * (exit code, launched, wait, retry_at, noticed); the answer is { action: 'again' | 'sleep' | 'end',
+ * ms, why, exit }.
+ */
+export function watchNext({ watch, run, launches, maxSteps, startedMs, nowMs, maxHours, pollMinutes, stopAsked = false, noticeStopWhy = null, quickReruns = 0 }) {
+  const end = (why, exit = 0) => ({ action: 'end', ms: 0, why, exit });
+  if (stopAsked) return end('stop asked (stop file)');
+  if (run.exit === 11) return end('the line is halted: it needs --resume', 11);
+  if (run.exit === 12) return end('waiting for the caller (waiting.json)', 12);
+  if (![0, 10].includes(run.exit)) return end(`the run ended with exit ${run.exit}`, run.exit);
+  if (noticeStopWhy) return end(noticeStopWhy, watch ? 13 : 0); // --until-idle --stop-on-notice ends as before
+  if (maxSteps && launches >= maxSteps) return end(`--max-steps ${maxSteps} reached`);
+  if (maxHours && nowMs - startedMs >= maxHours * 3600000) return end(`--max-hours ${maxHours} reached`);
+  if (run.launched) return { action: 'again', ms: 0, why: null, exit: 0 };
+  if (!watch) return end(null, run.exit);
+  // A run that opened a notice and launched nothing looks again at once: the step that met it is now
+  // held, and the next one may run (a few times, not for ever).
+  if (run.noticed && quickReruns < 3) return { action: 'again', ms: 0, why: 'a new notice holds a step: the next one is tried', exit: 0 };
+  const poll = pollMinutes * 60000;
+  switch (run.wait) {
+    case 'line': return end('a notice holds the whole line', 13);
+    case 'stop': return end('the next step is in launch.stop_before');
+    case 'none': return end('nothing left to do');
+    case 'time': {
+      const at = Number(run.retry_at) || 0;
+      const ms = at > nowMs ? Math.min(at - nowMs, Math.max(poll, 60000) * 12) : Math.min(poll, 60000);
+      return { action: 'sleep', ms: Math.max(ms, 5000), why: 'time', exit: 0 };
+    }
+    default: return { action: 'sleep', ms: poll, why: run.wait ?? 'work', exit: 0 };
+  }
+}
+
+/** The spacing between two launches of a project's lines (loop.launch_gap_seconds): when the next may start, or null. */
+export function launchGapUntil(lastMs, nowMs, gapSeconds) {
+  const at = Number(lastMs) + Number(gapSeconds) * 1000;
+  return gapSeconds > 0 && Number.isFinite(at) && at > nowMs ? at : null;
+}
+
+/**
+ * The steps a run that launched nothing left without a class (1.2.10): each owned step is launched,
+ * waits (time, work, approver, stop) or is left out by the configuration; one with none is a fault.
+ */
+export function unaccountedSteps(owned, classes) {
+  return (owned ?? []).filter((s) => !classes.has(`${s.instance}/${s.key}`)).map((s) => s.key);
+}
+
+/** The loop's closing balance (1.2.10), one block per line: what ran, what stays and why, why it ended. */
+export function balanceLines(lines) {
+  const out = [];
+  for (const l of lines) {
+    const by = {};
+    for (const r of l.launches) by[r.result] = (by[r.result] ?? 0) + 1;
+    const tokens = l.launches.reduce((sum, r) => sum + weightedTokens(r.tokens ?? {}), 0);
+    const minutes = Math.round(l.launches.reduce((sum, r) => sum + (r.duration_ms ?? 0), 0) / 60000);
+    const free = (l.classes ?? []).filter((c) => ['time', 'work'].includes(c.kind)).length;
+    out.push(`balance ${l.line}: ${l.launches.length} step(s) launched${l.launches.length ? ` (${Object.entries(by).map(([k, n]) => `${n} ${k}`).join(', ')}), ${(tokens / 1e6).toFixed(2)} M tokens, ${minutes} min` : ''}; ended: ${l.why ?? 'end'}`);
+    if (l.limited && l.classes == null) out.push('  stopped by a limit right after a launch: what is left is not known; --watch again goes on');
+    else if (l.limited && free) out.push(`  stopped by a limit with ${free} step(s) still free`);
+    for (const c of l.classes ?? []) out.push(`  ${c.step}${c.element ? ` (${c.element})` : ''}: ${c.kind}${c.why ? ` — ${c.why}` : ''}`);
+  }
+  return out;
+}
+
+// ---- 1.2.10: the run journal --------------------------------------------------------------------
+
+/**
+ * Where a line's journal is kept (1.2.10): beside the project's ledger, outside every repository and
+ * every folder an agent is given; in container mode too, so the caller's --record-dir keeps only its
+ * plain files (a launch record each and waiting.json).
+ */
+export function journalDir({ project, line, env = process.env }) {
+  const safe = (x) => String(x).replace(/[^\w.@-]+/g, '_');
+  return `${ledgerFile(project, env).replace(/\/[^/]+$/, '')}/journal/${safe(line)}`;
+}
+
+/** The journal's settings (config `journal:`): days kept as files before each day is compressed, and how much of a stream. */
+export function journalSettings(config = {}) {
+  const j = config.journal ?? {};
+  const days = Number(j.compress_days);
+  return { compressDays: Number.isFinite(days) && days >= 1 ? Math.floor(days) : 30, stream: j.stream === 'summary' ? 'summary' : 'full' };
+}
+
+/** A local date, YYYY-MM-DD: the journal's folder for a day. */
+export function journalDay(date = new Date()) {
+  return logStamp(date).slice(0, 10);
+}
+
+/** The day folders older than the window (compressDays), oldest first: each becomes one archive. */
+export function daysToCompress(names, today, compressDays) {
+  const cut = new Date(`${today}T00:00:00`);
+  cut.setDate(cut.getDate() - compressDays);
+  const limit = journalDay(cut);
+  return (names ?? []).filter((n) => /^\d{4}-\d{2}-\d{2}$/.test(n) && n < limit).sort();
+}
+
+/** A command as the journal keeps it: long arguments (a prompt) by their length, outputs cut at 64 KB. */
+export function journalCommand({ command, args = [], cwd = null, status, signal = null, ms, stdout = '', stderr = '' }) {
+  const cut = (t) => { const x = String(t ?? ''); return x.length > 65536 ? `${x.slice(0, 65536)}… (${x.length} chars)` : x; };
+  return { at: new Date().toISOString(), command, args: args.map((a) => (String(a).length > 2000 ? `<${String(a).length} chars>` : String(a))), cwd, status, signal, ms, stdout: cut(stdout), stderr: cut(stderr) };
+}
+
+/**
+ * What an agent's stream says about its run (1.2.10), for the journal: Claude's stream-json (system
+ * init, assistant tool uses, tool results, result) and Codex's --json events. Counts and names only,
+ * never a file's content.
+ */
+export function streamSummary(stdout) {
+  const out = { format: null, init: null, models: [], turns: null, cost_usd: null, duration_api_ms: null, tools: {}, mcp: {}, commands: [], denials: [], errors: [], events: 0 };
+  const objects = [];
+  try { objects.push(JSON.parse(stdout)); } catch {
+    for (const line of String(stdout ?? '').split('\n')) {
+      if (!line.trim().startsWith('{')) continue;
+      try { objects.push(JSON.parse(line)); } catch { /* not JSON */ }
+    }
+  }
+  const models = new Set();
+  const toolNames = new Map();
+  const mcpKey = (name) => { const m = /^mcp__([^_]+(?:_[^_]+)*?)__(.+)$/.exec(name); return m ? `${m[1]}/${m[2]}` : null; };
+  for (const o of objects) {
+    if (!o || typeof o !== 'object') continue;
+    out.events += 1;
+    if (o.type === 'system' && o.subtype === 'init') {
+      out.format = 'claude-stream';
+      out.init = { model: o.model ?? null, cwd: o.cwd ?? null, permission_mode: o.permissionMode ?? null, tools: Array.isArray(o.tools) ? o.tools.length : null, mcp_servers: (o.mcp_servers ?? []).map((m) => ({ name: m.name, status: m.status })), session: o.session_id ?? null, version: o.claude_code_version ?? null };
+      if (o.model) models.add(o.model);
+    }
+    if (o.type === 'assistant' && o.message) {
+      if (o.message.model) models.add(o.message.model);
+      for (const c of o.message.content ?? []) {
+        if (c?.type !== 'tool_use') continue;
+        out.tools[c.name] = (out.tools[c.name] ?? 0) + 1;
+        toolNames.set(c.id, c.name);
+        const key = mcpKey(String(c.name));
+        if (key) out.mcp[key] = { calls: (out.mcp[key]?.calls ?? 0) + 1, errors: out.mcp[key]?.errors ?? 0 };
+        if (c.name === 'Bash' && c.input?.command && out.commands.length < 200) out.commands.push(String(c.input.command).slice(0, 300));
+      }
+    }
+    if (o.type === 'user' && o.message) {
+      for (const c of o.message.content ?? []) {
+        if (c?.type !== 'tool_result' || c.is_error !== true) continue;
+        const name = toolNames.get(c.tool_use_id) ?? 'unknown';
+        const key = mcpKey(name);
+        if (key && out.mcp[key]) out.mcp[key].errors += 1;
+        if (out.errors.length < 50) out.errors.push(`${name}: ${String(typeof c.content === 'string' ? c.content : JSON.stringify(c.content)).slice(0, 200)}`);
+      }
+    }
+    if (o.type === 'result' || 'result' in o) {
+      out.format ??= 'claude-json';
+      if (Number.isFinite(o.num_turns)) out.turns = o.num_turns;
+      if (Number.isFinite(o.total_cost_usd)) out.cost_usd = o.total_cost_usd;
+      if (Number.isFinite(o.duration_api_ms)) out.duration_api_ms = o.duration_api_ms;
+      for (const m of Object.keys(o.modelUsage ?? {})) models.add(m);
+      for (const d of o.permission_denials ?? []) if (out.denials.length < 50) out.denials.push(String(d.tool_name ?? d.tool ?? JSON.stringify(d)).slice(0, 120));
+    }
+    if (o.type === 'thread.started') out.format = 'codex-json';
+    if (o.type === 'turn.completed') out.turns = (out.turns ?? 0) + 1;
+    if (o.type === 'item.completed' && o.item) {
+      const it = o.item;
+      out.tools[it.type] = (out.tools[it.type] ?? 0) + 1;
+      if (it.type === 'command_execution' && out.commands.length < 200) out.commands.push(String(it.command ?? '').slice(0, 300));
+      if (it.type === 'mcp_tool_call') {
+        const key = `${it.server ?? '?'}/${it.tool ?? '?'}`;
+        const failed = it.status === 'failed' || Boolean(it.error);
+        out.mcp[key] = { calls: (out.mcp[key]?.calls ?? 0) + 1, errors: (out.mcp[key]?.errors ?? 0) + (failed ? 1 : 0) };
+      }
+    }
+    if ((o.type === 'turn.failed' || o.type === 'error') && out.errors.length < 50) out.errors.push(String(o.error?.message ?? o.message ?? 'error').slice(0, 200));
+    if (typeof o.model === 'string') models.add(o.model);
+  }
+  out.models = [...models];
+  return out;
+}
+
+/** The files that give an agent its context in a worktree, by name: their size and sha256, never their text. */
+export const CONTEXT_FILES = ['CLAUDE.md', 'AGENTS.md', '.claude/settings.json', '.claude/settings.local.json', '.mcp.json', '.codex/config.toml'];
+
+/** Where the agent CLI kept the session's transcript, if it did: Claude by session id, Codex by thread id. */
+export function transcriptCandidates({ command, session, env = process.env, home = require('node:os').homedir(), list = (d) => require('node:fs').readdirSync(d), now = new Date() }) {
+  if (!session || !safeId(String(session).replace(/-/g, ''))) return [];
+  const out = [];
+  if (command === 'claude') {
+    const base = `${env.CLAUDE_CONFIG_DIR ?? [home, '.claude'].join('/')}/projects`;
+    let dirs = [];
+    try { dirs = list(base); } catch { /* none */ }
+    for (const d of dirs) out.push(`${base}/${d}/${session}.jsonl`);
+  }
+  if (command === 'codex') {
+    const base = `${env.CODEX_HOME ?? [home, '.codex'].join('/')}/sessions`;
+    for (const back of [0, 1]) {
+      const d = new Date(now); d.setDate(d.getDate() - back);
+      const day = `${base}/${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+      let names = [];
+      try { names = list(day); } catch { /* none */ }
+      for (const n of names) if (n.includes(session) && n.endsWith('.jsonl')) out.push(`${day}/${n}`);
+    }
+  }
+  return out;
 }

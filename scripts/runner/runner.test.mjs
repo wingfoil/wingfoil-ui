@@ -291,14 +291,14 @@ test('gateArgv rules an approval or a finalize', () => {
 });
 
 test('launchLine names the element only when the step key does not end with it', () => {
-  assert.equal(lib.launchLine({ key: 'retrospective.explore@release:rel-1', role: 'facilitator' }, { ref: 'release:rel-1' }, 'claude-sonnet'), 'retrospective.explore@release:rel-1 as facilitator with claude-sonnet');
-  assert.equal(lib.launchLine({ key: 'weekly-report.report', role: 'facilitator' }, { ref: 'plan:p-1' }, 'claude-sonnet'), 'weekly-report.report on plan:p-1 as facilitator with claude-sonnet');
+  assert.equal(lib.renderLabels(lib.launchLine({ key: 'retrospective.explore@release:rel-1', role: 'facilitator' }, { ref: 'release:rel-1' }, 'claude-sonnet')), 'retrospective.explore@release:rel-1 as facilitator with claude-sonnet');
+  assert.equal(lib.renderLabels(lib.launchLine({ key: 'weekly-report.report', role: 'facilitator' }, { ref: 'plan:p-1' }, 'claude-sonnet')), 'weekly-report.report on plan:p-1 as facilitator with claude-sonnet');
 });
 
 test('outcomeLine gives the time, the cost and a short reason', () => {
-  assert.equal(lib.outcomeLine({ result: 'completed', durationMs: 103000, tokens: { input: 10, output: 990, cache_read: 1000000, cache_write: 0 } }), '→ completed in 1m43s, 0.10 M tokens');
-  assert.equal(lib.outcomeLine({ result: 'error', reason: 'exit 1', durationMs: 4000, tokens: {} }), '→ error in 4s: exit 1');
-  assert.equal(lib.outcomeLine({ result: 'blocked', reason: 'x'.repeat(400), durationMs: 1000 }), `→ blocked in 1s: ${'x'.repeat(219)}…`);
+  assert.equal(lib.renderLabels(lib.outcomeLine({ result: 'completed', durationMs: 103000, tokens: { input: 10, output: 990, cache_read: 1000000, cache_write: 0 } })), '→ completed in 1m43s, 0.10 M tokens');
+  assert.equal(lib.renderLabels(lib.outcomeLine({ result: 'error', reason: 'exit 1', durationMs: 4000, tokens: {} })), '→ error in 4s: exit 1');
+  assert.equal(lib.renderLabels(lib.outcomeLine({ result: 'blocked', reason: 'x'.repeat(400), durationMs: 1000 })), `→ blocked in 1s: ${'x'.repeat(219)}…`);
 });
 
 test('waitingLine drops the causes at zero and what already has its own line', () => {
@@ -2035,4 +2035,179 @@ test('1.2.9: container commands and the container doctor', () => {
   assert.ok(all.some((p) => /node_modules\/\.bin\/wingfoil/.test(p)));
   const inContainer = lib.doctor({ ...facts, config: cfg({ cli: ['node', 'vendor/wf/cli.js'] }), container: true });
   assert.ok(!inContainer.some((p) => /weekly_token_budget|node_modules\/\.bin\/wingfoil/.test(p)), inContainer.join('\n'));
+});
+
+// ---- 1.2.10 ----------------------------------------------------------------------------------
+
+test('1.2.10 log marks: project bold, notice verbs bold, outcome coloured, role and model underlined, elements blue', () => {
+  assert.equal(lib.projectLabel('demo'), 'demo');
+  assert.equal(lib.projectLabel('demo', true), '\u001b[1mdemo\u001b[0m');
+  assert.equal(lib.renderLabels(`${lib.verbLabel('notice')} N-1`, true), '\u001b[1mnotice\u001b[0m N-1');
+  const launch = lib.launchLine({ key: 'dev-loop.plan', role: 'tech-lead' }, { ref: 'task:T-012' }, 'codex-terra');
+  assert.equal(lib.renderLabels(launch, true), 'dev-loop.plan on \u001b[1;34mtask:T-012\u001b[0m as \u001b[4mtech-lead\u001b[0m with \u001b[4mcodex-terra\u001b[0m');
+  const outcome = (r) => lib.renderLabels(lib.outcomeLine({ result: r, reason: 'completed later', durationMs: 1000 }), true);
+  assert.ok(outcome('completed').startsWith('→ \u001b[1;32mcompleted\u001b[0m in 1s: completed later'));
+  assert.ok(outcome('blocked').startsWith('→ \u001b[1;33mblocked\u001b[0m'));
+  assert.ok(outcome('rejected').startsWith('→ \u001b[1;33mrejected\u001b[0m'));
+  assert.ok(outcome('error').startsWith('→ \u001b[1;31merror\u001b[0m'));
+  assert.equal(lib.renderLabels(lib.outcomeLabel('ruled'), true), '\u001b[1mruled\u001b[0m');
+  assert.equal(lib.renderLabels(`waits for ${lib.elementList(['T-1', 'adr-2'])}`), 'waits for T-1, adr-2');
+});
+
+test('1.2.10 log marks: only the runner\'s own codes become escapes, and a text cannot carry marks', () => {
+  assert.equal(lib.renderLabels('8hidden', true), 'hidden');
+  assert.equal(lib.renderLabels('1;31red', true), '\u001b[1;31mred\u001b[0m');
+  assert.equal(lib.plainText('a8bc'), 'a8bc');
+});
+
+test('1.2.10 waitKind: a line hold first, then time, work, approver, stop, none; nothing when launched', () => {
+  assert.equal(lib.waitKind({ kinds: ['approver', 'time'] }), 'time');
+  assert.equal(lib.waitKind({ kinds: ['stop', 'approver'] }), 'approver');
+  assert.equal(lib.waitKind({ kinds: ['stop'] }), 'stop');
+  assert.equal(lib.waitKind({ kinds: [] }), 'none');
+  assert.equal(lib.waitKind({ kinds: ['work'], halted: true }), 'line');
+  assert.equal(lib.waitKind({ kinds: ['work'], launched: true }), null);
+});
+
+test('1.2.10 noticeStop: line holds the line only, open any not ignored, new the run\'s own', () => {
+  const open = [{ id: 'N-1', key: 'gate-trunk-i-a' }, { id: 'N-2', key: 'failure-trunk-x' }];
+  assert.equal(lib.noticeStop({ open, stopOn: 'line' }), null);
+  assert.match(lib.noticeStop({ open: [...open, { id: 'N-3', key: 'diverged-trunk' }], stopOn: 'line' }), /N-3/);
+  assert.match(lib.noticeStop({ open, stopOn: 'open', ignore: ['failure-'] }), /^N-1 open/);
+  assert.equal(lib.noticeStop({ open: [open[1]], stopOn: 'open', ignore: ['failure-'] }), null);
+  assert.equal(lib.noticeStop({ open, stopOn: 'new', noticed: false }), null);
+  assert.ok(lib.noticeStop({ open: [], stopOn: 'new', noticed: true }));
+  assert.equal(lib.loopSettings({}).stopOn, 'line');
+  assert.deepEqual(lib.loopSettings({ loop: { stop_on: 'open', ignore_notices: ['failure-', 'real-agent-check@'], poll_minutes: 2 } }).ignoreNotices, ['failure-', 'real-agent-check@']);
+});
+
+test('1.2.10 watchNext: again after a launch, sleeps on time, work and approver, ends on stop, none, line, limits', () => {
+  const base = { watch: true, launches: 0, maxSteps: 0, startedMs: 0, nowMs: 1000, maxHours: 12, pollMinutes: 5 };
+  assert.equal(lib.watchNext({ ...base, run: { exit: 0, launched: { step: 'a' } } }).action, 'again');
+  const t = lib.watchNext({ ...base, run: { exit: 10, wait: 'time', retry_at: 61000 } });
+  assert.deepEqual([t.action, t.ms], ['sleep', 60000]);
+  assert.deepEqual([lib.watchNext({ ...base, run: { exit: 10, wait: 'approver' } }).ms], [300000]);
+  assert.equal(lib.watchNext({ ...base, run: { exit: 10, wait: 'none' } }).action, 'end');
+  assert.equal(lib.watchNext({ ...base, run: { exit: 10, wait: 'stop' } }).exit, 0);
+  assert.equal(lib.watchNext({ ...base, run: { exit: 10, wait: 'line' } }).exit, 13);
+  assert.equal(lib.watchNext({ ...base, run: { exit: 11 } }).exit, 11);
+  assert.equal(lib.watchNext({ ...base, run: { exit: 10, wait: 'work', noticed: true }, quickReruns: 0 }).action, 'again');
+  assert.equal(lib.watchNext({ ...base, run: { exit: 10, wait: 'work', noticed: true }, quickReruns: 3 }).action, 'sleep');
+  assert.match(lib.watchNext({ ...base, nowMs: 13 * 3600000, run: { exit: 0, launched: {} } }).why, /max-hours/);
+  assert.match(lib.watchNext({ ...base, maxSteps: 2, launches: 2, run: { exit: 0, launched: {} } }).why, /max-steps/);
+  assert.equal(lib.watchNext({ ...base, noticeStopWhy: 'N-1 open', run: { exit: 0, launched: {} } }).exit, 13);
+  // --until-idle: ends on the first run that launches nothing, with its exit; a notice stop ends with 0 as before
+  assert.deepEqual(lib.watchNext({ ...base, watch: false, run: { exit: 10, wait: 'time' } }), { action: 'end', ms: 0, why: null, exit: 10 });
+  assert.equal(lib.watchNext({ ...base, watch: false, noticeStopWhy: 'x', run: { exit: 0, launched: {} } }).exit, 0);
+});
+
+test('1.2.10 launch spacing, unaccounted steps and the balance', () => {
+  assert.equal(lib.launchGapUntil(1000, 30000, 60), 61000);
+  assert.equal(lib.launchGapUntil(1000, 70000, 60), null);
+  assert.equal(lib.launchGapUntil(0, 1000, 0), null);
+  const owned = [{ instance: 'i', key: 'a.x' }, { instance: 'i', key: 'a.y' }];
+  assert.deepEqual(lib.unaccountedSteps(owned, new Map([['i/a.x', {}]])), ['a.y']);
+  const lines = lib.balanceLines([{ line: 'trunk', launches: [{ result: 'completed', tokens: { output: 1000000 }, duration_ms: 120000 }, { result: 'blocked', tokens: {}, duration_ms: 0 }], classes: [{ step: 'b.z', element: 'task:T-1', kind: 'approver', why: 'gate' }, { step: 'c.w', kind: 'work' }], why: '--max-steps 2 reached', limited: true }]);
+  assert.match(lines[0], /^balance trunk: 2 step\(s\) launched \(1 completed, 1 blocked\), .* M tokens, 2 min; ended: --max-steps 2 reached$/);
+  assert.equal(lines[1], '  stopped by a limit with 1 step(s) still free');
+  assert.equal(lines[2], '  b.z (task:T-1): approver — gate');
+});
+
+test('1.2.10 journal: folder, settings, days to compress, commands kept short', () => {
+  const env = { WINGFOIL_RUNNER_STATE: '/state' };
+  assert.match(lib.journalDir({ project: 'demo', line: 'trunk', env }), /\/demo\/journal\/trunk$/);
+  assert.deepEqual(lib.journalSettings({}), { compressDays: 30, stream: 'full' });
+  assert.deepEqual(lib.journalSettings({ journal: { compress_days: 7, stream: 'summary' } }), { compressDays: 7, stream: 'summary' });
+  assert.deepEqual(lib.daysToCompress(['2026-10-30', '2026-11-01', '2026-11-30', 'archive', 'x'], '2026-12-01', 30), ['2026-10-30']);
+  const c = lib.journalCommand({ command: 'claude', args: ['-p', 'x'.repeat(5000)], status: 0, ms: 3, stdout: 'y'.repeat(70000) });
+  assert.equal(c.args[1], '<5000 chars>');
+  assert.match(c.stdout, /… \(70000 chars\)$/);
+});
+
+test('1.2.10 streamSummary reads Claude stream-json and Codex events: tools, MCP, turns, cost, denials', () => {
+  const claude = [
+    { type: 'system', subtype: 'init', model: 'claude-opus-5-5', cwd: '/w', permissionMode: 'acceptEdits', tools: ['Read', 'Bash'], mcp_servers: [{ name: 'wingfoil', status: 'connected' }], session_id: 's1' },
+    { type: 'assistant', message: { model: 'claude-opus-5-5', content: [{ type: 'tool_use', id: 't1', name: 'mcp__wingfoil__memory_search', input: {} }, { type: 'tool_use', id: 't2', name: 'Bash', input: { command: 'npm test' } }] } },
+    { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 't1', is_error: true, content: 'boom' }] } },
+    { type: 'result', result: 'RESULT: completed', num_turns: 4, total_cost_usd: 0.5, duration_api_ms: 900, modelUsage: { 'claude-haiku-5-5': {} }, permission_denials: [{ tool_name: 'Bash' }] },
+  ].map((o) => JSON.stringify(o)).join('\n');
+  const s = lib.streamSummary(claude);
+  assert.equal(s.format, 'claude-stream');
+  assert.deepEqual(s.mcp, { 'wingfoil/memory_search': { calls: 1, errors: 1 } });
+  assert.deepEqual(s.tools, { mcp__wingfoil__memory_search: 1, Bash: 1 });
+  assert.deepEqual([s.turns, s.cost_usd, s.commands, s.denials], [4, 0.5, ['npm test'], ['Bash']]);
+  assert.deepEqual(s.models.sort(), ['claude-haiku-5-5', 'claude-opus-5-5']);
+  assert.equal(s.init.mcp_servers[0].status, 'connected');
+  // parseOutput reads the same stream for the answer and the tokens, as it reads json
+  assert.equal(lib.parseOutput(claude).text, 'RESULT: completed');
+  const codex = [{ type: 'thread.started', thread_id: 'th' }, { type: 'item.completed', item: { type: 'command_execution', command: 'ls' } }, { type: 'item.completed', item: { type: 'mcp_tool_call', server: 'wingfoil', tool: 'workflow_next', status: 'failed' } }, { type: 'turn.completed', usage: {} }].map((o) => JSON.stringify(o)).join('\n');
+  const x = lib.streamSummary(codex);
+  assert.deepEqual([x.format, x.turns, x.commands, x.mcp], ['codex-json', 1, ['ls'], { 'wingfoil/workflow_next': { calls: 1, errors: 1 } }]);
+});
+
+test('1.2.10 transcriptCandidates: Claude by session under projects, Codex by thread id in the day folders', () => {
+  const list = (d) => (d.endsWith('/projects') ? ['-w-a', '-w-b'] : d.endsWith('/2026/12/01') ? ['rollout-x-abc-123.jsonl', 'other.jsonl'] : []);
+  assert.deepEqual(lib.transcriptCandidates({ command: 'claude', session: 'abc-123', home: '/h', env: {}, list }), ['/h/.claude/projects/-w-a/abc-123.jsonl', '/h/.claude/projects/-w-b/abc-123.jsonl']);
+  assert.deepEqual(lib.transcriptCandidates({ command: 'codex', session: 'abc-123', home: '/h', env: {}, list, now: new Date('2026-12-01T10:00:00') }), ['/h/.codex/sessions/2026/12/01/rollout-x-abc-123.jsonl']);
+  assert.deepEqual(lib.transcriptCandidates({ command: 'claude', session: '../x', home: '/h', env: {}, list }), []);
+});
+
+test('1.2.10 R1: agents: team picks the agent and adapter from team.agents as agent execute does', () => {
+  const team = { agents: [{ name: 'Claude Opus', email: 'a@x.dev', adapter: 'claude-opus', executes_as: ['product-owner', 'architect'] }, { name: 'Codex', email: 'c@x.dev', adapter: 'codex-sol', executes_as: ['qa', 'reviewer'] }, { name: 'Ghost', executes_as: ['developer'] }] };
+  const config = { agents: 'team', roles: { qa: 'high' } };
+  assert.deepEqual(lib.pickAdapter(config, { name: 'main' }, 'qa', team), { agent: 'Codex', adapter: 'codex-sol', tier: 'high' });
+  assert.deepEqual(lib.pickAdapter(config, { name: 'main' }, 'architect', team).agent, 'Claude Opus');
+  assert.throws(() => lib.pickAdapter(config, { name: 'main' }, 'developer', team), /no agent in dna.yaml team.agents with an adapter executes as role 'developer'/);
+  // without the opt-in, the line's tiers as before
+  assert.deepEqual(lib.pickAdapter({ roles: { qa: 'high' } }, { name: 'main', agent: 'claude', tiers: { high: 'claude-opus' } }, 'qa', team), { agent: 'claude', adapter: 'claude-opus', tier: 'high' });
+});
+
+test('1.2.10 balance after a limit that stopped right after a launch says what is left is not known', () => {
+  const lines = lib.balanceLines([{ line: 'trunk', launches: [{ result: 'completed', tokens: {}, duration_ms: 0 }], classes: null, why: '--max-hours 1 reached', limited: true }]);
+  assert.match(lines[1], /right after a launch: what is left is not known/);
+});
+
+test('1.2.10 codex-cli 0.171.0: cache writes counted, --trust refused like the bypass flags', () => {
+  const out = [{ type: 'thread.started', thread_id: 't' }, { type: 'turn.completed', usage: { input_tokens: 37536, cached_input_tokens: 16640, cache_write_input_tokens: 12, output_tokens: 80, reasoning_output_tokens: 0 } }].map((o) => JSON.stringify(o)).join('\n');
+  assert.deepEqual(lib.parseOutput(out).tokens, { input: 20896, output: 80, cache_read: 16640, cache_write: 12 });
+  assert.deepEqual(lib.bypassArgs(['exec', '--json', '--trust', '-m', 'gpt-6.2-sol']), ['--trust']);
+});
+
+test('1.2.11 A: loop.ignore_notices matches anywhere in the key, real gate keys included', () => {
+  const gate = { id: 'N-021', key: 'gate-trunk-sw-life-cycle-1-plan-work-item.real-agent-check@task:task-031', open: true };
+  const failure = { id: 'N-022', key: 'failure-trunk-dev-loop.red', open: true };
+  const other = { id: 'N-023', key: 'gate-trunk-sw-life-cycle-1-plan-dfd-specification.design-ui', open: true };
+  const ignore = ['failure-', 'real-agent-check@'];
+  assert.equal(lib.noticeStop({ open: [gate, failure], stopOn: 'open', ignore }), null);
+  assert.match(lib.noticeStop({ open: [gate, failure, other], stopOn: 'open', ignore }), /^N-023 open/);
+});
+
+test('1.2.11 B-2: the loop reads open notices from the signed ledger, per line, minus closes and rulings', () => {
+  const entries = [
+    { kind: 'notice', line: 'trunk', notice: 'N-001', key: 'origin-trunk' },
+    { kind: 'notice', line: 'trunk', notice: 'N-002', key: 'gate-trunk-p-x.y' },
+    { kind: 'notice', line: 'trunk', notice: 'N-003', key: 'budget-trunk' },
+    { kind: 'notice', line: 'twin', notice: 'N-004', key: 'origin-twin' },
+    { kind: 'gate', line: 'trunk', notice: 'N-002', ruling: 'approve' },
+    { kind: 'decision', line: 'twin', notice: 'N-001', ruling: 'approve' }, // another line's N-001: not this one
+    { kind: 'notice-closed', line: 'trunk', notice: 'N-003', key: 'budget-trunk' },
+  ];
+  assert.deepEqual(lib.loopOpenNotices(entries, 'trunk').map((n) => n.id), ['N-001']);
+  assert.deepEqual(lib.loopOpenNotices(entries, 'twin').map((n) => n.id), ['N-004']);
+  assert.match(lib.noticeStop({ open: lib.loopOpenNotices(entries, 'trunk'), stopOn: 'line' }), /^N-001 open/);
+});
+
+test('1.2.11 B-4: --trust=… is refused like --trust', () => {
+  assert.deepEqual(lib.bypassArgs(['exec', '--trust=true']), ['--trust=true']);
+  assert.deepEqual(lib.bypassArgs(['exec', '--trusted-thing']), []);
+});
+
+test('1.2.11 D: permissions.extra_by_role adds tools for one role only', () => {
+  const set = lib.settings({ permissions: { extra: ['Bash(make:*)'], extra_by_role: { developer: ['Bash(chmod +x:*)'], 'product-owner': ['WebFetch'], qa: 'not a list' } } });
+  assert.deepEqual(set.extraByRole, { developer: ['Bash(chmod +x:*)'], 'product-owner': ['WebFetch'] });
+  const cli = ['npx', 'wingfoil'];
+  const dev = lib.permissionArgs({ command: 'claude', role: 'developer', cli, extra: [...set.extraTools, ...(set.extraByRole.developer ?? [])] }).join(' ');
+  const rev = lib.permissionArgs({ command: 'claude', role: 'reviewer', cli, extra: [...set.extraTools, ...(set.extraByRole.reviewer ?? [])] }).join(' ');
+  assert.ok(dev.includes('Bash(chmod +x:*)') && dev.includes('Bash(make:*)'));
+  assert.ok(!rev.includes('Bash(chmod +x:*)') && rev.includes('Bash(make:*)'));
 });
