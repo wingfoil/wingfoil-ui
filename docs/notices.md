@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/review/14 -->
 ### N-054 · 2026-12-02 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
 
-- **Status:** open
+- **Status:** closed 2026-12-02T13:00:05Z — approved by the approver: Pushed and dispatched. gates.yml run 46883782464 (workflow_dispatch, scope=task, specs documentation, directives, element-page, element-panel) on head 1192296bf28d3003655dc9ee071987dcba6a39f2: success. Jobs: checks success, coverage success, contract success, smoke success, publish-smoke success, e2e-chromium (1) success, e2e-chromium (2) success, own-specs (firefox) success, own-specs (webkit) success; repeat and e2e-wave skipped by the task scope.
 - **Kind:** decision
 - **Opened:** 2026-12-02T11:19:29Z
 - **Line:** trunk
 - **Element:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
 - **Reason:** decision (run task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/review/14): Will you execute the committed push and gates.yml scope=task handoff for head 1192296bf28d3003655dc9ee071987dcba6a39f2, then provide the run id, SHA and each job’s result?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-054 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/start/7 -->
 ### N-053 · 2026-12-02 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
