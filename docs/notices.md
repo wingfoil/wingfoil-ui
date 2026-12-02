@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/start/7 -->
 ### N-053 · 2026-12-02 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
 
-- **Status:** open
+- **Status:** closed 2026-12-02T09:15:08Z — approved by the approver: Keep 64 KiB / 1 000 lines; no red amendment. The measured excess over 0.5 s (up to 763 ms under load 8-12) and the unmatched-emphasis single-line shape (2-3 s, not bounded by any byte or line budget) are accepted residuals of v0.3.1, recorded as a bug for v0.3.2 (parse in a Worker with a timeout); the review does not reject on them. Record the ruling and the residuals in the Execution Notes, CHANGELOG known limitations and the module rationale, then merge the phase branch into the task branch and complete the step.
 - **Kind:** decision
 - **Opened:** 2026-12-02T08:59:17Z
 - **Line:** trunk
 - **Element:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
 - **Reason:** decision (run task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/start/7): Rule on the render budget: (a) 32 KiB / 500 lines per N-052's fallback, which needs a red amendment of `render-bound.test.ts` and `render-bound-class.test.ts`; or (b) keep 64 KiB / 1 000 lines. The measurements are in the Execution Notes. The 64 KiB budget crossed 0.5 s under load (up to 763 ms). Also say whether to bound the unmatched-emphasis single-line shape, which takes 1.1–3 s under both budgets.
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-053 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:halt-trunk-rejected-task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes -->
 ### N-052 · 2026-12-01 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
