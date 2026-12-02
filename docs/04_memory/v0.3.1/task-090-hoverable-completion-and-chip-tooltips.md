@@ -279,3 +279,67 @@ says it is fixed in the unreleased v0.3.1. `CHANGELOG.md` was written in green.
 they run on `gates.yml` after the approver's push (`wingfoil-cli` rule 12). No push from this
 session, so there is no run id yet. For that dispatch, the own specs are
 `test/e2e/traceability.spec.ts test/e2e/today-progress.spec.ts`.
+
+### Review round 1 (reviewer, 2026-12-03) — REJECTED
+
+Reviewed `trunk:task-090-hoverable-completion-and-chip-tooltips` at
+`6fe02c85139ec89f0478913308deac51efc96554` in `<worktree>`, against the current task and N-060
+in `<trunk checkout>`. The review changes no product or test file.
+
+- **F-1 — medium; class: stale integration.** The phase branch has not been merged into the
+  task branch before review, contrary to `definition-of-done` (*done*, integration prerequisite).
+  `git merge-base HEAD design/dev-loop_v0.3.1` returns `2020a8b1`; `git diff --name-status
+  HEAD...design/dev-loop_v0.3.1 -- web server contracts test CHANGELOG.md docs/user-guide.md`
+  lists `web/src/shell/NotificationBell.tsx`, `test/web/shell/notification-bell.test.tsx`, and
+  `CHANGELOG.md`. Reading that incoming diff shows task-089's composite commit/element key,
+  grouped-event regression test and release note, landed in merge `30b7afd0`, missing from the
+  reviewed tree. A gate on this tree would therefore omit an already integrated fix.
+  **Class sweep:** `git diff --name-status HEAD...design/dev-loop_v0.3.1` finds those three
+  product/test/changelog files; the remaining incoming files are Memory, notices and runner
+  records. **Structural solution:** merge the current phase branch into the task branch,
+  resolve conflicts preserving both tasks' fixes and changelog entries, then rerun the affected
+  suites and local checks on the integrated head before resubmitting. Verify that the scoped
+  incoming-diff command above prints nothing. Do not edit red's files for this finding.
+- **Tooltip implementation and provenance.** `git diff 2020a8b1 HEAD -- web/src test/web
+  test/e2e CHANGELOG.md docs/user-guide.md` shows both callers using one uncontrolled
+  `HoverableTooltip`, explicit 300 ms open / 500 ms close delays, and removal of the chip's
+  competing timer and controlled state. Reading the callers and searching `web/src` for
+  `TooltipTrigger`, `trace-chip` and `data-hovered` found no additional finding in the changed
+  tooltip paths or their styling. The unchanged git-status tooltip uses its own popover path.
+  Names, displayed keys, tone classes, focus styles and element-page targets follow
+  `ux-reference.md` sections 4.1 and 4.8. No server, schema, parser, governed write or new secret
+  appears in the reviewed diff. The runner record
+  `docs/runs/task-090-hoverable-completion-and-chip-tooltips.jsonl` records distinct sessions,
+  red's `tests-red:pass`, red/2's scoped amendment, and green/3 and refactor/1's
+  `tests-green:pass` / `red-tests-untouched:pass`. Comparing `83936bfb` with `HEAD` in red's files
+  shows only `e3f20176`'s pointer-modality setup in the e2e file.
+- **Acceptance coverage inspected (browser results not independently rerun).** AC-1's chip
+  hover, delayed close and return path map to `test/web/traceability/chip-tooltip.test.tsx`;
+  its real pointer path maps to `test/e2e/traceability.spec.ts`, *task-090 acceptance criteria*.
+  Completion hover and blur map to `test/web/today/progress-tooltip.test.tsx`, with both screens
+  characterized in `test/e2e/today-progress.spec.ts`. The existing T-14.2 and chip keyboard
+  scenarios check Escape and focus; the new chip blur test is in `test/web/traceability/view.test.tsx`.
+  AC-2's two-theme axe scans are `scanThemes` in T-12.1 and R-01.1 (and the inline-detail
+  scenario); `test/e2e/support/axe.ts` checks serious/critical WCAG 2.1 A/AA violations in light
+  and dark themes. Current-head browser/axe results remain unverified here. AC-3's changelog
+  and the versioned user-guide correction distinguish the fixed chip from the already hoverable
+  completion; bug-052's close note belongs to *done*, as N-060 and the design specify.
+- **Independent local checks on `6fe02c85`.** `npm run typecheck`, `npm run lint`,
+  `npm run format:check`, and `npm run docs:api` each exit 0. `npm run test --
+  test/web/traceability test/web/today test/web/progress test/docs` exits 0: **17 files,
+  258 tests passed**; jsdom prints unimplemented scroll/navigation notices. `git diff --check
+  2020a8b1 HEAD` exits 0. These results establish this pre-integration tree only.
+- **Still required after rework — CI.** GitHub's `fetch_commit_workflow_runs` for
+  `wingfoil/wingfoil-ui`, head `6fe02c85139ec89f0478913308deac51efc96554`, separately for
+  `push` and `workflow_dispatch`, returns an empty `workflow_runs` list for each. The task's
+  refactor notes also record no run id. No heavy gate ran in this review. After integration,
+  follow `wingfoil-cli` rules 12 and 14 for the approver's push/dispatch handoff on the final
+  reviewed head, with own specs `test/e2e/traceability.spec.ts test/e2e/today-progress.spec.ts`;
+  the required evidence is the run id, matching head and job results, including coverage and
+  the three-engine browser checks. A pre-integration run cannot settle this gate.
+
+F-1 concerns this task's delivery and is recorded in the park reason; it needs no new bug.
+The separate pre-existing tooltip-click issue is already tracked by
+`bug-059-a-click-on-a-linked-element-chip-s-tooltip-opens-the-reference-row-detail` (read its
+current file; its historical probe was not rerun here). This rejected review does not move
+bug-052. The runner must not submit the task on this result.
