@@ -47,3 +47,90 @@ three engines; commands and results in the Execution Notes.
 
 <!-- Running log of what actually happened while working this task (`backlog-item`) — filled in
      incrementally per phase, not written after the fact. -->
+
+### design (2026-12-02, developer as architect)
+
+**Read:** the task; bug-052; task-067's finding F-4; ux-reference §4.1, §4.8; the notes of the
+`depends_on` tasks (task-084, 085, 087 by search for the files and tooltips of this task; task-096
+and the last round of task-094 read; the search of those two for `task-090|bug-052` and the screens'
+specs found nothing); React Aria's tooltip sources (`react-aria` 3.53.1, `react-stately` 3.51.0,
+`react-aria-components` 1.22.1: `useTooltip`, `useTooltipTrigger`, `useTooltipTriggerState`).
+Constraints kept: `keyText`/`referenceText` on every id and state shown, the explanation's React keys
+(task-085); the CSP, inline styles allowed, no violation (task-084).
+
+**Finding — the task's premise holds only in part.** Description, bug-052 and `CHANGELOG.md`
+*[0.3.0]* say that both tooltips close when the pointer moves onto them. A temporary Playwright spec
+(not committed, removed after the run), `npm run -s test:e2e -- <probe spec>` after `npm run build`,
+3 passed (Chromium, Firefox, WebKit), custom fixture with the preset, as Casey, measured:
+
+| Pointer path | Completion on *Today* (the three engines) | Chip tooltip |
+|--------------|-------------------------------------------|--------------|
+| trigger → tooltip centre, then 1.5 s at rest | stays open | stays open (the two boxes overlap by under 1 px) |
+| trigger → the tooltip's four corners | stays open at all four | closed at the bottom left corner (three engines) and the bottom right (Firefox): the path leaves the chip sideways before it reaches the tooltip |
+| tooltip → back onto the trigger | stays open | closes, reopens after the open delay |
+| tooltip → away | closes after about 0.8 s | closes at once (11 to 32 ms) |
+
+The completion on *Traceability*: trigger → tooltip centre and rest, stays open; away, closes after
+about 0.8 s (three engines; corners and the way back measured on *Today* only, same component).
+
+So the completion tooltips already meet AC-1: React Aria's `useTooltip` keeps a tooltip open while it
+is hovered, and `closeDelay` defaults to 500 ms (the sources above). The defect is the chip's:
+`closeDelay={0}` and its own `onHoverEnd` → `setOpen(false)` (`ReferenceTable.tsx`) leave no grace
+when the pointer is outside both boxes for a moment. F-4's record names the chip and calls it "shared
+with the completion tooltip"; no test or probe of the completion is recorded there, and bug-052 says
+it was not reproduced. AC-1's "a web test per tooltip fails before the fix" therefore cannot be met
+for the completion without a fabricated failure (`definition-of-done` › *red*): the approver rules
+before red.
+
+**Design** (as proposed to the ruling):
+
+- `web/src/tooltip/HoverableTooltip.tsx` (new), the one tooltip of both: props `children` (the
+  focusable trigger, wrapped by the component in React Aria's `Focusable`), `content`, `className`,
+  `placement`; an uncontrolled `TooltipTrigger` with `delay` 300 ms (as today) and `closeDelay`
+  500 ms, set explicitly, both exported constants. Hover, focus, blur, Escape and the one-open
+  rule stay React Aria's.
+- `Completion.tsx` uses it, no behaviour change; the trigger is still rendered only while the figure
+  is shown (task-065 F-1).
+- `ReferenceTable.tsx` › `Chip` uses it and drops the controlled state and its timer. Its trigger
+  becomes the router `Link` (`/p/$pid/e/$eid`, as the *Reference* cell), the wiring the completion
+  link already uses: expected to receive hover from `Focusable` (unverified for a chip; green checks
+  that it opens once, after the delay, on the three engines). Name, class, tone and `href` unchanged.
+- No tech-spec: an internal presentation component of `web`, no file format, schema or server API;
+  the two values are the ones in force today (500 ms is React Aria's default). A search of
+  `docs/04_memory/design/specs` for the two components or "component API" found no match. No ADR.
+- No security or parser probe: nothing the console runs, reads or parses changes.
+- Docs (AC-3): `CHANGELOG.md` *[0.3.1]* *Fixed* names the chip tooltip (bug-052) and says that the
+  completion explanation was already hoverable, against *[0.3.0]*'s limitation; a close note in
+  bug-052 says the same.
+
+**Classification** (proposed):
+
+| AC | Part | Kind |
+|----|------|------|
+| AC-1 | chip: stays open across a moment outside both boxes, back and forth; closes after a short delay, not at once | red-first |
+| AC-1 | completion: hoverable, closes after the delay | characterization |
+| AC-1 | Escape and blur close both; one shared component | characterization (the sharing: review, by reading) |
+| AC-2 | keyboard path, axe in both themes, specs on three engines | characterization |
+| AC-3 | `CHANGELOG.md` | documentation |
+
+**Test plan:**
+
+| Scenario | File | Session |
+|----------|------|---------|
+| chip: pointer leaves the chip → still open at once; onto the tooltip → open past 500 ms | `test/web/traceability/chip-tooltip.test.tsx` (new, a file of its own: React Aria's tooltip state is module-wide) | red |
+| chip: leaves both → open at once, closed after the delay | same | red |
+| chip: tooltip → chip, never removed | same | red |
+| chip on the real page: pointer to the tooltip's bottom left corner, rest past 500 ms, visible | `test/e2e/traceability.spec.ts` | red |
+| chip: focus opens, Escape closes, blur closes | the new web file | refactor |
+| completion: trigger → tooltip, open past 500 ms; away, closed after it; blur closes (Escape is covered by `view.test.tsx` and T-14.2) | `test/web/today/progress-tooltip.test.tsx` | refactor; guard removal: `closeDelay={0}` |
+| completion on both screens: pointer onto the tooltip, visible | `test/e2e/today-progress.spec.ts`, `test/e2e/traceability.spec.ts` | refactor |
+
+Own e2e specs: `today-progress.spec.ts`, `traceability.spec.ts` (their axe scans and keyboard
+scenarios cover AC-2). The web tests hover as a pointer user (`hoverAsPointerUser`).
+
+**Observed in the sources, not probed, outside the ACs:** `useTooltip` closes a tooltip when the
+pointer leaves it even while the trigger keeps the focus; a click inside a chip's portal tooltip may
+bubble in React's tree to the row's toggle (`ignoredClick`). Green checks the second; a confirmed
+defect outside this change is a bug (dl-026).
+
+**Size:** under one active day; no split.
