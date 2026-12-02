@@ -2,6 +2,15 @@
 // custom fixture with the scenario's user set by `git config user.email` (Jordan: developer; Riley:
 // not in the team). The expected lists come from the pinned CLI on the same copy, one entry per
 // directive id: the one in force (task-047, bug-025 — a custom directive overriding a built-in one).
+//
+// task-088 (R7-1), closure table — the render budget (64 KiB / 1 000 lines, N-053) and the e2e:
+//   rendered directive: table, keyboard, link, axe  → R-06.3 on a controlled body within the budget
+//                                                      (`support/directive-bodies.ts`; the repository's own
+//                                                      `wingfoil-cli` is above the budget and is Source)
+//   above the budget: Source, reason, notice, axe   → the task-088 scenario below (an oversize directive)
+//   shared screens (axe, catalogue strings, CSP,    → `SCREENS` 'directive page' (controlled body) and
+//   no-write session)                                  'directive page — above the render budget (source)',
+//                                                      both prepared by `prepareDirectiveScreens`
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Page } from '@playwright/test';
@@ -10,6 +19,11 @@ import type { Fixture } from '../harness/fixtures/index.js';
 import { scanThemes } from './support/axe.js';
 import { COLD_READ_MS, expectFirstLoad } from './support/cold-read.js';
 import { openConsole, type RunningConsole } from './support/console.js';
+import {
+  commitControlledCliDirective,
+  commitOversizeDirective,
+  OVERSIZE_DIRECTIVE,
+} from './support/directive-bodies.js';
 import { cli, commitFile } from './support/events.js';
 import { expect, test } from './support/fixtures.js';
 import { actAs } from './support/identity.js';
@@ -180,7 +194,11 @@ test.describe('US-R-06 — Directives view', () => {
   });
 
   test('R-06.3 — Render a directive body', async ({ page, fixtures, consoles }) => {
-    const c = await consoles.start({ projects: [await fixtures.get('custom')] });
+    // A controlled body within the render budget: the repository's own `wingfoil-cli` is above it
+    // and would be shown as Source (task-088, N-053), which the next scenario covers.
+    const custom = await fixtures.copy('custom');
+    await commitControlledCliDirective(custom);
+    const c = await consoles.start({ projects: [custom] });
     await openList(page, c);
     await page.getByRole('link', { name: 'Using the pinned WingFoil CLI' }).click();
     await expect(page).toHaveURL(`${c.origin}/p/${c.pids[0]}/directives/wingfoil-cli`);
@@ -204,6 +222,39 @@ test.describe('US-R-06 — Directives view', () => {
     }
     await expectFocusVisible(region);
     expect(await scanThemes(page)).toEqual([]);
+    await page.getByRole('link', { name: '← Directives' }).click();
+    await expect(page).toHaveURL(`${c.origin}/p/${c.pids[0]}/directives`);
+  });
+
+  test('task-088 — A directive above the render budget is shown as source under its notice', async ({
+    page,
+    fixtures,
+    consoles,
+  }) => {
+    const custom = await fixtures.copy('custom');
+    await commitOversizeDirective(custom);
+    const c = await consoles.start({ projects: [custom] });
+    // The directive is bound to no role: it is listed under "All", not "Only mine".
+    await openConsole(page, c, { path: `/p/${c.pids[0]}/directives?show=all` });
+    await expectFirstLoad(rows(page).first());
+    await page.getByRole('link', { name: OVERSIZE_DIRECTIVE.title }).click();
+    await expect(page).toHaveURL(`${c.origin}/p/${c.pids[0]}/directives/${OVERSIZE_DIRECTIVE.id}`);
+    // The reason (the body crossed the line limit) and its value, as a status; no rendered article.
+    const notice = page.getByRole('status').filter({ hasText: /shown as source/ });
+    await expect(notice).toBeVisible({ timeout: COLD_READ_MS });
+    await expect(notice).toContainText('1,000 lines');
+    await expect(page.getByRole('article')).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(OVERSIZE_DIRECTIVE.title);
+    // The body as written, in a focusable region of its own (keyboard).
+    const source = page.getByRole('region', { name: OVERSIZE_DIRECTIVE.title });
+    await expect(source).toContainText('A line of an oversize body.');
+    await notice.focus();
+    for (let i = 0; i < 30 && !(await source.evaluate((el) => el === document.activeElement)); i++) {
+      await page.keyboard.press('Tab');
+    }
+    await expectFocusVisible(source);
+    expect(await scanThemes(page)).toEqual([]);
+    // The page still answers: the way back works.
     await page.getByRole('link', { name: '← Directives' }).click();
     await expect(page).toHaveURL(`${c.origin}/p/${c.pids[0]}/directives`);
   });
