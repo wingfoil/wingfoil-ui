@@ -3,12 +3,12 @@ id: bug-058-a-markdown-body-within-the-render-budget-can-still-block-the-page-fo
 type: bug
 title: "A Markdown body within the render budget can still block the page for seconds"              # REQUIRED — short description, e.g. "Approve dialog loses the reason on server error"
 status: draft          # auto-set by wingfoil; memory.submit → open
-severity: ""           # REQUIRED — critical | high | medium | low
-release-origin: ""     # optional — release where the bug was FOUND, e.g. "v0.1"
+severity: "medium"           # REQUIRED — critical | high | medium | low
+release-origin: "v0.3.1"     # optional — release where the bug was FOUND, e.g. "v0.1"
 release: ""            # optional — fix/implementation release, stamped by release-planning/build-backlog; required once closed, unless closed by a reject
 feature: ""            # optional — related feature ID from docs/01_vision/06_features.md
-module: ""             # optional — server | web | contracts
-wingfoil_version: ""   # optional — `wingfoil --version` of the OBSERVED project (the UI drives its CLI)
+module: "web"             # optional — server | web | contracts
+wingfoil_version: "0.3.2"   # optional — `wingfoil --version` of the OBSERVED project (the UI drives its CLI)
 browser: ""            # optional — for `web`: browser name + version, e.g. "Firefox 131"
 contributor: ""        # optional — who originated this contribution, if not the git author; credited for AI-generated work derived from it
 credit: ""             # optional — free-text credit note
@@ -17,32 +17,41 @@ tmpl_version: 260703   # Orignal template version
 
 ## Summary
 
-<!-- One-sentence description of the defect. -->
+The render budget of task-088 (1 000 lines, 64 KiB of UTF-8; notices N-052 and N-053) bounds the
+total parsing work only approximately, so a body within it can still block the browser's main
+thread: shapes at the budget cost up to about 0.75 s under load, and one paragraph of unmatched
+emphasis delimiters costs 2-3 s.
 
 ## Steps to Reproduce
 
-<!-- Start from the observed project's state (WingFoil version, branch, the elements involved),
-     then the numbered steps in the UI or against the server API.
-  1. ...
-  2. ...
-  3. ... -->
+1. Commit to a project on WingFoil 0.3.2 a Markdown file of one line holding `*a` repeated up to
+   64 000 bytes.
+2. Open it in the console's Documentation view, or as an element's body (its page or the side
+   panel, where the summary is parsed too).
 
 ## Expected Behavior
 
-<!-- What should happen. -->
+The page stays responsive: the parse runs off the main thread, or is stopped after a time limit and
+the document is shown as *Source* with the notice.
 
 ## Actual Behavior
 
-<!-- What actually happens. Include error messages or stack traces if available. -->
+The tab is unresponsive while markdown-it parses: 2.2-3.0 s at 64 KiB and 1.1-1.7 s at 32 KiB in
+both `markdownToSafeHtml` configurations and `summaryHtml`. markdown-it's cost on this shape grows
+with the emphasis delimiters of one inline block, which no byte or line budget bounds. The shapes
+of the round-6 review rescaled to the budget reach 721-763 ms on a first call (360-620 ms in steady
+state).
 
 ## Evidence
 
-<!-- Screenshot or recording (web), browser console output, server log lines, the CLI command the
-     server ran and its JSON output. Never paste secrets (directive security-secrets). -->
+task-088, *Execution Notes* › *rework after review round 6*: measurements of a temporary probe test,
+removed, under machine load 8-12; observations, not assertions (directive `determinism`).
 
 ## Notes
 
-<!-- Optional: environment details, related ADRs, suspected root cause, or workaround. -->
+The approver accepted these residuals for v0.3.1 at N-053 and directed the fix to v0.3.2: parse in
+a Worker with a timeout, falling back to *Source* on timeout, which lifts N-050's exclusion of a
+Worker. Related: bug-047, fixed by task-088 within the budget.
 
 ## Triage & Execution Notes
 
