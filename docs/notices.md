@@ -11,10 +11,58 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:decision-trunk-task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/start/7 -->
+### N-053 · 2026-12-02 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+
+- **Status:** closed 2026-12-02T09:15:08Z — approved by the approver: Keep 64 KiB / 1 000 lines; no red amendment. The measured excess over 0.5 s (up to 763 ms under load 8-12) and the unmatched-emphasis single-line shape (2-3 s, not bounded by any byte or line budget) are accepted residuals of v0.3.1, recorded as a bug for v0.3.2 (parse in a Worker with a timeout); the review does not reject on them. Record the ruling and the residuals in the Execution Notes, CHANGELOG known limitations and the module rationale, then merge the phase branch into the task branch and complete the step.
+- **Kind:** decision
+- **Opened:** 2026-12-02T08:59:17Z
+- **Line:** trunk
+- **Element:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+- **Reason:** decision (run task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/start/7): Rule on the render budget: (a) 32 KiB / 500 lines per N-052's fallback, which needs a red amendment of `render-bound.test.ts` and `render-bound-class.test.ts`; or (b) keep 64 KiB / 1 000 lines. The measurements are in the Execution Notes. The 64 KiB budget crossed 0.5 s under load (up to 763 ms). Also say whether to bound the unmatched-emphasis single-line shape, which takes 1.1–3 s under both budgets.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-053 --reason "<ruling>" [--reject]`
+
+<!-- key:halt-trunk-rejected-task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes -->
+### N-052 · 2026-12-01 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+
+- **Status:** closed 2026-12-02T08:21:01Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-01T19:40:57Z
+- **Line:** trunk
+- **Element:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+- **Reason:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes rejected 2 times in review: rule it first (npx wingfoil memory history task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:halt-trunk-rejected-task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes -->
+### N-051 · 2026-12-01 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+
+- **Status:** closed 2026-12-01T15:22:29Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-01T15:20:35Z
+- **Line:** trunk
+- **Element:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+- **Reason:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes rejected 2 times in review: rule it first (npx wingfoil memory history task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:halt-trunk-rejected-task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes -->
+### N-050 · 2026-12-01 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+
+- **Status:** closed 2026-12-01T14:53:12Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-01T14:39:26Z
+- **Line:** trunk
+- **Element:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+- **Reason:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes rejected 2 times in review: rule it first (npx wingfoil memory history task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width -->
 ### N-049 · 2026-12-01 · trunk:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width
 
-- **Status:** open
+- **Status:** closed 2026-12-01T12:53:12Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-01T12:40:35Z
 - **Line:** trunk
@@ -24,10 +72,6 @@ command it names.
 - **Head:** a0ba79a5
 - **Evidence:** run task-086-header-user-name-without-sideways-scroll-at-a-narrow-width/review/2 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-049 --reason 'Approved backlog-item.approve@task:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width at a0ba79a5: run task-086-header-user-name-without-sideways-scroll-at-a-narrow-width/review/2 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-086-header-user-name-without-sideways-scroll-at-a-narrow-width/review/1 -->
 ### N-048 · 2026-12-01 · trunk:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width

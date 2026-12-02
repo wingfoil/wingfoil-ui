@@ -228,7 +228,11 @@ export type RenderBound = { within: true } | { within: false; reason: 'lines' | 
  * bytes took 1.5–3.6 s). The budget is justified by measurement: the worst shapes of that review,
  * rescaled to this boundary (distributed and concentrated long lazy lines, every failed-terminator
  * class, prose, one long line), through both parser configurations and the summary, each accepted
- * shape under the approver's 0.5 s (task-088's Execution Notes). Lines are counted as markdown-it's
+ * shape measured at 0.36–0.62 s steady state and up to 0.76 s on a first call under machine load
+ * (observations, not guarantees). The approver (N-053) kept the budget despite crossing 0.5 s, and
+ * accepted two residuals for v0.3.1, bug-058 for v0.3.2 (parse in a Worker with a timeout): that
+ * excess, and one line of unmatched emphasis delimiters (2–3 s), which no byte or line budget bounds
+ * (task-088's Execution Notes). Lines are counted as markdown-it's
  * `normalize` splits them (CR, CRLF, LF); a final line break ends the last line and starts none. One
  * pass that stops at the first limit crossed: linear, and constant above the budget.
  */

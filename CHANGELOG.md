@@ -55,7 +55,18 @@ tag `v0.3.0` and the npm version `wingfoil-ui@0.3.0`.
   the same reason (not
   "No summary in the document."), instead of asking markdown-it, whose parse time grows
   quadratically on the lazy-line shape. Accepted cost: a document longer than the budget is no
-  longer rendered. No Worker, no server or contract change.
+  longer rendered. No Worker, no server or contract change. Known limitations (N-053, accepted for
+  v0.3.1, bug-058 for v0.3.2 — parse in a Worker with a timeout): the budget bounds bytes and lines,
+  not the time of one parse, so an accepted body took up to 0.76 s under machine load (measured
+  observations, not guarantees), and one line of unmatched emphasis delimiters within the budget
+  takes 2–3 s, which no byte or line budget bounds.
+
+- **The page no longer scrolls sideways at a narrow width because of the header** (task-086,
+  bug-044): at 400 px the header's current user, its role (sub line) and badge shrink and are
+  truncated with an ellipsis, the full text is the element's `title` (the group keeps its full
+  `aria-label`); below 480 px the header's padding and gap are tighter, the product name and the
+  role view's label stay for assistive technology only, and the project switcher and the role
+  button truncate. CSS and a `title` only; the screen otherwise matches ux-reference §3.
 
 ### Changed
 

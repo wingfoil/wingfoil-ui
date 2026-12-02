@@ -266,15 +266,18 @@ function CurrentUser({ header }: { header: HeaderData }): ReactNode {
     { kind: user.kind, name: name ?? '', role: keyText(role ?? ''), email: email ?? '' },
   );
   let main: ReactNode;
+  let mainTitle: string | undefined;
   let sub: ReactNode = role === undefined ? undefined : keyText(role);
   let badge: ReactNode;
   switch (user.kind) {
     case 'memberRole':
     case 'member':
       main = name;
+      mainTitle = name;
       break;
     case 'notInTeam':
       main = email;
+      mainTitle = email;
       badge = (
         <Button
           className="current-user-badge"
@@ -287,6 +290,7 @@ function CurrentUser({ header }: { header: HeaderData }): ReactNode {
       break;
     case 'teamUnknown':
       main = email;
+      mainTitle = email;
       badge = (
         <span className="current-user-badge">
           <FormattedMessage id="shell.user.badge.teamUnknown" />
@@ -307,8 +311,14 @@ function CurrentUser({ header }: { header: HeaderData }): ReactNode {
         {user.initials}
       </span>
       <span className="current-user-text">
-        <span className="current-user-name">{main}</span>
-        {sub && <span className="current-user-sub">{sub}</span>}
+        <span className="current-user-name" title={mainTitle}>
+          {main}
+        </span>
+        {sub && (
+          <span className="current-user-sub" title={typeof sub === 'string' ? sub : undefined}>
+            {sub}
+          </span>
+        )}
       </span>
       {badge}
     </div>

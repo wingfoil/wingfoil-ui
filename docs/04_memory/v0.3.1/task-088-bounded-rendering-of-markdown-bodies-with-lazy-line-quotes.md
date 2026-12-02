@@ -52,3 +52,619 @@ three engines; commands and results in the Execution Notes.
 
 <!-- Running log of what actually happened while working this task (`backlog-item`) — filled in
      incrementally per phase, not written after the fact. -->
+
+### design (2026-12-01, developer as architect)
+
+**Read:** the task, bug-047, `web/src/docs/render.ts`, `test/web/docs/comment-linear.test.ts`, the
+three callers of `markdownToSafeHtml` (`web/src/docs/DocumentView.tsx`, `web/src/element/document.tsx`,
+`web/src/directives/pages.tsx`), and task-084's Execution Notes (CSP `default-src 'none'`, `script-src
+'self'`: a Worker would need a `worker-src` the policy does not have). The other `depends_on` tasks
+(085, 087, 094, 096) touch other files; none constrains render.ts.
+
+**Choice (AC-1): a deterministic pre-scan bound, no Worker, no server change.** A Worker with a time
+limit needs a CSP change (task-084), a bundle entry and a non-deterministic cutoff (directive
+`determinism`); the bound below is linear, deterministic and one active day. spec-004 (the read's
+limits) is unchanged: the server still returns up to 5 MiB; only the page decides how to show it.
+
+- `web/src/docs/render.ts` exports `renderBound(source): { within: true } | { within: false; reason }`
+  and a constant `LAZY_QUOTE_LIMIT = 1000`. One linear pass over the lines counts the *quote-lazy
+  candidates*: a line whose first non-space characters (container prefixes `>`, `-`, `*`, digits+`.`
+  skipped) include a `>` and whose next line is non-blank and carries no `>` prefix. Over-approximates
+  the bug's spellings (`> # h`+lazy, `` > ``` ``+lazy, `> > # h`+`> lazy`, `> - # h`+lazy,
+  `> <!--`+lazy); a count above the limit puts the body out of bound. 1 000 pairs cost about 100 ms on
+  markdown-it 15.0.3 (bug-047's re-probe), so the worst accepted body costs about 0.1 s.
+- Out of bound, the three views do not call markdown-it: they show the body as *Source* (the element
+  document already has a Source mode; the Documentation and Directives views get the same read-only
+  `<pre>`) under a notice (`role="status"`, catalogue string `docs.bound.notice` in
+  `web/src/i18n`, naming the limit), reached with no toggle to *Rendered*.
+- Hostile-input cost probe (dl-020 action 2), to run in red/green before the limit is final: each
+  spelling above at 1 250 / 2 500 / 5 000 pairs plus a 1 MB body of ordinary text, plain and with the
+  comment rules; the candidates counter itself at 5 MiB must stay linear. If a spelling the counter
+  misses is still superlinear, the counter's prefix rule widens (design-level change, noted here).
+- Security: availability only; nothing the console runs on projects, no git access. Source is shown
+  as text (`textContent`), not HTML.
+
+**Classification of the acceptance criteria**
+
+| AC | Kind | Test (scenario → file) |
+|----|------|------------------------|
+| AC-1 | red-first | `test/web/docs/render-bound.test.ts`: `renderBound` of `'> # h\nlazy\n'.repeat(5000)` is out of bound, of 500 pairs within; the helper that views call returns the Source + notice (fails now: no such export). `test/web/docs/docs.test.tsx` (and the element document's test): a 5 000-pair body shows the notice and the source, and renders in under 1 s |
+| AC-2 | red-first | `test/web/docs/comment-linear.test.ts` (extended): the bug's input at N and 2N pairs through the guarded render path (`renderBound` then render) grows at most linearly (ratio of 2N to N ≤ 3 plus a constant); the counter's own time at 5 MiB is linear |
+| AC-3 | characterization | existing `render.test.ts`, `docs.test.tsx`, comment-linear cases and the documentation and element-page e2e specs on three engines pass unchanged; axe on the notice in both themes (`test/e2e/`, the documentation spec); `CHANGELOG.md` *[0.3.1]* line (green) |
+
+`flow` is not `direct`: AC-1 and AC-2 are red-first. No new tech-spec is needed: `LAZY_QUOTE_LIMIT`
+and `renderBound` are an internal module API of `web`, not a file format, schema or contract.
+
+**Size:** one active day (a pure function, three call sites, one string, tests); no split proposed.
+
+### red and green (2026-12-01, developer; recorded after the review, round 1 — R4)
+
+- **Red** `5d87296c`: `test/web/docs/render-bound.test.ts`, the extensions of
+  `test/web/docs/comment-linear.test.ts`, and the notice scenario of `test/web/element/document.test.tsx`
+  were written before the code; they failed for the missing `renderBound` / `LAZY_QUOTE_LIMIT`
+  (`npm test -- test/web/docs/render-bound.test.ts test/web/docs/comment-linear.test.ts`).
+- **Green** `1a1de74d`: `renderBound`, `BoundedSource` and the three call sites; the same files passed
+  and `npm test -- test/web/docs test/web/element` passed (422 tests, per the refactor note below).
+  The review then showed the green incomplete (R1–R4), which this round closes.
+
+### rework after review round 1 (2026-12-01, developer)
+
+Commits on the task branch: `37a0f549` (R1–R3), `5fdcce6e` (R4 tests and CHANGELOG), on top of the
+review's regressions `f0fde2b4`.
+
+- **R1 — parser/precheck disagreement.** `renderBound` now splits lines on CR, CRLF and LF (markdown-it's
+  `normalize`) and treats only space and tab as blank (its `isSpace`), so a lazy line of NBSP, VT, FF,
+  em space or BOM counts as content. `summaryHtml` already asks `renderBound` (`web/src/element/summary.ts`),
+  and `markdownToSafeHtml` keeps its own guard; the three views and the summary are covered by tests below.
+- **R2 — work budget.** The review's probe fits `cost ≈ candidates × lines × 40 ns` (1 000 × 2 000 lines:
+  83 ms; 1 000 × 51 000: 1 978 ms; 1 000 × 101 000: 4 537 ms), i.e. each lazy transition costs a pass over
+  the lines of the body. `renderBound` now also refuses a body whose `candidates × lines` exceeds
+  `RENDER_WORK_LIMIT = 4 000 000` (the 1 000-candidate cap stays). **The design's claim "every accepted body
+  costs about 0.1 s" was wrong and is replaced:** the worst accepted body costs about 0.2 s. A temporary
+  probe (removed, as the review's) on the accepted shapes, plain / comment-dropping parse: 500 × 7 lazy lines
+  (4 000 lines, 2·10⁶ work) 114 / 96 ms; 200 × 19: 43 / 44 ms; 100 × 39: 22 / 22 ms; 20 × 199: 8 / 7 ms;
+  1 000 × 3 (4 001 lines, 4.0·10⁶) is refused. Timings are observations under machine load, not asserted
+  (directive `determinism`); the assertions are on the bound's decision.
+- **R3 — mode state.** `web/src/element/document.tsx` derives `effectiveMode = outOfBound ? SOURCE : mode`
+  for the toggle group and the body, and the Rendered toggle is `isDisabled` out of the bound, so reopening
+  or a changed body keeps Source selected and Rendered unavailable.
+- **R4 — acceptance coverage.** Added: `test/web/docs/docs.test.tsx` (Documentation view: hostile body, CR,
+  CRLF, NBSP and long-run variants show the notice and source; an ordinary document with a few lazy quotes
+  renders with no notice), `test/web/directives/directives.test.tsx` (Directives view),
+  `test/web/element/summary.test.ts` (LF, CR, long-run), `test/web/element/document.test.tsx` (dialog
+  reopened twice), and `test/e2e/documentation.spec.ts` (a committed hostile document: notice, source, index
+  link still works, `scanThemes` axe scan in both themes) with its closure table in the file header comment.
+  The notice text lost its `{limit}` value (the bound is now two limits).
+- **Results:** `npm test -- test/web/docs test/web/element test/web/directives`: 24 files, 469 tests passed
+  (the review's 11 regressions included). `npm run test:e2e:chromium -- test/e2e/documentation.spec.ts`: 9
+  passed, including the new scenario and its axe scan in both themes. `npm run typecheck`, `npm run lint`,
+  `npm run format:check`, `npm run docs:api` pass.
+- **Not done here, open for CI:** the three-engine run of the documentation spec and the heavy gates run on
+  `.github/workflows/gates.yml` after the push, which an agent does not make; their results are not claimed.
+
+### refactor (2026-12-01, developer)
+
+Reviewed the green commit (`1a1de74d`) for duplication and clarity; no code change needed: `renderBound`
+is one linear pass, `BoundedSource` is the single Source-plus-notice component shared by the three views,
+and the guard in `markdownToSafeHtml` is kept as a safety net for any caller that skips `renderBound`
+(a second linear scan, negligible). `npm run format:check`, `npm run lint`, `npm run typecheck` pass;
+`npm test -- test/web/docs test/web/element`: 21 files, 422 tests pass.
+
+### review (2026-12-01, reviewer, round 1)
+
+**Reject.** Reviewed implementation `1a1de74d` and red `5d87296c` against this task and the reviewer
+directives. `npx --no-install wingfoil workflow next sw-life-cycle-1-plan` selected this review in
+`<trunk checkout>`. The findings below belong to this change; their tracked record is the
+`memory park --reason` commit, with no separate bug and no bug state move on rejection.
+
+- **R1, availability / parser-precheck disagreement** (`web/src/docs/render.ts:238`): the scan
+  splits only LF and uses JavaScript `trim()` for blank lines, whereas markdown-it normalizes CR
+  and CRLF to LF and treats only ASCII space/tab as blank. CR and mixed CR/LF variants of the bug,
+  and lazy lines containing only NBSP, vertical tab, form feed, em space or BOM, pass the bound at
+  5 000 pairs. The shared guard therefore leaves all three views and the element summary exposed.
+  Structural solution: match the parser's normalization and blank-line semantics in the precheck,
+  or use a conservative bound independent of those semantics. The review searched both newline
+  and whitespace spellings and the direct parse in `summaryHtml`.
+- **R2, availability / incomplete work budget** (`web/src/docs/render.ts:244`): 1 000 transitions
+  do not bound the cost of the lines scanned after each quote. The accepted body
+  `('> # h\n' + 'x\n'.repeat(L)).repeat(1000)` with L = 50 or 100 still parses synchronously for
+  seconds. Structural solution: constrain total parsing work with a justified size/line/work
+  bound (or isolate parsing off the main thread), and update the design's false inference that
+  every accepted body costs about 0.1 s. Cover long lazy runs as well as many short pairs, with
+  both parser configurations.
+- **R3, UX / inconsistent mode state** (`web/src/element/document.tsx:148`): the out-of-bound
+  dialog shows Source while Rendered is selected and remains an enabled action. Structural
+  solution: derive the effective mode and available actions from the bound, keeping Source
+  selected and Rendered unavailable, including reopening and changed bodies.
+- **R4, acceptance coverage / missing integration evidence:**
+  `git diff design/dev-loop_v0.3.1...HEAD -- test/e2e test/web/docs/docs.test.tsx
+  test/web/element/document.test.tsx test/web/directives` was empty at the reviewed implementation.
+  Neither the promised fallback component scenarios nor the notice's axe scans in both themes
+  were added; the isolated growth helper does not exercise production callers. Add tests through
+  the rendering entry points, summary and all three views, and an e2e closure table mapping the
+  notice and ordinary-document scenarios to tests. Obtain the required three-engine and axe
+  evidence on CI before resubmission. This task's red and green Execution Notes are also absent;
+  record their actual commands and results as required by `definition-of-done`.
+
+**Regression evidence:** committed review tests as `f0fde2b4` on the task branch, without changing
+production sources or red's files. `npm test -- test/web/docs test/web/element test/web/directives`
+exited 1: 24 files, 447 passed and 11 failed; all failures are the new R1/R2/R3 regressions (8
+lexical bypasses, 2 long-run cases, 1 mode case). Existing scenarios passed. `npm run typecheck`,
+`npm run lint`, `npm run format:check` and `npm run docs:api` passed locally. No CI or axe result is
+claimed, and no push was made.
+
+**Cost probe:** `npm test -- test/web/docs/render-bound-probe.test.ts` ran a temporary diagnostic
+test in isolation; it asserted that the three inputs passed `renderBound`, then timed each
+parser's `parse(source, {})`. The probe was removed after replacing it with deterministic R2
+regressions in `test/web/docs/render-bound-review.test.ts`. `cat /proc/loadavg` before the isolated
+run reported 4.45 / 5.86 / 11.09; these are observations, not timing assertions or a timing gate.
+
+| Lazy lines per quote | Source bytes | Plain parse | Comment-dropping parse |
+|---|---:|---:|---:|
+| 1 | 8 000 | 83 ms | 53 ms |
+| 50 | 106 000 | 1 978 ms | 2 268 ms |
+| 100 | 206 000 | 4 537 ms | 4 919 ms |
+
+The probe contradicts the design's worst-accepted-body claim even below 0.2 MiB. Before
+resubmission, make these review regressions pass test first, add the missing acceptance evidence,
+and record the revised bound and its cost probe. No red amendment is requested: no finding is
+caused by red contradicting an accepted decision.
+
+### review (2026-12-01, reviewer, round 2)
+
+**Reject.** Reviewed rework `37a0f549` / `5fdcce6e` for
+`trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes` against the current
+task, the first review and the reviewer directives. In `<trunk checkout>`,
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` selected this review and named
+bug-047 for synchronization only on acceptance. No bug transition applies to this rejection.
+
+- **R2-1 (P1), availability / parser-precheck disagreement remains**
+  (`web/src/docs/render.ts:216-226`, `quoteDepth`). The scanner skips punctuation and digits
+  without checking container syntax. It therefore treats the `>` in each of `.> lazy`,
+  `123> lazy`, `-> lazy`, `*> lazy`, `+> lazy` and `)> lazy` as a quote prefix, although both
+  markdown-it configurations parse those lines as unquoted paragraph text. In
+  `'> # h\n.> lazy\n'.repeat(5000)` the precheck counts zero quote-lazy candidates, bypassing
+  both limits; the nested spelling `'> > # h\n> .> lazy\n'` has the same defect. The review
+  checked all six prefix classes, nested quotes, both configurations of `markdownToSafeHtml`
+  and the direct parse in `summaryHtml`. **Structural solution:** make the bound conservative
+  across actual container syntax, so literal text cannot hide a lazy transition, or use a
+  justified body/line/work bound independent of this syntax. Fix the shared guard and probe the
+  entire prefix class under both parser configurations, rather than blacklisting the examples.
+  The design's worst-accepted-body claim is still disproved by these accepted inputs.
+- **R2-2 (P2), documentation / UX reference drift** (`docs/00_reference/ux-reference.md` §4.2,
+  §4.6, §4.9; `docs/user-guide.md` *The element*, *Directives*, *Documentation*). These sections
+  still describe rendered bodies and a Rendered-by-default dialog without the new forced Source
+  mode, notice or unavailable Rendered action. `git diff design/dev-loop_v0.3.1...5fdcce6e --
+  docs/00_reference/ux-reference.md docs/user-guide.md` is empty;
+  `rg -n 'Source|Rendered|Markdown|render|Documentation|Directives' docs/user-guide.md` locates
+  the affected claims. The CHANGELOG addition does not update the reference or guide.
+  **Structural solution:** document the shared fallback and summary behavior in the affected
+  sections, citing this task as the accepted exception, mark the guide's new behavior unreleased
+  v0.3.1 and bump each document's Version/Date (directives `documentation`, `ux-consistency`,
+  `doc-versioning`).
+
+**Regression evidence:** `ae401e24` commits
+`test/web/docs/render-bound-review-2.test.ts` on the task branch: seven deterministic bound
+regressions (six prefixes and nesting), two renderer invocation regressions and one summary
+invocation regression. Parser spies avoid running an expensive parse in the failing tests.
+`npm test -- test/web/docs test/web/element test/web/directives` exited 1: 24 files / 469 tests
+passed, one new file / 10 tests failed, all on the bypass. The focused
+`npm test -- test/web/docs/render-bound-review-2.test.ts` also failed all 10 after shortening its
+failure output. `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`
+passed. `git diff --name-only 5fdcce6e..HEAD -- web/src server/src contracts
+test/web/docs/render-bound.test.ts test/web/docs/comment-linear.test.ts` was empty: this review
+changed no production source or original red test.
+
+**Isolated cost probe:** before replacing the temporary diagnostic with these regressions,
+`npm test -- test/web/docs/render-bound-review-2.test.ts --silent=false` verified that
+`'> # h\n.> lazy\n'.repeat(n)` passed the bound, then timed `parse(source, {})` for each
+configuration. `cat /proc/loadavg` before probing reported 4.11 / 6.14 / 7.73. These measurements
+are observations, not timing assertions or a timing gate:
+
+| Pairs | Source bytes | Plain parse | Comment-dropping parse |
+|---|---:|---:|---:|
+| 5 000 | 70 000 | 2 104 ms | 1 643 ms |
+| 10 000 | 140 000 | 6 780 ms | 6 620 ms |
+
+Both findings belong to this change and are recorded by `memory park --reason`; no separate bug
+or red amendment is needed. The earlier newline/whitespace, long-run and mode regressions now
+pass among the 469 existing tests. The required three-engine and heavy CI evidence remains
+unverified for the rework; obtain it for the corrected implementation before accepting the next
+review. No CI, browser or axe result is claimed by this review. Resolve R2-1 test first and R2-2
+before resubmission.
+
+### approver ruling (2026-12-01, N-050, after two rejected reviews)
+
+Resume with a structural bound: the decision to render or to show *Source* must not depend on
+recognising Markdown container syntax. Use a body-level work budget (bytes and lines, or another
+measure of total parsing work) that literal text cannot evade, justified by measured parse times
+under both `markdownToSafeHtml` configurations and `summaryHtml`. Documents above the budget,
+ordinary ones included, are shown as *Source* with the notice; that cost is accepted. Fix R2-2
+(`docs/00_reference/ux-reference.md` §4.2, §4.6, §4.9 and `docs/user-guide.md`) in the same
+round. A Worker remains out of scope.
+
+### review (2026-12-01, reviewer, round 3)
+
+**Reject.** Reviewed task-branch head `6412d858` (rework `ff21cb63`, documentation `6412d858`) for
+`trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes`. The authoritative task
+in `<trunk checkout>` contains the N-050 ruling above; the task branch's older copy does not.
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` selected this review and named
+bug-047 for synchronization on acceptance only. No bug transition applies to this rejection.
+
+- **R3-1 (P1), availability / accepted structural-bound decision not implemented**
+  (`web/src/docs/render.ts:215-328`). The rework adds `certainQuoteDepth`, retains `quoteDepth`,
+  and still admits bodies according to recognized quote/list prefixes and `candidates × lines`.
+  N-050 explicitly forbids recognizing Markdown container syntax as the render-or-Source
+  decision. Changing only `>` to `x` in `'> # h\nlazy\n'.repeat(5000)` preserves UTF-8 bytes,
+  line count and individual line lengths, but switches the decision from Source to rendered.
+  Both `markdownToSafeHtml` configurations and the direct parse in `summaryHtml` follow this
+  syntax-dependent decision. The new decoy-prefix matrix does not implement the ruling.
+  **Structural solution:** replace the syntax counters with a conservative body-level parsing
+  work budget independent of container recognition, justify its accepted boundary with measured
+  costs under both renderer configurations and `summaryHtml`, and apply it to ordinary bodies
+  too. Update the design/Execution Notes, notice, CHANGELOG, UX reference and guide around that
+  budget; the latest implementation and documentation commits have no corresponding rework
+  Execution Notes or measurements for an independent budget.
+- **R3-2 (P2), UX / skipped content reported as absent**
+  (`web/src/element/document.tsx:68,109-112`, `web/src/element/summary.ts:14`). A refused body makes
+  `summaryHtml` return `undefined`, which becomes the same empty string as a document containing
+  no paragraph. Both the element page and side panel then say *No summary in the document.*,
+  even for a body beginning with an actual summary paragraph. The updated UX reference §4.2
+  explicitly says this claim is not made when the summary is omitted.
+  **Structural solution:** distinguish a summary skipped by the work budget from a parsed body
+  with no summary; omit it or explain the skip, retaining *Open document*. Cover both element
+  surfaces through their shared component.
+
+**Red amendment required for the N-050 ruling recorded in this task.** Red commit `5d87296c`'s
+`test/web/docs/render-bound.test.ts` still requires 1 MB of ordinary text and 5 000 fully prefixed
+quotes to be accepted, while rejecting the smaller 5 000-pair lazy body. These syntax-specific
+acceptance promises conflict with the new conservative body budget. Amend them in a fresh red
+session to test the chosen independent budget and ordinary-body fallback. Green and refactor must
+not edit that red file. The later green-authored `render-bound-class.test.ts` characterization of
+large quotes must also follow the ruling.
+
+Red amendment (trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes): test/web/docs/render-bound.test.ts
+
+**Evidence:** review regression commit `f95b8556` adds only
+`test/web/docs/render-bound-review-3.test.ts` and
+`test/web/element/document-bound-review.test.tsx`. Before these additions,
+`npm test -- test/web/docs test/web/element test/web/directives` passed: 26 files, 488 tests,
+including the previous reviews' regressions and the new prefix matrix. Then
+`npm test -- test/web/docs/render-bound-review-3.test.ts test/web/element/document-bound-review.test.tsx`
+exited 1: all 6 regressions failed (4 independent-budget/production-entry-point cases, 2 summary
+cases). Parser spies establish invocation without running expensive parses in failing tests.
+`npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run docs:api` passed; the first
+format check identified the new review test's formatting, which was corrected before the final
+passing check. `git diff --name-only 6412d858 -- web/src server/src contracts
+test/web/docs/render-bound.test.ts test/web/docs/comment-linear.test.ts` printed nothing.
+
+The review searched all `renderBound` / parser call sites in the three views and summary, and
+reproduced the summary class on both the page and side panel. No production source or original
+red file was changed, and no new parser-time, browser, axe or CI result is claimed. Head-specific
+heavy CI and three-engine evidence remain unverified and are required before acceptance of the
+corrected implementation. These findings are inside this change; their tracked record is the
+`memory park --reason` commit, with no separate bug.
+
+### resume after review round 3 (2026-12-01, developer, start step)
+
+The task moves `backlog → in-progress` again (`memory submit`). Plan for the steps that follow, in
+the order the park fixes (this step changes no code and no test):
+
+- **R3-1:** design records the independent body-level work budget (bytes and lines, measured under
+  both `markdownToSafeHtml` configurations and `summaryHtml`, ordinary bodies included) in place of
+  `quoteDepth` / `certainQuoteDepth` / `candidates × lines`; a fresh red session amends
+  `test/web/docs/render-bound.test.ts` (and the class characterization in `render-bound-class.test.ts`
+  follows the ruling in green, never in red's file); green implements the budget and updates the
+  notice, CHANGELOG, UX reference and user guide.
+- **R3-2:** test first, then the shared element component tells a summary skipped by the budget
+  from a parsed body with no summary (the page and the side panel), retaining *Open document*.
+
+### review (2026-12-01, reviewer, round 4)
+
+**Reject.** Reviewed `trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes`
+at task-branch head `f95b8556`. `git log -16 --oneline` shows the same head as review round 3:
+there is no implementation or test amendment after that review. The authoritative task in
+`<trunk checkout>` records the N-050 ruling and the start step's intended rework, but that rework
+is not present on the task branch. `npx --no-install wingfoil workflow next sw-life-cycle-1-plan`
+selected this review. Both previous findings remain reproducible:
+
+- **R4-1 (P1), availability / accepted structural-bound decision not implemented**
+  (`web/src/docs/render.ts:215-328`). The render-or-Source decision still depends on
+  `quoteDepth`, `certainQuoteDepth` and quote-lazy candidates times lines. Replacing `>` with `x`
+  in the 5 000-pair example preserves bytes and lines but changes the bound's decision. The
+  production-entry-point regressions also show both `markdownToSafeHtml` configurations and
+  `summaryHtml` invoking the parser for that ordinary body. **Structural solution:** implement
+  N-050's conservative body-level budget independent of Markdown container recognition, applying
+  it to ordinary bodies too; justify its accepted boundary with measurements under both renderer
+  configurations and `summaryHtml`. Update the design/Execution Notes, notice, CHANGELOG, UX
+  reference and guide for that budget. The search
+  `rg -n 'renderBound|plainMarkdown|commentFreeMarkdown|markdownToSafeHtml|summaryHtml' web/src test/web/docs/render-bound.test.ts test/web/docs/render-bound-class.test.ts`
+  traced the shared guard across the three views and summary and located the contradictory
+  large-body acceptance tests.
+- **R4-2 (P2), UX / skipped content reported as absent**
+  (`web/src/element/document.tsx:68,109-112`, `web/src/element/summary.ts:14`). A budget-skipped
+  summary still becomes the same empty string as a parsed body without a paragraph. Both the
+  element page and side panel display *No summary in the document.* for a body beginning with
+  an actual summary paragraph. **Structural solution:** distinguish skipped and absent summaries
+  in the shared component, omitting the summary or explaining the skip, retaining *Open document*.
+  The existing regression exercises both surfaces and still fails on each.
+
+Red amendment (trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes): test/web/docs/render-bound.test.ts
+
+The red amendment requested in round 3 remains necessary: original red still promises acceptance
+of 1 MB of ordinary text and 5 000 fully prefixed quotes. Amend those syntax-specific promises in
+a fresh red session for the N-050 independent budget; green and refactor must not edit red's
+file. Align the later `render-bound-class.test.ts` characterization with the ruling too.
+
+**Evidence:** `npm test -- test/web/docs/render-bound-review-3.test.ts
+test/web/element/document-bound-review.test.tsx` exited 1: 2 files, all 6 tests failed (4 budget /
+parser-invocation cases and 2 summary cases). These are the committed round-3 regressions; no new
+test or source edit was needed. `npm run typecheck`, `npm run lint`, `npm run format:check` and
+`npm run docs:api` each exited 0 in `<worktree>`. No new parse-time, browser, axe or CI result is
+claimed; the corrected head still needs its required CI gates and three-engine evidence before
+acceptance. `git status --short` in `<worktree>` printed nothing after the checks.
+
+Both findings are inside this change; their tracked record is this review's `memory park --reason`
+commit. No separate bug or bug state move applies to rejection. Resolve R4-1 through the required
+red amendment and implementation, and R4-2 test first, before resubmission.
+
+### resume after review round 4 (2026-12-01, developer, start step)
+
+The task moves `backlog → in-progress` again (`memory submit`). This step changes no code and no
+test; the red amendment of `test/web/docs/render-bound.test.ts` is already on the task branch
+(`b0a67fd2`, red session 2) and is red's file: green and refactor do not edit it. Plan for the steps
+that follow, for the whole class and not the reproduced cases:
+
+- **R4-1:** design records the body-level work budget of N-050 (bytes and lines, independent of any
+  Markdown container recognition, ordinary bodies included), with its boundary justified by parse
+  times measured under both `markdownToSafeHtml` configurations and `summaryHtml`. Green replaces
+  `quoteDepth` / `certainQuoteDepth` / `candidates × lines` in `web/src/docs/render.ts` with that
+  budget, so the guard in the three views and in the summary is one decision; it makes the red
+  amendment and `render-bound-review-3.test.ts` pass, aligns `render-bound-class.test.ts` with the
+  ruling, and updates the notice, `CHANGELOG.md`, UX reference §4.2, §4.6, §4.9 and the user guide.
+- **R4-2:** test first (`test/web/element/document-bound-review.test.tsx` already fails on both
+  surfaces), then the shared element component tells a summary skipped by the budget from a parsed
+  body with no summary, on the page and the side panel, retaining *Open document*.
+
+### review (2026-12-01, reviewer, round 5)
+
+**Reject.** Reviewed `trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes`
+at task-branch head `b0a67fd2`. `git log -18 --oneline` and
+`git diff --name-only f95b8556..HEAD` establish that the only change after review round 3 is the
+red amendment of `test/web/docs/render-bound.test.ts` and `render-bound-class.test.ts`. That
+amendment implements N-050's test expectations; no production rework follows it. The authoritative
+task and current directives were read in `<trunk checkout>`;
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` selected this review.
+
+- **R5-1 (P1), availability / accepted structural-bound decision not implemented**
+  (`web/src/docs/render.ts:215-328`). `renderBound` still uses `quoteDepth`,
+  `certainQuoteDepth` and quote-lazy candidates times lines. Replacing `>` with `x` in the
+  5 000-pair example preserves bytes and lines but changes the bound's decision; ordinary large
+  bodies still reach both renderer configurations and `summaryHtml`. The amended tests also
+  expose acceptance of large fully prefixed quotes, long ordinary lines and multibyte text above
+  the intended budget. **Structural solution:** implement N-050's conservative body-level work
+  budget independent of Markdown container recognition, applying it to ordinary bodies too.
+  Justify its accepted boundary with measured costs under both `markdownToSafeHtml`
+  configurations and `summaryHtml`, then update the design/Execution Notes, notice, CHANGELOG,
+  UX reference and guide around that budget. Make the committed amendment and review regressions
+  pass; do not edit red's files. The search
+  `rg -n 'renderBound|plainMarkdown|commentFreeMarkdown|markdownToSafeHtml|summaryHtml|docs.bound.notice|No summary' web/src test/web/docs/render-bound-class.test.ts`
+  traced the guard across all three views and the summary and checked the prefix class.
+- **R5-2 (P2), UX / skipped content reported as absent**
+  (`web/src/element/document.tsx:68,109-112`, `web/src/element/summary.ts:14`). A refused body
+  still produces `undefined`, which becomes the same empty string as a parsed body without a
+  paragraph. Both the element page and side panel therefore say *No summary in the document.*
+  for a body beginning with an actual summary paragraph. **Structural solution:** distinguish
+  budget-skipped from parsed-and-absent summaries in the shared component, omitting the summary
+  or explaining the skip, retaining *Open document*. The existing regression still fails on
+  both surfaces.
+
+**Evidence:** in `<worktree>`,
+`npm run test -- test/web/docs test/web/element test/web/directives` exited 1: 28 files,
+484 tests passed and 28 failed. The failures are the amended budget tests (15), amended class
+tests (7), round-3 budget/entry-point regressions (4) and skipped-summary regressions (2).
+`npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run docs:api` each exited 0.
+`git status --short` in `<worktree>` printed nothing after those checks. This review changes no
+source or test and claims no new parse-time, browser, axe or CI result; the corrected head still
+needs its required heavy CI gates and three-engine evidence before acceptance.
+
+Both findings belong to this change; their tracked record is this review's `memory park --reason`
+commit. No separate bug or bug state move applies to rejection, and no further red amendment is
+requested. The next `start` must do the complete rework test first, as the current
+`definition-of-done` *start* requires (dl-032); it must not defer that work to already finalized
+design, green or refactor steps.
+
+### rework after review round 5 (2026-12-01, developer, start step; dl-032)
+
+The task moves `backlog → in-progress` again (`memory submit`). Rework done in this start, on the task
+branch (commit `fix(task-088): body-level work budget replaces the syntax-based render bound`); red's
+files untouched (the amendment `b0a67fd2` is red's).
+
+- **R5-1 — the design's revised decision (supersedes the quote-lazy counters, `LAZY_QUOTE_LIMIT`,
+  `RENDER_WORK_LIMIT` and the R1–R2 notes above).** `renderBound` (`web/src/docs/render.ts`) decides
+  from a body-level budget alone: at most `RENDER_LINE_LIMIT = 4000` lines (CR, CRLF, LF as markdown-it's
+  `normalize` splits them) and `RENDER_BYTE_LIMIT = 256 KiB` of UTF-8, counted in one pass that stops at
+  the first limit crossed (a string longer than the byte limit is refused without a pass: linear, and
+  constant above the budget). It reads no Markdown syntax — `quoteDepth` and `certainQuoteDepth` are
+  gone — so replacing `>` by `x` cannot change the decision, and it applies to ordinary documents too:
+  a body above it is Source with the notice, the cost N-050 accepts. `markdownToSafeHtml` (both
+  configurations) and `summaryHtml` keep calling it before any parse; the three views use it for the
+  Source fallback.
+- **Measured boundary** (a temporary probe test, removed; `npm run test -- test/web/docs/tmp-probe.test.ts`,
+  `render()` of each configuration, plain `keep` / comment-dropping `drop`; observations under machine
+  load, not assertions — directive `determinism`; the summary parses with the `drop` parser, so its cost
+  is the `drop` column). Worst shapes at the line limit and above: 2 000 lines: 22–42 ms; 3 000: 44–75 ms;
+  **4 000: 73–96 ms** (`> # h`/lazy, `> - # h`/lazy, `> > # h`/`> lazy`, `` > ``` ``/lazy, `> <!--`/lazy);
+  5 000: 115–142 ms. Ordinary Markdown with emphasis, code and links, 5 000 lines (71 KB): 11 ms; short
+  lines: 2 ms. By size: 128 KiB of prose 26–29 ms, one 128 KiB line 44–45 ms; **256 KiB: prose 55–58 ms,
+  one line 74–78 ms**; 512 KiB: 98–110 ms and 158 ms. So a body at the budget costs about 0.1 s in
+  either configuration and in `summaryHtml`, and the largest repository documents (about 1 050 lines,
+  84 KB: `docs/user-guide.md`; `find docs .wingfoil -name '*.md' -size +40k`) stay rendered. The shapes
+  were chosen for the whole class, not the spellings of the reviews: cost per line of a lazy quote is
+  the same whatever the prefix, and the line limit bounds `lines² / 2 × 40 ns` directly.
+- **R5-2 — skipped summary.** `web/src/element/document.tsx` (shared by the element page and the side
+  panel) shows the new catalogue line `element.summary.skipped` ("The summary is not shown: the document
+  is too long to render. Open the document to read it as source.") when the body is out of the budget and
+  non-empty; `element.summary.none` is kept for a parsed body with no paragraph; *Open document* stays.
+  The notice `docs.bound.notice` names the budget (4,000 lines or 256 KiB).
+- **Documents:** `CHANGELOG.md` *[0.3.1]*, `docs/00_reference/ux-reference.md` 1.34 (§4.2; §4.6 and §4.9
+  point at it), `docs/user-guide.md` 0.53 (*The element*, *Directives*, *Documentation*, the bug-047
+  known limitation marked fixed in the unreleased v0.3.1).
+- **Results (in the worktree):** `npm run test -- test/web/docs test/web/element test/web/directives
+  test/web/text`: 34 files, 544 tests passed (the amended red, the round-3 regressions and both
+  skipped-summary cases included). `npm test`: 299 files passed, 1 skipped; 5 382 tests passed, 5
+  skipped. `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` pass. (The
+  first lint run failed on a non-literal message id in `document.tsx`; fixed with two literal-id
+  elements.)
+- **Not done here, open for CI:** the heavy gates on `.github/workflows/gates.yml`, the three-engine
+  run of the documentation and element specs, and axe on the notice and the skipped-summary line, run
+  after the push, which an agent does not make; no browser, axe or CI result is claimed. The
+  e2e hostile document (5 000 pairs, 10 001 lines) is above the new budget by lines, so its scenario
+  still shows the notice.
+
+### review (2026-12-01, reviewer, round 6)
+
+**Reject.** Reviewed implementation `d6635d9f` for
+`trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes` against the authoritative
+task, N-050 and the current reviewer directives. In `<trunk checkout>`,
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` selected this review. The previous
+syntax-dependent decision and skipped-summary findings are fixed: the new decision reads bytes
+and lines only, and the previous regressions pass. The revised budget still admits seconds of
+synchronous parsing, however.
+
+- **R6-1 (P1), availability / incomplete aggregate parsing-work budget**
+  (`web/src/docs/render.ts:207-250`). Independent limits of 4 000 lines and 256 KiB do not bound
+  their interaction. The accepted body
+  ``(`> # h\n${'-'.repeat(120)}y\n`).repeat(1999)`` has 255 872 UTF-8 bytes and 3 999 lines,
+  but both parsers repeatedly scan its long failed horizontal-rule prefixes while finding the
+  end of each quote. The same class occurs with `*`, `_`, failed backtick fences, and a single
+  long final lazy line. `blockquote.mjs` invokes the termination rules repeatedly; `hr.mjs`
+  scans the marker run and `fence.mjs` scans the backticks and info string. The guard accepts
+  every measured shape below, so the three views and the summary still synchronously parse it.
+  The Execution Notes' and module comment's inference that the whole accepted budget costs
+  about 0.1 s is false: the line-only model omits rescanned characters.
+  **Structural solution:** constrain aggregate parsing work with a conservative body-level
+  budget that also bounds the byte/line interaction (for example a justified combined work
+  measure or tighter independent caps), keeping N-050's syntax independence and ordinary-body
+  fallback. Measure the combined accepted boundary through both configurations and the summary,
+  with distributed and concentrated long lazy lines and all failed-terminator classes; do not
+  blacklist these spellings. Update the design/Execution Notes, module rationale, notice,
+  CHANGELOG, UX reference and guide for the justified budget. Make the new regressions pass
+  test first without changing red's files.
+
+**Isolated diagnostic:** `npm run test -- test/web/docs/render-bound-review-probe.test.ts` verified
+that each input passed `renderBound`, then measured `plainMarkdown.parse(source, {})`,
+`commentFreeMarkdown.parse(source, {})` and the real `summaryHtml(source)`. The temporary probe
+was removed and replaced by deterministic regressions; its second run saved observations to a
+temporary JSON file because the first run's default reporter did not display console output.
+Both runs passed their bound assertions. `cat /proc/loadavg` before the first run reported
+12.88 / 12.15 / 12.32; during the second, 8.35 / 11.00 / 11.91. These are observations under
+machine load, never timing assertions or a timing gate. Renderer sanitization adds work after
+the measured raw parses.
+
+| Accepted shape | UTF-8 bytes | Lines | Plain parse (ms) | Comment-dropping parse (ms) | Summary (ms) |
+|---|---:|---:|---:|---:|---:|
+| Short lazy line, 1 999 pairs | 21 989 | 3 999 | 394 | 300 | 333 |
+| 120 ordinary characters + `y`, 1 999 pairs | 255 872 | 3 999 | 430 | 599 | 540 |
+| 120 `-` + `y`, 1 999 pairs | 255 872 | 3 999 | 2 018 | 2 017 | 1 628 |
+| 120 `*` + `y`, 1 999 pairs | 255 872 | 3 999 | 2 336 | 2 019 | 1 877 |
+| 120 `_` + `y`, 1 999 pairs | 255 872 | 3 999 | 2 011 | 1 468 | 2 940 |
+| 115 backticks + y + backtick + y, 1 999 pairs | 249 875 | 3 999 | 2 285 | 2 501 | 2 679 |
+| 120 digits + `y`, 1 999 pairs | 255 872 | 3 999 | 600 | 627 | 504 |
+| 1 998 short pairs, then quote and 240 000 `-` + `y` | 261 985 | 3 998 | 2 917 | 3 091 | 3 620 |
+
+**Regression evidence:** task-branch commit `ac39b291` adds only
+`test/web/docs/render-bound-work-review.test.ts`: five deterministic refusal cases (the three
+horizontal-rule markers, a failed backtick fence and a long final lazy line), their literal twins,
+two renderer-invocation cases and one summary-invocation case. Parser spies avoid expensive
+parsing in failing regressions. `npm run test -- test/web/docs/render-bound-work-review.test.ts`
+exited 1: all 8 tests failed; each production entry point was invoked for all five shapes and
+their twins. Before adding these tests,
+`npm run test -- test/web/docs test/web/element test/web/directives test/web/text` passed:
+34 files, 544 tests, including the previous review and skipped-summary regressions.
+`npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run docs:api` passed;
+typecheck, lint and format were also rerun successfully after the regression addition.
+`git diff --name-only HEAD -- web/src server/src contracts` printed nothing before the test
+commit, and `git diff --name-only b0a67fd2..d6635d9f -- test/web/docs/render-bound.test.ts
+test/web/docs/render-bound-class.test.ts test/web/docs/comment-linear.test.ts` printed nothing.
+No production source or red file was changed by this review.
+
+**Other review prerequisites:** the GitHub Actions API query
+`GET /repos/wingfoil/wingfoil-ui/actions/runs?head_sha=d6635d9fe699c92d3a6bc99dfe161976399c9e71&per_page=10`
+returned `total_count: 0`; no browser, axe or CI result is claimed. Before acceptance, the
+corrected head still needs its heavy CI gates and the documentation and element specs on three
+engines. `git merge-base --is-ancestor design/dev-loop_v0.3.1 HEAD` exited 1 in `<worktree>`:
+merge the current phase branch into the task branch before resubmission as `definition-of-done`
+requires, then obtain CI evidence for that head.
+
+R6-1 belongs to this change; its tracked record is the `memory park --reason` commit, with no
+separate bug or bug state move on rejection. No red amendment is required: the new finding does
+not contradict an accepted decision or require changes to red's files. The next `start` does
+the complete rework test first under `definition-of-done` (dl-032).
+
+### approver ruling (2026-12-02, N-052, after the review of round 6)
+
+Resume with a tighter body-level budget, not a combined work measure: `RENDER_BYTE_LIMIT` is
+64 KiB of UTF-8 and `RENDER_LINE_LIMIT` falls in proportion, to 1 000 lines. N-050 holds: the
+decision reads bytes and lines only, never Markdown syntax, and a body above the budget, ordinary
+or not, is *Source* with the notice. Justify the budget by measurement before keeping it: run every
+shape of the round-6 table, rescaled to the new boundary (distributed and concentrated long lazy
+lines; the `-`, `*`, `_` and failed backtick terminators; ordinary prose, one long line), through
+both `markdownToSafeHtml` configurations and `summaryHtml`. If any accepted shape takes more than
+0.5 s in any of the three, use 32 KiB and 500 lines instead and measure again. Record the measures
+as observations, not assertions (directive `determinism`). The documents above the budget are then
+shown as *Source*, `docs/user-guide.md` among them; that cost is accepted. The notice, and the
+skipped-summary line, carry a label with the reason the document was not rendered: which limit
+the body crossed (too many lines, or too many bytes) and that limit's value; `renderBound` returns
+the reason, and each reason is its own catalogue string with a test. Make the regressions of
+`ac39b291` pass, test first, without changing red's files; correct the module rationale, the
+Execution Notes, the notice `docs.bound.notice`, `CHANGELOG.md`, `docs/00_reference/ux-reference.md`
+and `docs/user-guide.md` for the new budget; merge the phase branch into the task branch before
+resubmission. A Worker remains out of scope.
+
+### rework after review round 6 (2026-12-02, developer, start step; dl-032; N-052)
+
+Done on the task branch, test first. Red's files untouched.
+
+- **Test first** (`143e1f89`): `test/web/docs/render-bound-reason.test.tsx` (the constants, the reason
+  `lines` or `size`, line counting for CR, CRLF, LF, a final line break starting no line, byte counting
+  of 2-, 3- and 4-byte characters, the literal twin, the notice of each reason, one catalogue key per
+  reason) and `test/web/element/document-bound-reason.test.tsx` (the skipped-summary line of each
+  reason, on the page and the side panel). 13 of 17 failed first
+  (`npm run test -- test/web/docs/render-bound-reason.test.tsx test/web/element/document-bound-reason.test.tsx`).
+- **Code (64 KiB / 1 000 lines, the ruling's first budget):** `renderBound` returns the reason; the
+  notice (`docs.bound.notice.lines`, `docs.bound.notice.size`) and the skipped-summary line
+  (`element.summary.skipped.lines`, `.size`) are one catalogue string per reason, each with its limit as a
+  value; `BoundedSource` takes `reason`; the three views and the element document pass it. A final line
+  break ends the last line and starts none (500 pairs of a quote heading and a lazy line are exactly
+  1 000 lines, within the budget, as the amended red expects). The module rationale no longer claims a
+  cost model; it cites the measurement. `CHANGELOG.md`, `docs/00_reference/ux-reference.md` 1.35 and
+  `docs/user-guide.md` 0.54 carry the 1 000 lines / 64 KiB budget and the reasons.
+- **Measurement** (a temporary probe test, removed; each shape three times in a row, `a/b/c` ms;
+  `markdownToSafeHtml` plain `keep` and comment-dropping `drop`, which include the DOMPurify pass, and
+  `summaryHtml`; machine load average 8–12 while measuring; observations, not assertions —
+  directive `determinism`). The round-6 table rescaled to the boundary: distributed pairs of `> # h`
+  and a 123-character lazy line (499 pairs, 63 872 bytes, 999 lines) of ordinary characters, `-`, `*`,
+  `_`, a failed backtick fence, digits; concentrated: 400 short pairs, then one quote and a final lazy
+  line of `-`, `*`, `_`, backticks, letters up to 65 535 bytes; prose; one long line.
+  - **At 64 KiB / 1 000 lines** the ruling's 0.5 s is crossed: `keep` / `drop` reached 730 / 735 / 763 /
+    721 ms on the concentrated `*`, `_`, `_` and backtick shapes and 667 ms on short lazy pairs (first
+    call); the same shapes in steady state 360–620 ms; `summaryHtml` up to 571 ms (`_` distributed).
+  - **At 32 KiB / 500 lines** (the ruling's fallback): every shape of the table is at or under 330 ms
+    steady state, and at most 568 ms on a first call (short lazy pairs `keep`, 508 prose `keep`);
+    `summaryHtml` at most 324 ms.
+  - **A shape outside the table** also measured: one 64 KiB line of `*a` repeated (unmatched emphasis
+    delimiters) costs 2.2–3.0 s in all three, and 1.1–1.7 s at 32 KiB (superlinear in the bytes of
+    one line, not in lines); one line of `[` repeated, 0.4–0.7 s at 64 KiB and 0.35–0.42 s at 32 KiB.
+    Neither budget of N-052 bounds the first shape under 0.5 s; this is recorded for the approver.
+- **The fallback cannot be applied without red:** at 500 lines, `test/web/docs/render-bound.test.ts`
+  (500 pairs of a two-line pair, 1 000 lines, must be within) and `test/web/docs/render-bound-class.test.ts`
+  (300 pairs of a two-line quote, 600 lines, must be within) fail, and they are red's files. The task
+  branch therefore stays at 64 KiB / 1 000 lines, where the whole suite passes, until the approver rules
+  (blocked decision below).
+- **Results (in the worktree):** `npm run test -- test/web/docs test/web/element test/web/directives
+  test/web/text test/web/i18n`: 40 files, 574 tests passed. `npm run typecheck`, `npm run lint`,
+  `npm run docs:api` pass; `npm run format` changed only the files committed.
+- **Not done here:** merging the phase branch into the task branch, the heavy CI gates and the
+  three-engine documentation and element specs (no push by an agent); no browser, axe or CI result is
+  claimed.
