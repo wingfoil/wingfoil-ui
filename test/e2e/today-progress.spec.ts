@@ -251,6 +251,32 @@ test.describe('US-T-14 — the completion explained', () => {
     await page.keyboard.press('Escape');
     await expect(page.getByRole('tooltip')).toHaveCount(0);
   });
+
+  // task-090 AC-1 (bug-052; WCAG 1.4.13): the completion explanation of both screens that show it.
+  for (const screen of ['today', 'traceability']) {
+    test(`task-090 AC-1 — the explanation stays open under the pointer (${screen})`, async ({
+      page,
+      fixtures,
+      consoles,
+    }) => {
+      const c = await consoles.start({ projects: [await presetCopy(fixtures)] });
+      await openConsole(page, c, { path: `/p/${c.pids[0]}/${screen}` });
+      const link = page.getByRole('link', { name: 'Project completion 25 %', exact: true });
+      await expect(link).toBeVisible({ timeout: COLD_READ_MS });
+      await page.mouse.move(1, 1);
+      await link.hover();
+      const tip = page.getByRole('tooltip');
+      await expect(tip).toHaveText(EXPLANATION);
+      const box = (await tip.boundingBox())!;
+      // `steps` sends the positions in between, as a real pointer does.
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 20 });
+      // Past the 500 ms close delay, the pointer at rest on the tooltip.
+      await page.waitForTimeout(800);
+      await expect(tip).toHaveText(EXPLANATION);
+      await page.mouse.move(1, 1);
+      await expect(tip).toHaveCount(0);
+    });
+  }
 });
 
 test.describe('US-T-15 — the phase figures read-only', () => {
