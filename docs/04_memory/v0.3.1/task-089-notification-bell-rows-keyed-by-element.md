@@ -264,3 +264,29 @@ acceptance.
   were amended to add this task's citation and the required attribution trailers; their CLI-made
   state changes were preserved. The reviewer leaves the task `in-progress`: on `RESULT:
   completed`, the runner submits the task to `in-review` and checks the step's state evidence.
+
+### done (developer, 2026-12-02) — BLOCKED, not integrated
+
+- **Integration tried** in `<trunk checkout>`: `integration/<this task>` created from
+  `task/<this task>` (`c8914ed8`), `git rebase design/dev-loop_v0.3.1` (`36a83be0`) with no
+  conflict, head `75980620`. `git diff --stat design/dev-loop_v0.3.1 HEAD` listed only
+  `CHANGELOG.md`, `web/src/shell/NotificationBell.tsx` and
+  `test/web/shell/notification-bell.test.tsx`.
+- **`npm test` on `75980620` failed:** 1 failed, 5407 passed, 5 skipped (5413 tests; 303 files,
+  1 failed, 301 passed, 1 skipped), 1177 s. The failure is
+  `test/server/reads/alias-bound.test.ts` › "a 5 MiB file of alias keys is answered within 20 s, in
+  a child process": the child was killed at the 20 s bound (`SIGTERM`).
+- **Load:** `uptime` showed a one-minute load average of about 29 during and after the run
+  (`nproc`: 12).
+- **Diagnostic rerun, same head:** `npm run test -- test/server/reads/alias-bound.test.ts`, 7 of 7
+  passed (load average about 29 just before it). This does not replace the failed full run.
+- **Reading (inference, not established):** a wall-clock bound exceeded under load, not an effect of
+  this change, which touches no server file. task-087's Execution Notes record the same test
+  failing the same way at load average 37.
+- **State left:** no merge; the integration branch deleted; `<trunk checkout>` on
+  `design/dev-loop_v0.3.1`; the task branch and its worktree untouched; no `memory submit`, so the
+  task stays `approved`. Rerun `done` when the machine is less loaded.
+- **Also open:** bug-048 reads `status: in-review`, while `definition-of-done` › *done* expects it
+  `resolved` (the approver's `memory approve`), before its close note.
+- **Earlier attempt:** the runner record `done/1` reads `timed out after 45 minutes`
+  (`docs/runs/task-089-notification-bell-rows-keyed-by-element.jsonl`).
