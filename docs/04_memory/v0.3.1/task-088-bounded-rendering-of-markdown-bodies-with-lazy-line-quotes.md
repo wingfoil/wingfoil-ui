@@ -810,3 +810,47 @@ constants' tests, the notices' values, the module rationale, `CHANGELOG.md`,
 `docs/00_reference/ux-reference.md` and `docs/user-guide.md`; merge the phase branch into the task
 branch; red's files change only if the amended values contradict them, and then through the
 approver's `--red-amend`, asked as a blocked decision.
+
+### rework after the ruling of 2026-12-02 (developer, start step; budget 128 KiB / 2 000 lines)
+
+The task moves `backlog → in-progress` again (`memory submit`). Done on the task branch; the residuals
+stay accepted and tracked by bug-058 (a Worker with a timeout in v0.3.2).
+
+- **Constants and tests:** `RENDER_LINE_LIMIT = 2000`, `RENDER_BYTE_LIMIT = 128 * 1024`
+  (`web/src/docs/render.ts`). `test/web/docs/render-bound-reason.test.tsx` and
+  `test/web/element/document-bound-reason.test.tsx` (the author's tests, not red's) carry the new
+  boundaries (2 000 / 2 001 lines for LF, CR and CRLF; 128 KiB and one byte more; 2- to 4-byte
+  characters; the notices "more than 2,000 lines" and "larger than 128 KiB"; the rescaled round-6
+  shapes of 999 pairs). Red's files (`render-bound.test.ts`, `render-bound-class.test.ts`) are not
+  contradicted (their within / out cases are 1 000 lines or fewer, or 6 000 and more) and are untouched, so
+  no `--red-amend` is asked. Notice values come from the constants (`BoundedSource.tsx`,
+  `element/document.tsx`), so no catalogue change.
+- **Re-measurement** (a temporary probe test, removed; each shape three times in a row;
+  `markdownToSafeHtml` `keep` / `drop` including DOMPurify, and `summaryHtml`; load average 12.6 / 10.9 /
+  13.0 before and 8.9 / 10.1 / 12.5 after; observations, not assertions or a gate — directive
+  `determinism`). Round-6 shapes at the new boundary, ms:
+  - distributed, 999 pairs of `> # h` and a 123-character lazy line (about 130 870 bytes, 1 999 lines):
+    letters 162–271 (first call) in `keep`/`drop`, summary 73–119; digits 238–497; `-` 302–621; `*` 327–653;
+    `_` 315–817; failed backtick fence 401–593; 1 000 short lazy pairs 71–402.
+  - concentrated, 900 short pairs then one final lazy line up to the byte limit (131 067 bytes): letters
+    116–287; backticks 336–1 292; `-` 929–1 675; `*` 1 133–2 361; `_` 949–2 242.
+  - one 128 KiB line of words: 22–32; one line of unmatched emphasis delimiters (`*a` repeated):
+    1.3–2.6 s; one line of `[` repeated: 0.23–0.55 s. Prose of 128 KiB has 9 037 lines, so it is out of
+    the budget by lines (a body of ordinary lines hits the line limit first).
+  So the worst accepted shape costs about 2.4 s (concentrated `*`), against 0.76 s at 64 KiB; the approver
+  accepted the higher worst case as the residual of N-053, tracked by bug-058. The module rationale of
+  `renderBound` carries the numbers as observations.
+- **e2e (round 7's structure kept):** the oversize directive grows to 2 200 lines
+  (`test/e2e/support/directive-bodies.ts`, above the line limit) and the scenario expects `2,000 lines`;
+  the comments say the repository's own `wingfoil-cli` is within the budget today but grows, which is why
+  the rendered-directive scenarios keep their controlled body.
+- **Documents:** `CHANGELOG.md` *[0.3.1]* (budget, own documents render, known limitations with the
+  re-measured figures), `docs/00_reference/ux-reference.md` 1.36 (§4.2; §4.6 and §4.9 point at it),
+  `docs/user-guide.md` 0.55 (*The element*, *Directives*, *Documentation*, the known-limitation note).
+- **Phase branch merged** into the task branch (no conflict; it brought only Memory notes).
+- **Results (in the worktree):** `npm run test -- test/web/docs test/web/element test/web/directives
+  test/web/text test/web/i18n`: 40 files, 574 tests passed. `npm run typecheck`, `npm run lint`,
+  `npm run format:check` pass. `npm run test:e2e:chromium -- test/e2e/directives.spec.ts`: 6 passed
+  (including the above-budget scenario with its axe scans in both themes).
+- **Not done here:** the head-specific heavy gates on `.github/workflows/gates.yml` and the own specs on
+  the three engines in CI (no push by an agent); no CI result is claimed.
