@@ -621,3 +621,50 @@ the reason, and each reason is its own catalogue string with a test. Make the re
 Execution Notes, the notice `docs.bound.notice`, `CHANGELOG.md`, `docs/00_reference/ux-reference.md`
 and `docs/user-guide.md` for the new budget; merge the phase branch into the task branch before
 resubmission. A Worker remains out of scope.
+
+### rework after review round 6 (2026-12-02, developer, start step; dl-032; N-052)
+
+Done on the task branch, test first. Red's files untouched.
+
+- **Test first** (`143e1f89`): `test/web/docs/render-bound-reason.test.tsx` (the constants, the reason
+  `lines` or `size`, line counting for CR, CRLF, LF, a final line break starting no line, byte counting
+  of 2-, 3- and 4-byte characters, the literal twin, the notice of each reason, one catalogue key per
+  reason) and `test/web/element/document-bound-reason.test.tsx` (the skipped-summary line of each
+  reason, on the page and the side panel). 13 of 17 failed first
+  (`npm run test -- test/web/docs/render-bound-reason.test.tsx test/web/element/document-bound-reason.test.tsx`).
+- **Code (64 KiB / 1 000 lines, the ruling's first budget):** `renderBound` returns the reason; the
+  notice (`docs.bound.notice.lines`, `docs.bound.notice.size`) and the skipped-summary line
+  (`element.summary.skipped.lines`, `.size`) are one catalogue string per reason, each with its limit as a
+  value; `BoundedSource` takes `reason`; the three views and the element document pass it. A final line
+  break ends the last line and starts none (500 pairs of a quote heading and a lazy line are exactly
+  1 000 lines, within the budget, as the amended red expects). The module rationale no longer claims a
+  cost model; it cites the measurement. `CHANGELOG.md`, `docs/00_reference/ux-reference.md` 1.35 and
+  `docs/user-guide.md` 0.54 carry the 1 000 lines / 64 KiB budget and the reasons.
+- **Measurement** (a temporary probe test, removed; each shape three times in a row, `a/b/c` ms;
+  `markdownToSafeHtml` plain `keep` and comment-dropping `drop`, which include the DOMPurify pass, and
+  `summaryHtml`; machine load average 8–12 while measuring; observations, not assertions —
+  directive `determinism`). The round-6 table rescaled to the boundary: distributed pairs of `> # h`
+  and a 123-character lazy line (499 pairs, 63 872 bytes, 999 lines) of ordinary characters, `-`, `*`,
+  `_`, a failed backtick fence, digits; concentrated: 400 short pairs, then one quote and a final lazy
+  line of `-`, `*`, `_`, backticks, letters up to 65 535 bytes; prose; one long line.
+  - **At 64 KiB / 1 000 lines** the ruling's 0.5 s is crossed: `keep` / `drop` reached 730 / 735 / 763 /
+    721 ms on the concentrated `*`, `_`, `_` and backtick shapes and 667 ms on short lazy pairs (first
+    call); the same shapes in steady state 360–620 ms; `summaryHtml` up to 571 ms (`_` distributed).
+  - **At 32 KiB / 500 lines** (the ruling's fallback): every shape of the table is at or under 330 ms
+    steady state, and at most 568 ms on a first call (short lazy pairs `keep`, 508 prose `keep`);
+    `summaryHtml` at most 324 ms.
+  - **A shape outside the table** also measured: one 64 KiB line of `*a` repeated (unmatched emphasis
+    delimiters) costs 2.2–3.0 s in all three, and 1.1–1.7 s at 32 KiB (superlinear in the bytes of
+    one line, not in lines); one line of `[` repeated, 0.4–0.7 s at 64 KiB and 0.35–0.42 s at 32 KiB.
+    Neither budget of N-052 bounds the first shape under 0.5 s; this is recorded for the approver.
+- **The fallback cannot be applied without red:** at 500 lines, `test/web/docs/render-bound.test.ts`
+  (500 pairs of a two-line pair, 1 000 lines, must be within) and `test/web/docs/render-bound-class.test.ts`
+  (300 pairs of a two-line quote, 600 lines, must be within) fail, and they are red's files. The task
+  branch therefore stays at 64 KiB / 1 000 lines, where the whole suite passes, until the approver rules
+  (blocked decision below).
+- **Results (in the worktree):** `npm run test -- test/web/docs test/web/element test/web/directives
+  test/web/text test/web/i18n`: 40 files, 574 tests passed. `npm run typecheck`, `npm run lint`,
+  `npm run docs:api` pass; `npm run format` changed only the files committed.
+- **Not done here:** merging the phase branch into the task branch, the heavy CI gates and the
+  three-engine documentation and element specs (no push by an agent); no browser, axe or CI result is
+  claimed.
