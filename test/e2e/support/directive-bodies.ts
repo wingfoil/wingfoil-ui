@@ -1,8 +1,8 @@
 /**
  * Controlled directive bodies for the e2e scenarios (task-088, review round 7, R7-1). The custom
  * fixture imports this repository's `.wingfoil/`, whose `wingfoil-cli` grows with every release and
- * is above the render budget (64 KiB / 1 000 lines, N-053): the page then shows it as *Source* under
- * a notice. A scenario that exercises the *rendered* directive page therefore commits a body of its
+ * is within the render budget today (128 KiB / 2 000 lines, approver ruling after review round 7) but
+ * would be shown as *Source* under a notice once it crosses it. A scenario that exercises the *rendered* directive page therefore commits a body of its
  * own, small enough to stay rendered whatever the repository's directive becomes; a scenario that
  * exercises the fallback commits a body above the budget on purpose.
  */
@@ -62,7 +62,7 @@ export async function commitControlledCliDirective(fx: Fixture): Promise<void> {
 /** The directive the above-budget scenarios open (an id of its own, so the list stays one row each). */
 export const OVERSIZE_DIRECTIVE = { id: 'oversize', title: 'An oversize directive' } as const;
 
-/** Commit a directive of more than 1 000 lines (the budget's line limit) as a custom directive. */
+/** Commit a directive of more than 2 000 lines (the budget's line limit) as a custom directive. */
 export async function commitOversizeDirective(fx: Fixture): Promise<void> {
   const frontmatter = [
     '---',
@@ -75,7 +75,7 @@ export async function commitOversizeDirective(fx: Fixture): Promise<void> {
     '---',
     '',
   ].join('\n');
-  const body = `# Directive — ${OVERSIZE_DIRECTIVE.title}\n\n${'A line of an oversize body.\n\n'.repeat(600)}`;
+  const body = `# Directive — ${OVERSIZE_DIRECTIVE.title}\n\n${'A line of an oversize body.\n\n'.repeat(1100)}`;
   await commitFile(
     fx,
     `.wingfoil/directives/custom/${OVERSIZE_DIRECTIVE.id}.md`,

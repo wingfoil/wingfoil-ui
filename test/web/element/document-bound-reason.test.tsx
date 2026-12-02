@@ -61,8 +61,8 @@ afterEach(() => {
 });
 
 const CASES = [
-  ['lines', `An actual summary paragraph.\n\n${'x\n'.repeat(1500)}`, /more than 1,000 lines/],
-  ['size', `An actual summary paragraph.\n\n${'x'.repeat(70_000)}`, /larger than 64 KiB/],
+  ['lines', `An actual summary paragraph.\n\n${'x\n'.repeat(2500)}`, /more than 2,000 lines/],
+  ['size', `An actual summary paragraph.\n\n${'x'.repeat(140_000)}`, /larger than 128 KiB/],
 ] as const;
 
 it.each(

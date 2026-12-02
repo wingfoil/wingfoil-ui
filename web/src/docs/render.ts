@@ -206,16 +206,17 @@ export function sanitiseMarkdownHtml(html: string): string {
 }
 
 /** The most lines a body may hold and still be rendered (task-088, bug-047, N-050, N-052). */
-export const RENDER_LINE_LIMIT = 1000;
+export const RENDER_LINE_LIMIT = 2000;
 
 /** The most UTF-8 bytes a body may hold and still be rendered (task-088, bug-047, N-050, N-052). */
-export const RENDER_BYTE_LIMIT = 64 * 1024;
+export const RENDER_BYTE_LIMIT = 128 * 1024;
 
 /** Whether markdown-it may render a body ({@link renderBound}), else the limit the body crossed. */
 export type RenderBound = { within: true } | { within: false; reason: 'lines' | 'size' };
 
 /**
- * Whether `source` is rendered by markdown-it (task-088, bug-047; approver rulings N-050 and N-052): a
+ * Whether `source` is rendered by markdown-it (task-088, bug-047; approver rulings N-050 and N-052, the
+ * budget raised to 128 KiB and 2 000 lines by the approver after review round 7): a
  * body-level budget of {@link RENDER_LINE_LIMIT} lines and {@link RENDER_BYTE_LIMIT} UTF-8 bytes, and
  * the reason (`lines` or `size`, the limit crossed first) of a refusal. The decision never recognises
  * Markdown container syntax (a quote, a list or a fence is a character like any other), so no spelling
@@ -225,14 +226,16 @@ export type RenderBound = { within: true } | { within: false; reason: 'lines' | 
  * Why these numbers: no cost model of markdown-it is claimed, because the interaction of the two caps
  * is not covered by one (review round 6: under 4 000 lines and 256 KiB, the termination checks of a
  * quote rescan long failed terminators — runs of `-`, `*`, `_`, backticks — and bodies of 255 872
- * bytes took 1.5–3.6 s). The budget is justified by measurement: the worst shapes of that review,
- * rescaled to this boundary (distributed and concentrated long lazy lines, every failed-terminator
- * class, prose, one long line), through both parser configurations and the summary, each accepted
- * shape measured at 0.36–0.62 s steady state and up to 0.76 s on a first call under machine load
- * (observations, not guarantees). The approver (N-053) kept the budget despite crossing 0.5 s, and
- * accepted two residuals for v0.3.1, bug-058 for v0.3.2 (parse in a Worker with a timeout): that
- * excess, and one line of unmatched emphasis delimiters (2–3 s), which no byte or line budget bounds
- * (task-088's Execution Notes). Lines are counted as markdown-it's
+ * bytes took 1.5–3.6 s). The budget is not a time guarantee; it is the approver's choice, so that the
+ * repository's own documents (`wingfoil-cli`, `docs/user-guide.md`) render. Observations under machine
+ * load (load average 9–13), the round-6 shapes rescaled to this boundary, through both parser
+ * configurations and the summary: distributed shapes (999 pairs of a quote heading and a 123-character
+ * lazy line of `-`, `*`, `_`, backticks, digits or letters) 0.07–0.82 s; concentrated shapes (one long
+ * final lazy line of `-`, `*`, `_` after 900 short pairs) 0.9–2.4 s; one line of unmatched emphasis
+ * delimiters 1.3–2.6 s. The approver accepted this worst case, which is larger than the 64 KiB budget's
+ * (N-053: up to 0.76 s, unmatched emphasis 2–3 s), as the residual of v0.3.1, tracked by bug-058 for
+ * v0.3.2 (parse in a Worker with a timeout); no byte or line budget bounds it (task-088's Execution
+ * Notes). Lines are counted as markdown-it's
  * `normalize` splits them (CR, CRLF, LF); a final line break ends the last line and starts none. One
  * pass that stops at the first limit crossed: linear, and constant above the budget.
  */

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-// task-088, approver ruling N-052: the budget is 64 KiB and 1 000 lines, and `renderBound` returns the
-// limit the body crossed (`lines` or `size`). Each reason has its own notice and skipped-summary string
-// (a catalogue key and a test, below). The decision reads bytes and lines only (N-050).
+// task-088, approver rulings N-052 and the one after review round 7: the budget is 128 KiB and
+// 2 000 lines (N-052's 64 KiB / 1 000 lines, raised), and `renderBound` returns the limit the body
+// crossed (`lines` or `size`). Each reason has its own notice and skipped-summary string (a catalogue
+// key and a test, below). The decision reads bytes and lines only (N-050).
 import { cleanup, render, screen } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -11,21 +12,21 @@ import en from '../../../web/src/i18n/en.json' with { type: 'json' };
 
 afterEach(() => cleanup());
 
-describe('renderBound: the N-052 budget and its reasons (task-088)', () => {
-  it('is 64 KiB of UTF-8 and 1 000 lines', () => {
-    expect(RENDER_BYTE_LIMIT).toBe(64 * 1024);
-    expect(RENDER_LINE_LIMIT).toBe(1000);
+describe('renderBound: the budget and its reasons (task-088)', () => {
+  it('is 128 KiB of UTF-8 and 2 000 lines', () => {
+    expect(RENDER_BYTE_LIMIT).toBe(128 * 1024);
+    expect(RENDER_LINE_LIMIT).toBe(2000);
   });
 
-  it('keeps a body of exactly 1 000 lines, with or without the final line break', () => {
-    expect(renderBound('x\n'.repeat(1000))).toEqual({ within: true });
-    expect(renderBound('x\n'.repeat(999) + 'x')).toEqual({ within: true });
-    expect(renderBound('> # h\nlazy\n'.repeat(500))).toEqual({ within: true });
+  it('keeps a body of exactly 2 000 lines, with or without the final line break', () => {
+    expect(renderBound('x\n'.repeat(2000))).toEqual({ within: true });
+    expect(renderBound('x\n'.repeat(1999) + 'x')).toEqual({ within: true });
+    expect(renderBound('> # h\nlazy\n'.repeat(1000))).toEqual({ within: true });
   });
 
-  it('refuses 1 001 lines with the reason "lines"', () => {
-    expect(renderBound('x\n'.repeat(1001))).toEqual({ within: false, reason: 'lines' });
-    expect(renderBound('x\n'.repeat(1000) + 'x')).toEqual({ within: false, reason: 'lines' });
+  it('refuses 2 001 lines with the reason "lines"', () => {
+    expect(renderBound('x\n'.repeat(2001))).toEqual({ within: false, reason: 'lines' });
+    expect(renderBound('x\n'.repeat(2000) + 'x')).toEqual({ within: false, reason: 'lines' });
   });
 
   it.each([
@@ -33,11 +34,11 @@ describe('renderBound: the N-052 budget and its reasons (task-088)', () => {
     ['CRLF', '\r\n'],
     ['LF', '\n'],
   ])('counts lines as markdown-it splits them (%s)', (_name, eol) => {
-    expect(renderBound(`x${eol}`.repeat(1000)).within).toBe(true);
-    expect(renderBound(`x${eol}`.repeat(1001))).toEqual({ within: false, reason: 'lines' });
+    expect(renderBound(`x${eol}`.repeat(2000)).within).toBe(true);
+    expect(renderBound(`x${eol}`.repeat(2001))).toEqual({ within: false, reason: 'lines' });
   });
 
-  it('keeps 64 KiB of UTF-8 and refuses one byte more with the reason "size"', () => {
+  it('keeps 128 KiB of UTF-8 and refuses one byte more with the reason "size"', () => {
     expect(renderBound('a'.repeat(RENDER_BYTE_LIMIT))).toEqual({ within: true });
     expect(renderBound('a'.repeat(RENDER_BYTE_LIMIT + 1))).toEqual({ within: false, reason: 'size' });
   });
@@ -54,17 +55,17 @@ describe('renderBound: the N-052 budget and its reasons (task-088)', () => {
     expect(renderBound(body).within).toBe(false);
     expect(renderBound(body.replaceAll('>', 'x'))).toEqual(renderBound(body));
     expect(renderBound('a\n'.repeat(5000))).toEqual({ within: false, reason: 'lines' });
-    expect(renderBound(`> # h\n${'-'.repeat(70_000)}y`)).toEqual({ within: false, reason: 'size' });
+    expect(renderBound(`> # h\n${'-'.repeat(140_000)}y`)).toEqual({ within: false, reason: 'size' });
   });
 
-  it('keeps the round-6 shapes rescaled to the budget (499 pairs, a 123-character failed terminator)', () => {
+  it('keeps the round-6 shapes rescaled to the budget (999 pairs, a 123-character failed terminator)', () => {
     for (const marker of ['-', '*', '_']) {
-      expect(renderBound(`> # h\n${marker.repeat(123)}y\n`.repeat(499))).toEqual({ within: true });
+      expect(renderBound(`> # h\n${marker.repeat(123)}y\n`.repeat(999))).toEqual({ within: true });
     }
   });
 });
 
-describe('the notice names the limit the body crossed (task-088, N-052)', () => {
+describe('the notice names the limit the body crossed (task-088)', () => {
   function notice(reason: 'lines' | 'size'): string {
     render(
       <IntlProvider locale="en" messages={en}>
@@ -77,14 +78,14 @@ describe('the notice names the limit the body crossed (task-088, N-052)', () => 
   it('lines: too many lines and the limit', () => {
     const text = notice('lines');
     expect(text).toContain('shown as source');
-    expect(text).toContain('more than 1,000 lines');
+    expect(text).toContain('more than 2,000 lines');
     expect(text).not.toContain('KiB');
   });
 
   it('size: too many bytes and the limit', () => {
     const text = notice('size');
     expect(text).toContain('shown as source');
-    expect(text).toContain('larger than 64 KiB');
+    expect(text).toContain('larger than 128 KiB');
     expect(text).not.toContain('lines');
   });
 
