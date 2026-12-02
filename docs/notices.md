@@ -11,10 +11,14 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes -->
 ### N-055 · 2026-12-02 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
 
-- **Status:** open
+- **Status:** closed 2026-12-02T14:09:13Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-02T13:06:34Z
 - **Line:** trunk
@@ -24,10 +28,6 @@ command it names.
 - **Head:** bc9fe5fd
 - **Evidence:** run task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/review/15 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-055 --reason 'Approved backlog-item.approve@task:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes at bc9fe5fd: run task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/review/15 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/review/14 -->
 ### N-054 · 2026-12-02 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
