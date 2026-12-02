@@ -917,3 +917,60 @@ each job's result. The explicit spec list retains the ordinary element page/pane
 Firefox and WebKit as well as documentation and directives; the full Chromium jobs cover the
 shared fallback screens. Resume this review with that evidence. No push, dispatch, state change,
 red amendment or production/test edit was made by this review.
+
+### review (2026-12-02, reviewer, round 8 resumed — CI verified; N-054)
+
+**Accept.** Reviewed unchanged task-branch head `1192296bf28d3003655dc9ee071987dcba6a39f2`
+for `trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes`. Read the current
+task, reviewer directives and session resource at state `6b976f92179c2152581132063546ac31cc31503a`;
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` in `<trunk checkout>` selected this
+review and named bug-047 for synchronization. N-054 supplies the previously missing head-specific
+CI evidence; the GitHub connector independently verified it below. No new finding. The timing
+residuals accepted at N-053 and by the later 128 KiB / 2 000-line ruling remain tracked by bug-058
+for v0.3.2; this acceptance makes no parse-time guarantee within that budget.
+
+**CI evidence:** GitHub connector `GET /repos/wingfoil/wingfoil-ui/actions/runs/46883782464`
+returned `.github/workflows/gates.yml`, `workflow_dispatch`, attempt 1, head
+`1192296bf28d3003655dc9ee071987dcba6a39f2`, completed / success. N-054 records `scope=task`.
+`fetch_workflow_run_jobs` for run [46883782464](https://github.com/wingfoil/wingfoil-ui/actions/runs/46883782464)
+returned every job below; `fetch_workflow_job_logs` verified the browser and coverage details.
+
+| Job | Result | Evidence from the job log where inspected |
+|---|---|---|
+| checks | success | Typecheck, lint and format steps successful |
+| coverage | success | 302 files passed, 1 skipped; 5 407 tests passed, 5 skipped; statements 96.8% |
+| contract | success | Contract-tests step successful |
+| smoke | success | Launch-smoke step successful |
+| publish-smoke | success | Staging-smoke step successful |
+| e2e-chromium (1) | success | 263 passed |
+| e2e-chromium (2) | success | 263 passed |
+| own-specs (firefox) | success | 27 passed; explicit documentation, directives, element-page and element-panel specs |
+| own-specs (webkit) | success | 27 passed; the same four explicit specs |
+| repeat | skipped | Outside the task scope |
+| e2e-wave | skipped | Outside the task scope |
+
+**Local evidence in `<worktree>`:** `git rev-parse HEAD` returned the CI head above.
+`git diff design/dev-loop_v0.3.1...HEAD -- web/src`, the corresponding test/doc diffs and
+`rg -n 'markdownToSafeHtml|summaryHtml|renderBound|\.parse\(|\.render\(' web/src/docs web/src/element web/src/directives`
+verified the shared syntax-independent byte/line decision at both renderer configurations, the
+summary and all three views; React text in Source; effective Source selection and the disabled
+Rendered action; per-reason notices and skipped-summary text. The UX reference, guide and
+CHANGELOG match the approved budget. The e2e closure tables and shared directive screens retain
+the controlled rendered body and explicit Source fallback, including axe in both themes,
+catalogue strings, CSP and the no-write session; the passing CI browser jobs now execute them.
+
+- `npm run test -- test/web/docs test/web/element test/web/directives test/web/text test/web/i18n`:
+  40 files, 574 tests passed, including the growth, boundary, reason, earlier-review, production
+  parser-invocation, skipped-summary and mode regressions.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`: each exited 0.
+- `git diff b0a67fd2..HEAD -- test/web/docs/render-bound.test.ts test/web/docs/render-bound-class.test.ts test/web/docs/comment-linear.test.ts`
+  printed nothing: the amended red files remain untouched. `git diff --check
+  design/dev-loop_v0.3.1...HEAD` exited 0. `git status --short` printed nothing after the checks.
+- `git log --format='%h %s' --name-only HEAD..design/dev-loop_v0.3.1` lists only the task's later
+  Memory notes/submit, run record and CI-handoff notices/ruling; no implementation or governance
+  correction is missing from the reviewed head.
+
+Only review records in `<trunk checkout>` change in this session. Acceptance synchronizes bug-047
+with `npx --no-install wingfoil memory submit bug-047-a-markdown-body-of-quotes-with-lazy-lines-blocks-the-page-while-it-is-rendered`
+(`in-progress → in-review`, W-55); its own note points here. The runner submits the task after the
+completed answer. No task submit, workflow finalization, approval, push or dispatch is run here.

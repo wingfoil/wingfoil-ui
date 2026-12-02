@@ -74,3 +74,17 @@ with a *Known limitations* line in v0.3's CHANGELOG.
        live on those tasks (docs/04_memory/{release}/{id}.md, `bug: {this id}`, their own
        Execution Notes section) — this section only needs a pointer plus anything that doesn't
        belong on a specific fix task (e.g. why 2 tasks were needed instead of 1). -->
+
+### review synchronization (2026-12-02)
+
+Fix and review evidence: `trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes`,
+round 8 resumed after N-054, head `1192296bf28d3003655dc9ee071987dcba6a39f2`.
+The reviewer verified gates run [46883782464](https://github.com/wingfoil/wingfoil-ui/actions/runs/46883782464):
+all nine task-scope jobs succeeded, including both Chromium shards and the documentation,
+directives, element-page and element-panel specs on Firefox and WebKit. Local targeted tests
+passed (40 files, 574 tests), as did typecheck, lint, format and API documentation. The task's
+Execution Notes record the commands and per-job results. The accepted timing residual inside
+the 128 KiB / 2 000-line budget remains bug-058's scope for v0.3.2.
+
+The review's `bug.sync_state` uses `memory submit` to move this bug from `in-progress` to
+`in-review` (directive `wingfoil-cli` W-55). Resolution and closure remain the approver's.
