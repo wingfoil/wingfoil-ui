@@ -14,7 +14,7 @@ import { COLD_READ_MS } from './support/cold-read.js';
 import { openConsole } from './support/console.js';
 import { expect, test } from './support/fixtures.js';
 import { actAs } from './support/identity.js';
-import { behindCopy, expectSettled, offlineCopy, SCREENS } from './support/screens.js';
+import { behindCopy, expectSettled, offlineCopy, prepareDirectiveScreens, SCREENS } from './support/screens.js';
 import { openSwitcher, rows } from './support/switcher.js';
 
 test.use({ prebuild: ['kanban', 'custom'] });
@@ -33,6 +33,7 @@ test.describe('task-025 AC-5 — a console session commits nothing', () => {
     await actAs(kanban, 'Morgan');
     await actAs(custom, 'Morgan');
     await actAs(outsider, 'Riley');
+    await prepareDirectiveScreens(custom);
     // task-039: the fourth project of the screens console, whose remote cannot be reached (a failed
     // fetch moves no ref).
     const offline = await offlineCopy(fixtures);
