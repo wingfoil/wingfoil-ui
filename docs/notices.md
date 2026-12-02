@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-089-notification-bell-rows-keyed-by-element/review/2 -->
+### N-057 · 2026-12-02 · trunk:task-089-notification-bell-rows-keyed-by-element
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-02T15:21:45Z
+- **Line:** trunk
+- **Element:** trunk:task-089-notification-bell-rows-keyed-by-element
+- **Reason:** decision (run task-089-notification-bell-rows-keyed-by-element/review/2): Will you execute the committed push and gates.yml scope=task handoff for c8914ed8, then provide the run id, SHA and each job’s result?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-057 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
