@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-089-notification-bell-rows-keyed-by-element -->
+### N-058 · 2026-12-02 · trunk:task-089-notification-bell-rows-keyed-by-element
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-02T18:49:22Z
+- **Line:** trunk
+- **Element:** trunk:task-089-notification-bell-rows-keyed-by-element
+- **Reason:** backlog-item.approve@task:task-089-notification-bell-rows-keyed-by-element waits for the approver
+- **Ready:** yes
+- **Head:** 0903073d
+- **Evidence:** run task-089-notification-bell-rows-keyed-by-element/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-058 --reason 'Approved backlog-item.approve@task:task-089-notification-bell-rows-keyed-by-element at 0903073d: run task-089-notification-bell-rows-keyed-by-element/review/3 completed'`
+
 ## Closed
 
 <!-- runner:closed -->
