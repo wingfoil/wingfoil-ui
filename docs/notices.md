@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/review/14 -->
+### N-054 · 2026-12-02 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-02T11:19:29Z
+- **Line:** trunk
+- **Element:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+- **Reason:** decision (run task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/review/14): Will you execute the committed push and gates.yml scope=task handoff for head 1192296bf28d3003655dc9ee071987dcba6a39f2, then provide the run id, SHA and each job’s result?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-054 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
