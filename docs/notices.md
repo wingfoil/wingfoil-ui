@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-090-hoverable-completion-and-chip-tooltips/design/1 -->
 ### N-060 · 2026-12-02 · trunk:task-090-hoverable-completion-and-chip-tooltips
 
-- **Status:** open
+- **Status:** closed 2026-12-02T21:30:36Z — approved by the approver: Approved: AC-1 narrowed as proposed. The completion tooltip was probed as already hoverable on the three engines, so it gets characterization tests and moves onto the shared HoverableTooltip with no behaviour change. Only the chip tooltip gets a red-first web test and e2e. CHANGELOG [0.3.1] and the bug-052 close note say the completion was already hoverable.
 - **Kind:** decision
 - **Opened:** 2026-12-02T21:15:17Z
 - **Line:** trunk
 - **Element:** trunk:task-090-hoverable-completion-and-chip-tooltips
 - **Reason:** decision (run task-090-hoverable-completion-and-chip-tooltips/design/1): Do you approve narrowing AC-1 so that only the chip tooltip gets a red-first (fails-before-the-fix) test, with the completion tooltip, already hoverable on Chromium, Firefox and WebKit, covered by characterization tests and moved onto the shared tooltip with no behaviour change, and with CHANGELOG [0.3.1] and bug-052 saying so?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-060 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:blocked-trunk-task-089-notification-bell-rows-keyed-by-element/done/2 -->
 ### N-059 · 2026-12-02 · trunk:task-089-notification-bell-rows-keyed-by-element
