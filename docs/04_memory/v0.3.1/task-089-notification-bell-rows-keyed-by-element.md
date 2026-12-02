@@ -44,3 +44,18 @@ Execution Notes.
 
 <!-- Running log of what actually happened while working this task (`backlog-item`) — filled in
      incrementally per phase, not written after the fact. -->
+
+### Design (developer, 2026-12-02)
+
+- **Change:** in `Updates` (`web/src/shell/NotificationBell.tsx`, the `events.data.events.map`)
+  the row key goes from `e.sha` to `` `${e.sha}:${e.id}` `` — the key `ActivityRow` already uses in
+  `web/src/today/RecentActivity.tsx` (task-080). `UpdateItem`'s `data-sha` stays (it is the commit,
+  not a key). No other file in `web/src` changes; no new string, no contract change, so no
+  `documentation` update beyond `CHANGELOG.md` *[0.3.1]* (one line naming bug-048).
+- **Test (red first):** in `test/web/shell/notification-bell.test.tsx`, modelled on
+  `test/web/today/recent-activity.test.tsx`: two events with one `sha` and two element ids; render,
+  then re-render with the list reordered/changed (a re-read) and assert the rows show the right
+  elements, and that React logs no duplicate-key error. Run before the fix: fails; after: passes.
+- **Checks:** `npm run typecheck`, `npm run lint`, `npm run format:check`,
+  `npm test -- test/web/shell/notification-bell.test.tsx`; the bell's e2e spec on Chromium
+  (`npm run test:e2e:chromium`) at green. Security: none; accessibility: unchanged markup.
