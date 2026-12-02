@@ -756,3 +756,57 @@ browser suite was rerun locally, and no new timing guarantee or green CI result 
 R7-1 is part of integrating this task's changed rendering behavior; its tracked record is the
 `memory park --reason` commit. No separate bug or bug state move applies to rejection. The next
 `start` completes this rework under `definition-of-done` and dl-032 before resubmission.
+
+### rework after review round 7 (2026-12-02, developer, start step; dl-032; R7-1)
+
+The task moves `backlog → in-progress` again (`memory submit`). Done on the task branch; the budget
+stays 64 KiB / 1 000 lines (N-053), the residuals stay accepted (bug-058), no red file touched.
+
+- **Phase branch merged** (`design/dev-loop_v0.3.1` into the task branch): brings `f79cc792`, the
+  correction of governance-evolution-16's version that failed `test/governance/plan-versions.test.ts`
+  in the coverage job; no new bug (an outside change already fixed).
+- **R7-1, the class:** every e2e scenario that expects a *rendered* directive page assumed the
+  repository's own `wingfoil-cli` (66 268 bytes, 266 lines) is rendered. Consumers searched:
+  `rg -n "SCREENS|startScreensConsole" test` found `accessibility.spec.ts` (X-06.4 axe, X-09.1 strings),
+  `content-security-policy.spec.ts` (AC-2), `no-commit.spec.ts` (AC-5.1, its own copy of the console
+  set-up) and `support/screens.ts`; `rg -n "wingfoil-cli|Using the pinned" test/e2e` found
+  `directives.spec.ts` R-06.3.
+- **Fix:** `test/e2e/support/directive-bodies.ts` commits a controlled `wingfoil-cli` body within the
+  budget (h1, a `Known behaviours (0.3.2)` section, a wide table, a link; the fixture's own frontmatter
+  kept) and an oversize directive (`oversize`, 1 203 lines, above the line limit).
+  `prepareDirectiveScreens(custom)` (`support/screens.ts`) does both and is called by
+  `startScreensConsole` and by `no-commit.spec.ts`. R-06.3 runs on the controlled body, keeping its
+  table, keyboard, link and axe checks. New: the screen *directive page — above the render budget
+  (source)* (readiness: the notice) so the axe, catalogue-string, CSP and no-write checks also run on
+  the fallback, and the scenario *task-088 — A directive above the render budget is shown as source
+  under its notice* in `directives.spec.ts` (notice with its reason and `1,000 lines`, no article, the
+  Source region focusable by keyboard, axe in both themes, the way back). The closure table is in the
+  spec's header comment.
+- **Results (in the worktree):** `npm run test:e2e:chromium -- test/e2e/directives.spec.ts`: the 5
+  existing scenarios passed, the new one passed after two test fixes (the directive is bound to no
+  role, so the list is opened with `?show=all`; focus-visible needs a Tab, not `focus()`);
+  `npm run test:e2e -- test/e2e/directives.spec.ts --project=firefox --project=webkit`: 12 passed;
+  `npm run test:e2e:chromium -- test/e2e/accessibility.spec.ts test/e2e/content-security-policy.spec.ts
+  test/e2e/no-commit.spec.ts -g "directive page|no-write|AC-5.1|CSP|AC-2"`: 54 passed, the one failure
+  (AC-5.1, its own console set-up) fixed by `prepareDirectiveScreens` and `npm run
+  test:e2e:chromium -- test/e2e/no-commit.spec.ts` passed. `npm run typecheck`, `npm run lint`,
+  `npm run format:check` pass.
+- **Not done here:** the head-specific heavy gates on `.github/workflows/gates.yml` and the own specs
+  on the three engines in CI (no push by an agent); no CI result is claimed.
+
+### approver ruling (2026-12-02, after the review of round 7)
+
+The budget becomes 128 KiB of UTF-8 and 2 000 lines (`RENDER_BYTE_LIMIT`, `RENDER_LINE_LIMIT`). It
+replaces N-052's 64 KiB / 1 000 lines and N-053's option (b), and it supersedes round 7's "do not
+raise the approved budget": the repository's own documents must render, `wingfoil-cli` (66–68 KB)
+and `docs/user-guide.md` (about 84 KB, 1 050 lines) among them. N-050 holds: the decision reads
+bytes and lines only. The higher worst case is part of the residual accepted at N-053 and tracked
+by bug-058 (a Worker with a timeout in v0.3.2); the review does not reject on it. Re-measure the
+round-6 shapes at the new boundary through both `markdownToSafeHtml` configurations and
+`summaryHtml` and record them as observations (directive `determinism`), not as a gate. Keep
+round 7's e2e structure: rendered-directive scenarios on controlled bodies within the budget, and
+an explicit above-budget directive shown as *Source* with its reason and notice. Update the
+constants' tests, the notices' values, the module rationale, `CHANGELOG.md`,
+`docs/00_reference/ux-reference.md` and `docs/user-guide.md`; merge the phase branch into the task
+branch; red's files change only if the amended values contradict them, and then through the
+approver's `--red-amend`, asked as a blocked decision.
