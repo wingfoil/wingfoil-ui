@@ -689,3 +689,70 @@ does not reject on them.
   `npm run format:check` passes.
 - Not done here: heavy CI gates and the three-engine documentation and element specs (no push by an
   agent); no browser, axe or CI result is claimed.
+
+### review (2026-12-02, reviewer, round 7)
+
+**Reject.** Reviewed task-branch head `dcfe869f1de36f4003b5e2d083fb30c301f8ef49` for
+`trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes` against the authoritative
+task, N-050/N-052/N-053 and the reviewer directives. In `<trunk checkout>`,
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` selected this review. N-053's
+accepted timing residuals, tracked by bug-058, are not findings of this review. The byte/line
+decision, per-reason notices, skipped-summary messages and earlier regressions pass the local
+targeted suites below. The required CI run exists, but fails.
+
+- **R7-1 (P2), acceptance coverage / e2e integration still assumes every directive is rendered**
+  (`test/e2e/directives.spec.ts:182-209`, `test/e2e/support/screens.ts:174-176`). The custom fixture
+  imports this repository's governance (`test/harness/fixtures/builder.ts:216-224`), including
+  `wingfoil-cli`, which exceeds 64 KiB (`wc -c -l .wingfoil/directives/custom/wingfoil-cli.md` in
+  `<worktree>`: 66 268 bytes, 266 lines, frontmatter included). The new, accepted budget therefore
+  selects Source. R-06.3 still waits for an article and its rendered headings/table; the shared
+  directive screen still waits for `article h1`. This blocks the directive test on all three
+  engines and, through the shared screen, the Chromium axe, catalogue-string, CSP and read-only
+  session checks. These are deterministic mismatches with the newly accepted behavior, not
+  evidence of an intermittent browser failure. **Structural solution:** make rendered-directive
+  scenarios use a controlled body within the budget, preserving their table, keyboard, link and
+  axe assertions; cover an above-budget directive explicitly as Source with its reason and
+  notice. Align the shared screen's fixture and readiness assertion with the behavior it is
+  meant to exercise, and search all its consumers before resubmitting. Preserve the existing
+  accessibility, externalized-string, CSP and no-write checks on the fallback too. Do not raise
+  the approved budget to satisfy the old fixture. Update the closure table and obtain green
+  head-specific heavy gates and the own specs on all three engines. No red amendment is required:
+  these failing e2e/support files were not written by this task's red session.
+
+**CI evidence:** the GitHub Actions API query
+`GET /repos/wingfoil/wingfoil-ui/actions/runs?head_sha=dcfe869f1de36f4003b5e2d083fb30c301f8ef49&per_page=10`
+returned the failed dispatch [46855861360](https://github.com/wingfoil/wingfoil-ui/actions/runs/46855861360)
+and the superseded, cancelled push run `46855788349`. Read the dispatch's jobs with
+`GET /repos/wingfoil/wingfoil-ui/actions/runs/46855861360/jobs?per_page=100` and fetched each failed
+job's logs through the GitHub connector:
+
+| Job | Result and failing scenario |
+|---|---|
+| `checks`, `contract`, `smoke`, `publish-smoke` | success |
+| `e2e-chromium (1)`, job `143372910334` | 257 passed, 4 failed: directive-page X-06.4 axe, X-09.1 catalogue strings, task-084 AC-2 CSP, and R-06.3 rendered directive |
+| `e2e-chromium (2)`, job `143372910396` | 260 passed, 1 failed: task-025 AC-5.1 no-write session, at the same shared directive-screen readiness check |
+| `own-specs (firefox)`, job `143372910340` | 25 passed, 1 failed: R-06.3 rendered directive |
+| `own-specs (webkit)`, job `143372910397` | 25 passed, 1 failed: R-06.3 rendered directive |
+| `coverage`, job `143372910231` | 5 406 passed, 5 skipped, 1 failed: `test/governance/plan-versions.test.ts:141`, governance-evolution-16's frontmatter 0.3 versus Context Version 0.2 |
+
+The Firefox/WebKit jobs explicitly ran `documentation.spec.ts`, `directives.spec.ts`,
+`element-page.spec.ts` and `element-panel.spec.ts`; their sole failed test was R-06.3. The coverage
+failure is already corrected by phase-branch commit `f79cc792` (read with `git show f79cc792 --
+docs/05_plans/governance-evolution/governance-evolution-16-plan.md`), so no new outside-change bug
+is raised. Bring in that correction by merging the current phase branch before the next CI run.
+`git merge-base --is-ancestor design/dev-loop_v0.3.1 HEAD` exited 1 in `<worktree>`; `git log
+--oneline HEAD..design/dev-loop_v0.3.1` lists the missing correction and subsequent governance
+commits. This review changes no runner or governance source.
+
+**Local evidence in `<worktree>`:** `npm run test -- test/web/docs test/web/element
+test/web/directives test/web/text test/web/i18n` passed 40 files and 574 tests.
+`npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run docs:api` each exited 0.
+The search `rg -n 'article|h1|wingfoil-cli|read-only|snapshot' test/e2e/support/screens.ts
+test/e2e/*.spec.ts` located the shared assumptions and their consumers; the parser-entry-point
+search covered all three views and `summaryHtml`. `git status --short` in `<worktree>` printed
+nothing after the checks. No production source, test, red file or runner file was changed, no
+browser suite was rerun locally, and no new timing guarantee or green CI result is claimed.
+
+R7-1 is part of integrating this task's changed rendering behavior; its tracked record is the
+`memory park --reason` commit. No separate bug or bug state move applies to rejection. The next
+`start` completes this rework under `definition-of-done` and dl-032 before resubmission.
