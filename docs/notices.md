@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids/review/2 -->
 ### N-063 · 2026-12-03 · trunk:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids
 
-- **Status:** open
+- **Status:** closed 2026-12-03T10:25:28Z — approved by the approver: Approved: pushed 546b36d9dbfdf118e1b10b5287a9722e65ca0bcb to task/task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids; gates.yml workflow_dispatch run 47082821232 (scope task, specs test/e2e/traceability.spec.ts test/e2e/today-progress.spec.ts) completed success on head 546b36d9dbfdf118e1b10b5287a9722e65ca0bcb: checks, coverage (statements 96.83%, lines 98.48%, functions 97.55%, branches 92.14%; coverage-totals artifact), contract, smoke, publish-smoke, e2e-chromium shards 1 and 2, own-specs firefox and webkit all success; e2e-wave and repeat skipped for the task scope. Push run 47082819274 was cancelled by the dispatch and is not evidence.
 - **Kind:** decision
 - **Opened:** 2026-12-03T10:06:37Z
 - **Line:** trunk
 - **Element:** trunk:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids
 - **Reason:** decision (run task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids/review/2): Will you execute the committed push and gates.yml scope=task handoff for trunk:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids at 546b36d9 and provide the completed run ID, head SHA and job results?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-063 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-090-hoverable-completion-and-chip-tooltips -->
 ### N-062 · 2026-12-03 · trunk:task-090-hoverable-completion-and-chip-tooltips
