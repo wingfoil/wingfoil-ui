@@ -167,3 +167,36 @@ Results:
 
 Not run here: the AC-2 characterization test (`repository-file.test.ts`: schema and safe subset,
 refactor), `test:coverage`, the heavy gates, and no push. AC-3 stays with the approver.
+
+### refactor (2026-12-03)
+
+Developer. Commit `b95bf154` on the task's branch (`test(task-095): the committed ui.yaml stays
+valid`): the design's characterization test, `test/server/ui-config/repository-file.test.ts`
+(AC-2), and nothing else; red's test file and `.wingfoil/ui.yaml` unchanged. No product code, so
+nothing to restructure.
+
+The test: `checkUiYaml` of the committed `ui.yaml` against the committed `memory.yaml` is `ok`
+(schema, declared types, safe subset); the `requirement` and `release` entries are the ones before
+green.
+
+Guard-removal failures, each a temporary edit of `.wingfoil/ui.yaml`, reverted and never committed
+(`git status --short` afterwards listed only the new test file):
+
+- `feature` pattern `^[ACGLMRSTWXY]+x*\d{1,2}$` (three quantifiers): `repository-file.test.ts`
+  2 failed.
+- `release` pattern `^(minor|patch)-v`: `repository-file.test.ts` 1 failed (*keeps the requirement
+  and release patterns*), 1 passed.
+- `feature` pattern `^[A-Z]\d{1,2}$`: `repository-pattern.test.ts` 1 failed, 1 passed — *matches no
+  other id shape* received `J0` … `J9` and `Q7` (red's notes: not seen failing until now).
+
+Results:
+
+- `npm test -- test/server/ui-config/repository-file.test.ts
+  test/server/ui-config/repository-pattern.test.ts`: 4 passed.
+- `npm test` on `b95bf154`: 304 files passed, 1 skipped; 5412 tests passed, 5 skipped.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`: no error.
+- No UI, packaging, launcher, bin or publish workflow change: no e2e spec and no smoke added by
+  this task.
+
+Not run here: `test:coverage` and the other heavy gates — they run on `gates.yml` on a push of the
+task's branch (`definition-of-done` *refactor*, dl-016), and this step does not push: no run id yet.
