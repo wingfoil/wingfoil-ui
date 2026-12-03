@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-090-hoverable-completion-and-chip-tooltips/review/2 -->
+### N-061 · 2026-12-03 · trunk:task-090-hoverable-completion-and-chip-tooltips
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-03T00:16:37Z
+- **Line:** trunk
+- **Element:** trunk:task-090-hoverable-completion-and-chip-tooltips
+- **Reason:** decision (run task-090-hoverable-completion-and-chip-tooltips/review/2): Do you approve the recorded push and gates.yml dispatch for trunk:task-090-hoverable-completion-and-chip-tooltips at 6861b687, with traceability.spec.ts and today-progress.spec.ts, and provide the completed run’s ID, head SHA and job results?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-061 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
