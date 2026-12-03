@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-090-hoverable-completion-and-chip-tooltips -->
+### N-062 · 2026-12-03 · trunk:task-090-hoverable-completion-and-chip-tooltips
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-03T08:31:15Z
+- **Line:** trunk
+- **Element:** trunk:task-090-hoverable-completion-and-chip-tooltips
+- **Reason:** backlog-item.approve@task:task-090-hoverable-completion-and-chip-tooltips waits for the approver
+- **Ready:** yes
+- **Head:** eeb93236
+- **Evidence:** run task-090-hoverable-completion-and-chip-tooltips/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-062 --reason 'Approved backlog-item.approve@task:task-090-hoverable-completion-and-chip-tooltips at eeb93236: run task-090-hoverable-completion-and-chip-tooltips/review/3 completed'`
+
 ## Closed
 
 <!-- runner:closed -->
