@@ -188,3 +188,79 @@ start and end times, load and Node version; the audit's output (and, if the 1 cr
 it, that it is a development one, for the release validation, `definition-of-done` › *At every wave
 gate*); and what the approver saw for task-095 AC-3 — *Traceability* › **Whole project**, category
 *feature*: whether `S1` lists bug-007 and `S2` lists bug-008 and bug-010.
+
+### green continuation (2026-12-03, developer) — the ruling N-065, the merge into `main`
+
+`trunk:task-097-wave-3-gate-v0.3.1`. Tested tip `d2544e13cb458de4f0a8e11e7cb203a1d431fa9b` of
+`design/dev-loop_v0.3.1`. The results of AC-1 to AC-3 are the approver's, from the ruling N-065
+(`docs/notices.md`; `git show b38dbf38`); this session did not query CI or rerun them.
+
+- **AC-1:** `gates.yml` run 47098412753 (`workflow_dispatch`, `scope=wave`): success.
+
+  | Job | Result |
+  |-----|--------|
+  | checks | success |
+  | coverage | success: statements 96.83%, lines 98.48%, functions 97.55%, branches 92.14% |
+  | contract | success |
+  | smoke | success |
+  | publish-smoke | success |
+  | e2e-wave Chromium 1, 2 | success |
+  | e2e-wave Firefox 1, 2 | success |
+  | e2e-wave WebKit 1, 2 | success |
+  | e2e-chromium, own-specs, repeat | skipped (wave scope) |
+
+  Dispatch 47098303849 and push run 47098323476 on the same SHA were cancelled by the concurrency
+  group and are not evidence.
+- **AC-2:** `npm run test:timing` through the machine-free slot, clean clone at the tip, Node
+  v24.22.3, npm 11.19.1: 32 passed (6.8 m); granted 12:10:28 at load 0.97, ended 12:33:52 at load
+  1.28.
+- **AC-3:** `npm audit --omit=dev` on the same clone: found 0 vulnerabilities; the findings of the
+  full audit are development-only. The ruling does not name the `npm ci` of that clone. For the
+  release validation: the `npm ci` of the first stop summarised 19 findings (18 moderate, 1
+  critical), not compared here with the accepted list of `docs/publishing.md`.
+- **task-095 AC-3** (not a criterion of this task): the approver's inspection is in N-065 and now in
+  the wave record: `S1` lists bug-007, `S2` lists bug-008 and bug-010.
+- **AC-4:** `sprint-002` › *Wave 3 gate* completed with these results.
+- **AC-5, the merge:** `git rev-list --left-right --count origin/main...main` printed `35 0`. In
+  `<worktree>`: `git switch main`, `git merge --ff-only origin/main` (to `0d7dd7c7`, no fetch),
+  `git merge --no-ff d2544e13` → merge `e7069598c82882f5e3e2ddf71a3f6611809963e7` (parents
+  `0d7dd7c7`, `d2544e13`), then back to the task branch. `git diff --name-status d2544e13 e7069598`
+  lists one file only, `docs/05_plans/governance-evolution/governance-evolution-17-plan.md`, which
+  only `main` carries, as the design expected. The phase branch has one commit past the tip before
+  this note, `b38dbf38` (`docs/notices.md`, the ruling), not merged. The design named the approver's
+  OK before this merge; N-065 passes the gate and does not name the merge. It was made as AC-5's own
+  step: local, not pushed, and the approver rules on its push below.
+- **AC-6:** the close notes are written (first stop). `bug-044`, `bug-047`, `bug-048` and `bug-052`
+  still read `in-review` (their frontmatter): `in-review → resolved → closed` pending, the
+  approver's.
+- **AC-5, the push, and AC-7:** asked of the approver with the commands below.
+
+**The hand-off** (each command on its own, from `<runner home>`; the file list `git merge --no-ff`
+printed holds nothing under `scripts/runner/` or `config/`):
+
+```sh
+node scripts/runner/run.mjs --line trunk --check-git
+git fetch <trunk checkout> refs/heads/main
+git rev-parse FETCH_HEAD
+git push origin FETCH_HEAD:refs/heads/main
+gh workflow run publish.yml --ref main
+gh run list --workflow publish.yml --limit 1
+gh run watch <run-id>
+```
+
+`rev-parse` is expected to print `e7069598c82882f5e3e2ddf71a3f6611809963e7`; the run, as run
+46492553171 of the Wave 2 gate: `gate` and `stage` pass, `promote` and `release` skipped.
+
+**AC-7, after this task is `done`** (no step in progress, no task worktree left; best after the
+bugs' rulings, so their commits are carried), before `pre-release-checks`:
+
+1. From `<runner home>`, push the phase branch (fetch and push as in the first stop's hand-off).
+2. In the approver's own working copy: `git fetch origin`, `git switch main`,
+   `git merge --ff-only origin/main`, `git merge --no-ff origin/design/dev-loop_v0.3.1`, then
+   `git diff --name-status d2544e13 HEAD -- server web contracts test scripts package.json
+   package-lock.json` (expected: no output), and the push of `main`.
+3. `wingfoil-cli` rule 13: commit on `main` only `lines.trunk.branch: main`
+   (`config/runner.yaml`), push, fast-forward `<runner home>`, then `--dry-run`.
+
+**The ruling names:** the pushed SHA of `main`; the `publish.yml` run id and each job's result; and
+that the approver takes the line's move (steps 1 to 3).
