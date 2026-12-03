@@ -464,3 +464,61 @@ coverage (statements at least 80%, with the coverage-totals artifact), contract,
 publish-smoke, both Chromium shards and own-specs on Firefox and WebKit. Repeat and e2e-wave may
 be skipped for this task-scope dispatch. A push run cancelled by the dispatch is not gate
 evidence. Resume this review with the completed dispatch's results.
+
+### Review round 3 (reviewer, 2026-12-03) — PASS
+
+Reviewed `trunk:task-090-hoverable-completion-and-chip-tooltips` at
+`6861b687787f137daeb0372ff584387e3d89dd1b` in `<worktree>`, against the current task, reviewer
+directives and N-060 / N-061 in `<trunk checkout>` at `a76e942b`. No product or test file changed.
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` names this review and bug-052's
+`in-progress → in-review` sync. The supplied reviewer session resource at `a76e942b` was read.
+
+- **F-1 remains closed; no new finding.** `git rev-parse HEAD design/dev-loop_v0.3.1` establishes
+  the reviewed head and the current phase head. The stale-integration class sweep, `git diff
+  --name-status HEAD...design/dev-loop_v0.3.1 -- web server contracts test CHANGELOG.md
+  docs/user-guide.md`, prints nothing. `git diff --stat design/dev-loop_v0.3.1...HEAD` lists only
+  the ten intended tooltip, test and documentation files. Reading that diff confirms the shared
+  uncontrolled `HoverableTooltip`, explicit 300 ms open / 500 ms close delays, and removal of the
+  chip's independent state and hover timer. `rg -n
+  'TooltipTrigger|trace-chip|data-hovered|trace-tooltip|progress-tooltip' web/src` finds no other
+  competing handler in these paths; the git-status tooltip is unchanged. The callers and CSS
+  retain names, key escaping, tone classes, native focus styles and element-page targets required
+  by `ux-reference.md` sections 4.1 and 4.8. No server, schema, governed write or secret is added
+  by this diff.
+- **Acceptance and provenance.** The web and e2e files in the closure table of review round 2
+  were read again: chip hover, grace period and return path; completion hover and blur; focus and
+  Escape; both screens' `scanThemes` calls. `test/e2e/support/axe.ts` scans light and dark with
+  WCAG 2.1 A/AA tags and returns serious/critical violations, asserted empty by the screen specs.
+  The changelog and versioned guide distinguish the fixed chip from the already hoverable
+  completion, as N-060 requires. The bug close note remains for done. Reading
+  `docs/runs/task-090-hoverable-completion-and-chip-tooltips.jsonl` confirms separate red, green,
+  refactor and review sessions and the recorded bound checks. `git diff 83936bfb HEAD --
+  test/web/traceability/chip-tooltip.test.tsx test/e2e/traceability.spec.ts` shows only red/2's
+  authorized pointer-modality setup, with no changed assertion.
+- **Independent local checks on `6861b687`.** `npm run typecheck`, `npm run lint`,
+  `npm run format:check` and `npm run docs:api` each exit 0. `npm run test --
+  test/web/traceability test/web/today test/web/progress test/web/shell test/docs` exits 0:
+  **31 files, 471 tests passed**, with jsdom's unimplemented scroll/navigation notices.
+  `git diff --check design/dev-loop_v0.3.1...HEAD` exits 0. `git status --short --branch` after
+  these checks shows a clean task branch.
+- **N-061 closes the CI handoff.** The approver's ruling in `docs/notices.md` records the push
+  and task-scope dispatch. Independently, GitHub's `fetch_commit_workflow_runs` for this full SHA
+  and event `workflow_dispatch` returns run **47063890286**, completed **success**.
+  `fetch_workflow_run_jobs` returns success for checks, coverage, contract, smoke, publish-smoke,
+  both Chromium shards and own-specs on Firefox and WebKit; e2e-wave and repeat are skipped as
+  expected for task scope (`.github/workflows/gates.yml`). `fetch_workflow_job_logs` for jobs
+  `144106550749` and `144106550471` shows the matching checkout SHA and **265 + 264 passed** on
+  Chromium; jobs `144106550485` and `144106550634` show the same SHA, both requested spec files,
+  and **39 passed each** on Firefox and WebKit. Thus the closure table's keyboard, hover and
+  two-theme axe scenarios have current-head three-engine evidence. Browsers were not rerun
+  locally in this review.
+- **Coverage artifact read.** `fetch_workflow_run_artifacts` ties `coverage-totals`, artifact
+  `15699472076`, to the same run and head. `download_workflow_artifact`, followed by reading
+  `coverage-totals.json` from its ZIP with Python's `urllib.request` / `zipfile`, reports that
+  SHA and **statements 96.83%, lines 98.48%, functions 97.55%, branches 92.14%**; the statement
+  gate is at least 80%. Cancelled push run `47063885306` is not used as evidence.
+
+The separate pre-existing tooltip-click issue remains tracked by bug-059 (`open`, current file
+read; its historical probe was not rerun). No finding is deferred by this review. Acceptance is
+`completed`; the runner submits the task after the answer. The reviewer performs only bug-052's
+CLI sync, not the task submit or workflow finalization.
