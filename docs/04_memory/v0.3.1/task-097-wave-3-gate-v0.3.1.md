@@ -293,3 +293,26 @@ query CI or rerun anything.
   frontmatter, 2026-12-03): `in-review → resolved → closed` pending, the approver's.
 
 AC-1 to AC-3 are in *green continuation* above.
+
+### refactor (2026-12-03, developer)
+
+`trunk:task-097-wave-3-gate-v0.3.1`. A `flow: direct` gate task: nothing to refactor, and the design
+plans no characterization test. No code, test or configuration change.
+
+In `<worktree>`, the task branch fast-forwarded to the phase branch at `692874d6` (`git merge
+--ff-only`). `git diff --name-status d2544e13 HEAD -- server web contracts test scripts package.json
+package-lock.json` prints nothing: those paths are as on the tested tip.
+
+| Check | Result |
+|-------|--------|
+| `npm run typecheck` | passed |
+| `npm run lint` | passed |
+| `npm run format:check` | passed: all matched files use Prettier code style |
+| `npm run docs:api` | passed: HTML generated, no warning printed |
+| `npm test -- test/governance test/docs test/lint` | 13 files, 231 tests passed |
+
+- **Coverage:** not rerun. The evidence is the `coverage` job of `gates.yml` run 47098412753 on
+  `d2544e13` (statements 96.83%, as the ruling N-065 reports it; *green continuation*).
+- **Not run here:** the full `npm test` (the runner's `tests-green` runs it after this step);
+  `test:e2e:chromium` and the smokes, as this task changes no UI, packaging, launcher, bin or publish
+  workflow.
