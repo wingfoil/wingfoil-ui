@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids/review/2 -->
+### N-063 · 2026-12-03 · trunk:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-03T10:06:37Z
+- **Line:** trunk
+- **Element:** trunk:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids
+- **Reason:** decision (run task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids/review/2): Will you execute the committed push and gates.yml scope=task handoff for trunk:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids at 546b36d9 and provide the completed run ID, head SHA and job results?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-063 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
