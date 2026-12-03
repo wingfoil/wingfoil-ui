@@ -12,7 +12,15 @@ import { Link } from 'react-aria-components';
 import { FormattedMessage } from 'react-intl';
 import { classifyLink, resolveLink, type LinkLookup } from './links.js';
 import { QueryError, refusedKind } from './QueryError.js';
-import { documentHref, documentLinks, finishDocument, markdownToSafeHtml, type FinishOptions } from './render.js';
+import { BoundedSource } from './BoundedSource.js';
+import {
+  documentHref,
+  documentLinks,
+  finishDocument,
+  markdownToSafeHtml,
+  renderBound,
+  type FinishOptions,
+} from './render.js';
 import { RenderedArticle, useRenderTexts } from './RenderedArticle.js';
 import './docs.css';
 
@@ -71,6 +79,8 @@ export function DocumentView({
   const html = useMemo(() => (safeHtml === '' ? '' : finishDocument(safeHtml, options)), [safeHtml, options]);
   const hrefOf = useCallback((fragment: string) => documentHref(pid, path, fragment), [pid, path]);
 
+  const text = content.data?.content;
+  const bound = useMemo(() => (text === undefined ? undefined : renderBound(text)), [text]);
   const kind = refusedKind(content.error);
   return (
     <div className="page docs-document">
@@ -92,14 +102,18 @@ export function DocumentView({
           <FormattedMessage id="docs.document.loading" />
         </p>
       )}
-      <RenderedArticle
-        html={html}
-        label={content.data?.label ?? ''}
-        pageKey={path}
-        hash={hash}
-        hrefOf={hrefOf}
-        onNavigate={onNavigate}
-      />
+      {bound && !bound.within && content.data ? (
+        <BoundedSource source={content.data.content} reason={bound.reason} label={content.data.label} />
+      ) : (
+        <RenderedArticle
+          html={html}
+          label={content.data?.label ?? ''}
+          pageKey={path}
+          hash={hash}
+          hrefOf={hrefOf}
+          onNavigate={onNavigate}
+        />
+      )}
     </div>
   );
 }

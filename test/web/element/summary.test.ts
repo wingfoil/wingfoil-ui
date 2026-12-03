@@ -68,3 +68,14 @@ describe('summaryHtml keeps the text around a comment (review round 1, F-1)', ()
     expect(host(summaryHtml('Write <!-- to open a comment.')).textContent).toBe('Write <!-- to open a comment.');
   });
 });
+
+// task-088 review R4: the summary parses directly, so it asks the bound too.
+describe('summaryHtml out of the render bound (task-088)', () => {
+  it.each([
+    ['LF', '> # h\nlazy\n'.repeat(5000)],
+    ['CR', '> # h\rlazy\r'.repeat(5000)],
+    ['long lazy runs', `> # h\n${'x\n'.repeat(50)}`.repeat(1000)],
+  ])('gives no summary for the %s hostile body', (_name, body) => {
+    expect(summaryHtml(body)).toBeUndefined();
+  });
+});

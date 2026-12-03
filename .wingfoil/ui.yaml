@@ -11,7 +11,7 @@ taxonomy:
   patterns:
     - match: ^(REQ|US)-
       category: requirement
-    - match: ^(P\d|Journey)
+    - match: ^[ACGLMRSTWXY]\d{1,2}$
       category: feature
     - match: ^(minor|patch)-v|^rl-
       category: release
