@@ -12,20 +12,88 @@ tmpl_version: 260703   # Orignal template version
 
 ## Context
 
-<!-- The situation or question that prompted this decision. -->
+The first `--watch` runs on runner 1.2.11 (`governance-evolution-17-plan`, dl-033; journal of
+2–3 December) showed three things:
+
+- **`0 tools` for every Claude step.** Our adapters `.wingfoil/agents/custom/claude-opus.yaml` and
+  `claude-sonnet.yaml` launch `--output-format json`, which carries only the final result. The
+  runner counts tools, MCP calls and command lines only from an event stream: Claude's
+  `stream-json --verbose` or Codex's `--json`.
+- **A stop one step late, and a silent override.** The loop decided only between runs, and
+  `--stop-on-notice` replaced `loop.stop_on: open` without a word.
+- **Many short loop sessions.** `stop_on: open` ends the loop at any open notice, gates included:
+  12 sessions in two days, most of them 2 steps and 5–30 minutes, each restarted by hand.
+
+Facts on 2026-12-03 (`governance-evolution-18-plan`, items 2–6):
+
+- `runner-1.2.13` (tag commit `d171597`, patches commit `57a4c1d`, manifest sha256
+  `b0b14038b148f9649201f1c5226bd6bfbfaa2e54375a5cb3136dbc72c42a90ec`) includes 1.2.12. It brings:
+  - the loop's stop at the notice inside the run;
+  - the `--stop-on-notice` warning;
+  - the journal in time order, with `tools n/a (no event stream)` where there is no stream;
+  - clearer `--doctor` wording.
+
+  No config key and no adapter changed over 1.2.11.
+- Trial on a disposable clone of the runner home:
+  - the patch 1.2.11 → 1.2.13 applies cleanly on 7 files;
+  - `manifest.mjs --check --digest` answers `ok` and the manifest equals the tag's;
+  - the runner's tests give 145/145;
+  - the live journal, read with 1.2.13, shows no `0 tools` row.
+- Probe on 1.2.11 with a synthetic `stream-json` output: `parseOutput` reads the same tokens,
+  model, session and `RESULT`, and `streamSummary` counts the tools.
+- WingFoil 0.3.2 does not read a headless run here. With `stream-json` the adapter must say
+  `headless.output: none` and `usage.from: none`, which its schema allows.
+- `stop_on: line` (`noticeStop`, `lib.mjs`): only a notice that holds the whole line ends the loop;
+  otherwise the loop launches free work and waits for the approver up to `max_hours`.
 
 ## Decision
 
-<!-- What was decided. State it directly, in the present tense.
-     Do NOT mark the body as unratified (no "proposed, not yet ratified" preamble): `status:` already
-     says whether the decision is `in-discussion` or `ready`, and `memory approve` changes only
-     `status`, so a body marker would stay wrong. Where options are still open, present them as
-     options; the approver's choice is recorded in the approve commit's `Reason:`. -->
+1. **The Claude adapters on `stream-json`.** In `claude-opus.yaml` and `claude-sonnet.yaml`:
+   - `launch.headless.args`: `--output-format stream-json --verbose`;
+   - `launch.headless.output: none`;
+   - `usage: { from: none }`;
+   - `verified_with` 2.1.334.
+
+   The Codex adapters are unchanged.
+2. **The runner moves to `runner-1.2.13`**, with `patches/from-1.2.11-to-1.2.13.patch` checked
+   against the manifest digest above. 1.2.12 is skipped.
+3. **The loop runs on `loop.stop_on: line`**, and `loop.ignore_notices` is removed from
+   `config/runner.yaml`. `launch.stop_before: [end-of-life]` stays. The approver's loop command is
+   `run.mjs --line trunk --watch`, without `--stop-on-notice`, and the loop is ended with the stop
+   file.
+4. **`wingfoil-cli` 1.40** records items 2 and 3 in rules 14 and 15.
 
 ## Rationale
 
-<!-- Why this option was chosen over alternatives. Include the key trade-offs considered. -->
+- `stream-json` ends with the same `result` event, so RESULT, tokens and model are unchanged. The
+  journal then shows the tools, MCP calls and commands of Claude steps, which is the evidence a
+  halted or denied step needs.
+- 1.2.13 passed its trial and its read-only security review found no new reach:
+  - `WINGFOIL_RUNNER_LOOP_STOP_ON` is set by the loop for its own child, and a wrong value only
+    stops sooner;
+  - the journal fields still go through `safe()`.
+- `stop_on: line` keeps the loop launching free work while gates wait for the approver. The gates
+  are still ruled only by the approver, with `gate.mjs`, and `end-of-life` stays held.
+- One change, at one loop stop.
+
+Alternatives considered:
+
+- **Adapters only, runner later:** two loop stops and two applies for one cause.
+- **Runner 1.2.13 only:** the journal would say `tools n/a` for Claude steps, not count them.
+- **`stop_on: open` kept:** a restart at every gate.
+- **WingFoil 0.4's `output: jsonl` with `usage.from: transcript`:** only on a WingFoil 0.4 pin.
 
 ## Actions
 
-<!-- Optional: follow-up actions that result from this decision, with owners and deadlines. -->
+1. **Facilitator, at a loop stop,** on `design/governance-evolution-18` from `main`:
+   - apply the adapters, the patch, `config/runner.yaml` and `wingfoil-cli`;
+   - run the runner tests, the manifest check, `doctor`, `directives list`, format:check and the
+     targeted `npm test --`;
+   - check the ids across branches, push on the approver's OK and follow `gates.yml`;
+   - merge `--no-ff` into `main` and `design/dev-loop_v0.3.1`, then `workflow end`.
+2. **Approver:**
+   - fast-forward the runner home;
+   - run `--doctor` and `--dry-run` (`runner 1.2.13`, `stop_on line`, `end-of-life` held);
+   - restart the loop.
+3. **Facilitator:** check that the first Claude step after the restart shows its tools in
+   `journal.mjs --line trunk`.
