@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids -->
+### N-064 · 2026-12-03 · trunk:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-03T10:30:30Z
+- **Line:** trunk
+- **Element:** trunk:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids
+- **Reason:** backlog-item.approve@task:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids waits for the approver
+- **Ready:** yes
+- **Head:** b48afa57
+- **Evidence:** run task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-064 --reason 'Approved backlog-item.approve@task:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids at b48afa57: run task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids/review/3 completed'`
+
 ## Closed
 
 <!-- runner:closed -->
