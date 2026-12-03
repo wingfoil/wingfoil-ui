@@ -365,3 +365,77 @@ at least 80%). Required jobs from `.github/workflows/gates.yml`: checks, coverag
 smoke, publish-smoke, both Chromium shards and own-specs on Firefox and WebKit; repeat and
 e2e-wave may be skipped for this task-scope dispatch. A push run cancelled by the dispatch is
 not gate evidence. Resume this review with the completed dispatch's results.
+
+### review (2026-12-03) — round 3, accepted for the approval gate
+
+Independent review of
+`trunk:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids`
+at `546b36d9dbfdf118e1b10b5287a9722e65ca0bcb` in `<worktree>`, against the current task in
+`<trunk checkout>` at `3c3bff25`. Read the reviewer directives, supplied session resource,
+approved spec-005 and the Traceability section of the UX reference.
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` names this review; `bug: []`
+leaves no bug to synchronize. This session changes only these review notes.
+
+**F-1 remains resolved — class: stale integration.** `git merge-base --is-ancestor 0374bd32
+HEAD` exits 0. The whole-class check, `git diff --name-status HEAD...design/dev-loop_v0.3.1 --
+web server contracts test CHANGELOG.md docs/user-guide.md`, prints nothing; its unscoped form
+lists only this task's Memory file, notices and runner record. `git rev-parse HEAD` is the
+reviewed SHA above. No incoming implementation is missing from this tree.
+
+**Acceptance and local evidence:**
+
+- `git diff design/dev-loop_v0.3.1...HEAD` contains the one-line `.wingfoil/ui.yaml` edit and
+  two server test files. The pattern `^[ACGLMRSTWXY]\d{1,2}$` uses the eleven feature-area
+  letters, both anchors and one bounded single-atom quantifier, within spec-005 §1. Reading
+  that diff and the existing validator, pattern scanner and reference builder found no further
+  correctness, determinism, traceability or secret finding. No parser, public API, write
+  operation or screen implementation is changed by this task. The generic preset stays as
+  specified (`rg -n 'category: .feature.' server/src/presets/ui-config.ts`, spec-005 §5).
+- AC-1 and AC-2: `npm test -- test/server/ui-config test/web/today/progress-tooltip.test.tsx
+  test/web/traceability test/docs/public-text.test.ts` exits 0: **13 files, 283 tests passed**.
+  The two `repository-pattern.test.ts` scenarios exercise every feature-table id and the
+  negative element/journey/question shapes; `repository-file.test.ts` checks the schema,
+  declared types, safe subset and preservation of the other patterns. The same run covers the
+  integrated tooltip regressions and public-text check. jsdom prints unimplemented `scrollTo`
+  notices; no test fails. `rg -c '^\| [A-Z]\d{1,2} \|' docs/01_vision/06_features.md` prints 54.
+- `git show --format=fuller --stat 7e7971bc` confirms AC-2's isolated `chore(ui)` commit:
+  `.wingfoil/ui.yaml` only, one insertion and one deletion.
+  `git diff 454fa429 HEAD -- test/server/ui-config/repository-pattern.test.ts` is empty.
+  Reading the task's `docs/runs/` record in `<trunk checkout>` confirms distinct fresh sessions,
+  red's `tests-red:pass`, and green's/refactor's `tests-green:pass` and
+  `red-tests-untouched:pass`. The earlier red failure was not rerun here.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` and
+  `git diff --check design/dev-loop_v0.3.1...HEAD` each exit 0. `git status --short` in
+  `<worktree>` prints nothing after these checks.
+
+**N-063 closes the CI handoff.** The approver's ruling is recorded in `docs/notices.md`.
+Independently checked with GitHub's `fetch_commit_workflow_runs` (event `workflow_dispatch`),
+`fetch_workflow_run_jobs`, `fetch_workflow_run_artifacts` and `download_workflow_artifact`:
+
+- [`gates.yml` run 47082821232](https://github.com/wingfoil/wingfoil-ui/actions/runs/47082821232)
+  completed **success** on `546b36d9dbfdf118e1b10b5287a9722e65ca0bcb`, matching the local head
+  and the artifact's `workflow_run.head_sha`. Scope `task`; explicit specs
+  `test/e2e/traceability.spec.ts test/e2e/today-progress.spec.ts` (N-063 and the engine logs).
+- Required jobs all succeeded: `checks`, `coverage`, `contract`, `smoke`, `publish-smoke`,
+  `e2e-chromium (1)`, `e2e-chromium (2)`, `own-specs (firefox)` and `own-specs (webkit)`.
+  `e2e-wave` and `repeat` were skipped, as the task scope permits. Cancelled push run
+  `47082819274` is not used as evidence.
+- Read `coverage-totals.json` from artifact `15707719809` with Python's ZIP/JSON reader:
+  commit matches the reviewed head; statements **96.83%**, lines **98.48%**, functions
+  **97.55%**, branches **92.14%**. The statement threshold of 80% is met.
+- `fetch_workflow_job_logs` for jobs `144171659207` (Firefox) and `144171659270` (WebKit)
+  confirms the two explicit specs ran on the reviewed SHA: **39 passed** on each engine.
+  These are CI results, not local browser or axe observations by this reviewer.
+
+**AC-3 — approval-gate inspection remains reserved to the approver**, as the design specifies.
+No inspection result has been supplied or inferred from N-063, which rules on CI only. Open
+*Traceability* > **Whole project**, category *feature*, and record that `S1` lists bug-007 and
+`S2` lists bug-008 and bug-010. `rg -n '^(feature|release):'` on those bug files confirms the
+inputs: `S1` / `v0.1`, `S2` / `v0.2`, `S2` / `v0.2`; the default current-release scope omits
+them. This review supplies no new browser or accessibility claim.
+
+**Review accepted for the approval gate:** F-1 is resolved, the current-head CI blocker is
+closed by N-063 and the independently read evidence above, and no new finding remains.
+The runner performs the task's `memory submit` after `RESULT: completed`; this reviewer runs
+no task transition, approval, push or dispatch. The approver's AC-3 inspection and decision
+belong to the next gate.
