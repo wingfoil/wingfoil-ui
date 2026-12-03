@@ -64,3 +64,75 @@ each check with its evidence.
   `RESULT: blocked decision`, one question per stop, naming the commands.
 
 ## Execution Notes
+
+### design (2026-12-03, developer as architect)
+
+`trunk:task-097-wave-3-gate-v0.3.1`. No code, test or configuration change in this phase.
+
+**Read:** this task; the Execution Notes of its `depends_on` tasks (task-088, task-090, task-086,
+task-089, task-095); `definition-of-done` 1.11 › *The direct path*, *design*, *done*, *The wave
+gate*, *At every wave gate*; `release-planning` › *build-backlog*; `wingfoil-cli` rules 10 to 15;
+`sprint-002` › *Wave gates*; task-096's notes (the Wave 2 gate, same shape). No tech-spec, ADR or
+product code is involved: a gate task adds no file format, schema, constant set or module API. No
+security or parser probe applies.
+
+**Classification** (`flow: direct`, set before this step; no criterion is red-first, so the design
+leaves the flow alone):
+
+| AC | Kind | How green does it |
+|----|------|-------------------|
+| AC-1 wave scope on CI | check, no red | the approver's push and `gates.yml` dispatch `scope=wave`, asked with `RESULT: blocked decision`; run id, SHA and each job's result in the notes |
+| AC-2 timing | check, no red | `npm run test:timing` alone through the machine-free slot on the same SHA, asked with `RESULT: blocked decision`; result and load recorded |
+| AC-3 runtime audit | check, no red | `npm ci`, then `npm audit --omit=dev` on the tip. The runner's prompt allows tests and checks only through `npm run`: if either command is refused, it is asked with AC-2, run on the same clean checkout |
+| AC-4 wave record | documentation | `### Wave 3 gate` in `sprint-002` › *Wave gates*, shaped as the Wave 2 record |
+| AC-5 into `main` | check, no red | local `main` to `origin/main` by fast-forward, then `git merge --no-ff <tip>` and `git diff <tip> <merge>`; the push and `publish.yml` dispatch are the approver's |
+| AC-6 the bugs | documentation | close notes; the approver's transitions listed |
+| AC-7 line back to `main` | the approver's | named in the ruling; done after this task is `done` (rule 13: no step in progress, no task worktree left) |
+
+**Test plan:** no scenario → spec file. Each check's evidence is its command and output in these
+notes (`claim-evidence`).
+
+**Constraints from the `depends_on` notes**, for the record of AC-4 and AC-6:
+
+- **Bugs.** `bug-044` (task-086), `bug-047` (task-088), `bug-048` (task-089) and `bug-052`
+  (task-090) read `status: in-review` (their frontmatter, 2026-12-03). `bug-052` has its close note;
+  green writes those of `bug-044` and `bug-048`, which have an empty *Triage & Execution Notes*, and
+  of `bug-047`, which holds only a review synchronization note. `in-review → resolved → closed` are
+  the approver's. task-095 closes no bug (`bug: []`).
+- **task-095 AC-3 is open:** its *done* note records no inspection of *Traceability* by the
+  approver. The wave record names it and the first ruling asks for its result.
+- **Accepted residuals and open defects raised in the wave:** `bug-058` (render time inside the
+  128 KiB / 2 000-line budget, v0.3.2, task-088) and `bug-059` (a click on a chip tooltip,
+  task-090).
+- **Limits to record:** `test/server/reads/alias-bound.test.ts` exceeded its 20 s bound at load
+  average about 29 at task-089's `done` and passed on the rerun (N-059; load as the cause is an
+  inference there); agent runs stopped at 45 minutes (task-089 `done/1`, task-090 `green/1`);
+  task-088's branch was replayed linearly before its `done` (N-056); the Sprint's budget overrun,
+  already ruled before Wave 3 (Wave 2 record).
+
+**Into `main` (AC-5), observed on local refs, no fetch:** `main` in `<trunk checkout>` has no commit
+that the phase branch lacks and is 35 commits behind `origin/main` (`git rev-list --left-right
+--count origin/main...main` prints `35 0`). `git diff --name-status
+design/dev-loop_v0.3.1...origin/main` lists only
+`docs/05_plans/governance-evolution/governance-evolution-17-plan.md`: the one file expected in
+`git diff <tip> <merge>`. Green re-runs both commands.
+
+**The records after the tip (AC-7).** This gate's own results, its approval and its `done`, and the
+bugs' transitions if ruled on the line, are committed on the phase branch after the tested tip, so
+the merge of AC-5 does not carry them. `pre-release-checks` runs on `main` (rule 13). The ruling
+that names the line's move must therefore also name, before the switch, a last `--no-ff` merge of
+the phase branch into `main`, checked to change no file under `server/`, `web/`, `contracts/`,
+`test/`, `scripts/`, `package.json` or `package-lock.json` against the tested tip.
+
+**Order for green:**
+
+1. Check the tip locally: `npm test -- test/governance test/docs` (the Wave 1 gate's `publish.yml`
+   run failed on a governance test, `sprint-002`), then AC-3.
+2. Draft AC-4 and AC-6 and commit them, so the tip to be tested holds them.
+3. One `blocked decision`: the push of the phase branch and the wave dispatch (AC-1), the slot
+   (AC-2, and AC-3 if refused), task-095's AC-3 result. The ruling names the tested SHA, which is
+   the `<tip>` of AC-2, AC-3 and AC-5.
+4. After the results: the merge into `main` on the approver's OK, then a `blocked decision` for the
+   push of `main`, the `publish.yml` dispatch (AC-5) and the line's move (AC-7).
+
+**Size:** within one active day of agent work; the waits are the approver's. No split proposed.
