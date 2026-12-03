@@ -52,3 +52,12 @@ one hoverable tooltip can serve both. Recorded as a backlog item by `dl-020-retr
 action 5.
 
 ## Triage & Execution Notes
+
+- close note (2026-12-03): fixed by task-090, merged into the phase branch in `f7a8e35e`. Only the
+  linked element's chip tooltip had the defect: the completion explanation was already hoverable
+  (probed on Chromium, Firefox and WebKit at task-090's design; ruling N-060), so the *Summary*, the
+  *Steps to Reproduce* and the *Actual Behavior* above overstate it. Both now share one tooltip
+  (`web/src/tooltip/HoverableTooltip.tsx`). The chip's tests are
+  `test/web/traceability/chip-tooltip.test.tsx` and `test/e2e/traceability.spec.ts` (*task-090
+  acceptance criteria*). The bug reads `in-review` at this note: `in-review → resolved` and
+  `resolved → closed` are the approver's. A separate defect of the chip tooltip is bug-059.

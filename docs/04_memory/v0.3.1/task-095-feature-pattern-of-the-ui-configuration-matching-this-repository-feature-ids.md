@@ -50,3 +50,211 @@ Notes.
 
 <!-- Running log of what actually happened while working this task (`backlog-item`) — filled in
      incrementally per phase, not written after the fact. -->
+
+### design (2026-12-03)
+
+Developer as architect; no code, test or `ui.yaml` change in this phase.
+
+**Read:** this task; `definition-of-done` 1.11; spec-005 §1–§4 (status `approved`); spec-012 §1 as
+implemented by `server/src/references/build.ts`; `06_features.md` 0.10; `.wingfoil/ui.yaml`;
+`patch-v0.3.1` item 12; the bugs' `feature:` fields; `wingfoil-cli` W-11 and `cli-only-writes`.
+`depends_on` (task-084, task-085, task-087, task-094, task-096): a search of their notes for
+`ui.yaml`, taxonomy, Traceability and Wave 3 found no constraint on this pattern; task-085/task-087
+concern how `match` and the Traceability keys are rendered, which this task does not change.
+
+**Specs:** none missing. The file's format and the pattern's safe subset are spec-005 §1. No
+architectural decision, no schema change, no product code.
+
+**Facts** (searches of 2026-12-03):
+
+- `06_features.md` holds 54 table rows `| <letter><digits> |`, over the area letters
+  S T G M W R A C Y X L (a ripgrep count of `^\| [A-Z]\d{1,2} \|` on the file: 54).
+- The committed entry is `^(P\d|Journey)`; none of those ids starts with `P` or `Journey`.
+- In `docs/`, frontmatter values of the shape letter + digits are the `feature:` of bug-007 (`S1`),
+  bug-008 (`S2`), bug-010 (`S2`) and the `features:` lists of `minor-v0.1` … `minor-v0.4`. No
+  frontmatter value starting with `Journey` and no `J<n>` value was found.
+
+**Decision — the pattern:** `^[ACGLMRSTWXY]\d{1,2}$`, category `feature`, replacing
+`^(P\d|Journey)` in the same position of `taxonomy.patterns`. The AC's example `^[A-Z]\d{1,2}$`
+is not used: it also matches the journey ids `J0` … `J9` (`05_journeys.md`) and question ids such
+as `Q7` (`06_features.md` *Key Decisions*), against AC-1 "no other id shape". The class lists the
+11 area letters; a new area letter in `06_features.md` turns the AC-1 test red. Safe subset
+(spec-005 §1): anchored, one quantifier `{1,2}` on a single atom, no group; to be confirmed by the
+loader's own check in the tests. The other two entries, the sw-life-cycle preset
+(`server/src/presets/ui-config.ts`) and spec-005 §5 stay as they are.
+
+**Criteria and test plan:**
+
+| AC | Class | Where |
+|----|-------|-------|
+| AC-1 the pattern matches | red-first | red: `test/server/ui-config/repository-pattern.test.ts` |
+| AC-2 valid against its schema, safe subset | characterization (the committed file is already valid) | refactor: `test/server/ui-config/repository-file.test.ts` |
+| AC-2 one `chore(ui)` commit | commit rule, no test | green; checked by `git log` / `git show --stat` |
+| AC-3 inspected | the approver's inspection, no test | approve gate |
+
+- **Red** (`repository-pattern.test.ts`): read the repository's `.wingfoil/ui.yaml` with
+  `parseUiYaml`, take its `taxonomy.patterns` entries of category `feature` (at least one), and
+  compile each with the `u` flag.
+  1. Every id of the `06_features.md` table rows is matched (rows read from the file; guard against
+     an empty read: `S1` and `L10` present, at least 54 ids). Fails today.
+  2. No `feature` entry matches: every element id under `docs/04_memory/` and `docs/05_plans/`
+     (file names without `.md`, sorted); the literals `J0` … `J9`, `Q7`, `REQ-UI-03`, `US-S-01`,
+     `TT-ARC-01`, `TASK-001`, `GOV`, `N-001`, `S`, `v0.1`, `S1-x`, `bug-007`, `task-095`,
+     `spec-005`, `dl-021`, `sprint-002`, `minor-v0.1`, `patch-v0.3.1`, `rl-v1`. Passes today; part
+     of AC-1, so in the same file.
+  - Run: `npm test -- test/server/ui-config/repository-pattern.test.ts`.
+- **Green:** hand edit of that one line of `.wingfoil/ui.yaml` (AC-2; the CLI does not own the
+  file, W-11), committed alone as `chore(ui): …`, touching only `.wingfoil/ui.yaml`, with the task
+  citation and trailers.
+- **Refactor** (`repository-file.test.ts`): `checkUiYaml` of the committed file against the
+  repository's `memory.yaml` (`parseMemoryYaml`) is `ok` (schema, declared types, safe subset); the
+  `requirement` and `release` entries are unchanged. Its guard-removal failure is shown (e.g. a
+  temporary third quantifier in `ui.yaml`, reverted, never committed) and recorded here. Then the
+  gates: `npm run typecheck`, `npm run lint`, `npm run format:check`; the heavy ones on
+  `gates.yml`. No UI code changes, so no new e2e spec.
+
+**AC-3 — what the approver does:** open the console on a checkout holding the `chore(ui)` commit
+and the Memory files, then *Traceability* › **Whole project**, category *feature*. The default
+scope (the current release, `patch-v0.3.1`) is not enough: bug-007 carries `release: "v0.1"`,
+bug-008 and bug-010 `release: "v0.2"`.
+Expected, unverified until then: `S1` lists bug-007, `S2` lists bug-008 and bug-010 (with the
+releases whose `features:` name them). Feature references then also count in *Project completion*
+(spec-005 §4), so that figure may change. The result is recorded in these notes after the ruling.
+
+**Not affected:** no probe of `definition-of-done` *design* applies (no change to what the console
+runs on projects or to git reads and writes; no parser change). Docs: `docs/user-guide.md` does not
+quote this repository's pattern; `.wingfoil/` is not in the `files` of `package.json`, so no
+`CHANGELOG.md` entry. Security: none. Size: well under one active day.
+
+### red (2026-12-03)
+
+QA; one test file and nothing else, no product code and no `ui.yaml` change. Commit `454fa429`
+(`test(task-095): red — …`) on the task's branch.
+
+`test/server/ui-config/repository-pattern.test.ts` (AC-1, the design's two scenarios):
+
+1. *matches every feature id of 06_features.md* — red-first; **fails**.
+2. *matches no other id shape of the repository* — part of AC-1, passes today as the design said
+   (the committed `^(P\d|Journey)` matches none of those ids). Not seen failing: the design rules
+   out `^[A-Z]\d{1,2}$` because of `J0` … `J9` and `Q7`, which this test lists; that has not been
+   run against that pattern.
+
+Results:
+
+- `npm test -- test/server/ui-config/repository-pattern.test.ts`: 1 failed, 1 passed; the failure
+  is the assertion that the list of unmatched ids is empty, which received the 54 ids `S1` … `L10`.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`: no error.
+
+Not run here: the AC-2 characterization test (`repository-file.test.ts`, refactor, per the design),
+the full suite, the heavy gates, and no push.
+
+### green (2026-12-03)
+
+Developer; red's test file untouched, no product code. Commit `7e7971bc` on the task's branch
+(`chore(ui): feature pattern matching this repository's feature ids`): the one line of
+`.wingfoil/ui.yaml` the design names, `^(P\d|Journey)` → `^[ACGLMRSTWXY]\d{1,2}$` (AC-2:
+`git show --stat 7e7971bc` — 1 file changed, 1 insertion, 1 deletion).
+
+Results:
+
+- `npm test -- test/server/ui-config/repository-pattern.test.ts`, with the edit: 2 passed.
+- `npm test`, with the edit not yet committed: 1 failed, 5409 passed, 5 skipped. The failure was
+  `test/governance/workflow-diagnostics.test.ts`: `.wingfoil/ui.yaml W_UNCOMMITTED_INPUTS (warning):
+  0 → 1` (that test reads `.wingfoil/` as committed, `wingfoil-cli` W-24).
+- `npm test` on `7e7971bc`: 303 files passed, 1 skipped; 5410 tests passed, 5 skipped.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`: no error.
+- Red has no browser spec, so none was run on Chromium.
+
+Not run here: the AC-2 characterization test (`repository-file.test.ts`: schema and safe subset,
+refactor), `test:coverage`, the heavy gates, and no push. AC-3 stays with the approver.
+
+### refactor (2026-12-03)
+
+Developer. Commit `b95bf154` on the task's branch (`test(task-095): the committed ui.yaml stays
+valid`): the design's characterization test, `test/server/ui-config/repository-file.test.ts`
+(AC-2), and nothing else; red's test file and `.wingfoil/ui.yaml` unchanged. No product code, so
+nothing to restructure.
+
+The test: `checkUiYaml` of the committed `ui.yaml` against the committed `memory.yaml` is `ok`
+(schema, declared types, safe subset); the `requirement` and `release` entries are the ones before
+green.
+
+Guard-removal failures, each a temporary edit of `.wingfoil/ui.yaml`, reverted and never committed
+(`git status --short` afterwards listed only the new test file):
+
+- `feature` pattern `^[ACGLMRSTWXY]+x*\d{1,2}$` (three quantifiers): `repository-file.test.ts`
+  2 failed.
+- `release` pattern `^(minor|patch)-v`: `repository-file.test.ts` 1 failed (*keeps the requirement
+  and release patterns*), 1 passed.
+- `feature` pattern `^[A-Z]\d{1,2}$`: `repository-pattern.test.ts` 1 failed, 1 passed — *matches no
+  other id shape* received `J0` … `J9` and `Q7` (red's notes: not seen failing until now).
+
+Results:
+
+- `npm test -- test/server/ui-config/repository-file.test.ts
+  test/server/ui-config/repository-pattern.test.ts`: 4 passed.
+- `npm test` on `b95bf154`: 304 files passed, 1 skipped; 5412 tests passed, 5 skipped.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`: no error.
+- No UI, packaging, launcher, bin or publish workflow change: no e2e spec and no smoke added by
+  this task.
+
+Not run here: `test:coverage` and the other heavy gates — they run on `gates.yml` on a push of the
+task's branch (`definition-of-done` *refactor*, dl-016), and this step does not push: no run id yet.
+
+### review (2026-12-03) — round 1, rejected
+
+Independent reviewer of `trunk:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids`
+at `b95bf154540244ff302b583c6c8d7b2e99ec3ae2` in `<worktree>`, against the current task and
+directives in `<trunk checkout>` at `5e1d19de`. Read the supplied reviewer session resource;
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` names this review. `bug: []`:
+there is no bug to synchronize. No product, configuration or test file changed in this review.
+
+**F-1 — medium; class: stale integration.** The current phase branch has not been merged into
+the task branch before review, contrary to `definition-of-done` (*done*, integration prerequisite).
+`git merge-base --is-ancestor design/dev-loop_v0.3.1 HEAD` exits 1; `git merge-base HEAD
+design/dev-loop_v0.3.1` returns `3f3d2eaf`. `git show --format=fuller --stat f7a8e35e` identifies
+task-090's integration, absent from this tree. Reading `git diff HEAD design/dev-loop_v0.3.1 --
+web/src/progress/Completion.tsx web/src/tooltip/HoverableTooltip.tsx
+web/src/traceability/ReferenceTable.tsx` confirms that the already integrated hoverable-tooltip
+fix is missing here. A gate on this tree would omit that fix and its regression tests.
+
+**Class sweep:** `git diff --name-status HEAD...design/dev-loop_v0.3.1 -- web server contracts
+test CHANGELOG.md docs/user-guide.md` lists ten incoming files: the three source files above,
+`test/e2e/today-progress.spec.ts`, `test/e2e/traceability.spec.ts`,
+`test/web/today/progress-tooltip.test.tsx`, `test/web/traceability/chip-tooltip.test.tsx`,
+`test/web/traceability/view.test.tsx`, `CHANGELOG.md` and `docs/user-guide.md`. The unscoped
+incoming diff lists only Memory, notices and run records beyond these files.
+**Structural solution:** merge the current phase branch into the task branch, preserving both
+tasks' changes; resolve any conflicts there, rerun the affected suites and local gates on the
+integrated head, then resubmit. The scoped incoming-diff command above must print nothing.
+Do not edit task-095's red file for this finding; no red amendment is needed. The park commit's
+reason records this finding; no separate bug is needed for this task's integration prerequisite.
+
+**Implementation and acceptance evidence on the reviewed head:**
+
+- `git diff design/dev-loop_v0.3.1...HEAD` contains only the one-line `.wingfoil/ui.yaml` edit
+  and the two new test files. The pattern uses the eleven feature-area letters, one bounded
+  digit quantifier and both anchors; spec-005 §1 permits this form. The preset's generic pattern
+  is intentionally unchanged (spec-005 §5; `rg -n 'category: .feature.'
+  server/src/presets/ui-config.ts`). No new parser, public API or governed write is introduced.
+- AC-1: `npm test -- test/server/ui-config` exits 0: **7 files, 139 tests passed**, including
+  every feature-table id and the negative element/journey/question shapes in
+  `repository-pattern.test.ts`. AC-2: the same run includes `repository-file.test.ts`, which
+  checks the committed configuration's schema, declared types, safe subset and other patterns.
+  `git show --stat 7e7971bc` confirms the isolated `chore(ui)` commit: only `.wingfoil/ui.yaml`,
+  one insertion and one deletion.
+- `git diff 454fa429 HEAD -- test/server/ui-config/repository-pattern.test.ts` is empty.
+  Reading `docs/runs/task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids.jsonl`
+  in `<trunk checkout>` confirms distinct fresh sessions, red's `tests-red:pass`, and green's
+  and refactor's `tests-green:pass` / `red-tests-untouched:pass`. The earlier red failure and
+  full-suite counts were not independently rerun in this review.
+- `npm run typecheck`, `npm run lint`, `npm run format:check` and `git diff --check
+  design/dev-loop_v0.3.1...HEAD` each exit 0. No additional finding was identified in the
+  configuration/test diff. These local results do not validate the missing integrated changes.
+- AC-3 remains unverified, reserved for the approver as the design specifies: *Traceability* ›
+  **Whole project**, category *feature*, `S1` → bug-007 and `S2` → bug-008/bug-010. Reading those
+  bugs' `feature` and `release` fields confirms the inputs; this review did not drive a browser.
+- Current-head CI is not established: the refactor notes supply no run id, and no heavy gate
+  ran in this review. After F-1 is fixed, the review must obtain a successful `gates.yml` run
+  for the integrated task head, through the approver's push/dispatch handoff (`wingfoil-cli`
+  rule 12), before accepting. No push, task submit or bug transition is performed here.
