@@ -50,3 +50,78 @@ Notes.
 
 <!-- Running log of what actually happened while working this task (`backlog-item`) — filled in
      incrementally per phase, not written after the fact. -->
+
+### design (2026-12-03)
+
+Developer as architect; no code, test or `ui.yaml` change in this phase.
+
+**Read:** this task; `definition-of-done` 1.11; spec-005 §1–§4 (status `approved`); spec-012 §1 as
+implemented by `server/src/references/build.ts`; `06_features.md` 0.10; `.wingfoil/ui.yaml`;
+`patch-v0.3.1` item 12; the bugs' `feature:` fields; `wingfoil-cli` W-11 and `cli-only-writes`.
+`depends_on` (task-084, task-085, task-087, task-094, task-096): a search of their notes for
+`ui.yaml`, taxonomy, Traceability and Wave 3 found no constraint on this pattern; task-085/task-087
+concern how `match` and the Traceability keys are rendered, which this task does not change.
+
+**Specs:** none missing. The file's format and the pattern's safe subset are spec-005 §1. No
+architectural decision, no schema change, no product code.
+
+**Facts** (searches of 2026-12-03):
+
+- `06_features.md` holds 54 table rows `| <letter><digits> |`, over the area letters
+  S T G M W R A C Y X L (a ripgrep count of `^\| [A-Z]\d{1,2} \|` on the file: 54).
+- The committed entry is `^(P\d|Journey)`; none of those ids starts with `P` or `Journey`.
+- In `docs/`, frontmatter values of the shape letter + digits are the `feature:` of bug-007 (`S1`),
+  bug-008 (`S2`), bug-010 (`S2`) and the `features:` lists of `minor-v0.1` … `minor-v0.4`. No
+  frontmatter value starting with `Journey` and no `J<n>` value was found.
+
+**Decision — the pattern:** `^[ACGLMRSTWXY]\d{1,2}$`, category `feature`, replacing
+`^(P\d|Journey)` in the same position of `taxonomy.patterns`. The AC's example `^[A-Z]\d{1,2}$`
+is not used: it also matches the journey ids `J0` … `J9` (`05_journeys.md`) and question ids such
+as `Q7` (`06_features.md` *Key Decisions*), against AC-1 "no other id shape". The class lists the
+11 area letters; a new area letter in `06_features.md` turns the AC-1 test red. Safe subset
+(spec-005 §1): anchored, one quantifier `{1,2}` on a single atom, no group; to be confirmed by the
+loader's own check in the tests. The other two entries, the sw-life-cycle preset
+(`server/src/presets/ui-config.ts`) and spec-005 §5 stay as they are.
+
+**Criteria and test plan:**
+
+| AC | Class | Where |
+|----|-------|-------|
+| AC-1 the pattern matches | red-first | red: `test/server/ui-config/repository-pattern.test.ts` |
+| AC-2 valid against its schema, safe subset | characterization (the committed file is already valid) | refactor: `test/server/ui-config/repository-file.test.ts` |
+| AC-2 one `chore(ui)` commit | commit rule, no test | green; checked by `git log` / `git show --stat` |
+| AC-3 inspected | the approver's inspection, no test | approve gate |
+
+- **Red** (`repository-pattern.test.ts`): read the repository's `.wingfoil/ui.yaml` with
+  `parseUiYaml`, take its `taxonomy.patterns` entries of category `feature` (at least one), and
+  compile each with the `u` flag.
+  1. Every id of the `06_features.md` table rows is matched (rows read from the file; guard against
+     an empty read: `S1` and `L10` present, at least 54 ids). Fails today.
+  2. No `feature` entry matches: every element id under `docs/04_memory/` and `docs/05_plans/`
+     (file names without `.md`, sorted); the literals `J0` … `J9`, `Q7`, `REQ-UI-03`, `US-S-01`,
+     `TT-ARC-01`, `TASK-001`, `GOV`, `N-001`, `S`, `v0.1`, `S1-x`, `bug-007`, `task-095`,
+     `spec-005`, `dl-021`, `sprint-002`, `minor-v0.1`, `patch-v0.3.1`, `rl-v1`. Passes today; part
+     of AC-1, so in the same file.
+  - Run: `npm test -- test/server/ui-config/repository-pattern.test.ts`.
+- **Green:** hand edit of that one line of `.wingfoil/ui.yaml` (AC-2; the CLI does not own the
+  file, W-11), committed alone as `chore(ui): …`, touching only `.wingfoil/ui.yaml`, with the task
+  citation and trailers.
+- **Refactor** (`repository-file.test.ts`): `checkUiYaml` of the committed file against the
+  repository's `memory.yaml` (`parseMemoryYaml`) is `ok` (schema, declared types, safe subset); the
+  `requirement` and `release` entries are unchanged. Its guard-removal failure is shown (e.g. a
+  temporary third quantifier in `ui.yaml`, reverted, never committed) and recorded here. Then the
+  gates: `npm run typecheck`, `npm run lint`, `npm run format:check`; the heavy ones on
+  `gates.yml`. No UI code changes, so no new e2e spec.
+
+**AC-3 — what the approver does:** open the console on a checkout holding the `chore(ui)` commit
+and the Memory files, then *Traceability* › **Whole project**, category *feature*. The default
+scope (the current release, `patch-v0.3.1`) is not enough: bug-007 carries `release: "v0.1"`,
+bug-008 and bug-010 `release: "v0.2"`.
+Expected, unverified until then: `S1` lists bug-007, `S2` lists bug-008 and bug-010 (with the
+releases whose `features:` name them). Feature references then also count in *Project completion*
+(spec-005 §4), so that figure may change. The result is recorded in these notes after the ruling.
+
+**Not affected:** no probe of `definition-of-done` *design* applies (no change to what the console
+runs on projects or to git reads and writes; no parser change). Docs: `docs/user-guide.md` does not
+quote this repository's pattern; `.wingfoil/` is not in the `files` of `package.json`, so no
+`CHANGELOG.md` entry. Security: none. Size: well under one active day.
