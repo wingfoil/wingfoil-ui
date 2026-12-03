@@ -288,3 +288,80 @@ e2e specs (`today-progress.spec.ts`, `traceability.spec.ts`) included, nor `test
 other heavy gates: they run on `gates.yml`. This step does not push, so there is no run id; the
 review obtains a successful run for the integrated head through the approver's push/dispatch
 hand-off (`wingfoil-cli` rule 12) before accepting. AC-3 stays with the approver.
+
+### review (2026-12-03) — round 2, awaiting CI handoff
+
+Independent review of
+`trunk:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids`
+at `546b36d9dbfdf118e1b10b5287a9722e65ca0bcb` in `<worktree>`, against the current task in
+`<trunk checkout>` at `2e6386c0`. Read the reviewer directives and supplied session resource;
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` names this review. `bug: []`:
+no bug synchronization is due. No configuration, source or test file changed in this review.
+
+**F-1 resolved — class: stale integration.** `git log -6 --format=fuller` confirms merge
+`546b36d9` has parents `b95bf154` and `0374bd32`; `git merge-base --is-ancestor 0374bd32 HEAD`
+exits 0. The whole-class check, `git diff --name-status HEAD...design/dev-loop_v0.3.1 -- web
+server contracts test CHANGELOG.md docs/user-guide.md`, prints nothing. Its unscoped form lists
+only this task's Memory file and runner record. The structural solution from round 1 is applied:
+the integrated tree includes task-090's source, regression tests and documentation.
+
+**Implementation and acceptance evidence:**
+
+- `git diff design/dev-loop_v0.3.1...HEAD` still contains only the one-line feature-pattern edit
+  and the two server test files. The pattern `^[ACGLMRSTWXY]\d{1,2}$` uses the eleven feature-area
+  letters, both anchors and one bounded single-atom quantifier, within approved spec-005 §1.
+  Reading the diff, `server/src/ui-config/check.ts`, `server/src/ui-config/patterns.ts` and
+  `server/src/references/build.ts` identified no additional finding. The sorted negative-id
+  collection and fixed regex flags introduce no time, locale or file-order dependence.
+- AC-1 and AC-2: `npm test -- test/server/ui-config test/web/today/progress-tooltip.test.tsx
+  test/web/traceability test/docs/public-text.test.ts` exits 0: **13 files, 283 tests passed**.
+  This includes both repository-pattern scenarios, schema/safe-subset validation, preservation
+  of the other patterns, the integrated tooltip regressions and the public-text check. jsdom
+  prints unimplemented `scrollTo` notices; no test fails.
+- `git show --format=fuller --stat 7e7971bc` confirms AC-2's isolated `chore(ui)` commit: only
+  `.wingfoil/ui.yaml`, one insertion and one deletion. The preset's generic pattern is unchanged
+  (`rg -n 'category: .feature.' server/src/presets/ui-config.ts`); this task changes no parser,
+  public API, write operation or screen implementation.
+- `git diff 454fa429 HEAD -- test/server/ui-config/repository-pattern.test.ts` is empty.
+  Reading the task's `docs/runs/` record in `<trunk checkout>` confirms distinct fresh sessions,
+  red's `tests-red:pass`, and green's/refactor's `tests-green:pass` and
+  `red-tests-untouched:pass`. The earlier red failure and full-suite counts were not rerun here.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` and
+  `git diff --check design/dev-loop_v0.3.1...HEAD` each exit 0. `git status --short` in
+  `<worktree>` prints nothing after the checks.
+- AC-3 remains unverified and reserved for the approver's inspection, as the design specifies:
+  *Traceability* > **Whole project**, category *feature*, `S1` lists bug-007; `S2` lists bug-008
+  and bug-010. `rg -n '^(feature|release):'` on those bug files confirms the feature values and
+  older release scopes. This review supplies no browser or axe result; record the approver's
+  inspection here at the approval gate.
+
+**Decision required — CI evidence.** GitHub's `fetch_commit_workflow_runs` for
+`wingfoil/wingfoil-ui`, commit `546b36d9dbfdf118e1b10b5287a9722e65ca0bcb`, separately with events
+`push` and `workflow_dispatch`, returns `workflow_runs: []` for each. The task and its runner
+record supply no current-head run id. Under `wingfoil-cli` rule 12, review waits for the
+approver's push/dispatch handoff before accepting. No heavy gate ran here. No park, task submit,
+bug transition, push or dispatch is performed by this review.
+
+**Approver handoff** (`wingfoil-cli` rules 12 and 14). From a terminal the approver started,
+replace the folder placeholders and run each command separately in `<runner home>`. The fetched
+head must equal the SHA below; inspect any runner-file changes the push would carry first.
+The explicit specs cover task-090's integrated tooltip changes on Firefox and WebKit as well as
+the task scope's complete Chromium suite.
+
+```sh
+cd '<runner home>'
+git fetch '<trunk checkout>' refs/heads/task/task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids
+git rev-parse FETCH_HEAD
+git log -p FETCH_HEAD --not --remotes=origin -- scripts/runner scripts/checks scripts/lib
+git push origin 546b36d9dbfdf118e1b10b5287a9722e65ca0bcb:refs/heads/task/task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids
+gh workflow run gates.yml --repo wingfoil/wingfoil-ui --ref task/task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids -f scope=task -f 'specs=test/e2e/traceability.spec.ts test/e2e/today-progress.spec.ts'
+gh run list --repo wingfoil/wingfoil-ui --workflow gates.yml --branch task/task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids --commit 546b36d9dbfdf118e1b10b5287a9722e65ca0bcb --event workflow_dispatch --limit 5
+```
+
+Follow the dispatch with `gh run watch <run-id>`, inspect failures with
+`gh run view <run-id> --log-failed`, and read artifacts with `gh run download <run-id>`.
+Return the run id, matching head SHA, each job's result and coverage-totals artifact (statements
+at least 80%). Required jobs from `.github/workflows/gates.yml`: checks, coverage, contract,
+smoke, publish-smoke, both Chromium shards and own-specs on Firefox and WebKit; repeat and
+e2e-wave may be skipped for this task-scope dispatch. A push run cancelled by the dispatch is
+not gate evidence. Resume this review with the completed dispatch's results.
