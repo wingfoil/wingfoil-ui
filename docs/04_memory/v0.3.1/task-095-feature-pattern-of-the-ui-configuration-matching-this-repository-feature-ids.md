@@ -200,3 +200,61 @@ Results:
 
 Not run here: `test:coverage` and the other heavy gates — they run on `gates.yml` on a push of the
 task's branch (`definition-of-done` *refactor*, dl-016), and this step does not push: no run id yet.
+
+### review (2026-12-03) — round 1, rejected
+
+Independent reviewer of `trunk:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids`
+at `b95bf154540244ff302b583c6c8d7b2e99ec3ae2` in `<worktree>`, against the current task and
+directives in `<trunk checkout>` at `5e1d19de`. Read the supplied reviewer session resource;
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` names this review. `bug: []`:
+there is no bug to synchronize. No product, configuration or test file changed in this review.
+
+**F-1 — medium; class: stale integration.** The current phase branch has not been merged into
+the task branch before review, contrary to `definition-of-done` (*done*, integration prerequisite).
+`git merge-base --is-ancestor design/dev-loop_v0.3.1 HEAD` exits 1; `git merge-base HEAD
+design/dev-loop_v0.3.1` returns `3f3d2eaf`. `git show --format=fuller --stat f7a8e35e` identifies
+task-090's integration, absent from this tree. Reading `git diff HEAD design/dev-loop_v0.3.1 --
+web/src/progress/Completion.tsx web/src/tooltip/HoverableTooltip.tsx
+web/src/traceability/ReferenceTable.tsx` confirms that the already integrated hoverable-tooltip
+fix is missing here. A gate on this tree would omit that fix and its regression tests.
+
+**Class sweep:** `git diff --name-status HEAD...design/dev-loop_v0.3.1 -- web server contracts
+test CHANGELOG.md docs/user-guide.md` lists ten incoming files: the three source files above,
+`test/e2e/today-progress.spec.ts`, `test/e2e/traceability.spec.ts`,
+`test/web/today/progress-tooltip.test.tsx`, `test/web/traceability/chip-tooltip.test.tsx`,
+`test/web/traceability/view.test.tsx`, `CHANGELOG.md` and `docs/user-guide.md`. The unscoped
+incoming diff lists only Memory, notices and run records beyond these files.
+**Structural solution:** merge the current phase branch into the task branch, preserving both
+tasks' changes; resolve any conflicts there, rerun the affected suites and local gates on the
+integrated head, then resubmit. The scoped incoming-diff command above must print nothing.
+Do not edit task-095's red file for this finding; no red amendment is needed. The park commit's
+reason records this finding; no separate bug is needed for this task's integration prerequisite.
+
+**Implementation and acceptance evidence on the reviewed head:**
+
+- `git diff design/dev-loop_v0.3.1...HEAD` contains only the one-line `.wingfoil/ui.yaml` edit
+  and the two new test files. The pattern uses the eleven feature-area letters, one bounded
+  digit quantifier and both anchors; spec-005 §1 permits this form. The preset's generic pattern
+  is intentionally unchanged (spec-005 §5; `rg -n 'category: .feature.'
+  server/src/presets/ui-config.ts`). No new parser, public API or governed write is introduced.
+- AC-1: `npm test -- test/server/ui-config` exits 0: **7 files, 139 tests passed**, including
+  every feature-table id and the negative element/journey/question shapes in
+  `repository-pattern.test.ts`. AC-2: the same run includes `repository-file.test.ts`, which
+  checks the committed configuration's schema, declared types, safe subset and other patterns.
+  `git show --stat 7e7971bc` confirms the isolated `chore(ui)` commit: only `.wingfoil/ui.yaml`,
+  one insertion and one deletion.
+- `git diff 454fa429 HEAD -- test/server/ui-config/repository-pattern.test.ts` is empty.
+  Reading `docs/runs/task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids.jsonl`
+  in `<trunk checkout>` confirms distinct fresh sessions, red's `tests-red:pass`, and green's
+  and refactor's `tests-green:pass` / `red-tests-untouched:pass`. The earlier red failure and
+  full-suite counts were not independently rerun in this review.
+- `npm run typecheck`, `npm run lint`, `npm run format:check` and `git diff --check
+  design/dev-loop_v0.3.1...HEAD` each exit 0. No additional finding was identified in the
+  configuration/test diff. These local results do not validate the missing integrated changes.
+- AC-3 remains unverified, reserved for the approver as the design specifies: *Traceability* ›
+  **Whole project**, category *feature*, `S1` → bug-007 and `S2` → bug-008/bug-010. Reading those
+  bugs' `feature` and `release` fields confirms the inputs; this review did not drive a browser.
+- Current-head CI is not established: the refactor notes supply no run id, and no heavy gate
+  ran in this review. After F-1 is fixed, the review must obtain a successful `gates.yml` run
+  for the integrated task head, through the approver's push/dispatch handoff (`wingfoil-cli`
+  rule 12), before accepting. No push, task submit or bug transition is performed here.
