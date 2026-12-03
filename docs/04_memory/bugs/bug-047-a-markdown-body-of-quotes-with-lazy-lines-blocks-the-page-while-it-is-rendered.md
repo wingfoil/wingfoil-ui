@@ -88,3 +88,12 @@ the 128 KiB / 2 000-line budget remains bug-058's scope for v0.3.2.
 
 The review's `bug.sync_state` uses `memory submit` to move this bug from `in-progress` to
 `in-review` (directive `wingfoil-cli` W-55). Resolution and closure remain the approver's.
+
+### close note (2026-12-03)
+
+Fixed by task-088, merged into the phase branch in `5e80bcbd`: a body above 128 KiB of UTF-8 or
+2 000 lines is not rendered and is shown as *Source* with a notice (`RENDER_BYTE_LIMIT`,
+`RENDER_LINE_LIMIT`, `web/src/docs/render.ts`); the parser's cost inside the budget is unchanged in
+kind, and that residual is bug-058. The tests are `test/web/docs/render-bound*.test.ts(x)` and
+`test/web/element/document-bound*.test.tsx`. The bug reads `in-review` at this note: `in-review →
+resolved` and `resolved → closed` are the approver's.

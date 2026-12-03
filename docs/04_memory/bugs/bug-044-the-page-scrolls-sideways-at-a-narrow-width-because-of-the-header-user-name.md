@@ -59,3 +59,10 @@ screens. The approver chose to open it (2026-11-11, "scroll a"), to plan at v0.4
        live on those tasks (docs/04_memory/{release}/{id}.md, `bug: {this id}`, their own
        Execution Notes section) — this section only needs a pointer plus anything that doesn't
        belong on a specific fix task (e.g. why 2 tasks were needed instead of 1). -->
+
+- close note (2026-12-03): fixed by task-086, merged into the phase branch in `e0d61a8e`: the header's
+  parts shrink and, at 480 px and below, tighten (`web/src/project/project-header.css`), and the
+  truncated name and sub line carry their full text as `title` (`ProjectHeader.tsx`). The spec is
+  `test/e2e/header-narrow.spec.ts` (400 px); `gates.yml` run 46643062759 passed it on the three
+  engines (task-086's Execution Notes, *review resumed*). The bug reads `in-review` at this note:
+  `in-review → resolved` and `resolved → closed` are the approver's.

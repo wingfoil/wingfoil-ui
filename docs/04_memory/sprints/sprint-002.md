@@ -137,6 +137,56 @@ is the runner task `trunk:task-096-wave-2-gate-v0.3.1`. Phase branch `design/dev
     `test/web/docs/comment-linear.test.ts` failed under machine load above 30 at task-087's
     `done` and passed on the retry; the gate's `test:timing` slot ran at load 2.19 to 6.47.
 
+### Wave 3 gate — 2026-12-03
+
+Wave 3 (*the console's fixes and this repository's configuration*, the last wave): task-088,
+task-090, task-086, task-089, task-095, all `done`. The gate is the runner task
+`trunk:task-097-wave-3-gate-v0.3.1`. The tested SHA of `design/dev-loop_v0.3.1` is named by the
+approver's ruling on the gate.
+
+- **The wave scope on CI:** pending (the approver's push and dispatch).
+- **Timing:** pending (the machine-free slot).
+- **Runtime audit:** pending.
+- **Into `main`:** pending.
+- **The wave:** from 2026-12-01 09:32 (task-086 `start`) to 2026-12-03 12:03 (task-095 `done`),
+  times at +01:00, 3 active days (commits on 12-01, 12-02, 12-03); 5 tasks closed. With the 10
+  active days of Waves 1 and 2 the Sprint has used 13 against the budget of 6.
+- **Review rounds** (the runner's review run records, `docs/runs/`): task-086 2 runs (1 blocked,
+  1 accepted); task-088 15 (7 rejected, 6 error, 1 blocked, 1 accepted); task-089 3, task-090 3 and
+  task-095 3 (each 1 rejected, 1 blocked, 1 accepted). The parks (`git log --grep='^wf(task):
+  park'`): task-088 eight times (`872e2e9f`, `9f70d302`, `79004c89`, `14760d11`, `b0ec1327`,
+  `70313341`, `56772f1f` after rejected reviews, and `ea4677be` on the approver's ruling on the
+  render budget); task-089 (`91a0edc0`), task-090 (`6a0d8bb4`) and task-095 (`8dc5d83e`) once each;
+  task-086 never.
+- **Bugs:** bug-044 (task-086), bug-047 (task-088), bug-048 (task-089) and bug-052 (task-090) —
+  close notes in each bug; all four read `in-review` (2026-12-03), so the approver's `in-review →
+  resolved` and then `resolved → closed` are pending. task-095 closes no bug. bug-053, from Wave 1,
+  reads `closed`.
+- **Deviations and limits the wave showed:**
+  - **Budget.** As ruled on 2026-12-01 (Wave 2 record), the Sprint ran past its budget of 6 active
+    days.
+  - **Review on a stale base.** task-089, task-090 and task-095 were each rejected because the
+    phase branch had not been merged into the task branch before `review` (the park reasons of
+    `91a0edc0`, `6a0d8bb4`, `8dc5d83e`). `definition-of-done` (1.11) states that merge under
+    *done*, as made before `review`; its *design* to *refactor* sections do not order it.
+  - **task-088.** The runner halted the line after rejected reviews (N-050, N-051, N-052). The
+    approver ruled the render bound a body-level budget (N-050), later set to 128 KiB and 2 000
+    lines (N-053; the park `ea4677be`). Its task branch was replayed linearly onto the phase branch
+    after a `CHANGELOG.md` conflict at its `done` (N-056).
+  - **Accepted residual and open defect:** bug-058 (render time inside the 128 KiB / 2 000-line
+    budget, `open`, v0.3.2 by task-088's notes) and bug-059 (a click on a chip tooltip, `open`),
+    both raised in the wave.
+  - **A test exceeded its bound under load (N-059).** `test/server/reads/alias-bound.test.ts`
+    exceeded its 20 s bound at load average about 29 at task-089's `done` and passed in the full
+    rerun at load 4.9 to 24.8; load as the cause is an inference (task-089's Execution Notes).
+  - **Agent runs stopped at 45 minutes:** task-089 `done/1` and task-090 `green/1` (their Execution
+    Notes and `docs/runs/`).
+  - **task-095 AC-3 is open:** no result of the approver's inspection of *Traceability* is recorded
+    (its *done* note).
+  - **Governance changed during the wave:** `governance-evolution-16-plan` (dl-032, the rework
+    after a review's park) and `governance-evolution-17-plan` (dl-033, the script runner 1.2.11)
+    entered the phase branch (`26b2f319`, `f69c4122`).
+
 ## Sprint Review
 
 <!-- What the Increment showed the stakeholders, and what changes in the Product Backlog. -->

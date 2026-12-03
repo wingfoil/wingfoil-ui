@@ -61,3 +61,8 @@ re-read. Recorded by the approver's choice (2026-11-16, "campanella (a)") as a b
        live on those tasks (docs/04_memory/{release}/{id}.md, `bug: {this id}`, their own
        Execution Notes section) — this section only needs a pointer plus anything that doesn't
        belong on a specific fix task (e.g. why 2 tasks were needed instead of 1). -->
+
+- close note (2026-12-03): fixed by task-089, merged into the phase branch in `30b7afd0`: the bell
+  keys each row by `${sha}:${id}` (`web/src/shell/NotificationBell.tsx`), with the test of two events
+  sharing one sha in `test/web/shell/notification-bell.test.tsx`. The bug reads `in-review` at this
+  note: `in-review → resolved` and `resolved → closed` are the approver's.
