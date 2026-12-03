@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-090-hoverable-completion-and-chip-tooltips/review/2 -->
 ### N-061 · 2026-12-03 · trunk:task-090-hoverable-completion-and-chip-tooltips
 
-- **Status:** open
+- **Status:** closed 2026-12-03T08:25:15Z — approved by the approver: Approved: pushed 6861b687787f137daeb0372ff584387e3d89dd1b to task/task-090-hoverable-completion-and-chip-tooltips; gates.yml workflow_dispatch run 47063890286 (scope task, specs test/e2e/traceability.spec.ts test/e2e/today-progress.spec.ts) completed success on head 6861b687787f137daeb0372ff584387e3d89dd1b: checks, coverage (statements 96.83%, lines 98.48%, functions 97.55%, branches 92.14%; coverage-totals artifact), contract, smoke, publish-smoke, e2e-chromium shards 1 and 2, own-specs firefox and webkit all success; e2e-wave and repeat skipped for the task scope. Push run 47063885306 was cancelled by the dispatch and is not evidence.
 - **Kind:** decision
 - **Opened:** 2026-12-03T00:16:37Z
 - **Line:** trunk
 - **Element:** trunk:task-090-hoverable-completion-and-chip-tooltips
 - **Reason:** decision (run task-090-hoverable-completion-and-chip-tooltips/review/2): Do you approve the recorded push and gates.yml dispatch for trunk:task-090-hoverable-completion-and-chip-tooltips at 6861b687, with traceability.spec.ts and today-progress.spec.ts, and provide the completed run’s ID, head SHA and job results?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-061 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-090-hoverable-completion-and-chip-tooltips/design/1 -->
 ### N-060 · 2026-12-02 · trunk:task-090-hoverable-completion-and-chip-tooltips
