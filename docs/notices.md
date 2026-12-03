@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-097-wave-3-gate-v0.3.1/green/1 -->
+### N-065 · 2026-12-03 · trunk:task-097-wave-3-gate-v0.3.1
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-03T11:09:38Z
+- **Line:** trunk
+- **Element:** trunk:task-097-wave-3-gate-v0.3.1
+- **Reason:** decision (run task-097-wave-3-gate-v0.3.1/green/1): Do you approve the push of design/dev-loop_v0.3.1 and the gates.yml scope=wave dispatch for trunk:task-097-wave-3-gate-v0.3.1, and will you run them with npm audit --omit=dev and test:timing through the machine-free slot on that same SHA, naming in the ruling the SHA, the run id and job results, the timing result with load, the audit output and your task-095 AC-3 inspection?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-065 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
