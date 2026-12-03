@@ -125,3 +125,25 @@ releases whose `features:` name them). Feature references then also count in *Pr
 runs on projects or to git reads and writes; no parser change). Docs: `docs/user-guide.md` does not
 quote this repository's pattern; `.wingfoil/` is not in the `files` of `package.json`, so no
 `CHANGELOG.md` entry. Security: none. Size: well under one active day.
+
+### red (2026-12-03)
+
+QA; one test file and nothing else, no product code and no `ui.yaml` change. Commit `454fa429`
+(`test(task-095): red — …`) on the task's branch.
+
+`test/server/ui-config/repository-pattern.test.ts` (AC-1, the design's two scenarios):
+
+1. *matches every feature id of 06_features.md* — red-first; **fails**.
+2. *matches no other id shape of the repository* — part of AC-1, passes today as the design said
+   (the committed `^(P\d|Journey)` matches none of those ids). Not seen failing: the design rules
+   out `^[A-Z]\d{1,2}$` because of `J0` … `J9` and `Q7`, which this test lists; that has not been
+   run against that pattern.
+
+Results:
+
+- `npm test -- test/server/ui-config/repository-pattern.test.ts`: 1 failed, 1 passed; the failure
+  is the assertion that the list of unmatched ids is empty, which received the 54 ids `S1` … `L10`.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`: no error.
+
+Not run here: the AC-2 characterization test (`repository-file.test.ts`, refactor, per the design),
+the full suite, the heavy gates, and no push.
