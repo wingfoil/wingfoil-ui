@@ -264,3 +264,32 @@ bugs' rulings, so their commits are carried), before `pre-release-checks`:
 
 **The ruling names:** the pushed SHA of `main`; the `publish.yml` run id and each job's result; and
 that the approver takes the line's move (steps 1 to 3).
+
+### green close (2026-12-03, developer) — the ruling N-066
+
+`trunk:task-097-wave-3-gate-v0.3.1`. No code, test or configuration change. The push and the CI
+results are the approver's, from the ruling N-066 (`git show 01278317`); this session did not push,
+query CI or rerun anything.
+
+- **AC-5, done:** `main` pushed at `e7069598c82882f5e3e2ddf71a3f6611809963e7`, the `--no-ff` merge
+  of `d2544e13` onto `0d7dd7c7`, a fast-forward of `origin/main`. Read here: `git rev-parse main
+  origin/main` in `<trunk checkout>` prints that SHA twice (local refs, no fetch).
+  `publish.yml` run 47126065936 (`workflow_dispatch`, head `e7069598`): success.
+
+  | Job | Result |
+  |-----|--------|
+  | gate | success |
+  | stage | success |
+  | promote | skipped (a dispatch never runs it: no npm stage) |
+  | release | skipped (a dispatch never runs it: no GitHub Release) |
+
+- **AC-7, the approver's, named in N-066, not yet performed:** after this task is `done`, the
+  approver makes the last merge of `design/dev-loop_v0.3.1` into `main`, checked to change nothing
+  under `server/`, `web/`, `contracts/`, `test/`, `scripts/` and `package*`, and moves the runner's
+  line back to `main` before `pre-release-checks` (steps 1 to 3 above).
+- **AC-4:** `sprint-002` › *Wave 3 gate* now records the push, the `publish.yml` run and the pending
+  move of the line.
+- **AC-6:** `bug-044`, `bug-047`, `bug-048` and `bug-052` still read `status: in-review` (their
+  frontmatter, 2026-12-03): `in-review → resolved → closed` pending, the approver's.
+
+AC-1 to AC-3 are in *green continuation* above.

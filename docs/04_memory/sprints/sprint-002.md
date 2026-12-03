@@ -161,7 +161,14 @@ are the approver's, from the ruling N-065 (`docs/notices.md`; `git show b38dbf38
   `git merge --no-ff d2544e13` made `e7069598c82882f5e3e2ddf71a3f6611809963e7`.
   `git diff --name-status d2544e13 e7069598` lists one file,
   `docs/05_plans/governance-evolution/governance-evolution-17-plan.md`, which only `main` carries.
-  The push of `main` and the `publish.yml` dispatch are pending (the approver's).
+  The approver pushed `main` at `e7069598`, a fast-forward of `origin/main`, and dispatched
+  `publish.yml` on it: run 47126065936 (`workflow_dispatch`, head `e7069598`) success — `gate` and
+  `stage` success, `promote` and `release` skipped (a dispatch never runs them: no npm stage, no
+  GitHub Release). Run and results from the ruling N-066 (`git show 01278317`).
+- **The line back to `main`:** pending, taken by the approver (N-066): after task-097 is `done`, a
+  last merge of `design/dev-loop_v0.3.1` into `main`, checked to change nothing under `server/`,
+  `web/`, `contracts/`, `test/`, `scripts/` and `package*`, then the runner's line moved to `main`,
+  before `pre-release-checks`.
 - **The wave:** from 2026-12-01 09:32 (task-086 `start`) to 2026-12-03 12:03 (task-095 `done`),
   times at +01:00, 3 active days (commits on 12-01, 12-02, 12-03); 5 tasks closed. With the 10
   active days of Waves 1 and 2 the Sprint has used 13 against the budget of 6.
