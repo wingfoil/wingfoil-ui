@@ -371,3 +371,31 @@ Memory, notices and its run record; no product, test or configuration change.
 **Outcome: completed.** Only this review's body note is committed. The task remains `in-progress`
 for the runner's `memory submit` after the completed answer; no task transition, workflow
 finalization, approval, push or dispatch is performed by this review.
+
+### done (2026-12-03, developer)
+
+`trunk:task-097-wave-3-gate-v0.3.1`. The approver passed the gate (N-067, `docs/notices.md`: approved
+at `fb1d33b6`, red skipped on `flow: direct`; no further point to address). No code, test or
+configuration change.
+
+**Integration**, in `<trunk checkout>`:
+
+- `git switch --create integration/task-097-wave-3-gate-v0.3.1 task/task-097-wave-3-gate-v0.3.1`,
+  then `git rebase design/dev-loop_v0.3.1`: the integration branch ended on the phase head
+  `6f2bb86f`, which already contained the task branch (`git merge-base --is-ancestor`, exit 0).
+- `npm test` there: 305 files passed, 1 skipped; 5 418 tests passed, 5 skipped.
+- `git switch design/dev-loop_v0.3.1`, `git merge --no-ff -m "merge: task-097-wave-3-gate-v0.3.1"
+  integration/task-097-wave-3-gate-v0.3.1`: `Already up to date.`, so **no merge commit exists** for
+  this task. Its commits (Memory, notices, run records) were on the phase branch before this step.
+- `git branch -D integration/task-097-wave-3-gate-v0.3.1`. The task branch and `<worktree>` are left
+  as they are, for the line.
+- `git diff --name-status d2544e13 HEAD -- server web contracts test scripts package.json
+  package-lock.json` prints nothing: those paths are as on the tested tip.
+
+**Pending, the approver's:**
+
+- **Bugs:** `bug-044`, `bug-047`, `bug-048` and `bug-052` read `status: in-review` (their
+  frontmatter): `in-review → resolved → closed`. Their close notes are written (AC-6).
+- **AC-7** (N-066): once this task is `done`, the last `--no-ff` merge of `design/dev-loop_v0.3.1`
+  into `main` and the move of the runner's line back to `main`, before `pre-release-checks`
+  (*green continuation*, steps 1 to 3). Not performed.
