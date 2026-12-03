@@ -76,8 +76,18 @@ try {
       }
     }
   } else {
+    // In time order (1.2.12, UI): the folders sort by run name, which groups a task's steps instead of following the day.
+    steps.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    const reported = (m) => (m?.reported && m.reported !== lib.NOT_REPORTED ? m.reported : null);
     const table = steps.map((s) => ({
-      run: s.run, at: s.at, step: s.step.key, adapter: s.harness.adapter, model: s.model.reported, result: s.outcome.result,
+      run: s.run, at: s.at, step: s.step.key, adapter: s.harness.adapter, result: s.outcome.result,
+      // Codex's --json stream names no model (0.171.0): the adapter's own, marked as such (1.2.12, UI).
+      // A script step launches no model; records before 1.2.12 still carry the adapter's expected one.
+      model: reported(s.model) ?? (s.model?.expected && s.harness.adapter !== 'script' ? `${s.model.expected} (expected)` : lib.NOT_REPORTED),
+      // Tools and MCP calls are counted from an event stream only: Claude's stream-json or Codex's --json. Claude's
+      // `--output-format json` has a final result and nothing else (streamSummary labels it claude-json), and a script
+      // step has no stream: their count is unknown, not 0 (1.2.12, UI; 1.2.13, #95: 1.2.12 counted any labelled format).
+      counted: lib.EVENT_STREAMS.includes(s.stream?.format),
       minutes: Math.round((s.use.duration_ms ?? 0) / 600) / 100, tokens: s.use.tokens, weighted_m: Number((lib.weightedTokens(s.use.tokens ?? {}) / 1e6).toFixed(2)),
       cost_usd: s.use.cost_usd, turns: s.use.turns, tools: Object.values(s.stream.tools ?? {}).reduce((a, b) => a + b, 0),
       mcp: Object.values(s.stream.mcp ?? {}).reduce((a, m) => a + m.calls, 0), mcp_errors: Object.values(s.stream.mcp ?? {}).reduce((a, m) => a + m.errors, 0),
@@ -89,7 +99,7 @@ try {
     else {
       console.log(versionLine());
       console.log(`journal of ${safe(project)} line ${safe(lineName)}: ${steps.length} launch(es), ${runs.length} run(s), ${loops.length} loop(s) since ${since}`);
-      for (const t of table) console.log(`${lib.logStamp(new Date(t.at)).slice(0, 16)} ${safe(t.run)} ${safe(t.step)} ${safe(t.adapter)} ${safe(t.model)} → ${safe(t.result)} ${t.minutes} min, ${t.weighted_m} M tokens${t.cost_usd != null ? `, $${safe(t.cost_usd)}` : ''}${t.turns != null ? `, ${safe(t.turns)} turns` : ''}, ${t.tools} tools, ${t.mcp} MCP${t.mcp_errors ? ` (${t.mcp_errors} failed)` : ''}${t.errors ? `, ${t.errors} errors` : ''}${t.denials ? `, ${t.denials} denied` : ''}`);
+      for (const t of table) console.log(`${lib.logStamp(new Date(t.at)).slice(0, 16)} ${safe(t.run)} ${safe(t.step)} ${safe(t.adapter)} ${safe(t.model)} → ${safe(t.result)} ${t.minutes} min, ${t.weighted_m} M tokens${t.cost_usd != null ? `, $${safe(t.cost_usd)}` : ''}${t.turns != null ? `, ${safe(t.turns)} turns` : ''}, ${t.counted ? `${t.tools} tools, ${t.mcp} MCP${t.mcp_errors ? ` (${t.mcp_errors} failed)` : ''}` : 'tools n/a (no event stream)'}${t.errors ? `, ${t.errors} errors` : ''}${t.denials ? `, ${t.denials} denied` : ''}`);
       for (const e of balance) console.log(`last loop: ended ${safe(e.why ?? 'end')}, ${e.launches?.length ?? 0} launch(es); left: ${(e.classes ?? []).map((c) => `${safe(c.step)} ${safe(c.kind)}`).join(', ') || 'nothing'}`);
     }
   }

@@ -61,6 +61,8 @@ const LINES = arg('--lines');
 /** A step started by a loop (1.2.10): it never loops itself, and the loop printed the versions. */
 const LOOP_CHILD = process.env.WINGFOIL_RUNNER_LOOP_CHILD === '1';
 const STOP_ON_NOTICE = process.argv.includes('--stop-on-notice');
+/** The loop's stop_on, passed to its child run (1.2.12): after a notice of its own the child launches nothing more. */
+const LOOP_STOP_ON = LOOP_CHILD && ['new', 'open', 'line'].includes(process.env.WINGFOIL_RUNNER_LOOP_STOP_ON) ? process.env.WINGFOIL_RUNNER_LOOP_STOP_ON : null;
 const CLOSE = arg('--close');
 const CHECK_GIT = process.argv.includes('--check-git');
 const CONTAINER = process.argv.includes('--container');
@@ -236,7 +238,7 @@ function guardPath(path) {
   // A config git cannot even read is not judged safe (1.1.14, L-b).
   if (listed.status !== 0) throw new UnsafeCheckout(`${path}: git cannot read its config, so the runner does nothing in it: ${firstLine(listed)}`);
   const unsafe = lib.unsafeGitConfig(listed.stdout);
-  if (unsafe.length) throw new UnsafeCheckout(`${path}: its git config runs programs, so the runner does nothing in it: ${unsafe.slice(0, 3).join(', ')}. Inspect it with git -C ${path} config --list --show-scope --show-origin, remove what you did not set, then run the line again.`);
+  if (unsafe.length) throw new UnsafeCheckout(`${path}: the runner does nothing in it: ${unsafe.slice(0, 3).map((l) => lib.gitConfigProblem('its git config', l)).join('; ')}. Inspect it with git -C ${path} config --list --show-scope --show-origin, remove what you did not set, then run the line again.`);
 }
 function guardCheckout(ctx, path = ctx.line.checkout) { guardPath(path); }
 /** A task worktree: its git folder is the one the runner made, then its config is judged (1.1.13, B). */
@@ -537,7 +539,8 @@ function journalStep(ctx, f) {
     element: { ref: f.element.ref, status_before: f.statusBefore ?? null, status_after: elementStatus(ctx.line.checkout, f.element) ?? null },
     harness: { agent: f.agent, adapter: f.scripted ? 'script' : f.adapter, command: f.scripted ? null : f.manifest.command, argv: f.scripted ? [] : f.argv, manifest: f.manifestText, permissions: { fragment: f.fragment ?? null, runner: f.denies }, mcp_config: f.mcpConfigText, env_names: f.envNames, timeout_minutes: f.minutes, versions: { agent_cli: f.version || null, wingfoil: f.record.wingfoil, runner: versionLine(), node: process.version } },
     context: { worktree: f.worktree.path, branch: f.worktree.branch, state_ref: f.record.state_ref, files: context, user_claude_md: userContext, prompt_chars: f.prompt.length, session: f.session ?? null, resumed: f.step.mode === 'resume' },
-    model: { expected: f.expected, reported: f.out.model, all: stream.models },
+    // A script step launches no model: no expected one either (1.2.12, the journal showed the adapter's).
+    model: { expected: f.scripted ? null : f.expected, reported: f.out.model, all: stream.models },
     use: { tokens: f.out.tokens, cost_usd: stream.cost_usd, turns: stream.turns, duration_ms: f.record.duration_ms, duration_api_ms: stream.duration_api_ms },
     stream: { format: stream.format, events: stream.events, init: stream.init, tools: stream.tools, mcp: stream.mcp, commands: stream.commands, denials: stream.denials, errors: stream.errors },
     outcome: { exit: f.record.exit_status, result: f.record.result, reason: lib.parseNotes(f.record.notes).reason ?? null, usage_limit: /limit=1/.test(f.record.notes ?? ''), pre: (f.pre ?? []).map((c) => ({ token: c.token, ok: c.ok })), post: (f.checks ?? []).map((c) => ({ token: c.token, ok: c.ok })), live: (f.liveResults ?? []).map((c) => ({ name: c.name, ok: c.ok })), notes: f.record.notes },
@@ -1371,6 +1374,10 @@ function runOnce(ctx) {
   }
   let tried = 0;
   for (const candidate of AMEND_ORDER ? [step] : eligible()) {
+    // A notice this run opened (a gate, a step held for push) ends the loop after it: no free step is launched
+    // first (1.2.12, approver; before, the loop stopped one launch late).
+    const stopWhy = DRY ? null : lib.stopsAfterNotice({ stopOn: LOOP_STOP_ON, noticed: ctx.noticed, open: lib.loopOpenNotices(readLedger(), line.name), ignore: ctx.loop.ignoreNotices });
+    if (stopWhy) { log(ctx, `no further launch in this run: ${stopWhy}`); return; }
     tried += 1;
     if (attempt(candidate) !== 'held') return;
   }
@@ -1810,7 +1817,7 @@ function printDoctor(config, line) {
   const program = lib.cliProgram(RUNNER_CLI);
   if (program.startsWith('/') && !existsSync(program)) problems.push(`the WingFoil CLI is not installed in the runner home: ${program}`);
   try { problems.push(...lib.identityProblems((yaml.load(readFileSync(join(HOME_REPO, '.wingfoil/dna.yaml'), 'utf8')) ?? {}).team)); } catch { problems.push(`${HOME_REPO}/.wingfoil/dna.yaml cannot be read`); }
-  if (exists) problems.push(...lib.unsafeGitConfig(sh('git', ['-C', co, ...lib.GIT_CONFIG_LIST]).stdout).map((l) => `the checkout's git config runs a program: ${l}`));
+  if (exists) problems.push(...lib.unsafeGitConfig(sh('git', ['-C', co, ...lib.GIT_CONFIG_LIST]).stdout).map((l) => lib.gitConfigProblem('the checkout\'s git config', l)));
   problems.push(...homeProblems(config));
   problems.forEach((p) => console.log(`FAIL  ${p}`));
   console.log(problems.length ? `${problems.length} problem(s) to solve before the runner can adopt this project` : 'ok: the project can run under the runner');
@@ -2083,10 +2090,12 @@ function childArgs(lineName) {
 }
 
 /** One step of a loop, as a process of its own: its exit code and what it left in the state folder. */
-function runStep(lineName) {
+function runStep(lineName, stopOn = null) {
   const started = Date.now();
   return new Promise((done) => {
-    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), ...childArgs(lineName)], { stdio: 'inherit', env: { ...process.env, WINGFOIL_RUNNER_LOOP_CHILD: '1' } });
+    const env = { ...process.env, WINGFOIL_RUNNER_LOOP_CHILD: '1' };
+    if (stopOn) env.WINGFOIL_RUNNER_LOOP_STOP_ON = stopOn; else delete env.WINGFOIL_RUNNER_LOOP_STOP_ON;
+    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), ...childArgs(lineName)], { stdio: 'inherit', env });
     child.on('exit', (code, signal) => {
       const exit = code ?? (signal ? 1 : 0);
       let left = null;
@@ -2136,13 +2145,17 @@ async function runLoop() {
   let wake = null;
   const nap = (ms) => new Promise((r) => { const t = setTimeout(r, ms); wake = () => { clearTimeout(t); r(); }; });
   if (WATCH) for (const l of state) say(l.name, `loop starts (--watch, stop_on ${stopOn}${maxHours ? `, at most ${maxHours}h` : ''}${maxSteps ? `, at most ${maxSteps} step(s)` : ''})`);
+  // The old flag wins over loop.stop_on: say so, loud, before the first round (1.2.12, UI live: three loops ran as `new`
+  // with `open` in the configuration and no word about it).
+  const flagWarning = lib.stopOnNoticeWarning({ watch: WATCH, stopOnNotice: STOP_ON_NOTICE, stopOn: loop.stopOn, configured: Boolean(config.loop?.stop_on) });
+  if (flagWarning) for (const l of state) say(l.name, flagWarning);
   while (state.some((l) => !l.done)) {
     const stopAll = existsSync(globalStop);
     for (const l of state.filter((x) => !x.done && !x.running)) {
       if (stopAll || existsSync(lineStop(l))) { rmSync(lineStop(l), { force: true }); finish(l, 'stop asked (stop file)'); continue; }
       if (l.due > Date.now() || state.filter((x) => x.running).length >= maxParallel) continue;
       l.running = true;
-      runStep(l.name).then((run) => {
+      runStep(l.name, stopOn).then((run) => {
         l.running = false;
         l.runs += 1;
         if (run.launched) { l.launches.push(run.launched); l.lastWait = null; }

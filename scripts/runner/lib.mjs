@@ -406,6 +406,16 @@ export function safeGitEnv(env = {}) {
  * Values that name a repository are judged too: no transport helper (`::`). Global and system
  * settings are the user's own and are not judged.
  */
+/**
+ * What an entry unsafeGitConfig refused is, said as such (1.2.13, Benchmark via #95): a remote URL or push URL the
+ * runner does not take (a plain word as a no-push guard runs nothing), or an entry that may run a program.
+ */
+export function gitConfigProblem(where, entry) {
+  return /^remote\.[^=\n]+\.(url|pushurl)=/i.test(String(entry))
+    ? `${where} has a remote URL the runner does not take (a URL, user@host: or a path, never a :: helper; as a no-push guard use pushurl=the-runner-pushes-not-the-agent): ${entry}`
+    : `${where} runs a program: ${entry}`;
+}
+
 export function unsafeGitConfig(list) {
   const exact = new Set(['core.repositoryformatversion', 'core.filemode', 'core.bare', 'core.logallrefupdates', 'core.ignorecase', 'core.precomposeunicode', 'core.symlinks', 'extensions.objectformat']);
   const perRemote = /^remote\.[^.]+(?:\.[^.]+)*\.(fetch|push|tagopt|prune|url|pushurl)$/;
@@ -530,7 +540,7 @@ export function homeTrustProblems({ config, home: runnerHome, repo, git, drift: 
     if (lines.length) problems.push(`${label} ${path} is in line ${lines.join(', ')}'s checkout or worktrees, which agents write: run the runner from its own home, a clone no agent works in (paths.runner)`);
   }
   const unsafe = unsafeGitConfig(git(GIT_CONFIG_LIST).stdout);
-  if (unsafe.length) return [...problems, ...unsafe.map((l) => `the runner home's git config runs a program: ${l}`)];
+  if (unsafe.length) return [...problems, ...unsafe.map((l) => gitConfigProblem('the runner home\'s git config', l))];
   // Container mode (1.2.2, C-2): where the home is and what its git config runs are judged; its
   // drift from the trusted ref is the caller's.
   if (!judgeDrift) return problems;
@@ -3186,6 +3196,24 @@ export function noticeStop({ open = [], stopOn = 'line', ignore = ['failure-'], 
 }
 
 /**
+ * The warning a --watch loop prints at start when the old --stop-on-notice flag overrides loop.stop_on (1.2.12, UI);
+ * null when there is nothing to say.
+ */
+export function stopOnNoticeWarning({ watch = false, stopOnNotice = false, stopOn = 'line', configured = false }) {
+  if (!watch || !stopOnNotice || stopOn === 'new') return null;
+  return `warning: --stop-on-notice sets stop_on new, over loop.stop_on ${stopOn}${configured ? ' of the configuration' : ' (the default)'}: drop the flag to use loop.stop_on`;
+}
+
+/**
+ * Whether a loop's run launches nothing more after a notice it opened itself (1.2.12, approver): when the
+ * loop would end after this run (noticeStop), the next free step is not launched first. Null to go on.
+ */
+export function stopsAfterNotice({ stopOn = null, noticed = false, open = [], ignore = ['failure-'] }) {
+  if (!stopOn || !noticed) return null;
+  return noticeStop({ open, stopOn, ignore, noticed });
+}
+
+/**
  * The loop's next move after one run (1.2.10), a pure function. `run` is what the run left
  * (exit code, launched, wait, retry_at, noticed); the answer is { action: 'again' | 'sleep' | 'end',
  * ms, why, exit }.
@@ -3292,6 +3320,9 @@ export function journalCommand({ command, args = [], cwd = null, status, signal 
  * init, assistant tool uses, tool results, result) and Codex's --json events. Counts and names only,
  * never a file's content.
  */
+/** The stream formats that name each tool call (1.2.13): only from these are tools and MCP calls counted, never 0 by default. */
+export const EVENT_STREAMS = Object.freeze(['claude-stream', 'codex-json']);
+
 export function streamSummary(stdout) {
   const out = { format: null, init: null, models: [], turns: null, cost_usd: null, duration_api_ms: null, tools: {}, mcp: {}, commands: [], denials: [], errors: [], events: 0 };
   const objects = [];

@@ -3,11 +3,11 @@
 # the line's mapping in config/runner.yaml. Built from the built-in claude-code adapter; the
 # headless profile is the runner's (directive wingfoil-cli, The script runner; WingFoil reads it from 1.0 only), which adds
 # --add-dir and --allowedTools (config/runner.yaml adapter_extra_args). Flags checked against
-# `claude --help` of 2.1.322. The model id is the approver's choice.
+# `claude --help` of 2.1.334 (2.1.322 before). The model id is the approver's choice.
 name: claude-sonnet
 format: 1
 command: claude
-verified_with: "2.1.322 (Claude Code)"
+verified_with: "2.1.334 (Claude Code)"
 version_args: [ --version ]
 launch:
   interactive:
@@ -15,8 +15,11 @@ launch:
     args: [ "{bootstrap}", --model, claude-sonnet-5-5, --mcp-config, "{mcp_config_file}" ]
     terminal: required
   headless:
-    args: [ -p, "{bootstrap}", --model, claude-sonnet-5-5, --output-format, json, --permission-mode, acceptEdits, --mcp-config, "{mcp_config_file}" ]
-    output: json
+    args: [ -p, "{bootstrap}", --model, claude-sonnet-5-5, --output-format, stream-json, --verbose, --permission-mode, acceptEdits, --mcp-config, "{mcp_config_file}" ]
+    # stream-json (governance-evolution-18-plan, dl-034): every event (tools, MCP calls, turns) reaches the
+    # runner's journal; the runner reads its final result event for the answer and the tokens. WingFoil
+    # never reads this stdout: on 0.3.x `output: none` and `usage.from: none`.
+    output: none
 prompt:
   via: arg
 mcp:
@@ -30,9 +33,4 @@ session:
     supported: true
     args: [ --resume, "{session_id}" ]
 usage:
-  from: output
-  fields:
-    input: usage.input_tokens
-    output: usage.output_tokens
-    cache_read: usage.cache_read_input_tokens
-    cache_write: usage.cache_creation_input_tokens
+  from: none
