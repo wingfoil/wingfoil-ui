@@ -136,3 +136,55 @@ the phase branch into `main`, checked to change no file under `server/`, `web/`,
    push of `main`, the `publish.yml` dispatch (AC-5) and the line's move (AC-7).
 
 **Size:** within one active day of agent work; the waits are the approver's. No split proposed.
+
+### green (2026-12-03, developer) — first stop: AC-1, AC-2, AC-3 asked of the approver
+
+`trunk:task-097-wave-3-gate-v0.3.1`. No code, test or configuration change.
+
+**Done:**
+
+- **AC-4, drafted:** `sprint-002` › *Wave gates* › *Wave 3 gate* (commit `73901406`), from `git log`,
+  the park commits, `docs/runs/`, `docs/notices.md` and the `depends_on` notes. Its CI, timing,
+  audit and `main` lines read *pending*.
+- **AC-6, drafted:** close notes of `bug-044`, `bug-047` and `bug-048` (same commit); `bug-052` had
+  its own. All four read `in-review`: `in-review → resolved → closed` are pending, the approver's.
+- **Local check:** in `<worktree>`, the task branch fast-forwarded to the phase branch at `73901406`
+  (`git merge --ff-only`), `npm ci` exit 0, then `npm test -- test/governance test/docs`: 8 files,
+  110 tests passed.
+
+**Not done:**
+
+- **AC-3:** `npm audit --omit=dev` was refused to this headless run (`This command requires
+  approval`); asked with AC-2. The summary of `npm ci` above reads `19 vulnerabilities (18
+  moderate, 1 critical)` over all 716 packages audited, development ones included: it does not say
+  whether any is a runtime one, so it is no result for AC-3.
+- **AC-1, AC-2:** the approver's.
+- **AC-5, AC-7:** after those results.
+
+**The hand-off** (each command on its own; the push after reviewing the changes it carries to the
+runner's own files, `wingfoil-cli` rule 14). From `<runner home>`:
+
+```sh
+git fetch <trunk checkout> refs/heads/design/dev-loop_v0.3.1
+git rev-parse FETCH_HEAD
+git push origin FETCH_HEAD:refs/heads/design/dev-loop_v0.3.1
+gh workflow run gates.yml --ref design/dev-loop_v0.3.1 -f scope=wave
+```
+
+The SHA `rev-parse` prints is the tested tip. Then, through the machine-free slot, on a clean
+checkout of that SHA:
+
+```sh
+npm ci
+npm audit --omit=dev
+uptime
+npm run test:timing
+uptime
+node --version
+```
+
+**The ruling names:** the tested SHA; the run id and each job's result; the timing result, its
+start and end times, load and Node version; the audit's output (and, if the 1 critical is not in
+it, that it is a development one, for the release validation, `definition-of-done` › *At every wave
+gate*); and what the approver saw for task-095 AC-3 — *Traceability* › **Whole project**, category
+*feature*: whether `S1` lists bug-007 and `S2` lists bug-008 and bug-010.
