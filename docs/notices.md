@@ -11,10 +11,14 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-097-wave-3-gate-v0.3.1 -->
 ### N-067 · 2026-12-03 · trunk:task-097-wave-3-gate-v0.3.1
 
-- **Status:** open
+- **Status:** closed 2026-12-03T15:21:29Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-03T15:19:36Z
 - **Line:** trunk
@@ -24,10 +28,6 @@ command it names.
 - **Head:** fb1d33b6
 - **Evidence:** run task-097-wave-3-gate-v0.3.1/review/1 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a wave gate task: no red-first criterion, its checks run in green: no red-first criterion, red is skipped
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-067 --reason 'Approved backlog-item.approve@task:task-097-wave-3-gate-v0.3.1 at fb1d33b6: run task-097-wave-3-gate-v0.3.1/review/1 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a wave gate task: no red-first criterion, its checks run in green: no red-first criterion, red is skipped'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-097-wave-3-gate-v0.3.1/green/2 -->
 ### N-066 · 2026-12-03 · trunk:task-097-wave-3-gate-v0.3.1
