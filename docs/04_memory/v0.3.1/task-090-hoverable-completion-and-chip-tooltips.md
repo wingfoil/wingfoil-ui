@@ -380,3 +380,87 @@ No product or test code written beyond the merge.
 and no run from this session. By `wingfoil-cli` rule 12 the reviewer asks the approver, as a
 decision, to push the branch and dispatch the workflow; own specs `test/e2e/traceability.spec.ts
 test/e2e/today-progress.spec.ts`. `test:coverage` and the other heavy gates are not run here.
+
+### Review round 2 (reviewer, 2026-12-03) — CI HANDOFF REQUIRED
+
+Reviewed `trunk:task-090-hoverable-completion-and-chip-tooltips` at
+`6861b687787f137daeb0372ff584387e3d89dd1b` in `<worktree>`; the current task and workflow context
+in `<trunk checkout>` were at `2071f6c67c97c535c83e01b7f8bd608636c11c47`
+(`git rev-parse HEAD design/dev-loop_v0.3.1` in the worktree). No product or test file changed in
+this review. Acceptance remains pending the CI gate below.
+
+- **F-1 closed — class: stale integration.** `git show --format=fuller --stat 6861b687` records
+  the merge of the phase branch at `c7935c3d`; `git merge-base --is-ancestor c7935c3d HEAD` exits
+  0. The class sweep, `git diff --name-status HEAD...design/dev-loop_v0.3.1 -- web server
+  contracts test CHANGELOG.md docs/user-guide.md`, prints nothing: no incoming product, test,
+  changelog or user-guide change remains unmerged. Both release notes remain in `CHANGELOG.md`:
+  `rg -n 'bug-048|bug-052' CHANGELOG.md` finds the bell fix at line 21 and the tooltip fix at
+  line 71.
+- **Implementation and class sweep.** `git diff design/dev-loop_v0.3.1...HEAD -- web test
+  CHANGELOG.md docs/user-guide.md` and reading the callers show the shared uncontrolled
+  `HoverableTooltip`, explicit 300 ms open / 500 ms close delays, and removal of the chip's
+  competing timer and controlled state. `rg -n 'TooltipTrigger|trace-chip|data-hovered|trace-tooltip|progress-tooltip'
+  web/src` finds no additional competing handler in these paths or chip style that relies on
+  React Aria's data attributes; the other trigger is the unchanged git-status tooltip. Reading
+  the CSS confirms the existing tokens and native `:focus-visible` chip rule. Trigger names,
+  displayed keys, tone classes and element-page targets follow `ux-reference.md` sections 4.1
+  and 4.8. The scoped diff introduces no server change, parser, governed write or secret. No
+  remaining source finding was identified in this review.
+- **Provenance.** `docs/runs/task-090-hoverable-completion-and-chip-tooltips.jsonl` in
+  `<trunk checkout>` records distinct fresh sessions, red/1's `tests-red:pass`, red/2's scoped
+  amendment, and green/3 and refactor/1's `tests-green:pass` / `red-tests-untouched:pass`.
+  `git diff 83936bfb HEAD -- test/web/traceability/chip-tooltip.test.tsx
+  test/e2e/traceability.spec.ts` shows only the two pointer-modality setup lines of amendment
+  `e3f20176`; the rework changes neither red file. N-060 in `docs/notices.md` supplies the
+  approver's narrowed AC-1 and documentation ruling.
+- **Independent local checks on `6861b687`.** `npm run typecheck`, `npm run lint`,
+  `npm run format:check` and `npm run docs:api` each exit 0. `npm run test --
+  test/web/traceability test/web/today test/web/progress test/web/shell test/docs` exits 0:
+  **31 files, 471 tests passed**, including the integrated bell regression and public-text
+  checks; jsdom prints unimplemented scroll/navigation notices. `git diff --check
+  design/dev-loop_v0.3.1...HEAD` exits 0. These are local results, not current-head CI or axe
+  evidence.
+
+**Acceptance coverage inspected:** the tests below assert visible content, tooltip persistence,
+focus or accessible descriptions. Browser results were not independently rerun in this review;
+the rework's 117-pass run above is the developer's recorded result.
+
+| Criterion | Web test | E2E scenario / remaining evidence |
+|-----------|----------|-----------------------------------|
+| AC-1 chip hover, delayed close and return path | `test/web/traceability/chip-tooltip.test.tsx`, all three tests | `traceability.spec.ts`, task-090 AC-1, pointer to the tooltip's bottom left corner and 800 ms at rest |
+| AC-1 completion characterization on both screens | `test/web/today/progress-tooltip.test.tsx`, hover and blur | `today-progress.spec.ts`, task-090 AC-1 for Today and Traceability |
+| AC-1 / AC-2 keyboard, Escape and blur | `test/web/traceability/view.test.tsx` and the completion tooltip file | T-14.2 in `today-progress.spec.ts`, task-067's completion and chip focus/Escape scenarios in `traceability.spec.ts` |
+| AC-2 two-theme axe, three engines | Not established by web tests | T-12.1 and R-01.1 call `scanThemes`; reading `test/e2e/support/axe.ts` confirms serious/critical WCAG 2.1 A/AA checks in light and dark themes; current-head CI pending |
+| AC-3 documentation | Changelog and user guide read; `test/docs` passes above | The changelog and guide distinguish the fixed chip from the already hoverable completion. The bug-052 close note belongs to done, per N-060 and the design. |
+
+**CI gate / decision required.** GitHub's `fetch_commit_workflow_runs` for
+`wingfoil/wingfoil-ui`, commit `6861b687787f137daeb0372ff584387e3d89dd1b`, separately with events
+`push` and `workflow_dispatch`, returns an empty `workflow_runs` list for each. The current task,
+runner record and task-specific notice search also supply no run id (`rg -n
+'N-060|task-090|bug-052|6861b687'` on those files). `wingfoil-cli` rule 12 requires the approver's
+push/dispatch handoff before review accepts. No heavy gate ran here. This is a blocked decision,
+not an implementation rejection: no park, task submit or bug sync is run. bug-052 remains
+`in-progress`; the separate pre-existing tooltip-click issue is already tracked by bug-059
+(`open`, both bug files read; its historical probe was not rerun).
+
+**Approver handoff** (`wingfoil-cli` rules 12 and 14). From a terminal the approver started,
+replace the folder placeholders and run each command separately in `<runner home>`. The fetched
+head must equal the SHA below; review any runner-file changes the push would carry before pushing.
+
+```sh
+cd '<runner home>'
+git fetch '<trunk checkout>' refs/heads/task/task-090-hoverable-completion-and-chip-tooltips
+git rev-parse FETCH_HEAD
+git log -p FETCH_HEAD --not --remotes=origin -- scripts/runner scripts/checks scripts/lib
+git push origin 6861b687787f137daeb0372ff584387e3d89dd1b:refs/heads/task/task-090-hoverable-completion-and-chip-tooltips
+gh workflow run gates.yml --repo wingfoil/wingfoil-ui --ref task/task-090-hoverable-completion-and-chip-tooltips -f scope=task -f 'specs=test/e2e/traceability.spec.ts test/e2e/today-progress.spec.ts'
+gh run list --repo wingfoil/wingfoil-ui --workflow gates.yml --branch task/task-090-hoverable-completion-and-chip-tooltips --commit 6861b687787f137daeb0372ff584387e3d89dd1b --event workflow_dispatch --limit 5
+```
+
+Return the dispatch run id, matching head SHA and job results after following it with
+`gh run watch <run-id>`, inspecting failures with `gh run view <run-id> --log-failed`, and reading
+artifacts with `gh run download <run-id>`. Required by `.github/workflows/gates.yml`: checks,
+coverage (statements at least 80%, with the coverage-totals artifact), contract, smoke,
+publish-smoke, both Chromium shards and own-specs on Firefox and WebKit. Repeat and e2e-wave may
+be skipped for this task-scope dispatch. A push run cancelled by the dispatch is not gate
+evidence. Resume this review with the completed dispatch's results.
