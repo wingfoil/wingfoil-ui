@@ -147,3 +147,23 @@ Results:
 
 Not run here: the AC-2 characterization test (`repository-file.test.ts`, refactor, per the design),
 the full suite, the heavy gates, and no push.
+
+### green (2026-12-03)
+
+Developer; red's test file untouched, no product code. Commit `7e7971bc` on the task's branch
+(`chore(ui): feature pattern matching this repository's feature ids`): the one line of
+`.wingfoil/ui.yaml` the design names, `^(P\d|Journey)` → `^[ACGLMRSTWXY]\d{1,2}$` (AC-2:
+`git show --stat 7e7971bc` — 1 file changed, 1 insertion, 1 deletion).
+
+Results:
+
+- `npm test -- test/server/ui-config/repository-pattern.test.ts`, with the edit: 2 passed.
+- `npm test`, with the edit not yet committed: 1 failed, 5409 passed, 5 skipped. The failure was
+  `test/governance/workflow-diagnostics.test.ts`: `.wingfoil/ui.yaml W_UNCOMMITTED_INPUTS (warning):
+  0 → 1` (that test reads `.wingfoil/` as committed, `wingfoil-cli` W-24).
+- `npm test` on `7e7971bc`: 303 files passed, 1 skipped; 5410 tests passed, 5 skipped.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`: no error.
+- Red has no browser spec, so none was run on Chromium.
+
+Not run here: the AC-2 characterization test (`repository-file.test.ts`: schema and safe subset,
+refactor), `test:coverage`, the heavy gates, and no push. AC-3 stays with the approver.
