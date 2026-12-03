@@ -12,20 +12,93 @@ tmpl_version: 260703   # Orignal template version
 
 ## Context
 
-<!-- The situation or question that prompted this decision. -->
+The runner's coordination session analysed the runner 1.2.11 journal (2–3 December) and the gate
+rulings since 2026-11-20, and sent its suggestions with the approver's OK on 2026-12-03
+(`governance-evolution-19-plan`, items 1–3):
+
+- **The CI hand-off at review.** Under `wingfoil-cli` rule 12 (dl-016, dl-026), a review with no
+  green `gates.yml` run on the head of `task/<id>` asks the approver, as a decision, to push the
+  branch. 19 of the 26 decisions since 2026-11-20 are that question, and 3 of 9 reviews on 2–3
+  December ended `blocked decision` for it. Each costs:
+  - a notice;
+  - the review run again from scratch (about 5 minutes and 3 M Codex tokens);
+  - a median wait of 1.3 hours for the ruling (p90 10.8 hours).
+
+  The `approve` gate that follows has been approved 14 times out of 14.
+- **The phase branch before review.** `definition-of-done` › *done* says the phase branch is merged
+  into the task branch before `review`, but no step owns it. This led to 3 review rejections for a
+  stale or missing integration (task-088, task-089, task-090) and one `done` held by a
+  `CHANGELOG.md` conflict.
+- **Changed acceptance criteria.** They already go through a decision (task-090's AC-1 narrowed on
+  2026-12-02; task-094's AC-1 kept narrow on 2026-11-30), but nothing counts them.
 
 ## Decision
 
-<!-- What was decided. State it directly, in the present tense.
-     Do NOT mark the body as unratified (no "proposed, not yet ratified" preamble): `status:` already
-     says whether the decision is `in-discussion` or `ready`, and `memory approve` changes only
-     `status`, so a body marker would stay wrong. Where options are still open, present them as
-     options; the approver's choice is recorded in the approve commit's `Reason:`. -->
+This decision amends dl-026's CI hand-off and dl-016's evidence at review. Both stay `ready` and
+unchanged; the rest of each still holds.
+
+1. **CI is part of the approval** (`wingfoil-cli` rule 12, `definition-of-done` › *review* and
+   *approve*).
+   - **The review** never waits for CI and never asks for it, and never answers `RESULT: blocked
+     decision` for a push or a dispatch. With a `gates.yml` run on the head of `task/<id>`, it
+     judges it. Without one, it accepts or rejects on the rest, and its Review notes end with
+     `CI: pending for <head sha>`.
+   - **At `approve`, the approver**, from the runner home:
+     - pushes `task/<id>` at the reviewed head (the push starts `gates.yml`); a dispatch is used
+       only for the `specs` or `repeat` inputs;
+     - waits for the run;
+     - rules with `gate.mjs`: approve, with the run id, the commit and each job's result in the
+       reason; or reject back to `green`, naming the failed job (a red run is a finding, fixed test
+       first).
+   - **A head that moved after the review** is not pushed: the gate is rejected back to `green`.
+     `backlog-item`'s `approve` fallback is unchanged.
+   - **What does not change:** `push: false`, no `live_checks` entry pushes or dispatches, no agent
+     pushes. The wave gate and the phase branch's gate keep their dispatch as a decision.
+2. **`refactor` owns the phase branch's merge** (`definition-of-done` › *refactor*, *green* on the
+   `direct` path, *review*, *done*).
+   - The step ends by merging the phase branch into the task branch, resolving the conflicts
+     (`CHANGELOG.md` included) and running the targeted tests again.
+   - The review checks that the head contains the phase branch's tip, and rejects if it does not.
+3. **The retrospective counts changed criteria** (`release-conventions` › *retrospective* ›
+   `explore`). One inventory line gives how many Acceptance Criteria were narrowed or widened, each
+   with its task, who proposed it, why, and the ruling.
+4. **`wingfoil-cli` 1.41** (rules 11 and 12), **`definition-of-done` 1.12** and
+   **`release-conventions`** carry items 1–3.
 
 ## Rationale
 
-<!-- Why this option was chosen over alternatives. Include the key trade-offs considered. -->
+- The push and the run move into a gate that already exists and has never rejected. This removes
+  most decisions, the review restarts and their notices, while dl-026's safeguard stays: the push
+  is the approver's command, from the runner home, on a head a review saw.
+- Rejecting a moved head to `green` needs no workflow change. A moved head is rare, and the
+  rework path already exists.
+- A step that owns the merge closes a gap the directive already described. The review's check
+  turns a late surprise at `done` into a rejection before the gate.
+- Counting changed criteria makes visible a scope change that is already governed.
+
+Alternatives considered:
+
+- **Keep the decision at review:** the restarts and waits above.
+- **Run only the review again for a moved head:** `backlog-item`'s `approve` fallback would have to
+  go back to `review`.
+- **A new decision-log that replaces dl-026 and dl-016, both deprecated:** it would drop their
+  parts that still hold (the strict-identity recipe, the heavy gates on `gates.yml`, the runner's
+  denials).
+- **The runner merging the phase branch** (`integration.refresh_before`): only an upstream request
+  for now.
 
 ## Actions
 
-<!-- Optional: follow-up actions that result from this decision, with owners and deadlines. -->
+1. **Facilitator, after `governance-evolution-18-plan`'s apply, at a loop stop,** on
+   `design/governance-evolution-19` from `main`:
+   - edit the three directives;
+   - run `directives list`, format:check, the public-text test and the governance tests;
+   - check the ids across branches, push on the approver's OK and follow `gates.yml`;
+   - merge `--no-ff` into `main` and `design/dev-loop_v0.3.1`, then `workflow end`.
+2. **Approver:** from the first task after the restart, push `task/<id>` and wait for `gates.yml` at
+   each `approve` gate.
+3. **Facilitator:** check the first task after the restart:
+   - its review ends `completed` with `CI: pending for <sha>`;
+   - the head contains the phase branch;
+   - the gate's ruling carries the run id;
+   - the ruling log has no push or CI decision.
