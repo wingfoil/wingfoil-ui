@@ -316,3 +316,58 @@ package-lock.json` prints nothing: those paths are as on the tested tip.
 - **Not run here:** the full `npm test` (the runner's `tests-green` runs it after this step);
   `test:e2e:chromium` and the smokes, as this task changes no UI, packaging, launcher, bin or publish
   workflow.
+
+### review (2026-12-03, independent reviewer) — accepted
+
+`trunk:task-097-wave-3-gate-v0.3.1`. Reviewed phase head
+`2bfe08cd734651fee7641dbab2cdca5bd8fc2540`, the current task in `<trunk checkout>`, its reviewer
+session resource and directives, the wave tasks' closure notes, the bug close notes, `sprint-002`
+and the approver's rulings N-065 and N-066. `npx --no-install wingfoil workflow next
+sw-life-cycle-1-plan` selected this review. No finding requires a park or a new tracked element.
+
+**Acceptance evidence:**
+
+- **AC-1:** independently queried the GitHub connector's
+  `GET /repos/wingfoil/wingfoil-ui/actions/runs/47098412753` and `/jobs?per_page=100`: attempt 1,
+  `workflow_dispatch`, `gates.yml`, success on `d2544e13cb458de4f0a8e11e7cb203a1d431fa9b`.
+  All eleven required jobs succeeded: checks, coverage, contract, smoke, publish-smoke and the
+  six engine × shard jobs; e2e-chromium, own-specs and repeat were skipped as the wave scope
+  specifies. `fetch_workflow_job_logs` confirms Chromium 265 + 264, Firefox 257 + 256 and WebKit
+  257 + 256 passed, with no failed or flaky summary. The coverage log confirms 305 files and
+  5 418 tests passed, 1 file and 5 tests skipped; statements 96.83%, branches 92.14%, functions
+  97.55%, lines 98.48%.
+- **AC-2, AC-3:** `git show b38dbf38` establishes the approver's N-065 report on the same tested
+  SHA: timing 32 passed through the machine-free slot, Node 24.22.3, load 0.97 to 1.28; runtime
+  audit 0 vulnerabilities. Those local checks were not rerun by this review. The green notes
+  preserve the limits of the report, including the unnamed `npm ci` of the clean clone and the
+  full development audit findings reserved for release validation.
+- **AC-4:** read `sprint-002` › *Wave 3 gate*. Reading the five tasks' `docs/runs/*.jsonl` and
+  `git log --format='%h %s' --grep='^wf(task): park task-0\(86\|88\|89\|90\|95\)'` confirms its
+  dates, review-run counts and parks. All five task files read `done`; the record names the
+  active days, budget overrun, deviations, accepted residual and remaining defects.
+- **AC-5:** `git show --no-patch --format=fuller e7069598` confirms parents `0d7dd7c7` and
+  `d2544e13`; `git diff --name-status d2544e13 e7069598` lists only
+  `docs/05_plans/governance-evolution/governance-evolution-17-plan.md`, the named main-only file.
+  `git rev-parse main origin/main` returns the merge SHA twice. Independently queried the GitHub
+  connector's run 47126065936 and its jobs: attempt 1, `workflow_dispatch` on that exact merge,
+  success; gate and stage succeeded, promote and release skipped. `git show 01278317` records
+  the approver's push and dispatch in N-066.
+- **AC-6:** read the close notes and `status: in-review` of bug-044, bug-047, bug-048 and bug-052;
+  the wave record explicitly leaves both approver transitions pending. bug-058 and bug-059
+  remain tracked separately. This task has `bug: []`, so its `bug.sync_state` action has no target.
+- **AC-7:** N-066 expressly assigns the last merge and line move to the approver after this task
+  is `done`, before `pre-release-checks`. The wave record and hand-off retain that pending action;
+  this review does not claim that it has happened.
+
+**Local verification in `<worktree>`:** `npm run typecheck`, `npm run lint`,
+`npm run format:check`, `npm run docs:api` and
+`npm run test -- test/governance test/docs test/lint` all exited 0; 13 files, 231 tests passed.
+These ran at `692874d6`; `git merge --ff-only design/dev-loop_v0.3.1` then brought only this
+task's refactor notes and run record to `2bfe08cd`. `git diff --name-status d2544e13 HEAD -- server
+web contracts test scripts package.json package-lock.json .wingfoil config` prints nothing.
+`git diff --check ff723565 HEAD` exits 0. The complete task change since `ff723565` contains only
+Memory, notices and its run record; no product, test or configuration change.
+
+**Outcome: completed.** Only this review's body note is committed. The task remains `in-progress`
+for the runner's `memory submit` after the completed answer; no task transition, workflow
+finalization, approval, push or dispatch is performed by this review.
