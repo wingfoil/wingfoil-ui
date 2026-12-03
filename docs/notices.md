@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-097-wave-3-gate-v0.3.1/green/2 -->
 ### N-066 · 2026-12-03 · trunk:task-097-wave-3-gate-v0.3.1
 
-- **Status:** open
+- **Status:** closed 2026-12-03T14:49:13Z — approved by the approver: Approved. main pushed at e7069598c82882f5e3e2ddf71a3f6611809963e7 (the --no-ff merge of d2544e13 onto 0d7dd7c7, a fast-forward of origin/main). publish.yml dispatched on main: run 47126065936 (workflow_dispatch, head e7069598) success: gate success, stage success, promote and release skipped (a dispatch never runs them; no npm stage, no GitHub Release). I take the line's move: after task-097 is done I make the last merge of design/dev-loop_v0.3.1 into main, checked to change nothing under server/, web/, contracts/, test/, scripts/ and package*, and move the runner's line back to main before pre-release-checks (AC-7).
 - **Kind:** decision
 - **Opened:** 2026-12-03T14:21:46Z
 - **Line:** trunk
 - **Element:** trunk:task-097-wave-3-gate-v0.3.1
 - **Reason:** decision (run task-097-wave-3-gate-v0.3.1/green/2): Do you approve pushing `main` at e7069598c82882f5e3e2ddf71a3f6611809963e7 (the --no-ff merge of d2544e13) and dispatching `publish.yml` on `main` for trunk:task-097-wave-3-gate-v0.3.1, and will you run them and, after this task is done, make the last merge of the phase branch into `main` and move the runner's line back to `main` before pre-release-checks (AC-7), naming in the ruling the pushed SHA, the publish.yml run id and job results, and that you take the line's move?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-066 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-097-wave-3-gate-v0.3.1/green/1 -->
 ### N-065 · 2026-12-03 · trunk:task-097-wave-3-gate-v0.3.1
