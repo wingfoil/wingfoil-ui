@@ -11,10 +11,14 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids -->
 ### N-064 · 2026-12-03 · trunk:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids
 
-- **Status:** open
+- **Status:** closed 2026-12-03T10:52:26Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-03T10:30:30Z
 - **Line:** trunk
@@ -24,10 +28,6 @@ command it names.
 - **Head:** b48afa57
 - **Evidence:** run task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids/review/3 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-064 --reason 'Approved backlog-item.approve@task:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids at b48afa57: run task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids/review/3 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids/review/2 -->
 ### N-063 · 2026-12-03 · trunk:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids
