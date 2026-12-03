@@ -425,3 +425,36 @@ it('opens the element panel from To unblock with the gate reason focused (review
   const reason = await screen.findByRole('textbox', { name: 'Reason, recorded in the commit' });
   await waitFor(() => expect(document.activeElement).toBe(reason));
 });
+
+// task-089, bug-048 (AC-1): one commit can be several events (spec-002 §3 rule 1, a grouped subject:
+// one event per id, each with the commit's sha) — each is its own *Updates* row, keyed by sha and id,
+// across a re-read (model: test/web/today/recent-activity.test.tsx, review F-1).
+it('lists two events of one commit as two rows, in order, across a re-read (task-089, bug-048)', async () => {
+  const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const grouped = 'b'.repeat(40);
+  const first = event({ sha: grouped, id: 'task-005-one', from: 'pending', to: 'approved' });
+  const second = event({ sha: grouped, id: 'task-006-two', from: 'pending', to: 'approved' });
+  const fake = api({ [EVENTS]: { status: 200, body: { events: [first, second], more: false } } });
+  stubApi(fake);
+  const user = userEvent.setup();
+  const { queryClient } = renderApp(`/p/${PID}/today`);
+  await user.click(await bell('Notifications, 2 to unblock'));
+  const updates = section(await panel(), 'Updates');
+  const ids = () =>
+    within(updates)
+      .queryAllByRole('listitem')
+      .map((li) => li.querySelector('.bell-update-id')?.textContent);
+  await waitFor(() => expect(ids()).toEqual(['task-005-one', 'task-006-two']));
+  const newer = event({ sha: 'c'.repeat(40), id: 'task-007-three', operation: 'add', from: null, to: null });
+  fake[EVENTS] = { status: 200, body: { events: [newer, second, first], more: false } };
+  await act(() => queryClient.invalidateQueries({ queryKey: queryKeys.project(PID) }));
+  await waitFor(() => expect(ids()).toEqual(['task-007-three', 'task-006-two', 'task-005-one']));
+  expect(
+    within(updates)
+      .getAllByRole('listitem')
+      .map((li) => li.querySelector('.bell-update-transition')?.textContent ?? null),
+  ).toEqual([null, 'pending → approved', 'pending → approved']);
+  const duplicateKeys = errors.mock.calls.filter((args) => String(args[0]).includes('same key'));
+  errors.mockRestore();
+  expect(duplicateKeys).toEqual([]);
+});

@@ -18,6 +18,9 @@ tag `v0.3.0` and the npm version `wingfoil-ui@0.3.0`.
 
 ### Fixed
 
+- **The notification bell keys its rows by commit and element** (task-089, bug-048): a grouped
+  commit touching several elements shows one right row per element after a re-read, as recent
+  activity does (task-080).
 - **Repository keys are escaped where the page renders them** (task-085, bug-041): an element id,
   type, state, role, category, path key or directive id holding control, bidirectional or format
   characters is shown as a visible escape (`\x1b`, `\u202e`, `\u200b`) on every screen and in every
@@ -44,6 +47,39 @@ tag `v0.3.0` and the npm version `wingfoil-ui@0.3.0`.
   passed to the page, and the repository check is unchanged. Not yet delivered: the project routes
   still answer 500 for such a repository (its state cannot be read), so the console does not yet
   show it read-only (spec-004 *Process Notes*, 2026-11-30; the header outcome moves to a later release with its own spec, ruling N-040).
+
+- **A Markdown body of quotes with lazy lines no longer blocks the page** (task-088, bug-047,
+  approver rulings N-050 and N-052, the budget raised after review round 7): the Documentation,
+  element document and Directives views and the element summary give markdown-it a body only within
+  a budget of 2 000 lines and 128 KiB
+  (`renderBound`, one pass over the bytes and the lines, recognising no Markdown syntax); a body
+  above it, an ordinary document included, is shown as source under a notice that names the limit
+  it crossed (too many lines, or too many bytes) and its value, Rendered
+  unavailable in the element dialog, and its summary replaced by a line saying it was skipped, with
+  the same reason (not
+  "No summary in the document."), instead of asking markdown-it, whose parse time grows
+  quadratically on the lazy-line shape. Accepted cost: a document longer than the budget is no
+  longer rendered; the repository's own documents (`wingfoil-cli`, `docs/user-guide.md`) are within
+  the budget. No Worker, no server or contract change. Known limitations (accepted for v0.3.1 by the
+  approver, N-053 and the ruling after review round 7; bug-058 for v0.3.2 — parse in a Worker with a
+  timeout): the budget bounds bytes and lines, not the time of one parse, so an accepted body of an
+  adversarial shape took up to 0.8 s (distributed lazy lines) or 0.9–2.4 s (one long final lazy line
+  of `-`, `*` or `_`) under machine load (measured observations, not guarantees), and one line of
+  unmatched emphasis delimiters within the budget takes 1.3–2.6 s, which no byte or line budget
+  bounds.
+
+- **The tooltip of a linked element's chip stays open under the pointer** (task-090, bug-052; WCAG
+  1.4.13): on *Traceability* the pointer can move from a chip onto its tooltip, rest on it and go
+  back; the tooltip closes 500 ms after the pointer has left both, on Escape and on blur. The
+  completion explanation on Today and *Traceability* was already hoverable, contrary to the
+  limitation *[0.3.0]* records; both tooltips are now one component.
+
+- **The page no longer scrolls sideways at a narrow width because of the header** (task-086,
+  bug-044): at 400 px the header's current user, its role (sub line) and badge shrink and are
+  truncated with an ellipsis, the full text is the element's `title` (the group keeps its full
+  `aria-label`); below 480 px the header's padding and gap are tighter, the product name and the
+  role view's label stay for assistive technology only, and the project switcher and the role
+  button truncate. CSS and a `title` only; the screen otherwise matches ux-reference §3.
 
 ### Changed
 

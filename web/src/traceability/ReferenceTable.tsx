@@ -4,8 +4,8 @@
  * order. A pattern reference shows its category and id only (RP3-14 D9: no title, no hover card, no
  * link); an element reference its short id as a link to its element page, its title and its state
  * pill. Each linked element is a chip: its short id, its tone, a link to its element page in the main
- * region (RP3-16 P2) named "short id — title — state", with a tooltip (full title, id, state) on
- * hover and on focus, closed with Escape.
+ * region (RP3-16 P2) named "short id — title — state", with a hoverable tooltip (full title, id,
+ * state) on hover and on focus, closed with Escape (`../tooltip/HoverableTooltip.tsx`).
  *
  * Each row carries a stable key (`data-ref` the id, React's key the kind and id), so a refresh keeps
  * the node that holds the focus (task-081, D81-7).
@@ -18,55 +18,43 @@
  */
 import { Link } from '@tanstack/react-router';
 import type { TraceabilityElement, TraceabilityReference } from '@wingfoil-ui/contracts';
-import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { Link as AriaLink, Tooltip, TooltipTrigger } from 'react-aria-components';
+import { useId, useRef, type MouseEvent, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { keyText, referenceText } from '../text/key-text.js';
+import { HoverableTooltip } from '../tooltip/HoverableTooltip.js';
 import { Bar } from './Figures.js';
 import { referenceKey } from './model.js';
 import { ReferenceDetail, StatePill } from './ReferenceDetail.js';
-
-/** The delay before a chip's tooltip opens, as the other tooltips of the console (`GitStatus`). */
-const HOVER_DELAY_MS = 300;
 
 /** One chip: a link to the element page with its tooltip. */
 function Chip({ pid, id, element }: { pid: string; id: string; element: TraceabilityElement | undefined }): ReactNode {
   const intl = useIntl();
   const short = element?.shortId ?? id;
   const tone = element?.descriptor?.tone;
-  // React Aria opens the tooltip on keyboard focus and closes it on blur and Escape; the trigger
-  // being a link, hover is not wired by the trigger itself, so the link's own hover opens it after
-  // the same delay (a controlled tooltip).
-  const [open, setOpen] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
   return (
-    <TooltipTrigger delay={HOVER_DELAY_MS} closeDelay={0} isOpen={open} onOpenChange={setOpen}>
-      {/* A React Aria link: it navigates through the router (app.tsx `AriaRouterProvider`). */}
-      <AriaLink
-        onHoverStart={() => {
-          window.clearTimeout(timer.current);
-          timer.current = window.setTimeout(() => setOpen(true), HOVER_DELAY_MS);
-        }}
-        onHoverEnd={() => {
-          window.clearTimeout(timer.current);
-          setOpen(false);
-        }}
+    <HoverableTooltip
+      className="trace-tooltip"
+      placement="top"
+      content={
+        <>
+          <span className="trace-tooltip-title">{element?.title ?? id}</span>
+          <span className="trace-tooltip-id">{keyText(id)}</span>
+          {element && <span className="trace-tooltip-state">{keyText(element.status)}</span>}
+        </>
+      }
+    >
+      <Link
         className={tone === undefined ? 'trace-chip' : `trace-chip tone-${tone}`}
-        href={`/p/${encodeURIComponent(pid)}/e/${encodeURIComponent(id)}`}
+        to="/p/$pid/e/$eid"
+        params={{ pid, eid: id }}
         aria-label={intl.formatMessage(
           { id: 'traceability.chip.name' },
           { id: keyText(short), title: element?.title ?? id, state: keyText(element?.status ?? '') },
         )}
       >
         {keyText(short)}
-      </AriaLink>
-      <Tooltip className="trace-tooltip" placement="top">
-        <span className="trace-tooltip-title">{element?.title ?? id}</span>
-        <span className="trace-tooltip-id">{keyText(id)}</span>
-        {element && <span className="trace-tooltip-state">{keyText(element.status)}</span>}
-      </Tooltip>
-    </TooltipTrigger>
+      </Link>
+    </HoverableTooltip>
   );
 }
 

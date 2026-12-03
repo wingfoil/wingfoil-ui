@@ -11,20 +11,280 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-097-wave-3-gate-v0.3.1/green/1 -->
+### N-065 · 2026-12-03 · trunk:task-097-wave-3-gate-v0.3.1
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-03T11:09:38Z
+- **Line:** trunk
+- **Element:** trunk:task-097-wave-3-gate-v0.3.1
+- **Reason:** decision (run task-097-wave-3-gate-v0.3.1/green/1): Do you approve the push of design/dev-loop_v0.3.1 and the gates.yml scope=wave dispatch for trunk:task-097-wave-3-gate-v0.3.1, and will you run them with npm audit --omit=dev and test:timing through the machine-free slot on that same SHA, naming in the ruling the SHA, the run id and job results, the timing result with load, the audit output and your task-095 AC-3 inspection?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-065 --reason "<ruling>" [--reject]`
+
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids -->
+### N-064 · 2026-12-03 · trunk:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids
+
+- **Status:** closed 2026-12-03T10:52:26Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-03T10:30:30Z
+- **Line:** trunk
+- **Element:** trunk:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids
+- **Reason:** backlog-item.approve@task:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids waits for the approver
+- **Ready:** yes
+- **Head:** b48afa57
+- **Evidence:** run task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-064 --reason 'Approved backlog-item.approve@task:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids at b48afa57: run task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids/review/3 completed'`
+
+<!-- key:decision-trunk-task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids/review/2 -->
+### N-063 · 2026-12-03 · trunk:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids
+
+- **Status:** closed 2026-12-03T10:25:28Z — approved by the approver: Approved: pushed 546b36d9dbfdf118e1b10b5287a9722e65ca0bcb to task/task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids; gates.yml workflow_dispatch run 47082821232 (scope task, specs test/e2e/traceability.spec.ts test/e2e/today-progress.spec.ts) completed success on head 546b36d9dbfdf118e1b10b5287a9722e65ca0bcb: checks, coverage (statements 96.83%, lines 98.48%, functions 97.55%, branches 92.14%; coverage-totals artifact), contract, smoke, publish-smoke, e2e-chromium shards 1 and 2, own-specs firefox and webkit all success; e2e-wave and repeat skipped for the task scope. Push run 47082819274 was cancelled by the dispatch and is not evidence.
+- **Kind:** decision
+- **Opened:** 2026-12-03T10:06:37Z
+- **Line:** trunk
+- **Element:** trunk:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids
+- **Reason:** decision (run task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids/review/2): Will you execute the committed push and gates.yml scope=task handoff for trunk:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids at 546b36d9 and provide the completed run ID, head SHA and job results?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-063 --reason "<ruling>" [--reject]`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-090-hoverable-completion-and-chip-tooltips -->
+### N-062 · 2026-12-03 · trunk:task-090-hoverable-completion-and-chip-tooltips
+
+- **Status:** closed 2026-12-03T08:40:59Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-03T08:31:15Z
+- **Line:** trunk
+- **Element:** trunk:task-090-hoverable-completion-and-chip-tooltips
+- **Reason:** backlog-item.approve@task:task-090-hoverable-completion-and-chip-tooltips waits for the approver
+- **Ready:** yes
+- **Head:** eeb93236
+- **Evidence:** run task-090-hoverable-completion-and-chip-tooltips/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-062 --reason 'Approved backlog-item.approve@task:task-090-hoverable-completion-and-chip-tooltips at eeb93236: run task-090-hoverable-completion-and-chip-tooltips/review/3 completed'`
+
+<!-- key:decision-trunk-task-090-hoverable-completion-and-chip-tooltips/review/2 -->
+### N-061 · 2026-12-03 · trunk:task-090-hoverable-completion-and-chip-tooltips
+
+- **Status:** closed 2026-12-03T08:25:15Z — approved by the approver: Approved: pushed 6861b687787f137daeb0372ff584387e3d89dd1b to task/task-090-hoverable-completion-and-chip-tooltips; gates.yml workflow_dispatch run 47063890286 (scope task, specs test/e2e/traceability.spec.ts test/e2e/today-progress.spec.ts) completed success on head 6861b687787f137daeb0372ff584387e3d89dd1b: checks, coverage (statements 96.83%, lines 98.48%, functions 97.55%, branches 92.14%; coverage-totals artifact), contract, smoke, publish-smoke, e2e-chromium shards 1 and 2, own-specs firefox and webkit all success; e2e-wave and repeat skipped for the task scope. Push run 47063885306 was cancelled by the dispatch and is not evidence.
+- **Kind:** decision
+- **Opened:** 2026-12-03T00:16:37Z
+- **Line:** trunk
+- **Element:** trunk:task-090-hoverable-completion-and-chip-tooltips
+- **Reason:** decision (run task-090-hoverable-completion-and-chip-tooltips/review/2): Do you approve the recorded push and gates.yml dispatch for trunk:task-090-hoverable-completion-and-chip-tooltips at 6861b687, with traceability.spec.ts and today-progress.spec.ts, and provide the completed run’s ID, head SHA and job results?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-061 --reason "<ruling>" [--reject]`
+
+<!-- key:decision-trunk-task-090-hoverable-completion-and-chip-tooltips/design/1 -->
+### N-060 · 2026-12-02 · trunk:task-090-hoverable-completion-and-chip-tooltips
+
+- **Status:** closed 2026-12-02T21:30:36Z — approved by the approver: Approved: AC-1 narrowed as proposed. The completion tooltip was probed as already hoverable on the three engines, so it gets characterization tests and moves onto the shared HoverableTooltip with no behaviour change. Only the chip tooltip gets a red-first web test and e2e. CHANGELOG [0.3.1] and the bug-052 close note say the completion was already hoverable.
+- **Kind:** decision
+- **Opened:** 2026-12-02T21:15:17Z
+- **Line:** trunk
+- **Element:** trunk:task-090-hoverable-completion-and-chip-tooltips
+- **Reason:** decision (run task-090-hoverable-completion-and-chip-tooltips/design/1): Do you approve narrowing AC-1 so that only the chip tooltip gets a red-first (fails-before-the-fix) test, with the completion tooltip, already hoverable on Chromium, Firefox and WebKit, covered by characterization tests and moved onto the shared tooltip with no behaviour change, and with CHANGELOG [0.3.1] and bug-052 saying so?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-060 --reason "<ruling>" [--reject]`
+
+<!-- key:blocked-trunk-task-089-notification-bell-rows-keyed-by-element/done/2 -->
+### N-059 · 2026-12-02 · trunk:task-089-notification-bell-rows-keyed-by-element
+
+- **Status:** closed 2026-12-02T20:56:04Z — Machine load dropped from about 29 to about 5; rerun done on the same approved task
+- **Kind:** blocked
+- **Opened:** 2026-12-02T20:49:59Z
+- **Line:** trunk
+- **Element:** trunk:task-089-notification-bell-rows-keyed-by-element
+- **Reason:** blocked (run task-089-notification-bell-rows-keyed-by-element/done/2): npm test on the integrated head 75980620 failed 1 of 5413 tests (test/server/reads/alias-bound.test.ts, 20 s wall-clock limit, load average about 29; the file passes alone), so nothing was merged and the task stays approved; rerun the step on a less loaded machine
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-059 --how "<what solved it>"`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-089-notification-bell-rows-keyed-by-element -->
+### N-058 · 2026-12-02 · trunk:task-089-notification-bell-rows-keyed-by-element
+
+- **Status:** closed 2026-12-02T19:02:01Z — task-089 already approved by the approver (f83e12a5, memory approve with the gate's reason); the notice was left open
+- **Kind:** gate
+- **Opened:** 2026-12-02T18:49:22Z
+- **Line:** trunk
+- **Element:** trunk:task-089-notification-bell-rows-keyed-by-element
+- **Reason:** backlog-item.approve@task:task-089-notification-bell-rows-keyed-by-element waits for the approver
+- **Ready:** yes
+- **Head:** 0903073d
+- **Evidence:** run task-089-notification-bell-rows-keyed-by-element/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-058 --reason 'Approved backlog-item.approve@task:task-089-notification-bell-rows-keyed-by-element at 0903073d: run task-089-notification-bell-rows-keyed-by-element/review/3 completed'`
+
+<!-- key:decision-trunk-task-089-notification-bell-rows-keyed-by-element/review/2 -->
+### N-057 · 2026-12-02 · trunk:task-089-notification-bell-rows-keyed-by-element
+
+- **Status:** closed 2026-12-02T18:42:58Z — approved by the approver: Pushed and dispatched. gates.yml run 46919258613 (workflow_dispatch, scope=task, specs test/e2e/notification-bell.spec.ts) on head c8914ed8b63a8094965d512f6c540699703d7596: success. Jobs: checks success, coverage success, contract success, smoke success, publish-smoke success, e2e-chromium (1) success, e2e-chromium (2) success, own-specs (firefox) success, own-specs (webkit) success; repeat and e2e-wave skipped by the task scope.
+- **Kind:** decision
+- **Opened:** 2026-12-02T15:21:45Z
+- **Line:** trunk
+- **Element:** trunk:task-089-notification-bell-rows-keyed-by-element
+- **Reason:** decision (run task-089-notification-bell-rows-keyed-by-element/review/2): Will you execute the committed push and gates.yml scope=task handoff for c8914ed8, then provide the run id, SHA and each job’s result?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-057 --reason "<ruling>" [--reject]`
+
+<!-- key:blocked-trunk-task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/done/1 -->
+### N-056 · 2026-12-02 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+
+- **Status:** closed 2026-12-02T14:18:11Z — Task branch replayed linearly onto design/dev-loop_v0.3.1 (rebase -X theirs; old tip kept as refs/archive/task-088-pre-linear = 1192296b); final tree equals the reviewed head 1192296b merged with the line, red's commits unchanged
+- **Kind:** blocked
+- **Opened:** 2026-12-02T14:09:34Z
+- **Line:** trunk
+- **Element:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+- **Reason:** blocked (run task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/done/1): rebase of the task branch onto design/dev-loop_v0.3.1 conflicts in CHANGELOG.md (commit 1a1de74d, feat(task-088)); the task branch needs its CHANGELOG entry reconciled with the phase branch
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-056 --how "<what solved it>"`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes -->
+### N-055 · 2026-12-02 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+
+- **Status:** closed 2026-12-02T14:09:13Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-02T13:06:34Z
+- **Line:** trunk
+- **Element:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+- **Reason:** backlog-item.approve@task:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes waits for the approver
+- **Ready:** yes
+- **Head:** bc9fe5fd
+- **Evidence:** run task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/review/15 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-055 --reason 'Approved backlog-item.approve@task:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes at bc9fe5fd: run task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/review/15 completed'`
+
+<!-- key:decision-trunk-task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/review/14 -->
+### N-054 · 2026-12-02 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+
+- **Status:** closed 2026-12-02T13:00:05Z — approved by the approver: Pushed and dispatched. gates.yml run 46883782464 (workflow_dispatch, scope=task, specs documentation, directives, element-page, element-panel) on head 1192296bf28d3003655dc9ee071987dcba6a39f2: success. Jobs: checks success, coverage success, contract success, smoke success, publish-smoke success, e2e-chromium (1) success, e2e-chromium (2) success, own-specs (firefox) success, own-specs (webkit) success; repeat and e2e-wave skipped by the task scope.
+- **Kind:** decision
+- **Opened:** 2026-12-02T11:19:29Z
+- **Line:** trunk
+- **Element:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+- **Reason:** decision (run task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/review/14): Will you execute the committed push and gates.yml scope=task handoff for head 1192296bf28d3003655dc9ee071987dcba6a39f2, then provide the run id, SHA and each job’s result?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-054 --reason "<ruling>" [--reject]`
+
+<!-- key:decision-trunk-task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/start/7 -->
+### N-053 · 2026-12-02 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+
+- **Status:** closed 2026-12-02T09:15:08Z — approved by the approver: Keep 64 KiB / 1 000 lines; no red amendment. The measured excess over 0.5 s (up to 763 ms under load 8-12) and the unmatched-emphasis single-line shape (2-3 s, not bounded by any byte or line budget) are accepted residuals of v0.3.1, recorded as a bug for v0.3.2 (parse in a Worker with a timeout); the review does not reject on them. Record the ruling and the residuals in the Execution Notes, CHANGELOG known limitations and the module rationale, then merge the phase branch into the task branch and complete the step.
+- **Kind:** decision
+- **Opened:** 2026-12-02T08:59:17Z
+- **Line:** trunk
+- **Element:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+- **Reason:** decision (run task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes/start/7): Rule on the render budget: (a) 32 KiB / 500 lines per N-052's fallback, which needs a red amendment of `render-bound.test.ts` and `render-bound-class.test.ts`; or (b) keep 64 KiB / 1 000 lines. The measurements are in the Execution Notes. The 64 KiB budget crossed 0.5 s under load (up to 763 ms). Also say whether to bound the unmatched-emphasis single-line shape, which takes 1.1–3 s under both budgets.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-053 --reason "<ruling>" [--reject]`
+
+<!-- key:halt-trunk-rejected-task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes -->
+### N-052 · 2026-12-01 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+
+- **Status:** closed 2026-12-02T08:21:01Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-01T19:40:57Z
+- **Line:** trunk
+- **Element:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+- **Reason:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes rejected 2 times in review: rule it first (npx wingfoil memory history task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:halt-trunk-rejected-task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes -->
+### N-051 · 2026-12-01 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+
+- **Status:** closed 2026-12-01T15:22:29Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-01T15:20:35Z
+- **Line:** trunk
+- **Element:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+- **Reason:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes rejected 2 times in review: rule it first (npx wingfoil memory history task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:halt-trunk-rejected-task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes -->
+### N-050 · 2026-12-01 · trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+
+- **Status:** closed 2026-12-01T14:53:12Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-01T14:39:26Z
+- **Line:** trunk
+- **Element:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes
+- **Reason:** trunk:task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes rejected 2 times in review: rule it first (npx wingfoil memory history task-088-bounded-rendering-of-markdown-bodies-with-lazy-line-quotes)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width -->
+### N-049 · 2026-12-01 · trunk:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width
+
+- **Status:** closed 2026-12-01T12:53:12Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-01T12:40:35Z
+- **Line:** trunk
+- **Element:** trunk:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width
+- **Reason:** backlog-item.approve@task:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width waits for the approver
+- **Ready:** yes
+- **Head:** a0ba79a5
+- **Evidence:** run task-086-header-user-name-without-sideways-scroll-at-a-narrow-width/review/2 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-049 --reason 'Approved backlog-item.approve@task:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width at a0ba79a5: run task-086-header-user-name-without-sideways-scroll-at-a-narrow-width/review/2 completed'`
+
+<!-- key:decision-trunk-task-086-header-user-name-without-sideways-scroll-at-a-narrow-width/review/1 -->
+### N-048 · 2026-12-01 · trunk:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width
+
+- **Status:** closed 2026-12-01T12:35:28Z — approved by the approver: Done: pushed task/task-086-header-user-name-without-sideways-scroll-at-a-narrow-width at 6d6129e874d6031d2a96a6f119b7ee980be4fba3 and dispatched gates.yml scope=task specs=test/e2e/header-narrow.spec.ts: run 46643062759 on 6d6129e874d6031d2a96a6f119b7ee980be4fba3 success — checks, coverage, contract, e2e-chromium (1) and (2), own-specs (firefox) and (webkit), smoke, publish-smoke success; e2e-wave and repeat skipped by the scope. The push-triggered run 46643013950 was cancelled by the concurrency and is not evidence. Record it and continue the review.
+- **Kind:** decision
+- **Opened:** 2026-12-01T11:41:00Z
+- **Line:** trunk
+- **Element:** trunk:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width
+- **Reason:** decision (run task-086-header-user-name-without-sideways-scroll-at-a-narrow-width/review/1): Will you run the recorded push and gates.yml scope=task dispatch for trunk:task-086-header-user-name-without-sideways-scroll-at-a-narrow-width at 6d6129e874d6031d2a96a6f119b7ee980be4fba3, then record the run id, SHA and each job’s result?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-048 --reason "<ruling>" [--reject]`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-096-wave-2-gate-v0.3.1 -->
+### N-047 · 2026-12-01 · trunk:task-096-wave-2-gate-v0.3.1
+
+- **Status:** closed 2026-12-01T08:13:54Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-01T08:12:51Z
+- **Line:** trunk
+- **Element:** trunk:task-096-wave-2-gate-v0.3.1
+- **Reason:** backlog-item.approve@task:task-096-wave-2-gate-v0.3.1 waits for the approver
+- **Ready:** yes
+- **Head:** 8702c173
+- **Evidence:** run task-096-wave-2-gate-v0.3.1/review/2 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a wave gate task: no red-first criterion, its checks run in green: no red-first criterion, red is skipped
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-047 --reason 'Approved backlog-item.approve@task:task-096-wave-2-gate-v0.3.1 at 8702c173: run task-096-wave-2-gate-v0.3.1/review/2 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a wave gate task: no red-first criterion, its checks run in green: no red-first criterion, red is skipped'`
+
+<!-- key:decision-trunk-task-096-wave-2-gate-v0.3.1/review/1 -->
+### N-046 · 2026-11-30 · trunk:task-096-wave-2-gate-v0.3.1
+
+- **Status:** closed 2026-12-01T08:09:10Z — approved by the approver: Approved without a new push: task/task-096-wave-2-gate-v0.3.1 has no commits of its own and points at 7d2438e0f3fe195ab66fad0f62ecbe642fb89044, which gates.yml already ran: run 46469417232 (push on design/dev-loop_v0.3.1, head 7d2438e0f3fe195ab66fad0f62ecbe642fb89044) success — checks, coverage, contract, e2e-chromium (1) and (2), own-specs (firefox) and (webkit), smoke, publish-smoke success; e2e-wave and repeat skipped (task scope). The wave run 46478323908 (scope=wave, 8584c033, a descendant of 7d2438e0) is success on every job (N-043). A new push and dispatch would rerun the same SHA. Record these as the task-head CI and continue.
+- **Kind:** decision
+- **Opened:** 2026-11-30T21:21:53Z
+- **Line:** trunk
+- **Element:** trunk:task-096-wave-2-gate-v0.3.1
+- **Reason:** decision (run task-096-wave-2-gate-v0.3.1/review/1): Will you run the recorded push and gates.yml scope=task dispatch for task/task-096-wave-2-gate-v0.3.1 at 7d2438e0f3fe195ab66fad0f62ecbe642fb89044, then record the run SHA and each job’s result?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-046 --reason "<ruling>" [--reject]`
+
+<!-- key:decision-trunk-task-096-wave-2-gate-v0.3.1/green/3 -->
+### N-045 · 2026-11-30 · trunk:task-096-wave-2-gate-v0.3.1
+
+- **Status:** closed 2026-11-30T20:44:47Z — approved by the approver: Done: main pushed at 37a941a68e23d54f09e83794a79bdf2d18b6eda4 (the --no-ff merge of design/dev-loop_v0.3.1 at 8584c033; a fast-forward of origin/main c2ebf037). publish.yml workflow_dispatch on main (dl-011), run 46492553171 on 37a941a6: success — gate and stage passed; promote and release skipped, as for a dispatch on main with no release tag (as run 45574985679). Record it and close AC-5.
+- **Kind:** decision
+- **Opened:** 2026-11-30T19:04:40Z
+- **Line:** trunk
+- **Element:** trunk:task-096-wave-2-gate-v0.3.1
+- **Reason:** decision (run task-096-wave-2-gate-v0.3.1/green/3): Do you approve pushing `main` at 37a941a68e23d54f09e83794a79bdf2d18b6eda4 (the --no-ff merge of design/dev-loop_v0.3.1 at 8584c033, git diff checked) and dispatching `publish.yml` on `main` (dl-011), so that AC-5 closes?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-045 --reason "<ruling>" [--reject]`
+
+<!-- key:decision-trunk-task-096-wave-2-gate-v0.3.1/green/2 -->
+### N-044 · 2026-11-30 · trunk:task-096-wave-2-gate-v0.3.1
+
+- **Status:** closed 2026-11-30T19:03:28Z — approved by the approver: Approved: merge design/dev-loop_v0.3.1 at 8584c033e13d3f15dfe1882382087f8ed8459413 into main with --no-ff; git diff <tip> <merge> is expected to change only docs/05_plans/governance-evolution/governance-evolution-15-plan.md, which only main carries (a6f963b4, c2ebf037): name it in the notes. Then ask for the push of main and the publish.yml dispatch. In the Wave 2 record's deviations also add: task-094 narrowed by N-040 with the header outcome moved to bug-057; the script runner moved to 1.2.9 before the gate (governance-evolution-15-plan, dl-031); a timing assertion of test/web/docs/comment-linear.test.ts failed under machine load above 30 at task-087's done (N-039) and passed on the retry.
+- **Kind:** decision
+- **Opened:** 2026-11-30T18:31:41Z
+- **Line:** trunk
+- **Element:** trunk:task-096-wave-2-gate-v0.3.1
+- **Reason:** decision (run task-096-wave-2-gate-v0.3.1/green/2): Do you approve the `--no-ff` merge of `design/dev-loop_v0.3.1` (tip `8584c033`) into `main`, with the `git diff <tip> <merge>` check, so that you can then push `main` and dispatch `publish.yml` (AC-5)?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-044 --reason "<ruling>" [--reject]`
+
 <!-- key:decision-trunk-task-096-wave-2-gate-v0.3.1/green/1 -->
 ### N-043 · 2026-11-30 · trunk:task-096-wave-2-gate-v0.3.1
 
-- **Status:** open
+- **Status:** closed 2026-11-30T18:26:26Z — approved by the approver: Done, on tip 8584c033e13d3f15dfe1882382087f8ed8459413 (pushed by the approver). AC-1: gates.yml workflow_dispatch scope=wave, run 46478323908, success at the first attempt: checks, coverage, contract, smoke, publish-smoke, e2e-wave chromium 1-2, firefox 1-2, webkit 1-2; e2e-chromium, own-specs and repeat skipped by the scope; the push run 46478266828 was cancelled by the concurrency and is not evidence. AC-2: npm run test:timing alone through the machine-free slot on a clean checkout of the tip after npm ci (Node 24.22.3), by a session outside the runner, 2026-11-30 17:54-18:24 UTC: Vitest 5 files, 6 tests passed; Playwright 32 passed (12.4 min); load average 2.19 at the start, 6.47 at the end (12 cores). AC-3: npm audit --omit=dev on the same checkout: found 0 vulnerabilities. Record them and continue the build (AC-4, AC-6, then AC-5's blocked decision for the merge into main, its push and publish.yml).
 - **Kind:** decision
 - **Opened:** 2026-11-30T17:09:37Z
 - **Line:** trunk
 - **Element:** trunk:task-096-wave-2-gate-v0.3.1
 - **Reason:** decision (run task-096-wave-2-gate-v0.3.1/green/1): Do you run (or authorise) `npm audit --omit=dev`, the push of the phase branch with the `gates.yml` `scope=wave` dispatch, and the `test:timing` slot for the Wave 2 gate (AC-1, AC-2, AC-3), so the build can record them?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-043 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-094-a-broken-git-configuration-read-as-no-identity -->
 ### N-042 · 2026-11-30 · trunk:task-094-a-broken-git-configuration-read-as-no-identity

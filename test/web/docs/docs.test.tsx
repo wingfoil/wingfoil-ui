@@ -401,3 +401,39 @@ describe('the cap on link checks (W3-36)', () => {
     expect(calls.some((u) => u.includes(`gone-${MAX_LINK_CHECKS}.md`))).toBe(false);
   });
 });
+
+// task-088 review R4: the Documentation view through its production caller (AC-1, AC-3).
+describe('a body out of the render bound (task-088)', () => {
+  const HOSTILE = '> # h\nlazy\n'.repeat(5000);
+
+  it('shows the notice and the source as text, never calling the parser, at once', async () => {
+    stubApi(api({ [content('docs/guide.md')]: doc('docs/guide.md', HOSTILE) }));
+    const started = performance.now();
+    renderApp(`/p/${PID}/docs/docs/guide.md`);
+    const notice = await screen.findByText(/shown as source/);
+    expect(notice.getAttribute('role')).toBe('status');
+    expect(screen.getByRole('region', { name: 'docs/guide.md' }).textContent).toBe(HOSTILE);
+    expect(screen.queryByRole('article')).toBeNull();
+    expect(performance.now() - started).toBeLessThan(5000);
+  });
+
+  it.each([
+    ['CR', '> # h\rlazy\r'.repeat(5000)],
+    ['CRLF', '> # h\r\nlazy\r\n'.repeat(5000)],
+    ['NBSP lazy lines', `> # h\n${String.fromCharCode(160)}\n`.repeat(5000)],
+    ['long lazy runs', `> # h\n${'x\n'.repeat(50)}`.repeat(1000)],
+  ])('the same fallback for the variant %s', async (_name, body) => {
+    stubApi(api({ [content('docs/guide.md')]: doc('docs/guide.md', body) }));
+    renderApp(`/p/${PID}/docs/docs/guide.md`);
+    expect(await screen.findByText(/shown as source/)).toBeTruthy();
+    expect(screen.queryByRole('article')).toBeNull();
+  });
+
+  it('an ordinary document with a few lazy quotes still renders, with no notice', async () => {
+    stubApi(api({ [content('docs/guide.md')]: doc('docs/guide.md', '# Guide\n\n> # q\nlazy\n\nText.\n') }));
+    renderApp(`/p/${PID}/docs/docs/guide.md`);
+    const article = await screen.findByRole('article', { name: 'docs/guide.md' });
+    expect(within(article).getByRole('heading', { level: 1, name: 'Guide' })).toBeTruthy();
+    expect(screen.queryByText(/shown as source/)).toBeNull();
+  });
+});

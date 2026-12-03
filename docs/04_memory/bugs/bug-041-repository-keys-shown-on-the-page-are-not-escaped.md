@@ -69,3 +69,9 @@ review round 6, task head `e68a1174b0dd7e05555731ac39fdaa83e444da43`. CI gates r
 `46127380128` succeeded on that head; local review checks and 491 targeted tests passed. The
 review's `bug.sync_state` catches this bug up from `planned` through `in-progress` to `in-review`
 with two `memory submit` calls (directive `wingfoil-cli` W-55); resolution remains the approver's.
+
+**Close note (2026-11-30).** Fixed by `trunk:task-085-repository-keys-escaped-where-the-page-renders-them`
+(`done`; cause, fix and review rounds in its Execution Notes). Evidence on CI: its task-scope
+`gates.yml` run `46127380128` (success on head `e68a1174`), and the Wave 2 gate's `scope=wave` run
+`46478323908` on `8584c033` (three engines, success). The bug is `in-review`: the approver's
+`in-review → resolved` and then `resolved → closed` are pending.

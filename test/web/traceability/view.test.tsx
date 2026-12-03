@@ -255,6 +255,19 @@ describe('AC-1 — the page (D67-1, D67-7)', () => {
     await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull());
   });
 
+  it('closes the chip tooltip when the focus leaves the chip (task-090 AC-1)', async () => {
+    stubApi(api());
+    const user = userEvent.setup();
+    await opened();
+    const chip = within(table()).getByRole('link', { name: 'k-003 — Element panel — s-open' });
+    while (document.activeElement !== chip) await user.tab();
+    const tip = await screen.findByRole('tooltip');
+    expect(tip.textContent).toContain('k-003-element-panel');
+    await user.tab();
+    expect(document.activeElement).not.toBe(chip);
+    await waitFor(() => expect(screen.queryByText('k-003-element-panel')).toBeNull());
+  });
+
   it('shows the completion as a bar with "50 % · 1/2", and "—" with no linked element', async () => {
     stubApi(api());
     await opened(`${PAGE}?scope=project`);

@@ -227,3 +227,36 @@ test.describe('US-R-09 — safe links', () => {
     await tab.close();
   });
 });
+
+// task-088 (bug-047) — closure table, scenario → test:
+//   an ordinary document renders, no notice (AC-3)   → R-08.2 above and the scenario below
+//   a body out of the render bound: Source + notice  → the scenario below, three engines
+//   the notice has no axe violation, both themes     → `scanThemes` in the scenario below
+//   the element dialog: Source selected, Rendered off → test/web/element/document.test.tsx (component)
+//   the Directives view and the summary              → test/web/directives, test/web/element/summary.test.ts
+test.describe('task-088 — a body out of the render bound', () => {
+  const HOSTILE_DOC = 'docs/01_vision/hostile.md';
+  const HOSTILE = '> # h\nlazy\n'.repeat(5000);
+
+  test('the Documentation view shows the source under a notice at once, with no axe violation', async ({
+    page,
+    fixtures,
+    consoles,
+  }) => {
+    const custom = await fixtures.copy('custom');
+    await commitFile(custom, HOSTILE_DOC, HOSTILE, 'docs: a body out of the render bound');
+    const c = await consoles.start({ projects: [custom] });
+    await openConsole(page, c, { path: docPath(c, HOSTILE_DOC) });
+    const notice = page.getByText(/shown as source/);
+    await expect(notice).toBeVisible({ timeout: CLASSIFIED_WITHIN });
+    await expect(notice).toHaveAttribute('role', 'status');
+    await expect(page.getByRole('region', { name: HOSTILE_DOC })).toContainText('# h');
+    await expect(article(page, HOSTILE_DOC)).toHaveCount(0);
+    // The page still answers: the index link works.
+    await page.getByRole('link', { name: '← Index' }).click();
+    await expect(page.locator('.docs-index')).toBeVisible();
+    await page.goBack();
+    await expect(notice).toBeVisible();
+    expect(await scanThemes(page)).toEqual([]);
+  });
+});
