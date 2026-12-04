@@ -213,4 +213,71 @@ are the approver's, from the ruling N-065 (`docs/notices.md`; `git show b38dbf38
 
 ## Sprint Review
 
-<!-- What the Increment showed the stakeholders, and what changes in the Product Backlog. -->
+**Sprint:** from 2026-11-21 (the scope ruling N-001, task-091 `start`) for two weeks; the review is
+held on 2026-12-04, at `main` `d2619efb`. **Sprint Goal:** met for the Sprint Backlog — every
+planned item is `done` and every bug of the content is `closed`. The Increment is not released yet:
+release `patch-v0.3.1` is still `in-development`, its validation not started. The Sprint used 13
+active days against a budget of 6. The approver ruled the overrun on 2026-12-01 (*Wave gates*,
+Wave 2).
+
+### The Increment
+
+`main` at `d2619efb`. It holds the three waves merged into `main`: Wave 3's merge is
+`e7069598`, and the records after its gate are `a9b72128`. The last full gate is `gates.yml`
+`wave` run 47098412753 on `d2544e13`, which passed. `publish.yml` run 47126065936 on `e7069598`
+passed `gate` and `stage` (*Wave gates*, Wave 3). No stakeholder inspected the running Increment
+at this review. The approver inspected part of it at the gates: *Traceability* for task-095 AC-3
+(N-065), and each bug closure below.
+
+- **Sprint Backlog:** all 14 tasks whose `sprint` names this Sprint read `status: done`
+  (`docs/04_memory/v0.3.1/`): task-084 … task-095, plus the gate tasks task-096 and task-097.
+  None moved to another Sprint. task-095, task-089 and task-086 stayed in the Sprint by the
+  approver's ruling of 2026-12-01.
+- **Bugs of the content (scope items 1–8 and 14), all `closed`:** each fixed bug went through the
+  approver's `memory approve` (`resolved → closed`): bug-039 `d6cb320f`, bug-041 `ca90c427`,
+  bug-044 `3b168bb4`, bug-045 `be3608e5`, bug-047 `35a6cbe5`, bug-048 `332aa15b`, bug-052
+  `520233d0` and bug-053 `3b3ae5ff`. The approver closed bug-051 with no code task (N-001;
+  `cd59124a`, `triaged → closed`). Two runner bugs carry `release: "v0.3.1"` and were closed by the
+  approver's reject (`triaged → closed`): bug-055 `471c8798` and bug-056 `46639bee`.
+- **The repository's items (scope items 9–13):** task-092 (the dependency refresh and
+  `engines.node`), task-093 (the backlog tools and the regenerated backlog JSON), task-094 (the
+  broken git configuration read as no identity, narrowed by N-040) and task-095 (the `feature`
+  pattern), all `done`.
+- **Not verified yet:** the Success Criteria of `patch-v0.3.1`. `pre-release-checks` records them
+  (`release-conventions`). One item is open for that step: the Wave 3 gate saw a full `npm audit`
+  summary of 19 findings, 1 of them critical, at `73901406` (N-065). `docs/publishing.md`
+  *Accepted dev-only findings after the refresh* lists 18 moderate findings and none critical. A
+  critical finding outside that list is a decision for the approver (`docs/publishing.md`, the
+  audit check).
+
+### The open release
+
+`patch-v0.3.1` (`docs/04_memory/planning/v1/patch-v0.3.1.md`) reads `status: in-development` and
+`sprint: "sprint-002"`. `workflow next sw-life-cycle-1-plan` lists
+`release-submit.pre-release-checks@release:patch-v0.3.1` as ready. The release is **reported late
+in this Sprint**, and its `sprint` is not rewritten (`sprint` workflow, `sprint-review`). The
+reasons: there is no next Sprint yet (`docs/04_memory/sprints/` holds sprint-001 and sprint-002
+only, and `next-sprint` follows this review), and the runner holds `sprint-planning` until
+governance-evolution-18 and -19 are applied (`d2619efb`). Its Sprint Backlog is done, so the
+`scrum` condition for approving it holds. The release stays the Product Owner's decision, and this
+review does not gate it.
+
+### Changes to the Product Backlog
+
+- **Triaged, with no release yet** (`release: ""`), for the release-planning of v0.3.2 to place:
+  - bug-054: M-02.2 fails intermittently on Firefox (Wave 1).
+  - bug-057: a git configuration git cannot read answers 500, the header outcome moved out of
+    task-094 by N-040.
+  - bug-058: render time inside the 128 KiB / 2 000-line budget, the residual of task-088. task-088's
+    notes name v0.3.2.
+  - bug-059: a click on a chip tooltip opens the row detail.
+- **Development dependencies:** still on the list after the refresh are TypeScript 7 and js-yaml 5
+  (dl-020 action 3), the kept Playwright pin 1.63.0, and the accepted moderate findings of `typedoc`
+  and `verdaccio` (`docs/publishing.md`).
+- **The process, for the retrospective, not the Product Backlog:** the overrun (13 active days
+  against 6) and the review rounds of every wave (*Wave gates*). Two changes already landed between
+  the waves: TDD steps split, approver ruling at the Wave 1 gate (dl-028); the rework after a park
+  (dl-032). Wave 3 showed a review run on a stale base.
+- **Next in the release order:** v0.3.2, *New features on the screens already shipped*
+  (`dl-021-scope-and-order-of-the-releases-from-v0.3.1-to-v0.4.1`, Decision 4). Nothing of it is
+  planned yet.
