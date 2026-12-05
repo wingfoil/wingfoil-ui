@@ -37,9 +37,12 @@ Before this Sprint's planning: the approver's ruling at `retrospective.approve@s
 (approved at `b3083235`) sends points P-1 to P-8 of `dl-036-retrospective-sprint-2` to their own
 `governance-evolution` runs; they are not items of this Sprint Backlog, and this record rules none
 of their options. The runner holds `sprint-planning` until `governance-evolution-18-plan` and
-`-19-plan` are applied (`d2619efb`). Release `patch-v0.3.1` keeps `sprint: "sprint-002"` and is
-reported late there (`trunk:sprint-002` *Sprint Review*, *The open release*); its
-`pre-release-checks` is not part of this Sprint's Goal.
+`-19-plan` are applied (`d2619efb`). Release `patch-v0.3.1`, reported late in Sprint 2
+(`trunk:sprint-002` *Sprint Review*, *The open release*), is carried into this Sprint: the
+approver's ruling N-072 has it released before the development of v0.3.2 starts, its `sprint`
+rewritten to `sprint-003` (`717e1c45`); the v0.3.2 tasks hold `sprint: "n/a — held until
+patch-v0.3.1 is released"` until that release rewrites it to `sprint-003`
+(`sprint-planning-rel-v0.3.2-plan`, Session 2).
 
 ## Sprint Review
 
