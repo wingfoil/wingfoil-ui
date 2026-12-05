@@ -4,7 +4,7 @@ format: 1
 id: sprint-002
 title: "Sprint 2 — v0.3.1 Corrections"
 goal: "The console Casey relies on since v0.3.0 is corrected — its open bugs fixed and its development dependencies refreshed — with no new feature"
-status: active
+status: done
 ---
 
 ## Sprint Goal
@@ -141,13 +141,34 @@ is the runner task `trunk:task-096-wave-2-gate-v0.3.1`. Phase branch `design/dev
 
 Wave 3 (*the console's fixes and this repository's configuration*, the last wave): task-088,
 task-090, task-086, task-089, task-095, all `done`. The gate is the runner task
-`trunk:task-097-wave-3-gate-v0.3.1`. The tested SHA of `design/dev-loop_v0.3.1` is named by the
-approver's ruling on the gate.
+`trunk:task-097-wave-3-gate-v0.3.1`. Phase branch `design/dev-loop_v0.3.1` at
+`d2544e13cb458de4f0a8e11e7cb203a1d431fa9b`, the tested tip. The CI, timing and audit results below
+are the approver's, from the ruling N-065 (`docs/notices.md`; `git show b38dbf38`).
 
-- **The wave scope on CI:** pending (the approver's push and dispatch).
-- **Timing:** pending (the machine-free slot).
-- **Runtime audit:** pending.
-- **Into `main`:** pending.
+- **The wave scope on CI:** `gates.yml` `workflow_dispatch` `scope=wave` on `d2544e13`, run
+  47098412753: success — checks, coverage (statements 96.83%, lines 98.48%, functions 97.55%,
+  branches 92.14%), contract, smoke, publish-smoke, e2e-wave Chromium 1 and 2, Firefox 1 and 2,
+  WebKit 1 and 2; e2e-chromium, own-specs and repeat skipped by the scope. The dispatch 47098303849
+  and the push run 47098323476 on the same SHA were cancelled by the concurrency group and are not
+  evidence.
+- **Timing:** `npm run test:timing` through the machine-free slot on a clean clone of `d2544e13`
+  (Node 24.22.3, npm 11.19.1): 32 passed (6.8 min); the slot granted 12:10:28 at load 0.97, ended
+  12:33:52 at load 1.28.
+- **Runtime audit:** `npm audit --omit=dev` on the same clone: found 0 vulnerabilities. The findings
+  of the full audit are development-only (N-065); `npm ci` on the task branch at `73901406`
+  summarised 19 (18 moderate, 1 critical), for the release validation.
+- **Into `main`:** local `main` fast-forwarded to `origin/main` (`0d7dd7c7`, no fetch), then
+  `git merge --no-ff d2544e13` made `e7069598c82882f5e3e2ddf71a3f6611809963e7`.
+  `git diff --name-status d2544e13 e7069598` lists one file,
+  `docs/05_plans/governance-evolution/governance-evolution-17-plan.md`, which only `main` carries.
+  The approver pushed `main` at `e7069598`, a fast-forward of `origin/main`, and dispatched
+  `publish.yml` on it: run 47126065936 (`workflow_dispatch`, head `e7069598`) success — `gate` and
+  `stage` success, `promote` and `release` skipped (a dispatch never runs them: no npm stage, no
+  GitHub Release). Run and results from the ruling N-066 (`git show 01278317`).
+- **The line back to `main`:** pending, taken by the approver (N-066): after task-097 is `done`, a
+  last merge of `design/dev-loop_v0.3.1` into `main`, checked to change nothing under `server/`,
+  `web/`, `contracts/`, `test/`, `scripts/` and `package*`, then the runner's line moved to `main`,
+  before `pre-release-checks`.
 - **The wave:** from 2026-12-01 09:32 (task-086 `start`) to 2026-12-03 12:03 (task-095 `done`),
   times at +01:00, 3 active days (commits on 12-01, 12-02, 12-03); 5 tasks closed. With the 10
   active days of Waves 1 and 2 the Sprint has used 13 against the budget of 6.
@@ -181,12 +202,82 @@ approver's ruling on the gate.
     rerun at load 4.9 to 24.8; load as the cause is an inference (task-089's Execution Notes).
   - **Agent runs stopped at 45 minutes:** task-089 `done/1` and task-090 `green/1` (their Execution
     Notes and `docs/runs/`).
-  - **task-095 AC-3 is open:** no result of the approver's inspection of *Traceability* is recorded
-    (its *done* note).
+  - **task-095 AC-3, closed at the gate:** its *done* note records no inspection; the approver
+    checked *Traceability*, **Whole project**, category *feature* (N-065): `S1` lists bug-007 (2/2
+    with minor-v0.1), `S2` lists bug-008 and bug-010 (3/3 with minor-v0.1).
+  - **Two CI runs cancelled** by the concurrency group before the evidence run (47098303849,
+    47098323476).
   - **Governance changed during the wave:** `governance-evolution-16-plan` (dl-032, the rework
     after a review's park) and `governance-evolution-17-plan` (dl-033, the script runner 1.2.11)
     entered the phase branch (`26b2f319`, `f69c4122`).
 
 ## Sprint Review
 
-<!-- What the Increment showed the stakeholders, and what changes in the Product Backlog. -->
+**Sprint:** from 2026-11-21 (the scope ruling N-001, task-091 `start`) for two weeks; the review is
+held on 2026-12-04, at `main` `d2619efb`. **Sprint Goal:** met for the Sprint Backlog — every
+planned item is `done` and every bug of the content is `closed`. The Increment is not released yet:
+release `patch-v0.3.1` is still `in-development`, its validation not started. The Sprint used 13
+active days against a budget of 6. The approver ruled the overrun on 2026-12-01 (*Wave gates*,
+Wave 2).
+
+### The Increment
+
+`main` at `d2619efb`. It holds the three waves merged into `main`: Wave 3's merge is
+`e7069598`, and the records after its gate are `a9b72128`. The last full gate is `gates.yml`
+`wave` run 47098412753 on `d2544e13`, which passed. `publish.yml` run 47126065936 on `e7069598`
+passed `gate` and `stage` (*Wave gates*, Wave 3). No stakeholder inspected the running Increment
+at this review. The approver inspected part of it at the gates: *Traceability* for task-095 AC-3
+(N-065), and each bug closure below.
+
+- **Sprint Backlog:** all 14 tasks whose `sprint` names this Sprint read `status: done`
+  (`docs/04_memory/v0.3.1/`): task-084 … task-095, plus the gate tasks task-096 and task-097.
+  None moved to another Sprint. task-095, task-089 and task-086 stayed in the Sprint by the
+  approver's ruling of 2026-12-01.
+- **Bugs of the content (scope items 1–8 and 14), all `closed`:** each fixed bug went through the
+  approver's `memory approve` (`resolved → closed`): bug-039 `d6cb320f`, bug-041 `ca90c427`,
+  bug-044 `3b168bb4`, bug-045 `be3608e5`, bug-047 `35a6cbe5`, bug-048 `332aa15b`, bug-052
+  `520233d0` and bug-053 `3b3ae5ff`. The approver closed bug-051 with no code task (N-001;
+  `cd59124a`, `triaged → closed`). Two runner bugs carry `release: "v0.3.1"` and were closed by the
+  approver's reject (`triaged → closed`): bug-055 `471c8798` and bug-056 `46639bee`.
+- **The repository's items (scope items 9–13):** task-092 (the dependency refresh and
+  `engines.node`), task-093 (the backlog tools and the regenerated backlog JSON), task-094 (the
+  broken git configuration read as no identity, narrowed by N-040) and task-095 (the `feature`
+  pattern), all `done`.
+- **Not verified yet:** the Success Criteria of `patch-v0.3.1`. `pre-release-checks` records them
+  (`release-conventions`). One item is open for that step: the Wave 3 gate saw a full `npm audit`
+  summary of 19 findings, 1 of them critical, at `73901406` (N-065). `docs/publishing.md`
+  *Accepted dev-only findings after the refresh* lists 18 moderate findings and none critical. A
+  critical finding outside that list is a decision for the approver (`docs/publishing.md`, the
+  audit check).
+
+### The open release
+
+`patch-v0.3.1` (`docs/04_memory/planning/v1/patch-v0.3.1.md`) reads `status: in-development` and
+`sprint: "sprint-002"`. `workflow next sw-life-cycle-1-plan` lists
+`release-submit.pre-release-checks@release:patch-v0.3.1` as ready. The release is **reported late
+in this Sprint**, and its `sprint` is not rewritten (`sprint` workflow, `sprint-review`). The
+reasons: there is no next Sprint yet (`docs/04_memory/sprints/` holds sprint-001 and sprint-002
+only, and `next-sprint` follows this review), and the runner holds `sprint-planning` until
+governance-evolution-18 and -19 are applied (`d2619efb`). Its Sprint Backlog is done, so the
+`scrum` condition for approving it holds. The release stays the Product Owner's decision, and this
+review does not gate it.
+
+### Changes to the Product Backlog
+
+- **Triaged, with no release yet** (`release: ""`), for the release-planning of v0.3.2 to place:
+  - bug-054: M-02.2 fails intermittently on Firefox (Wave 1).
+  - bug-057: a git configuration git cannot read answers 500, the header outcome moved out of
+    task-094 by N-040.
+  - bug-058: render time inside the 128 KiB / 2 000-line budget, the residual of task-088. task-088's
+    notes name v0.3.2.
+  - bug-059: a click on a chip tooltip opens the row detail.
+- **Development dependencies:** still on the list after the refresh are TypeScript 7 and js-yaml 5
+  (dl-020 action 3), the kept Playwright pin 1.63.0, and the accepted moderate findings of `typedoc`
+  and `verdaccio` (`docs/publishing.md`).
+- **The process, for the retrospective, not the Product Backlog:** the overrun (13 active days
+  against 6) and the review rounds of every wave (*Wave gates*). Two changes already landed between
+  the waves: TDD steps split, approver ruling at the Wave 1 gate (dl-028); the rework after a park
+  (dl-032). Wave 3 showed a review run on a stale base.
+- **Next in the release order:** v0.3.2, *New features on the screens already shipped*
+  (`dl-021-scope-and-order-of-the-releases-from-v0.3.1-to-v0.4.1`, Decision 4). Nothing of it is
+  planned yet.

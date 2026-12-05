@@ -11,20 +11,101 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-retrospective.approve@sprint:sprint-001 -->
+### N-069 · 2026-12-04 · trunk:sprint-001
+
+- **Status:** closed 2026-12-05T11:04:32Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-04T17:01:44Z
+- **Line:** trunk
+- **Element:** trunk:sprint-001
+- **Reason:** retrospective.approve@sprint:sprint-001 waits for the approver
+- **Ready:** yes
+- **Head:** dbc92b2f
+- **Evidence:** run sprint-001/next-sprint/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-069 --reason 'Approved retrospective.approve@sprint:sprint-001 at dbc92b2f: run sprint-001/next-sprint/1 completed'`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-retrospective.approve@sprint:sprint-002 -->
+### N-071 · 2026-12-05 · trunk:sprint-002
+
+- **Status:** closed 2026-12-05T11:04:32Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-05T11:03:24Z
+- **Line:** trunk
+- **Element:** trunk:sprint-002
+- **Reason:** retrospective.approve@sprint:sprint-002 waits for the approver
+- **Ready:** yes
+- **Head:** b3083235
+- **Evidence:** run sprint-002/capture/2 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-071 --reason 'Approved retrospective.approve@sprint:sprint-002 at b3083235: run sprint-002/capture/2 completed'`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-retrospective.approve@sprint:sprint-002 -->
+### N-070 · 2026-12-04 · trunk:sprint-002
+
+- **Status:** closed 2026-12-04T17:07:41Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-04T17:01:44Z
+- **Line:** trunk
+- **Element:** trunk:sprint-002
+- **Reason:** retrospective.approve@sprint:sprint-002 waits for the approver
+- **Ready:** yes
+- **Head:** 8d83d477
+- **Evidence:** run sprint-002/capture/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-070 --reason 'Approved retrospective.approve@sprint:sprint-002 at 8d83d477: run sprint-002/capture/1 completed'`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-retrospective.additional-points@sprint:sprint-002 -->
+### N-068 · 2026-12-04 · trunk:sprint-002
+
+- **Status:** closed 2026-12-04T16:54:12Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-04T11:52:53Z
+- **Line:** trunk
+- **Element:** trunk:sprint-002
+- **Reason:** retrospective.additional-points@sprint:sprint-002 waits for the approver
+- **Ready:** yes
+- **Head:** 162eeeca
+- **Evidence:** run sprint-002/sprint-review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-068 --reason 'Approved retrospective.additional-points@sprint:sprint-002 at 162eeeca: run sprint-002/sprint-review/1 completed'`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-097-wave-3-gate-v0.3.1 -->
+### N-067 · 2026-12-03 · trunk:task-097-wave-3-gate-v0.3.1
+
+- **Status:** closed 2026-12-03T15:21:29Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-03T15:19:36Z
+- **Line:** trunk
+- **Element:** trunk:task-097-wave-3-gate-v0.3.1
+- **Reason:** backlog-item.approve@task:task-097-wave-3-gate-v0.3.1 waits for the approver
+- **Ready:** yes
+- **Head:** fb1d33b6
+- **Evidence:** run task-097-wave-3-gate-v0.3.1/review/1 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a wave gate task: no red-first criterion, its checks run in green: no red-first criterion, red is skipped
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-067 --reason 'Approved backlog-item.approve@task:task-097-wave-3-gate-v0.3.1 at fb1d33b6: run task-097-wave-3-gate-v0.3.1/review/1 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a wave gate task: no red-first criterion, its checks run in green: no red-first criterion, red is skipped'`
+
+<!-- key:decision-trunk-task-097-wave-3-gate-v0.3.1/green/2 -->
+### N-066 · 2026-12-03 · trunk:task-097-wave-3-gate-v0.3.1
+
+- **Status:** closed 2026-12-03T14:49:13Z — approved by the approver: Approved. main pushed at e7069598c82882f5e3e2ddf71a3f6611809963e7 (the --no-ff merge of d2544e13 onto 0d7dd7c7, a fast-forward of origin/main). publish.yml dispatched on main: run 47126065936 (workflow_dispatch, head e7069598) success: gate success, stage success, promote and release skipped (a dispatch never runs them; no npm stage, no GitHub Release). I take the line's move: after task-097 is done I make the last merge of design/dev-loop_v0.3.1 into main, checked to change nothing under server/, web/, contracts/, test/, scripts/ and package*, and move the runner's line back to main before pre-release-checks (AC-7).
+- **Kind:** decision
+- **Opened:** 2026-12-03T14:21:46Z
+- **Line:** trunk
+- **Element:** trunk:task-097-wave-3-gate-v0.3.1
+- **Reason:** decision (run task-097-wave-3-gate-v0.3.1/green/2): Do you approve pushing `main` at e7069598c82882f5e3e2ddf71a3f6611809963e7 (the --no-ff merge of d2544e13) and dispatching `publish.yml` on `main` for trunk:task-097-wave-3-gate-v0.3.1, and will you run them and, after this task is done, make the last merge of the phase branch into `main` and move the runner's line back to `main` before pre-release-checks (AC-7), naming in the ruling the pushed SHA, the publish.yml run id and job results, and that you take the line's move?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-066 --reason "<ruling>" [--reject]`
+
 <!-- key:decision-trunk-task-097-wave-3-gate-v0.3.1/green/1 -->
 ### N-065 · 2026-12-03 · trunk:task-097-wave-3-gate-v0.3.1
 
-- **Status:** open
+- **Status:** closed 2026-12-03T14:19:02Z — approved by the approver: Wave 3 gate passed on d2544e13cb458de4f0a8e11e7cb203a1d431fa9b. CI: gates.yml run 47098412753 (workflow_dispatch, scope=wave) success: checks, contract, smoke, publish-smoke success; coverage success (statements 96.83%, lines 98.48%, functions 97.55%, branches 92.14%); e2e-wave chromium 1-2, firefox 1-2, webkit 1-2 success; e2e-chromium, own-specs, repeat skipped by scope. Dispatch 47098303849 and push run 47098323476 on the same SHA were cancelled by the concurrency group and are not evidence. Local, clean clone at the same SHA, Node v24.22.3, npm 11.19.1: npm run test:timing 32 passed (6.8 m) through the machine-free slot, granted 12:10:28 at load 0.97, ended 12:33:52 at load 1.28; npm audit --omit=dev found 0 vulnerabilities (the findings of the full audit are development-only). task-095 AC-3 checked by the approver in Traceability, Whole project, category feature: S1 lists bug-007 (2/2 with minor-v0.1), S2 lists bug-008 and bug-010 (3/3 with minor-v0.1).
 - **Kind:** decision
 - **Opened:** 2026-12-03T11:09:38Z
 - **Line:** trunk
 - **Element:** trunk:task-097-wave-3-gate-v0.3.1
 - **Reason:** decision (run task-097-wave-3-gate-v0.3.1/green/1): Do you approve the push of design/dev-loop_v0.3.1 and the gates.yml scope=wave dispatch for trunk:task-097-wave-3-gate-v0.3.1, and will you run them with npm audit --omit=dev and test:timing through the machine-free slot on that same SHA, naming in the ruling the SHA, the run id and job results, the timing result with load, the audit output and your task-095 AC-3 inspection?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-065 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids -->
 ### N-064 · 2026-12-03 · trunk:task-095-feature-pattern-of-the-ui-configuration-matching-this-repository-feature-ids
