@@ -17,10 +17,10 @@ tmpl_version: 260703   # Orignal template version
 
 ## Summary
 
-The render budget of task-088 (1 000 lines, 64 KiB of UTF-8; notices N-052 and N-053) bounds the
-total parsing work only approximately, so a body within it can still block the browser's main
-thread: shapes at the budget cost up to about 0.75 s under load, and one paragraph of unmatched
-emphasis delimiters costs 2-3 s.
+The render budget of task-088 (2 000 lines, 128 KiB of UTF-8, as ruled at the park `ea4677be`,
+after notices N-052 and N-053) bounds the total parsing work only approximately, so a body within
+it can still block the browser's main thread: shapes at the budget cost up to about 0.75 s under
+load, and one paragraph of unmatched emphasis delimiters costs 2-3 s.
 
 ## Steps to Reproduce
 
