@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-sprint-003/sprint-planning/2 -->
+### N-073 · 2026-12-05 · trunk:sprint-003
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-05T13:48:03Z
+- **Line:** trunk
+- **Element:** trunk:sprint-003
+- **Reason:** blocked (run sprint-003/sprint-planning/2): waiting for the approval of bug-058-a-markdown-body-within-the-render-budget-can-still-block-the-page-for-seconds (memory amend: budget 128 KiB and 2 000 lines, dl-036 Actions), of task-098-phase-branch-v0.3.2, task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features, task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only, task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity, task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive, task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed, task-104-traceability-percentages-with-and-without-bugs-in-the-api, task-105-projects-summary-for-the-home-page-in-the-api, task-106-wave-1-gate-v0.3.2, task-107-home-page-with-one-card-per-project, task-108-traceability-rows-of-one-height-and-the-bugs-checkbox, task-109-text-filter-on-the-memory-list, task-110-count-badge-on-the-today-sidebar-entry, task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel, task-112-frontmatter-fields-box-before-the-rendered-element-document, task-113-icons-beside-the-dna-card-titles, task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives, task-115-wave-2-gate-v0.3.2 (pending → backlog) and of bug-054-scenario-m-02.2-of-the-memory-list-spec-fails-intermittently-on-firefox, bug-057-a-repository-configuration-git-cannot-read-answers-500-on-the-project-pages, bug-058-a-markdown-body-within-the-render-budget-can-still-block-the-page-for-seconds, bug-059-a-click-on-a-linked-element-chip-s-tooltip-opens-the-reference-row-detail (triaged → planned)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-073 --how "<what solved it>"`
+
 ## Closed
 
 <!-- runner:closed -->
