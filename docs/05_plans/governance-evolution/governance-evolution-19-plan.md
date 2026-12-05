@@ -150,3 +150,9 @@ the task's worktree with the step's existing permissions.
 - `main` holds `sprint.sprint-planning` in `launch.stop_before` until this apply (`d2619efb`,
   `wingfoil-cli` 1.40); `governance-evolution-18-plan` took 1.41. This run's apply removes the
   hold and numbers its entry 1.42.
+- Applied on `design/governance-evolution-19` (`659f382b`): `wingfoil-cli` 1.42,
+  `definition-of-done` 1.12, `release-conventions` 1.10, `sprint.sprint-planning` removed from
+  `launch.stop_before`. `gates.yml` run 47522785138 green; merged `--no-ff` into `main`
+  (`776ddd38`). Left to the approver: the push of `main`, the runner home's fast-forward,
+  `--doctor`, `--dry-run` and the restart, after which sprint-planning-003 is launched under the new
+  rules; then the check of the first task's review (`CI: pending for <sha>`) and gate (the run id).
