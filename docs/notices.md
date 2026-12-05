@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-sprint-003/sprint-planning/3 -->
+### N-074 · 2026-12-05 · trunk:sprint-003
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-05T14:43:00Z
+- **Line:** trunk
+- **Element:** trunk:sprint-003
+- **Reason:** decision (run sprint-003/sprint-planning/3): Do you give the final OK on the v0.3.2 planning in `sprint-planning-rel-v0.3.2-plan` (Session 3: step 7 done, independent review PASS), so the next launch runs `memory submit sprint-003` (`planned → active`) and closes the plan, with task-098 waiting until `patch-v0.3.1` is released?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-074 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
