@@ -4,31 +4,87 @@ type: release
 title: "WingFoil UI v0.3.2 — New features on the screens already shipped"              # REQUIRED — e.g. "WingFoil UI v0.1 — Read-only dashboard"
 status: draft          # auto-set by wingfoil
 kind: "patch"               # REQUIRED — "minor" or "patch"; also the id prefix, e.g. minor-v0.1, patch-v0.1.1
-patch-of: ""           # optional — when kind is "patch": id of the released minor it patches, e.g. "minor-v0.2"
+patch-of: "minor-v0.3"           # optional — when kind is "patch": id of the released minor it patches, e.g. "minor-v0.2"
 version: "v0.3.2"            # REQUIRED — e.g. "v0.1"
-pillar: ""             # REQUIRED — primary feature area of docs/01_vision/06_features.md this wave centers on
-features: []           # REQUIRED — feature IDs covered by this release (from 06_features.md)
-wingfoil_min: ""       # minimum WingFoil CLI version this release needs, e.g. "0.2.2"
-requirements: ""       # REQUIRED — path to per-release backlog JSON, e.g. "docs/03_backlog/04_backlog/by-release/v0.1.json"
+pillar: "R"             # REQUIRED — primary feature area of docs/01_vision/06_features.md this wave centers on
+features: ["S2", "R5", "M1", "T1", "G1", "M2", "R1", "R2"]           # REQUIRED — feature IDs covered by this release (from 06_features.md)
+wingfoil_min: "0.2.2"       # minimum WingFoil CLI version this release needs, e.g. "0.2.2"
+requirements: "docs/03_backlog/04_backlog/by-release/v0.3.2.json"       # REQUIRED — path to per-release backlog JSON, e.g. "docs/03_backlog/04_backlog/by-release/v0.1.json"
 release-line: "v1"       # REQUIRED — version of the parent release-line, e.g. "v1"; also the path folder for this file
-sprint: ""             # REQUIRED — the Sprint whose `release` phase carries it (sprint-NNN); no n/a form (methodology/scrum)
+sprint: "sprint-003"             # REQUIRED — the Sprint whose `release` phase carries it (sprint-NNN); no n/a form (methodology/scrum)
 tmpl_version: 260929   # Orignal template version
 ---
 
 ## Scope
 
-<!-- What this release delivers: primary pillar focus, key features shipped. -->
+*New features on the screens already shipped* of `minor-v0.3` (`wingfoil-ui@0.3.0`): a patch that
+carries new features, the deviation from semantic versioning the approver accepted for v0.3.2
+(`dl-021-scope-and-order-of-the-releases-from-v0.3.1-to-v0.4.1` Decision 2). The scope is the one
+the approver approved at `sprint-planning-rel-v0.3.2-plan` Session 1, step 2 (decision N-072,
+2026-12-05, commit `a748b430`), with that ruling's change: `patch-v0.3.1` is released before the
+development of v0.3.2 starts (the plan, Session 2).
+
+1. a home page — project selection and one card per project, with its completion and the actions
+   required from the user (S2, T1);
+2. *Traceability* — rows of uniform height, truncated text, the full content still reachable (R5);
+3. *Traceability* — a checkbox that hides the linked bugs; the server returns each percentage with
+   and without bugs, bugs shown by default (R5);
+4. Memory — a text filter by title or id (M1);
+5. Today — a count badge on its sidebar entry (T1);
+6. element panel — the element's UI category, its references' UI category, the warning for a
+   missing required reference (G1, M2);
+7. element document — an expandable box with the frontmatter fields before the rendered body (G1);
+8. DNA — icons beside the card titles (R1);
+9. Directives — a badge for a built-in or a custom directive, the overridden one dimmed and
+   labelled (R2);
+10. bug-054 — scenario M-02.2 of the Memory list spec intermittent on Firefox, with the `repeat`
+    input of `gates.yml` running Chromium only;
+11. bug-057 — a repository configuration git cannot read answers 200 on the project pages, read
+    only with no identity;
+12. bug-058 — a Markdown body within the render budget (128 KiB and 2 000 lines, as ruled at park
+    `ea4677be`) no longer blocks the page;
+13. bug-059 — a click on a linked element chip's tooltip no longer opens the reference row detail.
+
+Not in scope: TypeScript 7 and js-yaml 5 (`dl-020-retrospective-sprint-1` action 3), taken as an
+input by the release-planning of v0.3.3; dl-021 Decisions 5 … 8 (v0.3.3 and later). Budget: 15
+active days, release validation included (2–3 active days, dl-009 action 9).
 
 ## Pillar Focus
 
-<!-- Describe the pillar and why it is the focus for this release wave. -->
+**R — Project state.** Every item extends a screen v0.3 shipped — the project list, *Traceability*,
+Memory, Today, the element panel and document, DNA and Directives — or fixes a defect found on
+them; nothing needs a WingFoil build above `wingfoil_min` 0.2.2.
 
 ## Success Criteria
 
-<!-- Measurable criteria that mark this release as complete.
-     Reference the MVP Canvas if applicable (docs/01_vision/08_mvp-canvas.md). Name the check
-     that verifies each one. Include conformity with `docs/00_reference/ux-reference.md` for the screens in scope, the accessibility bar, and the supported WingFoil
-     versions (`wingfoil_min` and the contract tests). -->
+Each criterion names its check (dl-020 action 1); `pre-release-checks` records each result
+(`release-conventions`):
+
+- each feature item 1 … 9: the e2e scenarios its task names (the `@v0.3.2` scenarios of
+  `docs/02_requirements/02_bdd/features/`) pass on the three engines (`npm run test:e2e -- <spec
+  files>`, through `gates.yml`), its unit and server tests pass (`npm test -- <files>`), and the
+  approver inspects the screen on this repository against the updated
+  `docs/00_reference/ux-reference.md`;
+- item 3: a server test shows each percentage with and without bugs, and the contract test of the
+  Traceability response passes (`npm run test:contract`);
+- item 1: the home page lists every added project with its completion and its count of actions
+  required, a test per figure;
+- bug-054: M-02.2 passes 20 runs in a row on Firefox (`gates.yml` `repeat`), and the `repeat` input
+  runs Chromium only (an inspection of a `gates.yml` run with `repeat` set);
+- bug-057: a server test with an unparsable `.git/config` answers 200, no identity, read-only, cold
+  and warm; the contract test passes;
+- bug-058: a body at the corrected budget, of the shapes the bug names, leaves the page responsive —
+  the timing check the task names, run through `test:timing` (dl-009 action 6);
+- bug-059: an e2e test clicks the tooltip and the row's `aria-expanded` stays `false`, three engines;
+- each bug reaches `closed` through the approver;
+- `python3 docs/03_backlog/X_tools/check_releases.py` passes with `patch-v0.3.2` present, and
+  `python3 docs/03_backlog/X_tools/check_tasks.py v0.3.2` passes;
+- the bars common to every release: `npm run typecheck`, `lint`, `format:check`, `test:coverage`,
+  `test:contract` (every supported WingFoil version from `wingfoil_min` 0.2.2), `test:smoke`,
+  `test:publish-smoke`, `test:timing`, the three-engine `test:e2e` (`release-conventions`), `npm
+  audit --omit=dev` with no finding, 0 serious/critical axe violations on the screens a task touches,
+  in both themes (directive `accessibility`), and the screens conform to
+  `docs/00_reference/ux-reference.md` as updated by the tasks (directive `ux-consistency`).
 
 ## Execution Notes
 
@@ -41,6 +97,15 @@ tmpl_version: 260929   # Orignal template version
 
 <!-- identify-specs: artefacts discovered late or missed; build-backlog: scope/estimation
      surprises, bugs selected for this release and their derived fix tasks. -->
+
+- Plan `sprint-planning-rel-v0.3.2-plan` (run `sw-life-cycle-1-plan`, Sprint `sprint-003`); scope
+  approved by the approver as decision N-072, with the change that `patch-v0.3.1` is released first:
+  the v0.3.2 tasks carry `sprint: "n/a — held until patch-v0.3.1 is released"` until that release.
+- Added unbound by `memory add` at the Sprint's `sprint-planning`, as `patch-v0.3.1` was:
+  `plan-release` records it by `workflow adopt` (RP3-4).
+- `features` is not empty although a patch: the backlog tools refuse it until the tools task of this
+  release accepts the dl-021 Decision 2 deviation; `requirements` names `by-release/v0.3.2.json`,
+  which that task writes.
 
 ### Implementation (`backlog-item`, per task)
 
