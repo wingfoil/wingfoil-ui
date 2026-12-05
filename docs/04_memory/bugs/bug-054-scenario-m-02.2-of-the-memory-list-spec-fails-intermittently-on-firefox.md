@@ -5,7 +5,7 @@ title: "Scenario M-02.2 of the Memory list spec fails intermittently on Firefox"
 status: triaged          # auto-set by wingfoil; memory.submit → open
 severity: "low"           # REQUIRED — critical | high | medium | low
 release-origin: "v0.3.1"     # optional — release where the bug was FOUND, e.g. "v0.1"
-release: ""            # optional — fix/implementation release, stamped by release-planning/build-backlog; required once closed, unless closed by a reject
+release: "v0.3.2"            # optional — fix/implementation release, stamped by release-planning/build-backlog; required once closed, unless closed by a reject
 feature: ""            # optional — related feature ID from docs/01_vision/06_features.md
 module: "web"             # optional — server | web | contracts
 wingfoil_version: ""   # optional — `wingfoil --version` of the OBSERVED project (the UI drives its CLI)
