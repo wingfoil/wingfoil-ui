@@ -4,7 +4,7 @@ format: 1
 id: sprint-002
 title: "Sprint 2 — v0.3.1 Corrections"
 goal: "The console Casey relies on since v0.3.0 is corrected — its open bugs fixed and its development dependencies refreshed — with no new feature"
-status: active
+status: done
 ---
 
 ## Sprint Goal
