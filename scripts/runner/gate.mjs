@@ -78,7 +78,7 @@ function judgeCheckout() {
   // A config git cannot read is not judged safe (1.1.19, L-3, as run.mjs since 1.1.14).
   if (checkoutConfig.status !== 0) stop(`${co}: git cannot read its config, so nothing is ruled from here: ${(checkoutConfig.stderr || '').trim().split('\n')[0]}`);
   const checkoutUnsafe = lib.unsafeGitConfig(checkoutConfig.stdout);
-  if (checkoutUnsafe.length) stop(`${co}: its git config runs programs, so nothing is ruled from here: ${checkoutUnsafe.join(', ')}`);
+  if (checkoutUnsafe.length) stop(`${co}: nothing is ruled from here: ${checkoutUnsafe.map((l) => lib.gitConfigProblem('its git config', l)).join('; ')}`);
 }
 judgeCheckout();
 /** The project's CLI in the checkout, its config judged again first. */

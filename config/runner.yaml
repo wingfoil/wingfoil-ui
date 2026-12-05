@@ -82,10 +82,7 @@ journal:
 loop:
   poll_minutes: 5
   max_hours: 12
-  stop_on: open
-  ignore_notices:
-  - failure-
-  - real-agent-check@
+  stop_on: line
 lines:
   trunk:
     release_line: rl-v1

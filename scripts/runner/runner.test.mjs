@@ -2211,3 +2211,75 @@ test('1.2.11 D: permissions.extra_by_role adds tools for one role only', () => {
   assert.ok(dev.includes('Bash(chmod +x:*)') && dev.includes('Bash(make:*)'));
   assert.ok(!rev.includes('Bash(chmod +x:*)') && rev.includes('Bash(make:*)'));
 });
+
+test('1.2.12 journal: time order, tools n/a without an event stream, the expected model when none is reported, none for a script step', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'journal-'));
+  try {
+    const home = join(dir, 'home');
+    mkdirSync(home);
+    writeFileSync(join(home, 'package.json'), '{"name":"proj"}');
+    writeFileSync(join(dir, 'runner.yaml'), yaml.dump({ paths: { runner: home } }));
+    const env = { ...process.env, [lib.envName('STATE')]: join(dir, 'state') };
+    const day = join(lib.journalDir({ project: 'proj', line: 'trunk', env }), '2026-12-02');
+    const step = (name, at, extra) => {
+      mkdirSync(join(day, name), { recursive: true });
+      writeFileSync(join(day, name, 'run.json'), JSON.stringify({ run: name.slice(5), at, step: { key: name.slice(5) }, outcome: { result: 'completed' }, use: { tokens: {} }, ...extra }));
+    };
+    // Named so the folder order (a-…, b-…) is the reverse of the time order.
+    // The streams as streamSummary reads them from real outputs (1.2.13, #95: fixtures with format null, which it
+    // never produces, hid that a lone Claude result is labelled claude-json and was counted as 0 tools).
+    const codex = lib.streamSummary([{ type: 'thread.started', thread_id: 't' }, { type: 'item.completed', item: { type: 'command_execution', command: 'ls' } }, { type: 'item.completed', item: { type: 'command_execution', command: 'pwd' } }, { type: 'turn.completed', usage: {} }].map((o) => JSON.stringify(o)).join('\n'));
+    const claudeJson = lib.streamSummary(JSON.stringify({ type: 'result', result: 'done', num_turns: 3, permission_denials: [{ tool_name: 'Bash' }], modelUsage: { 'claude-opus-5-5': {} } }));
+    const claudeStream = lib.streamSummary([{ type: 'system', subtype: 'init', model: 'claude-opus-5-5', tools: [] }, { type: 'assistant', message: { model: 'claude-opus-5-5', content: [{ type: 'tool_use', id: 'u1', name: 'Read', input: {} }] } }, { type: 'result', result: 'done' }].map((o) => JSON.stringify(o)).join('\n'));
+    assert.equal(claudeJson.format, 'claude-json');
+    step('step-a-review', '2026-12-02T10:30:00Z', { harness: { adapter: 'codex-sol' }, model: { expected: 'gpt-6.2-sol', reported: lib.NOT_REPORTED }, stream: codex });
+    step('step-b-start', '2026-12-02T10:00:00Z', { harness: { adapter: 'claude-opus' }, model: { expected: 'claude-opus-5-5', reported: 'claude-opus-5-5' }, stream: claudeJson });
+    step('step-d-green', '2026-12-02T11:30:00Z', { harness: { adapter: 'claude-opus' }, model: { expected: 'claude-opus-5-5', reported: 'claude-opus-5-5' }, stream: claudeStream });
+    // A script step written before 1.2.12, with the adapter's expected model: no model is shown for it.
+    step('step-c-done', '2026-12-02T11:00:00Z', { harness: { adapter: 'script' }, model: { expected: 'gpt-6.2-sol', reported: null }, stream: lib.streamSummary(JSON.stringify({ result: 'ok' })) });
+    const out = execFileSync('node', [new URL('scripts/runner/journal.mjs', root).pathname, '--line', 'trunk', '--config', join(dir, 'runner.yaml')], { env, encoding: 'utf8' });
+    const rows = out.split('\n').filter((l) => / → /.test(l));
+    assert.equal(rows.length, 4);
+    assert.doesNotMatch(rows[2], /expected/);
+    assert.match(rows[2], /tools n\/a \(no event stream\)/);
+    assert.match(rows[3], /d-green claude-opus claude-opus-5-5 → completed .*1 tools, 0 MCP/);
+    assert.match(rows[2], new RegExp(`c-done script ${lib.NOT_REPORTED.replace(/[()]/g, '\\$&')} → completed`));
+    assert.match(rows[0], /b-start claude-opus claude-opus-5-5 → completed .*tools n\/a \(no event stream\), 1 denied/);
+    assert.match(rows[1], /a-review codex-sol gpt-6\.2-sol \(expected\) → completed .*2 tools, 0 MCP/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('1.2.12 a loop\'s run launches nothing more after a notice it opened, when the loop would end on it', () => {
+  const gate = { key: 'gate-trunk-dev-loop-design-ui', id: 'N-001' };
+  const halt = { key: 'halt-trunk-task-1', id: 'N-002' };
+  // Not a loop's child, or no new notice in this run: go on.
+  assert.equal(lib.stopsAfterNotice({ stopOn: null, noticed: true, open: [gate] }), null);
+  assert.equal(lib.stopsAfterNotice({ stopOn: 'open', noticed: false, open: [gate] }), null);
+  // new and open stop on the gate the run just opened; line only on a notice that holds the line.
+  assert.match(lib.stopsAfterNotice({ stopOn: 'new', noticed: true, open: [gate] }), /stop_on: new/);
+  assert.match(lib.stopsAfterNotice({ stopOn: 'open', noticed: true, open: [gate] }), /N-001 open \(stop_on: open\)/);
+  assert.equal(lib.stopsAfterNotice({ stopOn: 'line', noticed: true, open: [gate] }), lib.noticeStop({ open: [gate], stopOn: 'line', noticed: true }));
+  assert.equal(lib.stopsAfterNotice({ stopOn: 'line', noticed: true, open: [gate, halt] }), lib.noticeStop({ open: [gate, halt], stopOn: 'line', noticed: true }));
+  // ignore_notices as in the loop: an ignored notice alone does not stop the run.
+  assert.equal(lib.stopsAfterNotice({ stopOn: 'open', noticed: true, open: [gate], ignore: ['design-ui'] }), null);
+});
+
+test('1.2.13 the --stop-on-notice warning of a --watch loop (1.2.12 item 1, untested there: #95)', () => {
+  assert.equal(lib.stopOnNoticeWarning({ watch: true, stopOnNotice: true, stopOn: 'open', configured: true }), 'warning: --stop-on-notice sets stop_on new, over loop.stop_on open of the configuration: drop the flag to use loop.stop_on');
+  assert.match(lib.stopOnNoticeWarning({ watch: true, stopOnNotice: true, stopOn: 'line', configured: false }), /over loop\.stop_on line \(the default\)/);
+  // Nothing to say: no flag, the flag says what the configuration says, or no loop (--until-idle keeps the flag as it was).
+  assert.equal(lib.stopOnNoticeWarning({ watch: true, stopOnNotice: false, stopOn: 'open', configured: true }), null);
+  assert.equal(lib.stopOnNoticeWarning({ watch: true, stopOnNotice: true, stopOn: 'new', configured: true }), null);
+  assert.equal(lib.stopOnNoticeWarning({ watch: false, stopOnNotice: true, stopOn: 'open', configured: true }), null);
+});
+
+test('1.2.13 --doctor says a refused remote URL is a URL, not a program (Benchmark via #95)', () => {
+  const cfg = { lines: { trunk: { checkout: '/w/co', worktrees: '/w/wt' } } };
+  const base = (args) => (args[0] === 'rev-parse' ? { status: 0, stdout: 'x' } : { status: 0, stdout: '' });
+  const withConfig = (text) => (args) => (args[0] === 'config' ? { status: 0, stdout: text } : base(args));
+  const said = lib.homeTrustProblems({ config: cfg, home: '/w/home', repo: '/w/home', git: withConfig('remote.origin.pushurl=no-push\n'), drift: false }).join('\n');
+  assert.match(said, /has a remote URL the runner does not take .*: remote\.origin\.pushurl=no-push/);
+  assert.doesNotMatch(said, /runs a program/);
+  assert.match(lib.gitConfigProblem('x', 'core.fsmonitor=/tmp/x'), /^x runs a program: core\.fsmonitor/);
+  assert.match(lib.gitConfigProblem('x', 'remote.origin.url=ext::sh -c y'), /remote URL/);
+});
