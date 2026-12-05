@@ -38,7 +38,7 @@ development of v0.3.2 starts (the plan, Session 2).
 9. Directives — a badge for a built-in or a custom directive, the overridden one dimmed and
    labelled (R2);
 10. bug-054 — scenario M-02.2 of the Memory list spec intermittent on Firefox, with the `repeat`
-    input of `gates.yml` running Chromium only;
+    input of `gates.yml`, which runs Chromium only, made to run on Firefox too;
 11. bug-057 — a repository configuration git cannot read answers 200 on the project pages, read
     only with no identity;
 12. bug-058 — a Markdown body within the render budget (128 KiB and 2 000 lines, as ruled at park
@@ -69,8 +69,9 @@ Each criterion names its check (dl-020 action 1); `pre-release-checks` records e
   Traceability response passes (`npm run test:contract`);
 - item 1: the home page lists every added project with its completion and its count of actions
   required, a test per figure;
-- bug-054: M-02.2 passes 20 runs in a row on Firefox (`gates.yml` `repeat`), and the `repeat` input
-  runs Chromium only (an inspection of a `gates.yml` run with `repeat` set);
+- bug-054: the `repeat` input of `gates.yml`, which runs Chromium only today (F5), runs the engine it
+  is given, and M-02.2 passes 20 runs in a row on Firefox through it (an inspection of that
+  `gates.yml` run, task-100);
 - bug-057: a server test with an unparsable `.git/config` answers 200, no identity, read-only, cold
   and warm; the contract test passes;
 - bug-058: a body at the corrected budget, of the shapes the bug names, leaves the page responsive —
