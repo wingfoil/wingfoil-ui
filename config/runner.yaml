@@ -56,6 +56,7 @@ launch:
   - backlog-item.red
   stop_before:
   - end-of-life
+  - sprint.sprint-planning
 phases:
   integrate:
   - backlog-item.done
@@ -85,7 +86,7 @@ loop:
 lines:
   trunk:
     release_line: rl-v1
-    branch: design/dev-loop_v0.3.1
+    branch: main
     agent: claude
     weekly_token_budget: 45000000
     tiers:
