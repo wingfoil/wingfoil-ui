@@ -73,6 +73,14 @@ Feature: Requires you
     Then the row of "dl-002-use-fastify" names it "dl-002"
     And the Waiting on others row of "minor-v0.1", whose id pattern has no number, names it "minor-v0.1"
 
+  @US-T-02 @v0.3.2 @edge @fx-kanban
+  Scenario: T-02.8 — Count the items requiring me on Today's sidebar entry
+    Given the kanban fixture is open and I am Morgan with the role view "approver"
+    When I open the Memory list
+    Then the sidebar entry "Today" carries a badge with the number of rows Requires you lists for "approver"
+    And the badge's accessible name says how many items require me
+    And with a role view that no item requires, the sidebar entry "Today" carries no badge
+
   # --- US-T-03 — rejected work first ---
 
   @US-T-03 @v0.2 @nominal @fx-kanban

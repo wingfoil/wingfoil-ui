@@ -63,6 +63,20 @@ Feature: Element panel
     Then Today is shown with the side panel of "task-001-login-form"
     And the address is Today's with "?panel=task-001-login-form"
 
+  @US-G-01 @v0.3.2 @nominal @fx-custom
+  Scenario: G-01.9 — Show the UI category of the element and of each reference
+    Given the custom fixture with the sw-life-cycle preset is open
+    When I open the element panel of "task-002"
+    Then its header shows the UI category the preset's taxonomy gives the type "task"
+    And its reference "US-M-01" shows the category "requirement", as on Traceability
+
+  @US-G-01 @v0.3.2 @edge @fx-custom
+  Scenario: G-01.10 — Warn of a missing required reference in the panel
+    Given the custom fixture with the sw-life-cycle preset is open
+    When I open the element panel of "task-004-themes"
+    Then a warning in its References section names each category the type requires and the element does not reference
+    And the element panel of "task-002" shows no such warning
+
   # --- US-G-02 ---
 
   @US-G-02 @v0.1 @nominal @fx-custom

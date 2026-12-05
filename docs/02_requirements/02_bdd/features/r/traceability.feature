@@ -68,3 +68,27 @@ Feature: Traceability
     Given the custom fixture with the sw-life-cycle preset is open on Traceability
     When I select the category filter "requirement"
     Then the table shows exactly the rows "US-M-01" and "US-S-01"
+
+  @US-R-01 @v0.3.2 @edge @fx-custom
+  Scenario: R-01.10 — Keep the rows at one height and truncate long text
+    Given the title of "task-002" is made 300 characters long and committed outside the UI
+    And the custom fixture with the sw-life-cycle preset is open
+    When I open Traceability
+    Then every row of the table has the same height
+    And the long title is cut with an ellipsis on one line
+    And its full text is reachable from the chip's hoverable tooltip and from the row's inline detail
+
+  @US-R-01 @v0.3.2 @nominal @fx-custom
+  Scenario: R-01.11 — Hide the linked bugs with a checkbox
+    Given a bug referencing "US-M-01" is committed outside the UI
+    And the custom fixture with the sw-life-cycle preset is open on Traceability, where the checkbox "Show bugs" is checked by default and the row "US-M-01" lists the bug among its linked elements
+    When I clear the checkbox "Show bugs"
+    Then the row "US-M-01" no longer lists the bug
+    And its completion and the project completion are the figures the server computes without bugs
+
+  @US-R-01 @v0.3.2 @edge @fx-custom
+  Scenario: R-01.12 — Show the same completion with and without bugs when no bug is linked
+    Given no bug references any row of the custom fixture with the sw-life-cycle preset
+    And the custom fixture is open on Traceability
+    When I clear the checkbox "Show bugs"
+    Then every completion figure is unchanged

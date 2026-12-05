@@ -19,3 +19,10 @@ Feature: DNA view
     And its DNA declares no module
     When I open the DNA view
     Then the Modules section shows "No module declared"
+
+  @US-R-05 @v0.3.2 @edge @fx-custom
+  Scenario: R-05.3 — Show an icon beside each card title
+    Given the custom fixture is open
+    When I open the DNA view
+    Then each card title (modules, technologies, methodologies, team, paths) has its own icon beside it
+    And each icon is decorative, hidden from assistive technology, the title unchanged

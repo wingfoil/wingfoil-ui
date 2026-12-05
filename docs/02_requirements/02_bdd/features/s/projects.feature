@@ -116,6 +116,21 @@ Feature: Project list
     When I select the custom fixture in the project switcher
     Then no element panel is open
 
+  @US-S-16 @v0.3.2 @nominal @fx-any
+  Scenario: S-16.3 — Choose a project from its card on the home page
+    Given the project list holds the kanban fixture and the custom fixture
+    When I open the home page
+    Then it shows one card per project, each with its name, its project completion and its count of items requiring me
+    And each figure equals the one the project's own Today shows for my role view
+    And selecting the card of the custom fixture opens the custom fixture on Today
+
+  @US-S-16 @v0.3.2 @edge @fx-any
+  Scenario: S-16.4 — Show an unavailable project's card without its figures
+    Given the project list holds the kanban fixture and a project whose folder was deleted
+    When I open the home page
+    Then the card of the deleted project reads "Unavailable" with no completion and no count
+    And the card of the kanban fixture still shows its figures
+
   # --- US-S-17 — list kept across restarts ---
 
   @US-S-17 @v0.1 @nominal @fx-any

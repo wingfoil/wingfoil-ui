@@ -30,3 +30,16 @@ Feature: Directives view
     When I open the Directives view
     Then the filter "only mine" is disabled with "You hold no role in this project"
     And the filter "all" is selected
+
+  @US-R-06 @v0.3.2 @nominal @fx-custom
+  Scenario: R-06.5 — Mark each directive built-in or custom
+    When I open the Directives view with the filter "all"
+    Then each directive carries a badge "Built-in" or "Custom", from the folder it is read from under `.wingfoil/directives/`
+
+  @US-R-06 @v0.3.2 @edge @fx-custom
+  Scenario: R-06.6 — Show an overridden built-in directive dimmed and labelled
+    Given a custom directive overrides the built-in directive "definition-of-done"
+    When I open the Directives view with the filter "all"
+    Then the custom "definition-of-done" is listed with the badge "Custom"
+    And the built-in "definition-of-done" is listed dimmed with the label "Overridden by the custom directive", its body still readable
+    And only the custom one counts for "only mine" (this amends R-06.2 from v0.3.2: the shadowed file is listed, dimmed)

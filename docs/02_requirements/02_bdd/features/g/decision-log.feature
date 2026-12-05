@@ -37,6 +37,14 @@ Feature: Read and decide a decision-log
     When I select that link
     Then the element page of "dl-001-initialise-wingfoil-before-inception" opens in the main region
 
+  @US-G-03 @v0.3.2 @edge @fx-custom
+  Scenario: G-03.5 — Read the frontmatter fields in a box before the rendered body
+    Given I am Casey
+    When I open the element page of "dl-002-use-fastify"
+    Then a collapsed box "Fields" comes before the rendered body
+    And expanding it lists each frontmatter field of the file with its value, as text
+    And the box is reachable and operable by keyboard, its expanded state announced
+
   # --- US-G-08 — decide it holding approver ---
 
   @US-G-08 @v0.3 @nominal @fx-custom
