@@ -4,7 +4,7 @@ format: 1
 id: sprint-003
 title: "Sprint 3 — v0.3.2 New features on the screens already shipped"
 goal: "Casey gets the small features asked for on the screens v0.3 already ships — home cards, Traceability, Memory, Today, element panel and document, DNA — on the console v0.3.1 corrects"
-status: planned
+status: active
 ---
 
 ## Sprint Goal
