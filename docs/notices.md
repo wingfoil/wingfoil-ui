@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-sprint-003/sprint-planning/1 -->
+### N-072 · 2026-12-05 · trunk:sprint-003
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-05T13:23:12Z
+- **Line:** trunk
+- **Element:** trunk:sprint-003
+- **Reason:** decision (run sprint-003/sprint-planning/1): Do you approve the v0.3.2 scope in `sprint-planning-rel-v0.3.2-plan` Session 1, step 2? It covers items 1–13 (including the Directives badge the Sprint Goal leaves out), TypeScript 7 and js-yaml 5 moved to v0.3.3, a budget of 15 active days, the exit criteria as listed, and `patch-v0.3.2` added with `sprint: sprint-003`.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-072 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
