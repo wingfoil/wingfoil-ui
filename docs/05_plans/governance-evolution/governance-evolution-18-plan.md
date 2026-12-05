@@ -214,3 +214,7 @@ pin.
   (`d2619efb`, the approver's hold until this run and `governance-evolution-19-plan` are applied):
   merged into `design/governance-evolution-18` (`1613faa1`), the one conflict on the directive's
   version line resolved by keeping that 1.40 and numbering this run's entry 1.41.
+- `gates.yml` run 47515723830 green on `1613faa1`; `design/governance-evolution-18` merged
+  `--no-ff` into `main` (`524d23e2`). Left to the approver: the push of `main`, the runner home's
+  fast-forward, `--doctor` and `--dry-run` (`runner 1.2.13`, `stop_on line`, `end-of-life` held),
+  the restart without `--stop-on-notice`; then the check of the first Claude step's tools.
