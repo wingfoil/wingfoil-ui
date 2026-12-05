@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-sprint-003/sprint-planning/1 -->
 ### N-072 · 2026-12-05 · trunk:sprint-003
 
-- **Status:** open
+- **Status:** closed 2026-12-05T13:30:37Z — approved by the approver: Scope of patch-v0.3.2 approved as proposed in sprint-planning-rel-v0.3.2-plan Session 1 step 2: items 1-13 including item 9 (Directives badge, dl-021 Decision 4), TypeScript 7 and js-yaml 5 moved to v0.3.3, budget 15 active days, the exit criteria as listed, patch-v0.3.2 added with sprint: sprint-003. One change: patch-v0.3.1 is released before the development of v0.3.2 starts. At build-backlog rewrite the sprint of patch-v0.3.1 to sprint-003 (the release carried from sprint-002), and commit the v0.3.2 tasks to backlog with sprint "n/a — held until patch-v0.3.1 is released"; they are rewritten to sprint-003 after that release. Record this in the plan.
 - **Kind:** decision
 - **Opened:** 2026-12-05T13:23:12Z
 - **Line:** trunk
 - **Element:** trunk:sprint-003
 - **Reason:** decision (run sprint-003/sprint-planning/1): Do you approve the v0.3.2 scope in `sprint-planning-rel-v0.3.2-plan` Session 1, step 2? It covers items 1–13 (including the Directives badge the Sprint Goal leaves out), TypeScript 7 and js-yaml 5 moved to v0.3.3, a budget of 15 active days, the exit criteria as listed, and `patch-v0.3.2` added with `sprint: sprint-003`.
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-072 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-retrospective.approve@sprint:sprint-001 -->
 ### N-069 · 2026-12-04 · trunk:sprint-001
