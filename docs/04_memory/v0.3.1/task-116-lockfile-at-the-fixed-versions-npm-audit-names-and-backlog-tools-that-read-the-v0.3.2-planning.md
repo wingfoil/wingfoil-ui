@@ -332,3 +332,59 @@ counts as containing the phase branch when `git diff --name-only HEAD...main` li
 element, its `docs/runs/` record and `docs/notices.md`. Any other path there still rejects. The
 lasting rule (`definition-of-done`, or a merge by the runner before the review) is a
 `governance-evolution` matter, not this task's.
+
+### review (2026-12-08) — round 2, awaiting N-076
+
+Independent review of
+`trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning`
+at `397f4a595c2f9e1e7d343c111b2e47ad8d14bc57` in `<worktree>`, against the current task in
+`<trunk checkout>` at `bf444baf8bcd3bcf07cd7150d5c08fe6ca267656`. Read the reviewer directives,
+the supplied session resource, task-099, bug-060, bug-061, dl-021, dl-035, N-075, N-076 and the
+planning plan's Session 5. `npx --no-install wingfoil workflow next sw-life-cycle-1-plan` names
+this review and its two bug targets. This session changes only these notes.
+
+**F-1 remains subject to a ruling — class: unsatisfied integration ancestry.**
+`git merge-base --is-ancestor main HEAD` exits 1. `git log HEAD..main --oneline` lists only
+`2532cc95` (the start run record) and `bf444baf` (N-076). The whole-class check,
+`git diff --name-status HEAD...main`, lists only `docs/notices.md` and this task's
+`docs/runs/` record. Thus the incoming paths meet the condition proposed by the rework, but
+`docs/notices.md` still says **N-076: open**; there is no approver's ruling to apply. Neither
+`definition-of-done` 1.12 *review* nor dl-035 Decision 2 exempts those paths. The review cannot
+accept the exception on the approver's behalf. Resolve N-076 before this review can conclude;
+the lasting solution remains a governed rule change or a runner merge before review, as the
+rework records. No new implementation finding or red amendment is added here, and the task is
+not parked again while that explicit decision is pending.
+
+**Local implementation evidence:**
+
+- `git diff --name-status 3ebed86cfdb90ed6718481130b6213f6d1272e93 HEAD` lists only this task's
+  element and run record: no implementation or test has changed since round 1. Reading the
+  complete `git diff main...HEAD` for the tools, schema, tests, lockfile and documentation
+  identified no additional correctness, determinism, traceability or secret finding.
+- AC-1 and AC-2: the lockfile diff changes only the version, registry URL and integrity of
+  `cross-spawn` to 7.1.2 and `minimatch` to 11.0.11. `git diff --name-only 017b4fac HEAD --
+  ':(glob)**/package.json' server web contracts bin` prints nothing. The audit results remain
+  the approver's N-075 evidence (runtime 0, full audit 18 accepted moderate dev-only findings),
+  checked against `docs/publishing.md`; no audit or registry query was rerun by this launch.
+- AC-3 through AC-6: `npm test -- test/governance test/docs/public-text.test.ts` exits 0:
+  **7 files, 127 tests passed**. This covers the fresh-build comparison, patch partitions and
+  numeric ordering, the three allowed feature patches, malformed feature lists, ordinary-patch
+  refusal and patch BDD tags. N-075 and Session 5 of `sprint-planning-rel-v0.3.2-plan` record
+  both task-check verdicts; those direct Python commands were not rerun here.
+- AC-8: the diff contains the required Security line and BDD conventions 0.14 dated 2026-12-08;
+  the generated backlog cites that version. `docs/publishing.md` is unchanged. The T-02.8 edit
+  preserves its count and accessible-name expectation.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` and
+  `git diff --check main...HEAD` each exit 0. `git status --short` in `<worktree>` prints
+  nothing. The full default suite was not repeated in this blocked review; round 1 records
+  its cache-permission setup failure and the successful targeted packaging rerun. No heavy
+  gate or browser check ran here.
+
+**Decision pending, no transition:** N-076 asks whether the ancestry condition may be satisfied
+for this task by an incoming diff restricted to its own element, its run record and
+`docs/notices.md`. This review awaits that ruling. Both bugs remain `in-progress`; no task or
+bug submit, approval, park, push or dispatch is performed. GitHub
+`fetch_commit_workflow_runs` for the reviewed SHA, separately for `push` and
+`workflow_dispatch`, returns `workflow_runs: []` for each; CI remains at the approval gate and
+is not this blocker.
+CI: pending for 397f4a595c2f9e1e7d343c111b2e47ad8d14bc57
