@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning/green/1 -->
+### N-075 · 2026-12-08 · trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-08T14:10:23Z
+- **Line:** trunk
+- **Element:** trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning
+- **Reason:** decision (run task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning/green/1): Will you (or a session outside the runner) run the lockfile update, audit and backlog commands listed under "green" in the task's Execution Notes in <worktree>, commit package-lock.json and docs/03_backlog/04_backlog/, and give their outputs in the ruling, so that green can then finish?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-075 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
