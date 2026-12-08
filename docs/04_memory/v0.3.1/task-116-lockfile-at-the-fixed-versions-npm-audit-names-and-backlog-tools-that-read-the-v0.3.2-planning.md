@@ -81,3 +81,75 @@ named above.
 - Security: no product code; the lockfile change is reviewed against `npm audit` and `npm ls`.
 
 ## Execution Notes
+
+### design (2026-12-08)
+
+**Baseline** (`<worktree>`, at `017b4fac`): `npm test -- test/governance test/docs/public-text.test.ts`
+— 3 failed, 106 passed; the three are the tests bug-061 names. `package-lock.json` resolves
+`minimatch` 11.0.9 at `node_modules/minimatch` (runtime, through `glob` 14.0.6, range `^11.0.5`) and
+`cross-spawn` 7.0.6 (`dev: true`); the `minimatch` 10.2.6 copies under `typedoc` and
+`@verdaccio/core` belong to the accepted findings and stay.
+
+**No new tech-spec or ADR.** The task changes no product file format, module API or constant set.
+`flow: direct` holds: no criterion is red-first behaviour of the product. Size: under one active day.
+**Base and merge target:** `main` (the task branch starts at `017b4fac`; `design/dev-loop_v0.3.1`
+has no commit that `main` lacks, `git rev-list --left-right --count`: 0 / 171).
+
+**What the fix needs beyond bug-061's messages** (read from the code, the Python tools not run here):
+
+1. `patch-v0.3.2` writes `features: ["S2", …]`, with quoted ids, and `check_releases.py`
+   `feature_list` accepts unquoted ids only. It must accept an id in a balanced pair of double quotes;
+   a quoted scalar (`"[]"`) and an unmatched quote stay refused (`patch-release-review.test.ts`). The
+   release element is not edited.
+2. `docs/03_backlog/04_backlog/schema.json` limits a scenario's `release` (`$defs/release`) to
+   `v0.1`, `v0.2`, `v0.3`, `v0.4`, `v1.0`; the `@v0.3.2` scenarios become acceptance criteria of
+   earlier stories, so `check_backlog.py` would fail its schema check. The scenario's `release` takes
+   `^v\d+\.\d+(\.\d+)?$`; an item's `release` keeps the enum (no patch has an item).
+3. `features/t/requires-you.feature` T-02.8 says "how many items require me": `many` is in
+   `check_bdd.py` `AMBIGUOUS`. Reword to "the badge's accessible name says the number of items that
+   require me" (same expectation).
+
+**Changes, per criterion** (all characterization or check: none is red-first):
+
+| AC | Class | Change |
+|----|-------|--------|
+| 1, 2 | check | `npm update minimatch cross-spawn`, `npm ci`; lockfile diff reviewed: only those two and what their new versions require; no `package.json` change |
+| 3 | tool, red = bug-061 + new tests | `check_tasks.py`, `check_backlog.py`: replace `RANK` with a numeric key (`rel_key`, as in `check_bdd.py`), so (0,3) < (0,3,1) < (0,3,2) < (0,4); `check_backlog.py` prints the releases of the partitions in that order |
+| 4 | tool, red = bug-061 | `build_backlog.py`: `"v0.3.2": "0.2.2"` in `WINGFOIL_MIN` (a partition holds no `wingfoil_min` of its own, so no output shows it); release tag regex takes three parts; `schema.json` (point 2); rebuild `backlog.json` and `by-release/*.json` |
+| 5 | tool, red = bug-061 + new tests | `check_releases.py`: constant of the patches dl-021 Decision 2 names (`v0.3.2`, `v0.3.3`, `v0.4.1`) that may carry features; point 1. Their features are not counted in the MVP coverage of the minors |
+| 6 | tool, new tests | `check_bdd.py`: tag regex `@v\d+\.\d+(\.\d+)?` (the comparison is already numeric); point 3 |
+| 7 | check | `npm test`; `gates.yml` at `approve` |
+| 8 | docs | `CHANGELOG.md` `[Unreleased]` *Security* line (`minimatch`, `cross-spawn`, bug-060); `02_bdd/00_conventions.md` *Layout and tags* names the patch tag `@vX.Y.Z` (0.14, which changes `generated_from`: edit it before the rebuild); tool docstrings; `docs/publishing.md` unchanged unless the audit shows another finding |
+
+Out of scope, for the release-planning of v0.3.3: dl-021 Decision 5 moves features out of
+`minor-v0.4`, and `check_releases.py` still requires every MVP feature in one `minor-*` file.
+
+**Test plan** (written in green; each new test records its failure with the change removed):
+
+- `test/governance/check-releases.test.ts` — a patch `v0.3.2`, `v0.3.3` or `v0.4.1` of a released
+  minor with quoted and with unquoted features passes (AC-5); an unmatched quote on an id fails; the
+  existing `v0.2.1` with `[G1]` stays refused.
+- `test/governance/backlog-tools.test.ts`, on the copy — the `v0.3.2` partition is written, empty
+  (AC-4); a patch no list names (`v0.3.9`, its partition added to the copy) runs `check_tasks.py` to
+  its verdict (AC-3); `check_bdd.py` answers `all checks passed` and refuses a patch tag earlier than
+  the story's release (AC-6).
+- AC-3's verdicts: a case that runs `check_tasks.py v0.3.2` on the repository and prints its output
+  (`v0.3.1` is already run so by `patch-release-review.test.ts`); the two outputs go here and in
+  `sprint-planning-rel-v0.3.2-plan`. `check_tasks.py` only reads.
+
+**Commands refused to this headless run** (tried in design: `npm audit --omit=dev`, `npm view`,
+`npm ls`, `python3 …`; `npm ci` is allowed, `config/runner.yaml` `permissions.extra`). Green should
+expect the same and not reach them through a script or a test. It first makes the tool, test and doc
+edits, then ends with `RESULT: blocked decision`, asking the approver (or a session outside the
+runner) to run in `<worktree>`:
+
+1. `npm update minimatch cross-spawn`, then `npm ci`;
+2. `npm audit --omit=dev`, `npm audit` and `npm ls minimatch cross-spawn` (AC-1 evidence);
+3. `python3 docs/03_backlog/X_tools/build_backlog.py` (writes the committed backlog),
+   `check_backlog.py` and `check_bdd.py`.
+
+Versions bug-060 reports as fixed (`minimatch` 11.0.10, `cross-spawn` 7.1.1/7.1.2) were not
+re-checked against the registry here.
+
+**Security:** no product code, no change to what the console runs on projects or to its git access:
+no probe. The tools parse the repository's own files; the widened patterns are anchored and linear.
