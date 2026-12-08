@@ -306,3 +306,29 @@ under dl-035; their absence is not a rejection reason. This review changes only 
 parks the task for F-1; it submits neither the task nor its bugs and performs no approval or push.
 `git status --short` in `<worktree>` prints nothing after the checks.
 CI: pending for 3ebed86cfdb90ed6718481130b6213f6d1272e93
+
+### rework after review round 1 (2026-12-08, developer, start step; dl-032; F-1)
+
+The task moves `backlog → in-progress` again (`memory submit`, `842b5d97`). Its two bugs are already
+`in-progress` (their `status:`), so `bug.sync_state` has nothing to move. No source, test or red file
+changed. `main` is merged into the task branch.
+
+**Evidence** (in `<worktree>`, after that merge): `npm run typecheck`, `npm run lint`, `npm run
+format:check` each exit 0; `npm test -- test/governance test/docs/public-text.test.ts`: 7 files, 127
+tests passed. This record is merged after it, and `typecheck` and the targeted run repeated on that
+head.
+
+**F-1 cannot be closed for its whole class by a step.** The runner commits to the line's branch after
+a step's agent has ended: `workflow finalize` when the step is still open
+(`scripts/runner/run.mjs:1659`) and the run record (`run.mjs:1694`). Here the line's branch is also
+the phase branch (`main`), and no search of `scripts/runner/` finds a merge into the task branch
+before the next step. So the ancestry check of *review* (`definition-of-done` 1.12, dl-035 Decision
+2) holds when this step ends and fails when the next review starts, however late the step merges. The
+commits `114ed32a..d232397e` change only this element and its run record under `docs/runs/`
+(`git log --name-only`; the finalize commit `4de8f0eb` changes no file).
+
+**Asked of the approver** (the ruling is in `docs/notices.md`): for this task's review, the head
+counts as containing the phase branch when `git diff --name-only HEAD...main` lists nothing but this
+element, its `docs/runs/` record and `docs/notices.md`. Any other path there still rejects. The
+lasting rule (`definition-of-done`, or a merge by the runner before the review) is a
+`governance-evolution` matter, not this task's.
