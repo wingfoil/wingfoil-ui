@@ -153,3 +153,46 @@ re-checked against the registry here.
 
 **Security:** no product code, no change to what the console runs on projects or to its git access:
 no probe. The tools parse the repository's own files; the widened patterns are anchored and linear.
+
+### green (2026-12-08) — partial, waiting for the approver's commands
+
+Red skipped (`flow: direct`). Commits on the task branch: `8f5c2cd0` (backlog tools, `schema.json`,
+tests; AC-3 … AC-5), `476d0abb` (`check_bdd.py`, BDD conventions 0.14, T-02.8; AC-6), as the design
+lists them.
+
+**Evidence** (in `<worktree>`, after `npm ci` on the unchanged lockfile, which reports 19
+vulnerabilities, 18 moderate and 1 critical):
+
+- New tests, tools unchanged: `npm test -- test/governance` — 15 failed, 44 passed. The
+  unmatched-quote cases of AC-5 and the `v0.2.1` refusal already passed (characterization).
+- Tools changed: `npm test -- test/governance test/docs/public-text.test.ts` — 3 failed, 124
+  passed. The three wait for the rebuild of the committed backlog (no
+  `by-release/v0.3.2.json` yet): *check_releases.py passes on this repository*, *the committed
+  generated backlog is up to date with a fresh build*, *check_tasks.py runs to its verdict on the
+  v0.3.2 tasks of this repository*.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`: clean.
+- AC-6 is shown on a copy of the inputs (*check_bdd.py accepts the patch release tags of the
+  committed scenarios*, passing); its run on the repository is in the list below.
+
+**Not done:** AC-1, AC-2 (the lockfile), the rebuild of AC-4, the verdicts of AC-3, the
+`CHANGELOG.md` *Security* line (written once the lockfile has moved), the record in
+`sprint-planning-rel-v0.3.2-plan`, `npm test` (AC-7) and the merge of `main` into the task branch
+(dl-035).
+
+**To run in `<worktree>`** (the approver, or a session outside the runner), then commit
+`package-lock.json` and `docs/03_backlog/04_backlog/` (the new `by-release/v0.3.2.json` included) and
+give the outputs in the ruling:
+
+```sh
+npm update minimatch cross-spawn
+npm ci
+npm audit --omit=dev
+npm audit
+npm ls minimatch cross-spawn
+python3 docs/03_backlog/X_tools/build_backlog.py
+python3 docs/03_backlog/X_tools/check_backlog.py
+python3 docs/02_requirements/X_checks/check_bdd.py
+python3 docs/03_backlog/X_tools/check_releases.py
+python3 docs/03_backlog/X_tools/check_tasks.py v0.3.2
+python3 docs/03_backlog/X_tools/check_tasks.py v0.3.1
+```
