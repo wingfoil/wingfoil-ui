@@ -472,3 +472,22 @@ for this rejection. The task is parked for F-2, citing bug-062; bug-060 and bug-
 `in-progress`, as a rejected review synchronizes neither. Their CLI submit dry runs were read
 but no transition was performed. No task submit, approval, push or dispatch is performed.
 CI: pending for 397f4a595c2f9e1e7d343c111b2e47ad8d14bc57
+
+### approver's ruling (2026-12-08) — F-2, bug-062 and AC-7, after the halt N-078
+
+The approver ruled in chat with the facilitator, recorded here by the facilitator outside the
+runner (on the line and merged into the task branch, so both the rework and the review read it):
+
+- **F-2 is not this task's finding.** bug-062 (`document.test.tsx:328`, focus after Escape in the
+  nested document dialog) is outside the task's change: `git diff --name-only 017b4fac HEAD --
+  server web contracts bin` prints nothing. The same test passed in refactor's full `npm test`
+  (5436 passed) and in round 1's; `npm test -- test/web/element/document.test.tsx` run five times
+  in a row on `main` (same web code) passed 15 of 15 each time. The one failure was a full run of
+  725 s on a loaded machine: an unstable test until bug-062's triage shows otherwise.
+- **AC-7 holds** on refactor's full `npm test`, the targeted runs of the review and a targeted
+  `npm test -- test/web/element/document.test.tsx`; the full suite runs again in `gates.yml`
+  (`test:coverage`) at `approve`, where a red run is a finding as usual. A further failure of that
+  same test in a full local run is not a rejection reason for this task; any other failure is.
+- **bug-062** follows its own triage (`bug-ingest`), not this task.
+- **No change to the task's code** is asked by this ruling: the rework records it and hands the
+  task to the review again. `definition-of-done` 1.13 (dl-037) now governs the ancestry check.
