@@ -3,7 +3,7 @@
   "release": "v0.3",
   "generated_from": {
     "story_map": "docs/02_requirements/01_user_story_map/02_story-map.md v0.8",
-    "bdd": "docs/02_requirements/02_bdd/00_conventions.md v0.13",
+    "bdd": "docs/02_requirements/02_bdd/00_conventions.md v0.14",
     "sard": "docs/02_requirements/03_sard/00_sard.md v0.11"
   },
   "items": [
@@ -149,6 +149,22 @@
             "And the side panel of \"dl-002-use-fastify\" is open on Today",
             "When I select that link",
             "Then the element page of \"dl-001-initialise-wingfoil-before-inception\" opens in the main region"
+          ]
+        },
+        {
+          "id": "G-03.5",
+          "title": "Read the frontmatter fields in a box before the rendered body",
+          "file": "docs/02_requirements/02_bdd/features/g/decision-log.feature",
+          "release": "v0.3.2",
+          "kind": "edge",
+          "fixture": "custom",
+          "steps": [
+            "Given the console is running with the custom fixture open",
+            "Given I am Casey",
+            "When I open the element page of \"dl-002-use-fastify\"",
+            "Then a collapsed box \"Fields\" comes before the rendered body",
+            "And expanding it lists each frontmatter field of the file with its value, as text",
+            "And the box is reachable and operable by keyboard, its expanded state announced"
           ]
         }
       ],
@@ -804,6 +820,57 @@
             "Given the custom fixture with the sw-life-cycle preset is open on Traceability",
             "When I select the category filter \"requirement\"",
             "Then the table shows exactly the rows \"US-M-01\" and \"US-S-01\""
+          ]
+        },
+        {
+          "id": "R-01.10",
+          "title": "Keep the rows at one height and truncate long text",
+          "file": "docs/02_requirements/02_bdd/features/r/traceability.feature",
+          "release": "v0.3.2",
+          "kind": "edge",
+          "fixture": "custom",
+          "steps": [
+            "Given the console is running",
+            "And I am Casey",
+            "Given the title of \"task-002\" is made 300 characters long and committed outside the UI",
+            "And the custom fixture with the sw-life-cycle preset is open",
+            "When I open Traceability",
+            "Then every row of the table has the same height",
+            "And the long title is cut with an ellipsis on one line",
+            "And its full text is reachable from the chip's hoverable tooltip and from the row's inline detail"
+          ]
+        },
+        {
+          "id": "R-01.11",
+          "title": "Hide the linked bugs with a checkbox",
+          "file": "docs/02_requirements/02_bdd/features/r/traceability.feature",
+          "release": "v0.3.2",
+          "kind": "nominal",
+          "fixture": "custom",
+          "steps": [
+            "Given the console is running",
+            "And I am Casey",
+            "Given a bug referencing \"US-M-01\" is committed outside the UI",
+            "And the custom fixture with the sw-life-cycle preset is open on Traceability, where the checkbox \"Show bugs\" is checked by default and the row \"US-M-01\" lists the bug among its linked elements",
+            "When I clear the checkbox \"Show bugs\"",
+            "Then the row \"US-M-01\" no longer lists the bug",
+            "And its completion and the project completion are the figures the server computes without bugs"
+          ]
+        },
+        {
+          "id": "R-01.12",
+          "title": "Show the same completion with and without bugs when no bug is linked",
+          "file": "docs/02_requirements/02_bdd/features/r/traceability.feature",
+          "release": "v0.3.2",
+          "kind": "edge",
+          "fixture": "custom",
+          "steps": [
+            "Given the console is running",
+            "And I am Casey",
+            "Given no bug references any row of the custom fixture with the sw-life-cycle preset",
+            "And the custom fixture is open on Traceability",
+            "When I clear the checkbox \"Show bugs\"",
+            "Then every completion figure is unchanged"
           ]
         }
       ],
