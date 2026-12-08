@@ -78,7 +78,7 @@ Feature: Requires you
     Given the kanban fixture is open and I am Morgan with the role view "approver"
     When I open the Memory list
     Then the sidebar entry "Today" carries a badge with the number of rows Requires you lists for "approver"
-    And the badge's accessible name says how many items require me
+    And the badge's accessible name says the number of items that require me
     And with a role view that no item requires, the sidebar entry "Today" carries no badge
 
   # --- US-T-03 — rejected work first ---
