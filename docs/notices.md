@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning/review/2 -->
+### N-077 · 2026-12-08 · trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-08T15:42:12Z
+- **Line:** trunk
+- **Element:** trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning
+- **Reason:** decision (run task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning/review/2): For trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning, do you approve N-076’s ancestry exception when incoming changes contain only its element, its run record and docs/notices.md?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-077 --reason "<ruling>" [--reject]`
+
 <!-- key:decision-trunk-task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning/start/2 -->
 ### N-076 · 2026-12-08 · trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning
 
