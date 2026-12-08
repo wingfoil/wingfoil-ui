@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning/green/1 -->
 ### N-075 · 2026-12-08 · trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning
 
-- **Status:** open
+- **Status:** closed 2026-12-08T14:16:49Z — approved by the approver: Run outside the runner on the task branch: 54bd4a35 (npm update minimatch cross-spawn: minimatch 11.0.9 -> 11.0.11, cross-spawn 7.0.6 -> 7.1.2, only these two lockfile entries; npm ci ok; npm audit --omit=dev 0 vulnerabilities; npm audit 18 moderate, the accepted dev-only findings of docs/publishing.md, the critical one gone) and 99eda5b0 (build_backlog.py: by-release/v0.3.2.json added; check_backlog, check_bdd, check_releases, check_tasks v0.3.2 (18 tasks) and check_tasks v0.3.1 (15 tasks) all OK; npm test -- test/governance test/docs/public-text.test.ts 127 passed). Finish green: the CHANGELOG Security line, the record in sprint-planning-rel-v0.3.2-plan, npm test (AC-7) and the merge of main into the task branch.
 - **Kind:** decision
 - **Opened:** 2026-12-08T14:10:23Z
 - **Line:** trunk
 - **Element:** trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning
 - **Reason:** decision (run task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning/green/1): Will you (or a session outside the runner) run the lockfile update, audit and backlog commands listed under "green" in the task's Execution Notes in <worktree>, commit package-lock.json and docs/03_backlog/04_backlog/, and give their outputs in the ruling, so that green can then finish?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-075 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-sprint-003/sprint-planning/3 -->
 ### N-074 · 2026-12-05 · trunk:sprint-003
