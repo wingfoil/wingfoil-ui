@@ -3,7 +3,8 @@
 story map, the BDD scenarios and the SARD. Deterministic: same inputs, same bytes.
 
 A patch release (patch-vX.Y.Z, task-093) has a partition too: `by-release/vX.Y.Z.json` with no
-item (a patch carries no feature), ranked right after its minor, `wingfoil_min` of its minor.
+item (no story or requirement targets a patch; its `@vX.Y.Z` scenarios are acceptance criteria of
+earlier stories), ranked right after its minor, `wingfoil_min` of its minor.
 
 Usage: python3 docs/03_backlog/X_tools/build_backlog.py
 """
@@ -12,7 +13,8 @@ import json, pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 REQ = ROOT / "docs" / "02_requirements"
 OUT = ROOT / "docs" / "03_backlog" / "04_backlog"
-WINGFOIL_MIN = {"v0.1": "0.2.2", "v0.2": "0.2.2", "v0.3": "0.2.2", "v0.3.1": "0.2.2", "v0.4": "0.3", "v1.0": "1.0"}
+WINGFOIL_MIN = {"v0.1": "0.2.2", "v0.2": "0.2.2", "v0.3": "0.2.2", "v0.3.1": "0.2.2", "v0.3.2": "0.2.2",
+                "v0.4": "0.3", "v1.0": "1.0"}
 RELEASES = list(WINGFOIL_MIN)
 
 # Technical-task order (map-dependencies): a task depends on the tasks it builds on.
@@ -57,7 +59,7 @@ def scenarios():
                 t = {x[1:] for x in tags}
                 cur = {"id": m.group(1), "title": m.group(2),
                        "file": str(f.relative_to(ROOT)),
-                       "release": next(x for x in t if re.fullmatch(r"v\d+\.\d+", x)),
+                       "release": next(x for x in t if re.fullmatch(r"v\d+\.\d+(\.\d+)?", x)),
                        "kind": "nominal" if "nominal" in t else "edge",
                        "fixture": next(x for x in t if x.startswith("fx-"))[3:],
                        "story": next(x for x in t if x.startswith("US-")),
