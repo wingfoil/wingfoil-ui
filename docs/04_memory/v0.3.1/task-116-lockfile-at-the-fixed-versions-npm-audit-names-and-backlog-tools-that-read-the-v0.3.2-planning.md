@@ -491,3 +491,30 @@ runner (on the line and merged into the task branch, so both the rework and the 
 - **bug-062** follows its own triage (`bug-ingest`), not this task.
 - **No change to the task's code** is asked by this ruling: the rework records it and hands the
   task to the review again. `definition-of-done` 1.13 (dl-037) now governs the ancestry check.
+
+### rework after review round 3 (2026-12-08, developer, start step; dl-032; F-2)
+
+The task moves `backlog → in-progress` again (`memory submit`). bug-060 and bug-061 are already
+`in-progress` (their `status:`), so `bug.sync_state` has nothing to move. No source, test or red file
+changed. `main` is merged into the task branch (`definition-of-done` 1.13, dl-037, and the ruling
+above).
+
+**F-2, point by point**, under the approver's ruling above:
+
+- Investigating and fixing bug-062, an owner and order for nested-modal focus restoration, and
+  Escape and Close coverage from the page and side panel: not this task's work. They follow
+  bug-062's own triage (`bug-ingest`); bug-062 is `open` (its `status:`). Nothing here claims that
+  the defect is fixed or its cause known.
+- The opener-focus assertion is kept: no file under `test/web` is in this rework.
+- The complete default suite on the integrated head: not repeated here. The ruling holds AC-7 on
+  refactor's full `npm test`, the review's targeted runs and the targeted run below; `gates.yml`
+  (`test:coverage`) runs the full suite at `approve`.
+
+**Evidence** (in `<worktree>`, after that merge):
+
+- `npm test -- test/web/element/document.test.tsx test/governance test/docs/public-text.test.ts`:
+  8 files, 142 tests passed.
+- `npm run typecheck`, `npm run lint`, `npm run format:check` each exit 0.
+- `git diff --name-only 017b4fac HEAD -- server web contracts bin` prints nothing.
+
+This record is merged after these runs, and `typecheck` and the targeted run repeated on that head.
