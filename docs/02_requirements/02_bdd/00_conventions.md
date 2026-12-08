@@ -1,7 +1,7 @@
 # BDD Scenarios — Conventions
 
-**Version:** 0.13
-**Date:** 2026-11-16 (0.2: v0.3–v1.0 conventions — session 3; 0.3: coherence audit fixes — session 6; 0.4: US-X-10 page title — initial-design session 2; 0.5: last *non-archived* state, X-02.2 API request — initial-design session 6; 0.6: CLI stub as the package `bin` script, version-fake and no-CLI variants — release-planning v0.1 session 4 (audit A6); 0.7: `memory-list.feature` bucket header aligned with spec-003 — dev-loop task-011; 0.8: R-08.2 lists asserted on `02_product-vision.md`, the custom fixture's `06_features.md` has none — dev-loop task-020, decided by the user; 0.9: G-14.2 expects the 409 `element-changed` text — release-planning v0.2, RP-12; 0.10: Y-08.1 toast wording, `update.feature` header — dev-loop task-040, D40-6, D40-8; 0.11: the custom fixture on the packs' `.wingfoil/` from WingFoil 0.3.0 and the variant *the custom fixture with the pre-packs states* — governance-alignment-rel-v0.3-plan step 3, the packs adoption; 0.12: the current element by the 0.2.2 derivation on every version in v0.3 — release-planning v0.3, RP3-14 D2; 0.13: the custom fixture without this repository's `ui.yaml` — dev-loop task-082, bug-049)
+**Version:** 0.14
+**Date:** 2026-12-08 (0.2: v0.3–v1.0 conventions — session 3; 0.3: coherence audit fixes — session 6; 0.4: US-X-10 page title — initial-design session 2; 0.5: last *non-archived* state, X-02.2 API request — initial-design session 6; 0.6: CLI stub as the package `bin` script, version-fake and no-CLI variants — release-planning v0.1 session 4 (audit A6); 0.7: `memory-list.feature` bucket header aligned with spec-003 — dev-loop task-011; 0.8: R-08.2 lists asserted on `02_product-vision.md`, the custom fixture's `06_features.md` has none — dev-loop task-020, decided by the user; 0.9: G-14.2 expects the 409 `element-changed` text — release-planning v0.2, RP-12; 0.10: Y-08.1 toast wording, `update.feature` header — dev-loop task-040, D40-6, D40-8; 0.11: the custom fixture on the packs' `.wingfoil/` from WingFoil 0.3.0 and the variant *the custom fixture with the pre-packs states* — governance-alignment-rel-v0.3-plan step 3, the packs adoption; 0.12: the current element by the 0.2.2 derivation on every version in v0.3 — release-planning v0.3, RP3-14 D2; 0.13: the custom fixture without this repository's `ui.yaml` — dev-loop task-082, bug-049; 0.14: the patch release tag `@vX.Y.Z` — task-116, bug-061)
 **Status:** Draft — specification-downcast sessions 2–3 (`specification-by-examples`)
 **Input:** `../01_user_story_map/02_story-map.md` · `03_mvp-cut.md` · `docs/01_vision/` ·
 directives `wingfoil-cli` (v1.1), `cli-only-writes` (v1.3), `accessibility`
@@ -18,7 +18,9 @@ acceptance criteria of the backlog records (`backlog-export`) and the source of 
   `y`, `x`; `a` arrives with v0.4).
 - Every scenario carries:
   - the story tag `@US-<area>-<nn>` (one story per scenario);
-  - the release tag `@v0.1` … `@v1.0` (the story's release);
+  - the release tag `@v0.1` … `@v1.0` (the story's release), or that of a later release whose
+    scenarios extend the story; a patch's tag is `@vX.Y.Z` (e.g. `@v0.3.2`), ranked right after
+    its minor;
   - the kind tag `@nominal` or `@edge` — every story has ≥ 1 of each. For a story that is itself
     an edge case, `@nominal` is the story's main protective behaviour and `@edge` a variant of it;
   - the fixture tag `@fx-kanban`, `@fx-custom`, `@fx-unknown` or `@fx-any` (runs on each of the

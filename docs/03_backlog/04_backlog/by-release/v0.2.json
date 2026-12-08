@@ -3,7 +3,7 @@
   "release": "v0.2",
   "generated_from": {
     "story_map": "docs/02_requirements/01_user_story_map/02_story-map.md v0.8",
-    "bdd": "docs/02_requirements/02_bdd/00_conventions.md v0.13",
+    "bdd": "docs/02_requirements/02_bdd/00_conventions.md v0.14",
     "sard": "docs/02_requirements/03_sard/00_sard.md v0.11"
   },
   "items": [
@@ -312,6 +312,22 @@
             "When I open Today",
             "Then the row of \"dl-002-use-fastify\" names it \"dl-002\"",
             "And the Waiting on others row of \"minor-v0.1\", whose id pattern has no number, names it \"minor-v0.1\""
+          ]
+        },
+        {
+          "id": "T-02.8",
+          "title": "Count the items requiring me on Today's sidebar entry",
+          "file": "docs/02_requirements/02_bdd/features/t/requires-you.feature",
+          "release": "v0.3.2",
+          "kind": "edge",
+          "fixture": "kanban",
+          "steps": [
+            "Given the console is running",
+            "Given the kanban fixture is open and I am Morgan with the role view \"approver\"",
+            "When I open the Memory list",
+            "Then the sidebar entry \"Today\" carries a badge with the number of rows Requires you lists for \"approver\"",
+            "And the badge's accessible name says the number of items that require me",
+            "And with a role view that no item requires, the sidebar entry \"Today\" carries no badge"
           ]
         }
       ],

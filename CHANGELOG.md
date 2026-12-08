@@ -10,6 +10,11 @@ tag `v0.3.0` and the npm version `wingfoil-ui@0.3.0`.
 
 ### Security
 
+- **Dependencies at the fixed versions `npm audit` names** (task-116, bug-060): the lockfile moves
+  `minimatch` 11.0.9 → 11.0.11 (run-time, through `@fastify/static` → `glob`) and `cross-spawn` 7.0.6
+  → 7.1.2 (development only), inside the declared ranges; no `package.json` range changes. `npm audit
+  --omit=dev` reports 0, the full audit only the accepted development-only findings
+  ([`docs/publishing.md`](docs/publishing.md)).
 - **Content Security Policy on the console pages** (task-084, bug-039): every HTML response carries a
   `Content-Security-Policy` header — scripts, styles, fonts, images and connections from the console's
   own origin only, the inline theme script allowed by its hash (computed from the served

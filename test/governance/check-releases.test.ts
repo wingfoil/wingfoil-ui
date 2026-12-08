@@ -54,6 +54,12 @@ The first.
 |----------|-----------------|
 | A1 four | J2 |
 
+### v0.4 — Four · area **C** · WingFoil ≥ 0.3
+
+| Features | Journeys served |
+|----------|-----------------|
+| C1 five | J3 |
+
 ---
 `;
 
@@ -65,6 +71,7 @@ const FEATURES = `# Features
 | S2 | two |
 | G1 | three |
 | A1 | four |
+| C1 | five |
 
 ## Later
 `;
@@ -74,9 +81,9 @@ interface Release {
   sprint?: string;
   pillar?: string;
 }
-const PILLAR: Record<string, string> = { 'v0.1': 'S', 'v0.2': 'G', 'v0.3': 'A' };
-const FEATS: Record<string, string> = { 'v0.1': 'S1, S2', 'v0.2': 'G1', 'v0.3': 'A1' };
-const WINGFOIL: Record<string, string> = { 'v0.1': '0.2.2', 'v0.2': '0.2.2', 'v0.3': '0.3' };
+const PILLAR: Record<string, string> = { 'v0.1': 'S', 'v0.2': 'G', 'v0.3': 'A', 'v0.4': 'C' };
+const FEATS: Record<string, string> = { 'v0.1': 'S1, S2', 'v0.2': 'G1', 'v0.3': 'A1', 'v0.4': 'C1' };
+const WINGFOIL: Record<string, string> = { 'v0.1': '0.2.2', 'v0.2': '0.2.2', 'v0.3': '0.3', 'v0.4': '0.3' };
 
 function release(version: string, r: Release): string {
   const lines = [
@@ -106,7 +113,7 @@ afterEach(() => {
   for (const r of roots.splice(0)) rmSync(r, { recursive: true, force: true });
 });
 
-/** A repository-shaped tree with the three releases and the exempt list given. */
+/** A repository-shaped tree with the releases and the exempt list given. */
 function tree(releases: Record<string, Release>, exempt: readonly string[] = ['minor-v0.1']): string {
   const root = mkdtempSync(path.join(tmpdir(), 'task-051-releases-'));
   roots.push(root);
@@ -130,6 +137,7 @@ const BASE: Record<string, Release> = {
   'v0.1': { status: 'released' },
   'v0.2': { status: 'in-development', sprint: 'sprint-001' },
   'v0.3': { status: 'draft' },
+  'v0.4': { status: 'draft' },
 };
 
 describe('check_releases.py', () => {
@@ -219,6 +227,35 @@ describe('check_releases.py', () => {
         withPatch(patch({ requirements: '"docs/03_backlog/04_backlog/by-release/v0.2.2.json"' })),
       );
       expect(part.stdout).toContain('is not the v0.2.1 partition');
+    });
+
+    // task-116 AC-5: the patches dl-021 Decision 2 names may carry features, quoted or not.
+    describe.each([
+      ['v0.3.2', 'v0.3'],
+      ['v0.3.3', 'v0.3'],
+      ['v0.4.1', 'v0.4'],
+    ])('%s, which dl-021 gives features', (version, minor) => {
+      const named = (features: string): string => {
+        const minors = { ...BASE, 'v0.2': { status: 'released' }, [minor]: { status: 'released', sprint: 's' } };
+        const root = tree(minors, ['minor-v0.1', 'minor-v0.2']);
+        writeFileSync(path.join(root, `docs/03_backlog/04_backlog/by-release/${version}.json`), '[]\n');
+        const over = { 'patch-of': `"minor-${minor}"`, wingfoil_min: `"${WINGFOIL[minor]!}"`, features };
+        writeFileSync(path.join(root, `docs/04_memory/planning/v1/patch-${version}.md`), patch(over, version));
+        return root;
+      };
+
+      it.each(['["S2", "G1"]', '[S2, G1]'])('is accepted with features %s', async (features) => {
+        const r = await check(named(features));
+        expect(r.code, r.stdout).toBe(0);
+        // a patch's features are not counted in the MVP coverage of the minors
+        expect(r.stdout).toContain('features: 5 / 5 MVP');
+      });
+
+      it.each(['["S2, G1]', '[S2", G1]'])('is refused with an unmatched quote: %s', async (features) => {
+        const r = await check(named(features));
+        expect(r.code, r.stdout).toBe(1);
+        expect(r.stdout).toContain(`FAIL patch-${version}.md: features`);
+      });
     });
   });
 

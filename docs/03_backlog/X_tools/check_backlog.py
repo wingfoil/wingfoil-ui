@@ -4,7 +4,7 @@ dependencies, dependencies never later than their dependant, every MVP story and
 requirement in exactly one release partition, output identical to a fresh build.
 
 Patch releases (task-093) have a partition by-release/vX.Y.Z.json (no item) and rank right after
-their minor in the dependency-order check (v0.3 < v0.3.1 < v0.4; `RANK` below).
+their minor in the dependency-order check (v0.3 < v0.3.1 < v0.4; `rel_key` below, by number).
 
 Usage: python3 docs/03_backlog/X_tools/check_backlog.py
 Exit status 0 when every check passes.
@@ -14,8 +14,9 @@ import collections, json, pathlib, re, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 OUT = ROOT / "docs" / "03_backlog" / "04_backlog"
 REQ = ROOT / "docs" / "02_requirements"
-RANK = {r: i for i, r in enumerate(["v0.1", "v0.2", "v0.3", "v0.3.1", "v0.4", "v1.0"])}
 errors = []
+
+def rel_key(r): return tuple(int(x) for x in r.lstrip("v").split("."))
 
 def load(p):
     try:
@@ -46,7 +47,7 @@ byid = {i["id"]: i for i in items}
 for i in items:
     for d in i["dependencies"]:
         if d not in byid: errors.append(f"{i['id']}: unknown dependency {d}")
-        elif RANK[byid[d]["release"]] > RANK[i["release"]]:
+        elif rel_key(byid[d]["release"]) > rel_key(i["release"]):
             errors.append(f"{i['id']} ({i['release']}) depends on later {d} ({byid[d]['release']})")
 
 state = {}
@@ -84,7 +85,7 @@ if any(p.read_bytes() != b for p, b in before.items()):
     errors.append("backlog files are not up to date with a fresh build (run build_backlog.py)")
 
 kinds = collections.Counter((i["release"], i["kind"]) for i in items)
-for r in RANK:
+for r in sorted((p.stem for p in files[1:]), key=rel_key):
     print(f"{r}: {kinds[(r, 'user-story')]} stories, {kinds[(r, 'technical-task')]} technical tasks")
 print(f"{len(items)} items · {sum(len(i['dependencies']) for i in items)} dependency links")
 print("\n".join(errors) if errors else "all checks passed")

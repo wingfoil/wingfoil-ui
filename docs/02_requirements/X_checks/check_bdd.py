@@ -40,7 +40,7 @@ for f in sorted(FEATURES.rglob("*.feature")):
             while j < len(lines) and not lines[j].strip().startswith(("@", "Scenario", "#")):
                 body.append(lines[j].strip()); j += 1
             us = [t[1:] for t in tags if t.startswith("@US-")]
-            rel = [t[1:] for t in tags if re.fullmatch(r"@v\d+\.\d+", t)]
+            rel = [t[1:] for t in tags if re.fullmatch(r"@v\d+\.\d+(\.\d+)?", t)]
             kind = [t[1:] for t in tags if t in ("@nominal", "@edge")]
             fx = [t for t in tags if t.startswith("@fx-")]
             if len(us) != 1 or len(rel) != 1 or len(kind) != 1 or len(fx) != 1:
