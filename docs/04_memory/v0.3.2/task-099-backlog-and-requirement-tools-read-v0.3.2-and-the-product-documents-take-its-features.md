@@ -43,18 +43,11 @@ v0.3.2)
 
 ## Acceptance Criteria
 
-- **AC-1 — Patch ranks.** `check_tasks.py` and `check_backlog.py` rank any patch `vX.Y.Z` right
-  after its minor and before the next minor, without a hand-kept list entry per patch; `python3
-  docs/03_backlog/X_tools/check_tasks.py v0.3.2` and `check_tasks.py v0.3.1` both run to their
-  verdict, recorded in the Execution Notes and in `sprint-planning-rel-v0.3.2-plan`.
-- **AC-2 — The v0.3.2 partition.** `build_backlog.py` writes `by-release/v0.3.2.json` (`wingfoil_min`
-  0.2.2 of `minor-v0.3`); `check_backlog.py` passes.
-- **AC-3 — Features on the patches dl-021 names.** `check_releases.py` accepts `features` on
-  `patch-v0.3.2` (and the v0.3.3 and v0.4.1 patches dl-021 Decision 2 names) and still refuses them
-  on any other patch; it passes with `patch-v0.3.2` present.
-- **AC-4 — Patch release tags.** `check_bdd.py` accepts `@vX.Y.Z` as the release tag, compared with
-  the story's release by its numeric key; `python3 docs/02_requirements/X_checks/check_bdd.py` passes
-  on the `@v0.3.2` scenarios (S-16.3 … R-06.6).
+AC-1 … AC-4 (patch ranks, the v0.3.2 partition, features on the patches dl-021 names, patch release
+tags) moved to task-116 of v0.3.1, which fixes bug-061 (the default suite red on `main` since this
+planning), by the approver's choice of 2026-12-08 (`release-submit-rel-v0.3.1-plan`). This task keeps
+AC-5.
+
 - **AC-5 — The product documents.** `06_features.md` (the rows of S2, R5, M1, T1, G1, M2, R1, R2
   take the v0.3.2 behaviour), `07_sequencer.md` (v0.3.2 in its release-order section, no `### vX.Y —`
   heading, dl-021 *Actions*), `minor-v0.4.md` (dl-021 Decision 6's three additions) and the backlog
