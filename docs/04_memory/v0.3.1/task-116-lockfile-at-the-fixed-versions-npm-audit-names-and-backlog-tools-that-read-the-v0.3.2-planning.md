@@ -518,3 +518,70 @@ above).
 - `git diff --name-only 017b4fac HEAD -- server web contracts bin` prints nothing.
 
 This record is merged after these runs, and `typecheck` and the targeted run repeated on that head.
+
+### review (2026-12-08) — round 4, accepted for the approval gate
+
+Independent review of
+`trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning`
+at `da63ff4228af8e2a3c256620a2e38282a73f3b30` in `<worktree>`, against the task and directives in
+`<trunk checkout>` at `09631cea863161bb6e9f92892fbe49fd32d55b91`. Read the supplied reviewer
+session resource, task-099, bug-060, bug-061, dl-021, dl-035, dl-037, N-075, the approver's ruling
+after N-078 above, and Session 5 of `sprint-planning-rel-v0.3.2-plan`.
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` names this review and its two bug
+targets; `npx --no-install wingfoil --version` prints
+`0.3.2 (6de2e13c004bbf419acfa7dc4d98d5a7468cd693)`.
+
+**F-1 resolved — class: unsatisfied integration ancestry.** Before this review's own Memory
+actions, `git diff --name-status HEAD...main` lists only this task's `docs/runs/` record. That
+satisfies the current `definition-of-done` 1.13 and dl-037 Decision 1. The merge commits
+`2a8e7e1a` and `da63ff42` bring in the phase branch and rework record (`git log -8 --oneline`).
+No incoming implementation is missing under the governed check.
+
+**F-2 addressed by the approver's scope ruling.** The ruling above assigns bug-062 to its own
+triage and accepts AC-7 on refactor's full default-suite result plus the targeted checks, with
+the full suite at the approval gate's `gates.yml`. This review applies that ruling; it does not
+claim bug-062 is fixed. The targeted document tests pass below, including the opener-focus
+assertion. `git diff --name-only 017b4fac HEAD -- ':(glob)**/package.json' server web contracts bin`
+prints nothing; this task changes no product code or package range.
+
+**Acceptance and independent local evidence:**
+
+- AC-1 and AC-2: `git diff main...HEAD -- package-lock.json` changes only version, registry URL
+  and integrity for `cross-spawn` 7.0.6 to 7.1.2 and runtime `minimatch` 11.0.9 to 11.0.11.
+  Their dependencies and engines are unchanged. `rg -n '"version"'` on their installed
+  `package.json` files confirms 7.1.2 and 11.0.11. The audit evidence is N-075's approver-side
+  `npm audit --omit=dev` (0) and `npm audit` (18 accepted moderate dev-only findings), compared
+  with `docs/publishing.md` *Accepted dev-only findings after the refresh*. No audit or registry
+  query was rerun by this launch; the recorded headless command restriction remains applicable.
+- AC-3 through AC-6: `npm test -- test/governance test/docs/public-text.test.ts
+  test/web/element/document.test.tsx` exits 0: **8 files, 142 tests passed**. The governance
+  cases cover numeric patch ordering, a patch absent from the lists, the empty v0.3.2 partition,
+  the fresh-build comparison, all three dl-021 feature patches with bare and quoted ids,
+  malformed-list and ordinary-patch refusals, and accepted patch BDD tags with an earlier-tag
+  refusal. The complete tool, schema and generated-backlog diffs retain the item-release enum
+  and add patch releases only to scenario releases. N-075 and the planning plan's Session 5
+  record both task-check verdicts (18 v0.3.2 tasks and 15 v0.3.1 tasks, OK); the direct Python
+  commands were not rerun here.
+- AC-7: the same run includes all 15 document-dialog tests. The full default suite was not
+  repeated here, as the approver's ruling permits; refactor's recorded full run has 5436 tests
+  passed and 5 skipped. jsdom prints unimplemented `scrollTo` notices in this targeted run;
+  no assertion fails. Heavy gates remain at `approve` under dl-035.
+- AC-8: `git diff main...HEAD -- CHANGELOG.md docs/02_requirements/02_bdd/00_conventions.md`
+  confirms the Security line names both packages and bug-060, and conventions advance to 0.14
+  dated 2026-12-08. The generated backlog cites 0.14; `docs/publishing.md` is unchanged. The
+  T-02.8 wording preserves its count and accessible-name expectation.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` and
+  `git diff --check main...HEAD` each exit 0. `git status --short` in `<worktree>` prints
+  nothing after the checks. Reading the complete task diff identified no further correctness,
+  determinism, traceability or secret finding. No screen or public API implementation changes;
+  no browser or axe result is claimed.
+
+**Accepted for the approval gate.** GitHub's Actions-runs API queried by the reviewed
+`head_sha` returns `total_count: 0`, `workflow_runs: []`. The two bug targets were each found
+once by id in `memory search`; their submit dry runs showed only `in-progress → in-review`.
+`npx --no-install wingfoil memory submit` of bug-060 and bug-061 performs those transitions
+(`70fec373`, `fa2afc39`), completing `bug.sync_state`. Their commit messages carry this task's
+citation and agent trailers. The task itself remains `in-progress`: the runner performs its
+`memory submit` after this review answers `completed`. No approval, park, push or dispatch is
+performed by this review.
+CI: pending for da63ff4228af8e2a3c256620a2e38282a73f3b30
