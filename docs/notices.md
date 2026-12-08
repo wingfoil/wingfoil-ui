@@ -22,20 +22,20 @@ command it names.
 - **Reason:** decision (run task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning/review/2): For trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning, do you approve N-076’s ancestry exception when incoming changes contain only its element, its run record and docs/notices.md?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-077 --reason "<ruling>" [--reject]`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning/start/2 -->
 ### N-076 · 2026-12-08 · trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning
 
-- **Status:** open
+- **Status:** closed 2026-12-08T15:43:09Z — approved by the approver: Approved for this task only: the head counts as containing the phase branch when git diff --name-only HEAD...main lists nothing but the task's own element file, its docs/runs/ record and docs/notices.md; any other path still rejects. Reason: the runner commits the step's finalize (an empty commit) and its run record on main after each step ends, so the strict git merge-base --is-ancestor main HEAD of definition-of-done 1.12 review fails at every review. The lasting rule goes to a governance-evolution.
 - **Kind:** decision
 - **Opened:** 2026-12-08T15:37:23Z
 - **Line:** trunk
 - **Element:** trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning
 - **Reason:** decision (run task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning/start/2): For the review of trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning, do you rule that its head contains the phase branch (definition-of-done 1.12 review, dl-035 Decision 2) when `git diff --name-only HEAD...main` lists nothing but the task's own element file, its docs/runs/ record and docs/notices.md, any other path still being a rejection?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-076 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning/green/1 -->
 ### N-075 · 2026-12-08 · trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning
