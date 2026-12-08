@@ -35,11 +35,13 @@ MODULES = set(re.findall(r"^\s*- name: (\S+)",
 ITEMS = {i["id"]: i for i in json.loads(
     (ROOT / "docs/03_backlog/04_backlog/by-release" / f"{REL}.json").read_text())["items"]}
 backlog = set(ITEMS)
-def rel_key(r): return tuple(int(x) for x in r.lstrip("v").split("."))
-
-
 STORY_RELEASE = {i["id"]: i["release"] for i in json.loads(
     (ROOT / "docs/03_backlog/04_backlog/backlog.json").read_text())["items"] if i["kind"] == "user-story"}
+
+
+def rel_key(r):
+    """A release as numbers, so a patch ranks between its minor and the next one."""
+    return tuple(int(x) for x in r.lstrip("v").split("."))
 
 
 def release_scenarios():
