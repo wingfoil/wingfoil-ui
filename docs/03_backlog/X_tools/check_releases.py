@@ -18,10 +18,11 @@ is checked on its own:
 - the required fields of `release` are set as for a minor, `kind` is `patch`, `release-line` = v1;
 - `version` is `vX.Y.Z`, the file is `patch-vX.Y.Z.md`, and `patch-of` names an existing
   `minor-vX.Y` of the same line in status `released` (a patch corrects a shipped minor);
-- `features` is the empty flow list `[]`, except on the patches dl-021 Decision 2 names
-  (`PATCH_WITH_FEATURES`, task-116), whose features are not counted in the MVP coverage (a missing
-  field, `null`, a block list or any other form fails; the same flow-list rule, ids bare or in a
-  pair of double quotes, applies to the minors) and `wingfoil_min` is the patched minor's;
+- `features` is a flow list, empty (`[]`) except on the patches dl-021 Decision 2 names
+  (`PATCH_WITH_FEATURES`, task-116), whose features are not counted in the MVP coverage; a missing
+  field, `null`, a block list or any other form fails (the same flow-list rule, ids bare or in a
+  pair of double quotes, applies to the minors);
+- `wingfoil_min` is the patched minor's;
 - `requirements` points to the existing by-release partition of the patch's version
   (`by-release/vX.Y.Z.json`, written by build_backlog.py, no item).
 The sequencer comparisons (pillar, features, MVP coverage) concern the minors only.
