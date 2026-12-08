@@ -388,3 +388,87 @@ bug submit, approval, park, push or dispatch is performed. GitHub
 `workflow_dispatch`, returns `workflow_runs: []` for each; CI remains at the approval gate and
 is not this blocker.
 CI: pending for 397f4a595c2f9e1e7d343c111b2e47ad8d14bc57
+
+### review (2026-12-08) — round 3, rejected for a default-suite failure
+
+Independent review of
+`trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning`
+at `397f4a595c2f9e1e7d343c111b2e47ad8d14bc57` in `<worktree>`, against the current task in
+`<trunk checkout>` at `d14014040db3a426d7f20e88ce977b9c6452263a`. Read the reviewer directives,
+the supplied session resource, task-099, bug-060, bug-061, dl-021, dl-035, N-075, the approved
+N-076/N-077 rulings and the planning plan's Session 5. `npx --no-install wingfoil workflow next
+sw-life-cycle-1-plan` names this review; `npx --no-install wingfoil --version` prints
+`0.3.2 (6de2e13c004bbf419acfa7dc4d98d5a7468cd693)`.
+
+**F-1 resolved by the approver's exception — class: unsatisfied integration ancestry.**
+The strict `git merge-base --is-ancestor main HEAD` still exits 1. At the review's input snapshot
+above, `git diff --name-status HEAD...main` lists exactly this task's element, its `docs/runs/`
+record and `docs/notices.md`. Its scoped form over `server web contracts test bin CHANGELOG.md
+docs/02_requirements docs/03_backlog package.json package-lock.json .wingfoil` prints nothing.
+Thus N-076's precise condition holds, and N-077 explicitly authorizes applying it to this review.
+This finding is no longer a rejection reason; no merge or lasting governance rule change is made
+by the reviewer. This ancestry assessment precedes the review's own bug-report and park actions.
+
+**F-2 — class: nested-dialog focus restoration / required default-suite failure (AC-7).**
+`npm test` with `npm_config_cache` pointing to writable temporary storage exits **1** after
+**725.28 s**: 304 files passed, 1 failed, 1 skipped; **5,435 tests passed, 1 failed, 5 skipped**.
+`test/web/element/document.test.tsx` > *the document dialog (D78-4, D78-5) > opens from the side
+panel too, and Escape closes the dialog only (R2)* fails at **328:38**. The document closes and
+the side panel and address remain as expected, but the final focus assertion receives the
+`section.drawer-dialog` instead of its `button.element-document-open` trigger. This is an
+assertion failure, not the npm-cache setup failure of round 1 or a whole-test timeout. No retry
+was run, and neither an expectation nor a source file was changed.
+
+**External tracked finding:**
+`trunk:bug-062-the-nested-document-dialog-does-not-restore-focus-to-its-opener-in-the-default-suite`,
+created and submitted to `open` with the pinned CLI before the park. The task diff changes no
+product code and only governance tests (`git diff main...HEAD --stat`;
+`git diff --name-only 017b4fac HEAD -- ':(glob)**/package.json' server web contracts bin` prints
+nothing). The failure therefore concerns files outside this task's change; its cause and browser
+impact remain unverified. The new bug records the exact assertion, command, counts and originating
+task rather than attributing it to the dependency update without evidence.
+
+**Whole-class sweep and resubmission condition:** `rg` over `test/web/element`, `test/e2e` and
+`web/src/element` for `Open document`, focus restoration and dialog closing identifies both page
+and side-panel cases in `document.test.tsx` and the page focus check in `decision-log.spec.ts`.
+The page case passed in this full run; no Playwright result is supplied. `memory search focus
+--type bug` returns only closed bug-018, bug-046 and bug-052; `memory search document --type bug`
+finds no open matching defect. The new bug distinguishes those gate/panel-close cases from
+closing a nested document while the panel stays open. Investigate and fix bug-062 before
+resubmission, retaining the opener-focus requirement. A structural solution should define the
+owner and order of nested-modal focus restoration, or correct test-environment synchronization
+if that is established as the cause; regression coverage must cover Escape and Close from the
+page and side panel. A rerun without a fix, a retry policy or a weakened assertion is not a
+resolution (`determinism`). Then run the affected tests and the complete default suite on the
+integrated head. No contradiction with an accepted decision was found; no red amendment is
+requested.
+
+**Other acceptance and local evidence:**
+
+- The reviewed head is unchanged from round 2 (`git rev-parse HEAD`); relative to round 1,
+  `git diff --name-only 3ebed86cfdb90ed6718481130b6213f6d1272e93 HEAD` lists only this task's
+  element and run record. Reading the tool, schema, generated backlog, test, lockfile and
+  documentation diffs identified no further finding in the task's implementation.
+- AC-1 and AC-2: `git diff main...HEAD -- package-lock.json` changes only version, registry URL
+  and integrity for `cross-spawn` 7.0.6 to 7.1.2 and runtime `minimatch` 11.0.9 to 11.0.11.
+  `rg -n '"version"'` on their installed `package.json` files confirms those versions. The audit
+  results remain the approver's N-075 evidence: runtime 0, full audit 18 accepted moderate
+  dev-only findings, matching `docs/publishing.md`. No audit or registry query was rerun here.
+- AC-3 through AC-6: `npm test -- test/governance test/docs/public-text.test.ts` exits 0:
+  **7 files, 127 tests passed**. It covers the fresh-build comparison, patch partitions and
+  numeric ordering, the three allowed feature patches, malformed feature lists, ordinary-patch
+  refusal and patch BDD tags. N-075 and Session 5 record both task-check verdicts; no direct
+  Python command was rerun here.
+- AC-8: the diff contains the required Security line and BDD conventions 0.14 dated 2026-12-08;
+  the generated backlog cites that version. `docs/publishing.md` is unchanged. The T-02.8 edit
+  preserves its count and accessible-name expectation.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` and
+  `git diff --check main...HEAD` each exit 0. `git status --short` in `<worktree>` prints
+  nothing after the checks. No browser, axe or heavy CI gate ran in this review.
+
+**CI and transitions:** GitHub's Actions-runs API queried by the reviewed `head_sha` returns
+`total_count: 0`, `workflow_runs: []`. CI remains at approval under dl-035 and is not the reason
+for this rejection. The task is parked for F-2, citing bug-062; bug-060 and bug-061 remain
+`in-progress`, as a rejected review synchronizes neither. Their CLI submit dry runs were read
+but no transition was performed. No task submit, approval, push or dispatch is performed.
+CI: pending for 397f4a595c2f9e1e7d343c111b2e47ad8d14bc57
