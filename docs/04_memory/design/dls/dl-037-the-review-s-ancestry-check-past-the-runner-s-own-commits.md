@@ -12,20 +12,47 @@ tmpl_version: 260703   # Orignal template version
 
 ## Context
 
-<!-- The situation or question that prompted this decision. -->
+dl-035 Decision 2 has the review check that the head contains the phase branch's tip
+(`git merge-base --is-ancestor <phase branch> HEAD`, `definition-of-done` 1.12 › *review*). On the
+first task after `governance-evolution-19-plan`'s apply, task-116, the check failed although
+refactor had merged the phase branch: after the step ended, the runner committed on `main`, the
+line's and the phase branch, the step's `workflow finalize` (an empty commit) and its run record
+under `docs/runs/`. The review parked the task (F-1); the approver's rulings N-076 and N-077 let
+this task pass. The runner writes on the phase branch after every step, so the check fails at
+every review (`governance-evolution-20-plan`, assessment).
 
 ## Decision
 
-<!-- What was decided. State it directly, in the present tense.
-     Do NOT mark the body as unratified (no "proposed, not yet ratified" preamble): `status:` already
-     says whether the decision is `in-discussion` or `ready`, and `memory approve` changes only
-     `status`, so a body marker would stay wrong. Where options are still open, present them as
-     options; the approver's choice is recorded in the approve commit's `Reason:`. -->
+This decision amends dl-035 Decision 2's check. dl-035 stays `ready` and unchanged; the rest of it
+still holds.
+
+1. **The review's check:** the head contains the phase branch when
+   `git diff --name-only HEAD...<phase branch>` lists nothing but `docs/runs/`, `docs/notices.md`
+   and the task's own element file. Any other path rejects.
+2. **Unchanged:** refactor (green on the `direct` path) merges the phase branch into the task
+   branch; *done* merges the task branch `--no-ff`.
+3. **`definition-of-done` 1.13** carries item 1.
+4. **When the runner merges the phase branch itself** (`integration.refresh_before`, at a later
+   runner adoption), that adoption's governance-evolution decides whether the check goes back to
+   strict ancestry.
 
 ## Rationale
 
-<!-- Why this option was chosen over alternatives. Include the key trade-offs considered. -->
+- The runner writes on the phase branch after every step, so strict ancestry fails at every
+  review: a wasted review, a rework start and a notice per task.
+- The paths let through are only the runner's records and the task's own element, so a head that
+  lacks another task's code, tests, documents or configuration still rejects.
+
+Alternatives considered:
+
+- **The runner's merge before the review** (`integration.refresh_before`): the structural fix, but
+  it needs a runner adoption, planned after v0.3.1.
+- **The runner's records off the line's branch:** an upstream change.
+- **A ruling per task, as N-076:** a notice and a wasted review each.
 
 ## Actions
 
-<!-- Optional: follow-up actions that result from this decision, with owners and deadlines. -->
+1. **Facilitator, at a loop stop,** on `design/governance-evolution-20` from `main`: edit
+   `definition-of-done` (1.13); the probes of `governance-evolution-20-plan`; merge `--no-ff` into
+   `main`; `workflow end`.
+2. **Approver:** the push of `main`, the runner home's fast-forward, `--doctor` and the restart.
