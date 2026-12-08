@@ -234,3 +234,75 @@ constants; the patch rules in the docstring of `check_releases.py` split so that
   repeated on that head.
 - Not run here: `test:coverage` and the other heavy gates, which run on `gates.yml` at `approve`
   (dl-016, dl-035). No UI, packaging or launcher change.
+
+### review (2026-12-08) — round 1, rejected
+
+Independent review of
+`trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning`
+at `3ebed86cfdb90ed6718481130b6213f6d1272e93` in `<worktree>`, against the task in
+`<trunk checkout>` at `bbc33a889cfd396c7a703035662b551bf3c228a4`. Read the reviewer directives,
+the supplied session resource, task-099, bug-060, bug-061, dl-021, dl-035, N-075 and Session 5 of
+`sprint-planning-rel-v0.3.2-plan`. `npx --no-install wingfoil workflow next sw-life-cycle-1-plan`
+names this review and the two bugs to synchronize on acceptance.
+
+**F-1 — class: unsatisfied integration ancestry.** The stage's base and merge target is `main`
+(the design notes and `release-submit-rel-v0.3.1-plan`). `git merge-base --is-ancestor main HEAD`
+exits 1. `git log HEAD..main --oneline` lists `4de8f0eb` (the runner's refactor finalization) and
+`bbc33a88` (its run record). The task head merged `114ed32a`, the phase tip before those commits:
+`git show --no-patch --format=fuller 3ebed86c` and `git merge-base --is-ancestor 114ed32a HEAD`
+(exit 0). Thus the refactor did merge the phase branch, but the reviewed head does not contain
+the tip offered to this review. `definition-of-done` 1.12, *review*, and dl-035 Decision 2
+explicitly require rejection when that ancestry check fails; neither declares an exception for
+runner bookkeeping.
+
+**Whole-class sweep:** `git diff --name-status HEAD...main` lists only this task's
+`docs/runs/` record. Its scoped form over `server web contracts test bin CHANGELOG.md
+docs/02_requirements docs/03_backlog package.json package-lock.json .wingfoil` prints nothing.
+`git diff HEAD...main -- docs/runs/<task-id>.jsonl` shows only the appended refactor run entry.
+There is no missing implementation in this incoming diff; the finding is the mandatory ancestry
+prerequisite. **Resubmission condition:** merge the current phase tip into the task branch before
+the next review handoff, retaining the task changes, and repeat `typecheck` and the targeted
+governance tests. `git merge-base --is-ancestor main HEAD` must exit 0 at that handoff. No red
+amendment or source change is called for. The park reason is the tracked record of this task's
+integration finding; no separate bug is added.
+
+**Implementation and acceptance evidence on the reviewed head:**
+
+- AC-1 and AC-2: `git diff main...HEAD -- package-lock.json` changes only the version, registry
+  URL and integrity of `cross-spawn` 7.0.6 to 7.1.2 and `minimatch` 11.0.9 to 11.0.11. Their
+  dependencies and engines are unchanged. `git diff --name-only 017b4fac HEAD --
+  ':(glob)**/package.json' server web contracts bin` prints nothing. The audit results are the
+  approver's N-075 evidence in `docs/notices.md`: runtime 0, full audit 18 moderate accepted
+  dev-only findings, matching `docs/publishing.md`. They were not independently rerun here;
+  the design records those commands as refused to a headless launch.
+- AC-3 through AC-6: `npm test -- test/governance test/docs/public-text.test.ts` exits 0:
+  7 files, 127 tests passed. The added cases cover a patch absent from the rank lists, partition
+  order, the empty v0.3.2 partition, all three dl-021 feature patches with quoted and bare ids,
+  unmatched quotes, the existing ordinary-patch refusal, accepted patch BDD tags and refusal
+  of a tag earlier than its story. The fresh-build test checks the committed backlog on a copy.
+  Reading the tool diff confirms numeric release keys in both rank consumers and the restricted
+  feature-patch list. The scenario schema permits patch releases while the item-release enum
+  stays unchanged. N-075 and the planning plan's Session 5 record both task-check verdicts.
+- AC-8: `git diff main...HEAD -- CHANGELOG.md docs/02_requirements/02_bdd/00_conventions.md`
+  confirms the Security line names both packages and bug-060, and BDD conventions advance to
+  0.14 dated 2026-12-08. The generated backlog cites that version. `docs/publishing.md` is
+  unchanged. The T-02.8 wording retains the same count and accessible-name expectation.
+- AC-7, independent local run: `npm test` exits 1 after 617.98 seconds: 304 files and 5,426
+  tests pass, one file is skipped, and `test/package/pack.test.ts` fails in setup (its ten tests
+  skipped) because `npm pack --dry-run` cannot write npm's default cache (`EROFS`, read-only
+  filesystem). Repeating `npm test -- test/package/pack.test.ts` with `npm_config_cache`
+  pointing to writable temporary storage exits 0: one file, all ten tests passed. This isolates
+  the failed setup to this launch's filesystem permissions. No source or expectation was changed;
+  the complete suite was not repeated after that targeted correction. The jsdom `scrollTo`
+  notices and YAML collection-key warning in the full run are not failed assertions.
+- `npm run typecheck`, `npm run lint`, `npm run format:check` and
+  `git diff --check main...HEAD` each exit 0. No additional correctness, determinism,
+  traceability or secret finding was identified in the complete task diff. No screen, product
+  API or governed write implementation changes, so no browser or accessibility claim is made.
+
+**CI:** GitHub `fetch_commit_workflow_runs` for the reviewed SHA, separately with events `push`
+and `workflow_dispatch`, returns `workflow_runs: []` for each. Heavy gates remain at `approve`
+under dl-035; their absence is not a rejection reason. This review changes only its notes and
+parks the task for F-1; it submits neither the task nor its bugs and performs no approval or push.
+`git status --short` in `<worktree>` prints nothing after the checks.
+CI: pending for 3ebed86cfdb90ed6718481130b6213f6d1272e93
