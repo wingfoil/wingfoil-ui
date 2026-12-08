@@ -218,3 +218,19 @@ passed, 1 skipped; 5436 tests passed, 5 skipped (AC-7, local part); `npm run typ
 lint`, `npm run format:check` clean. AC-3's verdicts are recorded in
 `sprint-planning-rel-v0.3.2-plan` (Session 5). Left for the `approve` gate: the `gates.yml` run on
 the task branch (AC-7).
+
+### refactor (2026-12-08)
+
+`225966a1`, no change of behaviour: `rel_key` of `check_tasks.py` as a documented function after the
+constants; the patch rules in the docstring of `check_releases.py` split so that `features` and
+`wingfoil_min` read apart. The characterization tests of the design's plan were written in green.
+
+**Evidence** (in `<worktree>`):
+
+- On the tree of `225966a1`: `npm run typecheck`, `npm run lint`, `npm run format:check`,
+  `npm run docs:api` clean; `npm test -- test/governance test/docs/public-text.test.ts`: 127 passed.
+- `main` merged into the task branch (dl-035), then `npm test`: 305 test files passed, 1 skipped;
+  5436 tests passed, 5 skipped. This record is merged after it, and `typecheck` and the targeted run
+  repeated on that head.
+- Not run here: `test:coverage` and the other heavy gates, which run on `gates.yml` at `approve`
+  (dl-016, dl-035). No UI, packaging or launcher change.
