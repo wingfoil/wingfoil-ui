@@ -196,3 +196,25 @@ python3 docs/03_backlog/X_tools/check_releases.py
 python3 docs/03_backlog/X_tools/check_tasks.py v0.3.2
 python3 docs/03_backlog/X_tools/check_tasks.py v0.3.1
 ```
+
+### green (2026-12-08) — finished
+
+**Run outside the runner** on the task branch (the approver's ruling N-075, whose outputs are quoted
+here; not re-run by this launch):
+
+- `54bd4a35` — `npm update minimatch cross-spawn`: `minimatch` 11.0.9 → 11.0.11, `cross-spawn` 7.0.6
+  → 7.1.2, only these two lockfile entries (confirmed here with `git diff 017b4fac..HEAD --
+  package-lock.json`); `npm ci` ok.
+- `npm audit --omit=dev`: 0 vulnerabilities. `npm audit`: 18 moderate, the accepted dev-only findings
+  of `docs/publishing.md`; the critical one is gone (AC-1, AC-2). `docs/publishing.md` unchanged.
+- `99eda5b0` — `build_backlog.py`: `by-release/v0.3.2.json` added (AC-4).
+- `check_backlog.py`, `check_bdd.py`, `check_releases.py`, `check_tasks.py v0.3.2` (18 tasks) and
+  `check_tasks.py v0.3.1` (15 tasks): all OK (AC-3 … AC-6).
+- `npm test -- test/governance test/docs/public-text.test.ts`: 127 passed.
+
+**This launch** (`<worktree>`): `main` merged into the task branch (dl-035); `00671956`, the
+`CHANGELOG.md` `[Unreleased]` *Security* line (AC-8). On `00671956`: `npm test` — 305 test files
+passed, 1 skipped; 5436 tests passed, 5 skipped (AC-7, local part); `npm run typecheck`, `npm run
+lint`, `npm run format:check` clean. AC-3's verdicts are recorded in
+`sprint-planning-rel-v0.3.2-plan` (Session 5). Left for the `approve` gate: the `gates.yml` run on
+the task branch (AC-7).
