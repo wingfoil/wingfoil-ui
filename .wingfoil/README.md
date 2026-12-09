@@ -1,12 +1,12 @@
 # `.wingfoil/` — WingFoil configuration of WingFoil UI
 
-**Version:** 0.16 · **Date:** 2026-11-25 (0.1: release v0.1, `user-docs` `align-agent-docs`; 0.2:
+**Version:** 0.17 · **Date:** 2026-12-09 (0.1: release v0.1, `user-docs` `align-agent-docs`; 0.2:
 W-25, W-26 — dl-007; 0.3: `release-submit`, `release-publishing`, `retrospective` tailored — dl-008;
 0.4: the packs `base@2.0.1`, `software@1.0.0`, `methodology/scrum@1.0.0` adopted —
 governance-alignment-rel-v0.3-plan step 3; 0.5: the deviations from the packs — GA3-11; 0.6: their residuals, the accepted limits, `traceability-chain`, `release-conventions` on facilitator — the adoption's review round 1; 0.7: the deprecate rule for every role — round 2; 0.8: R-3 cites the `wingfoil-cli` deprecate rule
 — review round 3 nit; 0.9: the accepted limits cite `wingfoil-cli` 1.15 (W-34, W-40) —
 governance-alignment-rel-v0.3-plan step 4; 0.10: the five procedures folded into directives, the
-directive `release-planning` — task-049; 0.11: a closed bug's `release` — task-051; 0.12: the `ui.yaml` row of *Files* — dl-019; 0.13: the phases `next-sprint` and `confirm-end-of-life`, deviations R-8 and R-9 — dl-022; 0.14: the runner's agents, `agents/custom/`, the pin `wingfoil@0.3.2` — `governance-evolution-8-plan`; 0.15: deviation R-10, a task's bugs moved at `start` and `review` — `governance-evolution-10-plan`, dl-025; 0.16: deviation R-11, `backlog-item` version 2, `workflows/bindings.yaml` — `governance-evolution-13-plan`, dl-028) ·
+directive `release-planning` — task-049; 0.11: a closed bug's `release` — task-051; 0.12: the `ui.yaml` row of *Files* — dl-019; 0.13: the phases `next-sprint` and `confirm-end-of-life`, deviations R-8 and R-9 — dl-022; 0.14: the runner's agents, `agents/custom/`, the pin `wingfoil@0.3.2` — `governance-evolution-8-plan`; 0.15: deviation R-10, a task's bugs moved at `start` and `review` — `governance-evolution-10-plan`, dl-025; 0.16: deviation R-11, `backlog-item` version 2, `workflows/bindings.yaml` — `governance-evolution-13-plan`, dl-028; 0.17: the qa row and the `backlog-item` phases aligned with `roles.yaml` and `workflows/built-in/backlog-item.yaml` — release-submit-rel-v0.3.1-plan step 3) ·
 **Checked against:** `wingfoil@0.3.2` (the devDependency pin)
 
 This folder makes the WingFoil UI repository a project **governed by WingFoil**: its DNA, its Memory
@@ -169,7 +169,7 @@ it; the plan-version and release-`sprint` checks are in directive `release-conve
 | `bug-ingest` | software | main | — | capture · triage |
 | `delivery` | scrum | sub | — | plan-sprint · sprints |
 | `sprint` | scrum | sub | sprint | sprint-planning · development · plan-release · release · sprint-review · retrospective · next-sprint · close |
-| `backlog-item` | scrum | sub | task | start · build · review · approve · done |
+| `backlog-item` | scrum | sub | task | start · design · red · green · refactor · review · approve · done (version 2, R-11) |
 | `service-ingest` | this repository | main | — | capture · approve |
 
 This repository's former procedures (`initial-design`, `release-planning`, `dev-loop`, `user-docs`,
@@ -198,7 +198,7 @@ member holds every role, `approver` included.
 | facilitator | `traceability`, `traceability-chain`, `scrum`, `release-conventions` |
 | developer | `code-quality`, `testing`, `determinism`, `cli-only-writes`, `accessibility`, `scrum`, `definition-of-done` |
 | reviewer | `code-review`, `traceability`, `traceability-chain`, `determinism`, `cli-only-writes`, `accessibility`, `ux-consistency`, `definition-of-done` |
-| qa | `testing`, `accessibility`, `definition-of-done`, `release-conventions` |
+| qa | `testing`, `determinism`, `cli-only-writes`, `accessibility`, `definition-of-done`, `release-conventions` |
 | architect | `architecture`, `determinism`, `traceability`, `traceability-chain`, `cli-only-writes`, `release-planning` |
 | product-owner | `traceability`, `traceability-chain`, `ux-consistency`, `scrum`, `release-planning` |
 | tech-lead | `architecture`, `code-review`, `release-conventions`, `release-planning` |
@@ -218,12 +218,12 @@ member holds every role, `approver` included.
 | `doc-versioning` | built-in | base | Documentation versioning | global |
 | `security-secrets` | built-in | base | Secrets | global |
 | `traceability` | built-in | base | Traceability | facilitator, reviewer, architect, product-owner |
-| `determinism` | built-in | software | Determinism | developer, reviewer, architect |
+| `determinism` | built-in | software | Determinism | developer, reviewer, qa, architect |
 | `scrum` | built-in | scrum | Scrum | facilitator, developer, product-owner |
 | `definition-of-done` | built-in | scrum | Definition of Done (overridden by the custom one) | — |
 | `accessibility` | custom | this repository | Accessibility of the web UI | developer, reviewer, qa |
 | `claim-evidence` | custom | this repository | A claim names the command that establishes it | global |
-| `cli-only-writes` | custom | this repository | Every governed change goes through the WingFoil CLI | developer, reviewer, architect |
+| `cli-only-writes` | custom | this repository | Every governed change goes through the WingFoil CLI | developer, reviewer, qa, architect |
 | `definition-of-done` | custom | this repository | Definition of Done of WingFoil UI | developer, reviewer, qa |
 | `release-conventions` | custom | this repository | Release conventions of WingFoil UI (dl-008) | facilitator, qa, tech-lead |
 | `release-planning` | custom | this repository | Release planning of WingFoil UI | architect, product-owner, tech-lead |
