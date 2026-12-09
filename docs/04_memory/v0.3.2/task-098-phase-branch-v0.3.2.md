@@ -156,3 +156,42 @@ Reviewed `trunk:task-098-phase-branch-v0.3.2` at task-branch head
   `memory park --reason` commit.
 
 CI: pending for 45e6cecf8e8585639b04f9d52e346409ec32058a
+
+### review, round 2 (2026-12-09)
+
+Reviewed `trunk:task-098-phase-branch-v0.3.2` at task-branch head
+`41ae10d93927943d13cf143b92d50b4c9db0d175`, against phase-branch head
+`f9a315140bb4ee7715918defa05fa9643736661f`. Result: accepted for submission by the runner;
+no remaining findings.
+
+- Previous F-1 (stale phase integration / wrong review input) is resolved by merge `41ae10d9`
+  (`git show --format=fuller --stat HEAD` on the task branch). The whole-path check
+  `git diff --name-status HEAD...design/dev-loop_v0.3.2` lists only this task's Memory file and
+  `docs/runs/task-098-phase-branch-v0.3.2.jsonl`, permitted by dl-037. The comparison
+  `git diff --name-only HEAD design/dev-loop_v0.3.2 -- .github/workflows/gates.yml
+  config/runner.yaml server web contracts test` is empty: both configuration changes are now
+  integrated, with no product or test differences against the phase branch.
+- AC-1 and AC-2 pass: `git rev-parse 819c1416^` gives
+  `edf810d44c7347537e0d9bf4b23b680f2627072d`; `git log -5 --oneline main` includes that base;
+  `git show edf810d4:docs/04_memory/planning/v1/patch-v0.3.1.md` reads `status: released`.
+  `git show --format=fuller --stat --patch 819c1416` shows its sole change: `PHASE_BRANCH`
+  becomes `design/dev-loop_v0.3.2` (one insertion, one deletion).
+- AC-3 and AC-4 pass on the approver's recorded evidence in N-080
+  (`rg -n -A28 -B4 'N-080' docs/notices.md`): successful `gates.yml` run `48305775506`, head
+  `819c14163292cb45e14fd7dfb04e8581b3874c26`; checks, coverage, contract, both Chromium shards,
+  own-specs Firefox and WebKit, smoke and publish-smoke succeeded; wave and repeat skipped.
+  The ruling records the push, the line switch committed on `main` as `e5fc713b`, and the runner
+  home's fast-forward. `git show --format=fuller --stat --patch e5fc713b -- config/runner.yaml`
+  independently verifies that commit changes only `lines.trunk.branch` to the phase branch.
+  This review did not independently query GitHub or rerun the approver's line-switch commands.
+- Local checks on the integrated task head: `npm run typecheck`, `npm run lint` and
+  `npm run format:check` each exit 0. `npm run test -- test/package/gates-workflow.test.ts
+  test/docs/public-text.test.ts test/governance` exits 0: 8 files, 175 tests passed.
+  `git diff --check edf810d4 HEAD` exits 0. `git diff --name-status edf810d4 HEAD` lists only
+  the two configuration files, this task's element, the notices and the run record; no product,
+  API, UI or test change requires additional gates for this review.
+- `npx --no-install wingfoil workflow next sw-life-cycle-1-plan` offers this review at
+  `in-progress` with no bug target; `bug: []` requires no bug transition. The reviewer leaves
+  the task's state unchanged; the runner performs `memory submit` after this completed review.
+
+CI: pending for 41ae10d93927943d13cf143b92d50b4c9db0d175
