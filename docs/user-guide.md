@@ -1,6 +1,6 @@
 # User guide — WingFoil UI v0.3
 
-**Version:** 0.56 · **Date:** 2026-12-03 (0.56: the chip tooltip's limitation marked fixed in the unreleased v0.3.1, the completion explanation no longer listed as not hoverable — task-090 / bug-052; 0.55: the budget is 2 000 lines or 128 KiB — task-088, the approver's ruling after review round 7; 0.54: the budget is 1 000 lines or 64 KiB and the notice names the limit crossed — task-088, N-052; 0.1: release v0.1; 0.2: bug-008 known limitation, release submit; 0.3: bug-008 wording; 0.4: bug-008 marked fixed after 0.1.0 — task-026; 0.5: *How to join*, unreleased v0.2 — task-035; 0.6: *Today*, unreleased v0.2 — task-036; 0.7: what runs during a clone, a local repository of another user, unreleased v0.2 — task-033 / bug-010, bug-013; 0.8: a local source git cannot read — task-033 review round 3; 0.9: *Deciding a gate*, unreleased v0.2 — task-037; 0.10: *Automatic sync with the remote*, unreleased v0.2 — task-034 / bug-014, its security reviews; 0.11: the notification bell and *Your roles* on Today, unreleased v0.2 — task-042; 0.12: *Submitting* and *After an action*, unreleased v0.2 — task-038; 0.13: *Git status in the sidebar*, unreleased v0.2 — task-039; 0.14: *UI settings*, unreleased v0.2 — task-041; 0.15: *Update* and *Push* in the sidebar, a URL pasted into an open tab, tool messages shown safely, unreleased v0.2 — task-040 / bug-016, bug-017; 0.16: release v0.2 user-docs — the guide describes v0.2 as a whole, known limitations of v0.2; 0.17: the focus back on the Today action after the element panel closes — bug-018, task-043; 0.18: every opener on Today and the "otherwise" rule — task-043 review rounds 1–2; 0.19: bug-019 known limitation — e2e-smoke; 0.20: release v0.2.0 — git tag and npm, release submit; 0.21: one row per directive in force, unreleased v0.3 — task-047 / bug-025; 0.22: the WingFoil 0.3 operations in the history, unreleased v0.3 — task-048 / bug-026; 0.23: the WingFoil 0.3 history labels marked unreleased — the v0.3 pre-step review; 0.24: the workflow tree, timeline, git tree, files, command palette and ingestion planned for v0.4 — release-planning v0.3, RP3-7; 0.25: bug-019 marked fixed in the unreleased v0.3 — task-057; 0.26: its entry rewrapped — task-057 review round 1; 0.27: commit texts and element titles shown safely, unreleased v0.3 — task-056 / bug-027; 0.28: the reject's reason among the fields, a backslash in a title — task-056 review round 1; 0.29: held gates and the actor after an approve, unreleased v0.3 — task-069; 0.30: the files that are not elements named in the Memory list, WingFoil's reasons in a refusal toast, unreleased v0.3, and the WingFoil 0.2.2 limitation of a frontmatter that does not parse — task-070 / bug-024, bug-036; 0.31: a move into a state at its limit, unreleased v0.3 — task-073; 0.32: the Today cards' filters, 10 rows, short ids and entry dates, unreleased v0.3 — task-061; 0.33: the full time as the description of the date and of the row's link — its review round 1; 0.34: the element page, short ids in its address and the candidates of an ambiguous one, unreleased v0.3 — task-062; 0.35: every name the repository supplies shown safely, unreleased v0.3 — task-072 / bug-035; 0.36: a page of a restarted console recovers in place, unreleased v0.3 — task-063; 0.37: *Your roles* as one line of role tags, unreleased v0.3 — task-076; 0.38: the side panel over Today and the view of the bell, unreleased v0.3 — task-077; 0.39: the summary rendered as Markdown and *Open document*, unreleased v0.3 — task-078; 0.40: text after a comment kept, the summary that could not be loaded — its security review rounds 1–2; 0.41: *Configuration › Taxonomy* and *› Progress*, unreleased v0.3 — task-064; 0.42: the states of a bucket, the missing required references and the figure filter on the Memory list, unreleased v0.3 — task-066; 0.43: *Use preset*, unreleased v0.3 — task-079; 0.44: *Recent activity* on Today, unreleased v0.3 — task-080; 0.45: the progress card on Today and the completion in the tab title, unreleased v0.3 — task-065; 0.46: *Traceability*, unreleased v0.3 — task-067; 0.47: the detail of a Traceability row and its refresh, unreleased v0.3 — task-081; 0.48: the guide describes v0.3 as a whole, what v0.3 does not do, the known limitations of v0.3 and the open bugs — release-submit-rel-v0.3-plan step 3; 0.49: bug-050 among the fixes — its review round 1; 0.50: v0.3 released as `0.3.0` — release-publishing-rel-v0.3-plan step 3; 0.51: a zero width joiner between two letters kept in shown text, unreleased v0.3.1 — task-087 / bug-045; 0.52: a body out of the render bound shown as source, unreleased v0.3.1 — task-088 review round 2, R2-2; 0.53: the render budget of 4 000 lines or 256 KiB and the skipped summary, unreleased v0.3.1 — task-088, N-050, review round 5)
+**Version:** 0.57 · **Date:** 2026-12-05 (0.57: the guide describes v0.3 with its patch v0.3.1, in release validation — the v0.3.1 changes marked *(v0.3.1)*, the repository keys escaped and the Content Security Policy, the known limitations v0.3.1 fixes removed, the open bugs bug-054, bug-057, bug-058, bug-059 and bug-062 added — release-submit-rel-v0.3.1-plan step 2; 0.56: the chip tooltip's limitation marked fixed in the unreleased v0.3.1, the completion explanation no longer listed as not hoverable — task-090 / bug-052; 0.55: the budget is 2 000 lines or 128 KiB — task-088, the approver's ruling after review round 7; 0.54: the budget is 1 000 lines or 64 KiB and the notice names the limit crossed — task-088, N-052; 0.1: release v0.1; 0.2: bug-008 known limitation, release submit; 0.3: bug-008 wording; 0.4: bug-008 marked fixed after 0.1.0 — task-026; 0.5: *How to join*, unreleased v0.2 — task-035; 0.6: *Today*, unreleased v0.2 — task-036; 0.7: what runs during a clone, a local repository of another user, unreleased v0.2 — task-033 / bug-010, bug-013; 0.8: a local source git cannot read — task-033 review round 3; 0.9: *Deciding a gate*, unreleased v0.2 — task-037; 0.10: *Automatic sync with the remote*, unreleased v0.2 — task-034 / bug-014, its security reviews; 0.11: the notification bell and *Your roles* on Today, unreleased v0.2 — task-042; 0.12: *Submitting* and *After an action*, unreleased v0.2 — task-038; 0.13: *Git status in the sidebar*, unreleased v0.2 — task-039; 0.14: *UI settings*, unreleased v0.2 — task-041; 0.15: *Update* and *Push* in the sidebar, a URL pasted into an open tab, tool messages shown safely, unreleased v0.2 — task-040 / bug-016, bug-017; 0.16: release v0.2 user-docs — the guide describes v0.2 as a whole, known limitations of v0.2; 0.17: the focus back on the Today action after the element panel closes — bug-018, task-043; 0.18: every opener on Today and the "otherwise" rule — task-043 review rounds 1–2; 0.19: bug-019 known limitation — e2e-smoke; 0.20: release v0.2.0 — git tag and npm, release submit; 0.21: one row per directive in force, unreleased v0.3 — task-047 / bug-025; 0.22: the WingFoil 0.3 operations in the history, unreleased v0.3 — task-048 / bug-026; 0.23: the WingFoil 0.3 history labels marked unreleased — the v0.3 pre-step review; 0.24: the workflow tree, timeline, git tree, files, command palette and ingestion planned for v0.4 — release-planning v0.3, RP3-7; 0.25: bug-019 marked fixed in the unreleased v0.3 — task-057; 0.26: its entry rewrapped — task-057 review round 1; 0.27: commit texts and element titles shown safely, unreleased v0.3 — task-056 / bug-027; 0.28: the reject's reason among the fields, a backslash in a title — task-056 review round 1; 0.29: held gates and the actor after an approve, unreleased v0.3 — task-069; 0.30: the files that are not elements named in the Memory list, WingFoil's reasons in a refusal toast, unreleased v0.3, and the WingFoil 0.2.2 limitation of a frontmatter that does not parse — task-070 / bug-024, bug-036; 0.31: a move into a state at its limit, unreleased v0.3 — task-073; 0.32: the Today cards' filters, 10 rows, short ids and entry dates, unreleased v0.3 — task-061; 0.33: the full time as the description of the date and of the row's link — its review round 1; 0.34: the element page, short ids in its address and the candidates of an ambiguous one, unreleased v0.3 — task-062; 0.35: every name the repository supplies shown safely, unreleased v0.3 — task-072 / bug-035; 0.36: a page of a restarted console recovers in place, unreleased v0.3 — task-063; 0.37: *Your roles* as one line of role tags, unreleased v0.3 — task-076; 0.38: the side panel over Today and the view of the bell, unreleased v0.3 — task-077; 0.39: the summary rendered as Markdown and *Open document*, unreleased v0.3 — task-078; 0.40: text after a comment kept, the summary that could not be loaded — its security review rounds 1–2; 0.41: *Configuration › Taxonomy* and *› Progress*, unreleased v0.3 — task-064; 0.42: the states of a bucket, the missing required references and the figure filter on the Memory list, unreleased v0.3 — task-066; 0.43: *Use preset*, unreleased v0.3 — task-079; 0.44: *Recent activity* on Today, unreleased v0.3 — task-080; 0.45: the progress card on Today and the completion in the tab title, unreleased v0.3 — task-065; 0.46: *Traceability*, unreleased v0.3 — task-067; 0.47: the detail of a Traceability row and its refresh, unreleased v0.3 — task-081; 0.48: the guide describes v0.3 as a whole, what v0.3 does not do, the known limitations of v0.3 and the open bugs — release-submit-rel-v0.3-plan step 3; 0.49: bug-050 among the fixes — its review round 1; 0.50: v0.3 released as `0.3.0` — release-publishing-rel-v0.3-plan step 3; 0.51: a zero width joiner between two letters kept in shown text, unreleased v0.3.1 — task-087 / bug-045; 0.52: a body out of the render bound shown as source, unreleased v0.3.1 — task-088 review round 2, R2-2; 0.53: the render budget of 4 000 lines or 256 KiB and the skipped summary, unreleased v0.3.1 — task-088, N-050, review round 5)
 
 WingFoil UI v0.3 — **Project state** — is a local console for WingFoil-governed projects: you open
 a project, see on **Today** what requires you, where the project stands (the progress card) and
@@ -21,7 +21,8 @@ while you work in the repository. The console changes a project only through:
 
 Apart from that `ui.yaml`, it never edits a file of a project itself. What changed in each release
 is listed in the [CHANGELOG](../CHANGELOG.md); this guide describes v0.3, released as `0.3.0` (git tag
-`v0.3.0`, npm `wingfoil-ui@0.3.0`).
+`v0.3.0`, npm `wingfoil-ui@0.3.0`), with its patch v0.3.1 (*Corrections*), in release validation
+and not tagged yet: what v0.3.1 changes is marked *(v0.3.1)*.
 
 Contents: [Launching](#launching) · [Session](#the-session-and-the-browser) ·
 [Projects](#projects) · [Project header](#the-project-header) · [Today](#today) · [Memory](#memory) ·
@@ -425,7 +426,7 @@ The panel shows:
   an `http`/`https` link a new tab, anything else is marked and opens nothing; a link to a heading
   of the same document moves to that heading. The HTML comments of the body (a template's
   placeholders) are left out of the summary and the rendered document, and only the comments: text
-  after a comment is kept; *Source* shows them. *(Unreleased, v0.3.1.)* A body longer than 2 000 lines
+  after a comment is kept; *Source* shows them. *(v0.3.1)* A body longer than 2 000 lines
   or 128 KiB — whatever it contains — is not rendered, as rendering such a body can freeze the
   page: the dialog opens on *Source* under a notice, *Rendered* is unavailable and the summary line
   says it is not shown and why (more than 2 000 lines, or larger than 128 KiB; *Open document* stays); the notice names the same limit. When the summary and the document cannot be loaded
@@ -535,7 +536,7 @@ to; directives that apply to every role are marked *All roles*.
   the custom one, which WingFoil uses, and WingFoil's warning naming both files under the list.
 - Selecting a directive opens its page with its body rendered (links: `http(s)` in a new tab,
   another directive opens its page, other repository paths read *not shown in the UI*).
-  *(Unreleased, v0.3.1.)* A body longer than 2 000 lines or 128 KiB is shown as source under a
+  *(v0.3.1)* A body longer than 2 000 lines or 128 KiB is shown as source under a
   notice that names the limit instead of rendered.
 
 ## Team
@@ -557,7 +558,7 @@ folder, **without** Memory element files and plan files. A Markdown document ope
   the repository*, *broken link* or *not shown in the UI* (at most 100 distinct targets per
   document are checked; the others read *not shown in the UI*).
 - Images are never loaded (*Image not shown: <alt text>*); raw HTML in Markdown is shown as text.
-- *(Unreleased, v0.3.1.)* A document longer than 2 000 lines or 128 KiB is shown as source under
+- *(v0.3.1)* A document longer than 2 000 lines or 128 KiB is shown as source under
   a notice that names the limit instead of rendered.
 
 ## Git status in the sidebar
@@ -631,9 +632,9 @@ repository changes:
   Control characters (an escape sequence, a carriage return), invisible format characters (those
   that reverse the direction of text, zero-width ones) and line separators are shown as visible
   escapes such as `\x1b` or `\u202e` — the zero-width joiners of some scripts and emoji (U+200C,
-  U+200D) too in `0.3.0`; in the unreleased v0.3.1 a joiner between two letters of a name is shown
-  as written, and one at the start or end of a text, beside a digit, a space or punctuation, or
-  repeated is still an escape (task-087); a backslash git printed is shown as `\\`, and the text is shown left to right in the
+  U+200D) too in `0.3.0`; *(v0.3.1)* a joiner between two letters of a name is shown as written, and
+  one at the start or end of a text, beside a digit, a space or punctuation, or repeated is still an
+  escape (task-087); a backslash git printed is shown as `\\`, and the text is shown left to right in the
   order git printed it: words of a right-to-left script (Hebrew, Arabic) therefore read reversed
   there. File names and branch names that the git status and its messages quote follow the same
   rule. A very long message keeps its beginning and its end — where git says why it refused — as
@@ -657,7 +658,9 @@ repository changes:
   email), the directives' names and titles, the workflow descriptions, the states an element's
   history names, and the documentation's file names and paths show control, format and separator
   characters as visible escapes, as the titles do. A document's link still opens the file as it is
-  named. Ids, types, states, roles and tags are shown as WingFoil returns them.
+  named. *(v0.3.1)* Ids, types, states, roles, categories, path keys and directive ids are shown
+  with the same visible escapes on every screen and in every accessible name, while the value as
+  written still opens and filters (task-085); in `0.3.0` they are shown as WingFoil returns them.
 
 ## Automatic sync with the remote
 
@@ -845,6 +848,10 @@ from, are the server's.
 - **Messages of git and WingFoil** are shown with the folders of this computer that the console
   knows replaced, the credentials of a URL removed and control characters made visible
   ([Git status in the sidebar](#git-status-in-the-sidebar), last item).
+- *(v0.3.1)* **A Content Security Policy** on every page (task-084): the browser runs only the
+  console's own scripts and loads styles, fonts, images and connections only from the console's own
+  address — no remote image, object or frame —, a second line of defence should repository text ever
+  reach a page as markup.
 - The local state holds no token, no credential and no project content; the user info of a remote
   URL is removed before it is stored.
 
@@ -933,10 +940,37 @@ From the release plan (`docs/01_vision/07_sequencer.md`, `docs/01_vision/06_feat
 Accepted for each release and recorded in the implementation plans
 (`docs/05_plans/rl-v1/rel-v0.1/dev-loop-rel-v0.1-plan.md`,
 `docs/05_plans/rl-v1/rel-v0.2/dev-loop-rel-v0.2-plan.md`,
-`docs/05_plans/rl-v1/rel-v0.3/backlog-item-rel-v0.3-plan.md`), the task notes and the bug records
-(`docs/04_memory/bugs/`; the open ones are planned for v0.4).
+`docs/05_plans/rl-v1/rel-v0.3/backlog-item-rel-v0.3-plan.md`, and for v0.3.1 the tasks under
+`docs/04_memory/v0.3.1/`), the task notes and the bug records (`docs/04_memory/bugs/`; the open
+ones are planned for v0.3.2).
 
-New in v0.3:
+New in v0.3.1:
+
+- **A document longer than 2 000 lines or 128 KiB is not rendered** (task-088, the cost accepted
+  for bug-047's fix): whatever it contains, it is shown as source under a notice that names the
+  limit, and an element's dialog offers no *Rendered*.
+- **A repository configuration git cannot read gives an error instead of the project** (bug-057):
+  with a line git cannot parse in the project's `.git/config` (git says `fatal: bad config line …`),
+  the project's pages show an internal error instead of the project read-only with no identity, and
+  a console that had read the project before keeps the member it had identified. Fix the line with
+  git.
+- **A Markdown body within the render budget can still freeze the page for seconds** (bug-058): the
+  budget of 2 000 lines and 128 KiB bounds the size of a body, not the time it takes to render. One
+  line of unmatched emphasis delimiters (`*a` repeated up to 64 KiB) kept the tab unresponsive for
+  2–3 s in the Documentation view or an element's document (measured under machine load, not a
+  guarantee).
+- **A click inside a linked element chip's tooltip opens the row's detail** (bug-059): on
+  *Traceability*, a click on the tooltip of a chip in *Linked elements* opens or closes the detail
+  of the reference row the chip is in; press the row's toggle to close it again.
+- **A state bucket of the Memory list may not open on the first click** (bug-054): seen once, in the
+  end-to-end tests on Firefox, a click on the *To approve* bucket did not open it; the cause is not
+  confirmed (a click while the bucket's count is still loading is suspected). Click it again.
+- **Closing an element's document opened from the side panel may not return focus to *Open
+  document*** (bug-062): seen once, in the unit tests, after Escape closed the document the focus
+  stayed on the side panel instead of its *Open document* button; the behaviour in a browser is not
+  verified. Press Tab to move on from the panel.
+
+From v0.3, still valid:
 
 - **WingFoil 0.2.2 and a frontmatter that does not parse** (bug-036). On a project on WingFoil
   0.2.2, one Memory file whose frontmatter is not valid YAML (`id: [unclosed`) makes WingFoil's
@@ -953,28 +987,6 @@ New in v0.3:
   your copy lists; WingFoil also counts the elements another branch moved into the state, so a move
   the console offers can still be refused (a toast), and an uncommitted hand edit of a `status:`
   can disable a move WingFoil would accept.
-- **A document of many quotes, each followed by a lazy line, renders slowly** (bug-047): such a
-  Markdown body (`> # h` then a line without `>`, repeated thousands of times) can freeze the
-  Documentation view, the Directives view or an element's document while it renders. *(Fixed in the
-  unreleased v0.3.1: a body longer than 2 000 lines or 128 KiB is shown as source, task-088.)*
-- **Ids, types, states, roles and tags are shown as written** (bug-041): every other text the
-  repository supplies shows control and direction-changing characters as visible escapes, but a
-  `status:`, a type or state name of `memory.yaml` or a tag holding one is shown raw.
-- **A zero width joiner in a name is shown as an escape** (bug-045): a name written with U+200C or
-  U+200D between two letters (Persian, several Indic scripts) shows the joiner as `\u200c` in
-  `0.3.0`; fixed in the unreleased v0.3.1 (task-087), which shows it as written there.
-- **The bell after a grouped commit** (bug-048): one commit that moves several Memory elements can
-  show a duplicated or a missing row in the bell's *Updates* after the list is read again.
-- **A narrow window scrolls sideways** (bug-044): at a phone width (about 400 px) the user name in
-  the project header ends past the edge, and the page scrolls sideways by a few dozen pixels.
-- **The tooltip of a linked element's chip closes when the pointer moves onto it** (task-067,
-  bug-052; WCAG 1.4.13): reach it with the keyboard instead — it then stays until Escape or the focus
-  leaves. The completion explanation on Today and Traceability, listed with it until now, can be
-  hovered. *(Fixed in the unreleased v0.3.1: the chip's tooltip stays open under the pointer,
-  task-090.)*
-- **No Content Security Policy** (bug-039): the console's pages carry no `Content-Security-Policy`
-  header, so the browser has no second line of defence should repository text ever reach a page as
-  markup; every such text is escaped by the console itself.
 
 From v0.2, still valid — git sync and actions:
 
@@ -1048,4 +1060,11 @@ whose id is longer than 100 characters is opened and decided like any other (bug
 reasons from commits and Memory files — the author of an event, *Rejected by <name>: <reason>*, the
 project's and the members' names — show control and direction-changing characters as visible
 escapes (bug-027, bug-035); the runtime dependencies are at versions with no known vulnerability
-(`npm audit --omit=dev` 0, bug-050).
+(`npm audit --omit=dev` 0, bug-050). Fixed in v0.3.1 (not tagged yet): a Content Security Policy on
+every page (bug-039, task-084); ids, types, states, roles and the other keys shown with visible
+escapes (bug-041, task-085); no sideways scroll at a phone width (bug-044, task-086); a zero width
+joiner between two letters of a name shown as written (bug-045, task-087); a document of many
+quotes with lazy lines is bounded by the render budget (bug-047, task-088; what the budget leaves
+open is bug-058 above); the bell's *Updates* show one row per element after a grouped commit
+(bug-048, task-089); the tooltip of a linked element's chip stays open under the pointer (bug-052,
+task-090); the run-time `minimatch` at 11.0.11 (bug-060, task-116).

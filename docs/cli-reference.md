@@ -1,6 +1,6 @@
 # CLI reference — `wingfoil-ui`
 
-**Version:** 0.9 · **Date:** 2026-11-17 (0.1: release v0.1; 0.2: `npx wingfoil-ui` from an installed package, Ctrl-C under `npx` — task-025; 0.3: release v0.2 user-docs — the command line is unchanged; the state directory's new content, the git environment of the transports, the automatic sync at start and at stop; 0.4: release v0.2.0 — `npx wingfoil-ui` from npm; 0.5: the console address file for scripts and agents — task-058; 0.6: Windows covered by unit tests only — its review round 1; 0.7: deep links across a restart with `--port` only, a page recovers in place — task-063; 0.8: the command line unchanged in v0.3, `GIT_AUTHOR_EMAIL`, the read environment of git and `PATH` for every process — release-submit-rel-v0.3-plan step 3; 0.9: the version examples `0.3.0` — release-publishing-rel-v0.3-plan step 3)
+**Version:** 0.10 · **Date:** 2026-12-05 (0.1: release v0.1; 0.2: `npx wingfoil-ui` from an installed package, Ctrl-C under `npx` — task-025; 0.3: release v0.2 user-docs — the command line is unchanged; the state directory's new content, the git environment of the transports, the automatic sync at start and at stop; 0.4: release v0.2.0 — `npx wingfoil-ui` from npm; 0.5: the console address file for scripts and agents — task-058; 0.6: Windows covered by unit tests only — its review round 1; 0.7: deep links across a restart with `--port` only, a page recovers in place — task-063; 0.8: the command line unchanged in v0.3, `GIT_AUTHOR_EMAIL`, the read environment of git and `PATH` for every process — release-submit-rel-v0.3-plan step 3; 0.9: the version examples `0.3.0` — release-publishing-rel-v0.3-plan step 3; 0.10: the command line unchanged in v0.3.1 — release-submit-rel-v0.3.1-plan step 2)
 
 The `wingfoil-ui` command starts the WingFoil UI console: a local server on the loopback addresses
 and, unless told otherwise, the browser on its URL. It is the package `bin`
@@ -15,9 +15,10 @@ Sources: `bin/wingfoil-ui.cjs`, `server/src/main.ts`, `server/src/launcher/` (`o
 session), `spec-010` §4 and §6 (git transports, automatic sync).
 
 In v0.3 the command line, its output lines and its exit statuses are the same as in v0.1 and v0.2;
-v0.3 adds the [address file](#address-file-for-scripts-and-agents) of each running console. What
-the started console does (governed actions, git sync, progress and traceability) is in the
-[user guide](user-guide.md).
+v0.3 adds the [address file](#address-file-for-scripts-and-agents) of each running console, and the
+unreleased v0.3.1 changes none of them (`git diff v0.3.0 -- bin server/src/main.ts
+server/src/launcher server/src/i18n` is empty). What the started console does (governed actions,
+git sync, progress and traceability) is in the [user guide](user-guide.md).
 
 ## Synopsis
 

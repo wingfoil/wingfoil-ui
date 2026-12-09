@@ -51,7 +51,7 @@ tag `v0.3.0` and the npm version `wingfoil-ui@0.3.0`.
   (WingFoil's own rule, W-50); any other git failure keeps its answer, git's stderr is still not
   passed to the page, and the repository check is unchanged. Not yet delivered: the project routes
   still answer 500 for such a repository (its state cannot be read), so the console does not yet
-  show it read-only (spec-004 *Process Notes*, 2026-11-30; the header outcome moves to a later release with its own spec, ruling N-040).
+  show it read-only (spec-004 *Process Notes*, 2026-11-30; the header outcome moves to a later release with its own spec, ruling N-040; bug-057, under *Known limitations*).
 
 - **A Markdown body of quotes with lazy lines no longer blocks the page** (task-088, bug-047,
   approver rulings N-050 and N-052, the budget raised after review round 7): the Documentation,
@@ -100,6 +100,39 @@ tag `v0.3.0` and the npm version `wingfoil-ui@0.3.0`.
 
 - **WingFoil 0.3.2 contract-tested** (`governance-evolution-8-plan`): the supported range stays 0.2.2 to
   0.3.x; the contract tests now run on 0.2.2 and 0.3.2, 0.3.2 in place of 0.3.1 (`contracts/matrix.json`).
+
+### Known limitations
+
+The bugs still open, each planned for v0.3.2 (`release: "v0.3.2"` in its record under
+`docs/04_memory/bugs/`); the limitations of *[0.3.0]* that this release fixes are listed under
+*Security* and *Fixed* above.
+
+- **A repository configuration git cannot read gives an error instead of the project** (bug-057):
+  with a line git cannot parse in the project's `.git/config` (`fatal: bad config line …`), the
+  project's pages answer an internal error instead of the project read-only with no identity, and a
+  console that had read the project before keeps the member it had identified. Fix the line with
+  git; task-094 made the identity readers answer "no identity" on that case, the page outcome needs
+  a contract change.
+- **A Markdown body within the render budget can still block the page for seconds** (bug-058): the
+  budget of 2 000 lines and 128 KiB bounds the size of a body, not the time of its parse. One line
+  of unmatched emphasis delimiters (`*a` repeated up to 64 KiB) kept the tab unresponsive for 2–3 s
+  in the Documentation view or an element's document, and lazy-line shapes at the budget for up to
+  about 2.4 s (a long final lazy line of `-`, `*` or `_`; task-088's measurements under machine
+  load, observations, not guarantees). Planned: the parse in a Worker with a time limit, *Source* on
+  timeout.
+- **A click inside a linked element chip's tooltip opens the row's detail** (bug-059): on
+  *Traceability*, a click on the tooltip of a chip in *Linked elements* toggles the detail of the
+  reference row the chip is in, as before task-090 made the tooltip hoverable; the row's toggle
+  closes it again.
+- **A state bucket of the Memory list may not open on the first click** (bug-054): once, in the
+  end-to-end suite on Firefox, a click on the *To approve* bucket did not navigate (the rerun
+  passed); the cause is not confirmed — the suspicion is a click while the bucket's count is still
+  loading. Click it again.
+- **Closing an element's document opened from the side panel may not return focus to *Open
+  document*** (bug-062): once, in the full unit suite, after Escape closed the document the focus
+  stayed on the side panel instead of its *Open document* button (the same test passes on its own
+  and in CI, task-116's ruling); seen in the test environment only, the browser behaviour is
+  unverified. Press Tab to move on from the panel.
 
 ## [0.3.0] - 2026-11-17
 

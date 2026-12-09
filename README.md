@@ -4,7 +4,9 @@ Local web UI for [WingFoil](https://github.com/wingfoil/wingfoil)-governed proje
 local server that drives the `wingfoil` CLI.
 
 > **Status: v0.3 — Project state, released as `0.3.0`** (git tag `v0.3.0`, npm `wingfoil-ui@0.3.0`;
-> the previous release `v0.2.0` was *Unblock*). See on *Today* what
+> the previous release `v0.2.0` was *Unblock*); its patch **v0.3.1 — Corrections** is in release
+> validation, not tagged yet (security, display and layout fixes: [CHANGELOG](CHANGELOG.md)
+> *[Unreleased]*). See on *Today* what
 > requires you, where the project stands and what happened last, decide gates and submit work
 > through the project's own WingFoil CLI, follow every reference on *Traceability*, read the
 > project's `.wingfoil/ui.yaml` or apply a preset, and keep your copy in sync with its remote. No
@@ -137,7 +139,8 @@ the matrix lists it. A project outside the range, or whose `wingfoil --version` 
 version (WingFoil 0.3 adds its build, e.g. `0.3.1 (870bd44…)`, which is accepted), opens read-only
 with the range in the reason.
 
-Support matrix (contract-tested versions): `0.2.2`, `0.3.2`.
+Support matrix (contract-tested versions) on `main`: `0.2.2`, `0.3.2` (v0.3.1, not tagged yet;
+`0.3.0` was tested on `0.2.2` and `0.3.1`).
 
 Capabilities (`contracts/capabilities.json`): a capability is read-only below its minimum version
 and hidden when a project condition it needs does not hold. A capability this release does not use
