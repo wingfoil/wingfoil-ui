@@ -61,7 +61,7 @@ concurrency:
 
 env:
   NODE_VERSION: '22.22.2'
-  PHASE_BRANCH: design/dev-loop_v0.3.1
+  PHASE_BRANCH: design/dev-loop_v0.3.2
   E2E_SHARDS: '2'
 
 jobs:
