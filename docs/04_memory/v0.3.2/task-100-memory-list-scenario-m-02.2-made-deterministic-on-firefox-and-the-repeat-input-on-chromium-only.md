@@ -115,3 +115,15 @@ but red's fixture list does not include it (characterization), so green writes i
 `typecheck`, `lint`, `format:check`; `npm run test:e2e:chromium -- test/e2e/memory-list.spec.ts` and
 the spec on Firefox and WebKit (`npm run test:e2e -- --project=firefox test/e2e/memory-list.spec.ts`).
 Size: under one active day.
+
+### green (2026-12-09)
+
+`gates.yml`: `engine` input (`choice`, chromium/firefox/webkit, default chromium, placed before `repeat`
+because a red mutation anchor needs `repeat` last); the `repeat` job installs `"$ENGINE"` and runs
+`npm run test:e2e -- --project="$ENGINE" --repeat-each …`, refusing another value first. M-02.2 in
+`test/e2e/memory-list.spec.ts`: `trackApi` + `settled()` after `openList`, click and `aria-current` check as one
+`toPass` unit. Docs: `test/README.md` 0.110 (*CI gates* `repeat` row), `CHANGELOG.md` *[0.3.2]*.
+Results: `npm run test -- test/package/gates-workflow.test.ts test/package/gates-repeat-step.test.ts` 79 passed;
+typecheck, lint, format:check clean; `npm run test:e2e:chromium -- test/e2e/memory-list.spec.ts` 21 passed;
+`npm run test:e2e -- --project=firefox test/e2e/memory-list.spec.ts -g "M-02.2"` 4 passed. WebKit and the
+20-in-a-row dispatch (AC-3, the approver's) are not run here.
