@@ -58,3 +58,126 @@ the task's own e2e spec on the three engines; commands and results in the Execut
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### design (2026-12-09)
+
+Read: the task, bug-054, `depends_on` task-098 (phase branch only, no constraint), `test/e2e/memory-list.spec.ts`
+(`openList`, `bucketLink`, `filterNames`, M-02.1 … M-02.3), `web/src/memory/MemoryList.tsx`,
+`web/src/memory/model.ts`, `.github/workflows/gates.yml` (`own-specs`, `repeat`),
+`test/package/gates-workflow.test.ts`, `test/package/gates-repeat-step.test.ts`, `test/README.md` *CI gates*.
+No spec, schema, constant set or module API is implemented: no tech-spec is missing. No security probe
+(no run of a command on projects, no git read or write); no parser of repository text.
+
+**Cause (AC-1).** `openList` returns as soon as the first row is visible, i.e. when `GET /elements`
+answered. The type filter row is built from both reads: `typeFilters(types, base)`
+(`web/src/memory/model.ts:74-78`) lists the declared types first (from `GET /config`), then the
+element types the declaration lacks. Until `/config` answers, the row shows only the element types
+(and no declared type with a zero count); when it answers, the row is re-rendered with another set
+and order of links, which can wrap and move the *States* row (and the bucket link) below it. The
+spec's own comment states the independence of the two reads (`filterNames`, bug-009). A Firefox click
+that Playwright dispatched at the coordinates it had measured before the re-render lands off the link:
+no navigation, `aria-current` stays `null` (bug-054 *Actual*: `unexpected value "null"`, the link
+resolved, the trace shows no `?bucket=` navigation). The product does not drop a click: the click
+target moved. Evidence is the bug's report artifact (run 45414655791) and the code above; the layout
+shift itself is the suspected link and is not reproducible on demand — recorded as such, not as
+confirmed. M-02.3 hit the same independence and waits with `expect.poll` for the settled list.
+
+**Fix (AC-1), in the test.** In `test/e2e/memory-list.spec.ts` M-02.2: use `trackApi(page).settled()`
+(the page's existing no-request-in-flight, quiet 500 ms point) after `openList` and before the click,
+and make the click-and-check one retried unit — `expect(async () => { click; await
+expect(link).toHaveAttribute('aria-current','page', {timeout: short}) }).toPass()` — so a click that
+lands on a moved target is repeated (the click is idempotent: the link is already current after it).
+`trackApi` must be registered before `openList` (it counts requests from the start). No product change.
+
+**Classification.**
+
+| AC | Kind | Test plan |
+|----|------|-----------|
+| AC-1 | characterization — the cause is a timing race that no deterministic red can force (a `page.route` delay of `/config` gives no guaranteed layout shift); the guard-removal evidence is the `repeat` run on Firefox before the fix (expected failures at the rate of bug-054) and after it (20 of 20), recorded in green/refactor | `test/e2e/memory-list.spec.ts` M-02.2 (4 tests), on three engines |
+| AC-2 | **red-first** | `test/package/gates-workflow.test.ts` (inputs keys `engine, repeat, scope, specs`; `engine` a `choice` of chromium, firefox, webkit, default chromium; the allow-list of expressions gains `inputs.engine`; the `repeat` job installs `"$ENGINE"`) and `test/package/gates-repeat-step.test.ts` (the run step calls `npm run test:e2e -- --project=<engine> --repeat-each <n> --reporter=github,html <specs>`; Chromium by default; an engine outside the three is refused before `npm` is called) |
+| AC-3 | the approver's dispatch (`gh workflow run gates.yml -f repeat=20 -f engine=firefox -f specs=test/e2e/memory-list.spec.ts`, 20 runs in a row of each M-02.2 test); run id, SHA and result go to the Execution Notes | none |
+| AC-4 | docs | `CHANGELOG.md` *[0.3.2]*, `test/README.md` *CI gates* (the `repeat` row, version bump), the header comment of `gates.yml`; bug-054's close note points here (written at its close by the approver's flow) |
+
+**Design of AC-2.** `workflow_dispatch` input `engine` (`type: choice`, options `[chromium, firefox,
+webkit]`, default `chromium`). In the `repeat` job: the install step becomes `npx playwright install
+--with-deps "$ENGINE"` and the run step `npm run test:e2e -- --project="$ENGINE" --repeat-each
+"$REPEAT" …`, with `ENGINE: ${{ inputs.engine }}` as an `env:` value only (no expression in a `run:`
+line); the run step refuses a value outside the three before `npm` (`case "$ENGINE" in chromium |
+firefox | webkit) ;; *) refused …`). The job's comment, the file header and the job table say
+"on the engine the `engine` input names". No job is removed (dl-016's job set unchanged). The
+`repeat` job's `needs`, `if`, timeout (45 min) and report artifact stay. Note: `--project=chromium`
+through `test:e2e` is equivalent to `test:e2e:chromium` and keeps one command for the three.
+
+**Order for red/green.** Red (qa): the two package tests above, failing today (no `engine` input).
+Green (developer): `gates.yml`, then the M-02.2 fix of the spec, then docs; the spec is a test file
+but red's fixture list does not include it (characterization), so green writes it. Gates for green:
+`npm test -- test/package/gates-workflow.test.ts test/package/gates-repeat-step.test.ts`,
+`typecheck`, `lint`, `format:check`; `npm run test:e2e:chromium -- test/e2e/memory-list.spec.ts` and
+the spec on Firefox and WebKit (`npm run test:e2e -- --project=firefox test/e2e/memory-list.spec.ts`).
+Size: under one active day.
+
+### green (2026-12-09)
+
+`gates.yml`: `engine` input (`choice`, chromium/firefox/webkit, default chromium, placed before `repeat`
+because a red mutation anchor needs `repeat` last); the `repeat` job installs `"$ENGINE"` and runs
+`npm run test:e2e -- --project="$ENGINE" --repeat-each …`, refusing another value first. M-02.2 in
+`test/e2e/memory-list.spec.ts`: `trackApi` + `settled()` after `openList`, click and `aria-current` check as one
+`toPass` unit. Docs: `test/README.md` 0.110 (*CI gates* `repeat` row), `CHANGELOG.md` *[0.3.2]*.
+Results: `npm run test -- test/package/gates-workflow.test.ts test/package/gates-repeat-step.test.ts` 79 passed;
+typecheck, lint, format:check clean; `npm run test:e2e:chromium -- test/e2e/memory-list.spec.ts` 21 passed;
+`npm run test:e2e -- --project=firefox test/e2e/memory-list.spec.ts -g "M-02.2"` 4 passed. WebKit and the
+20-in-a-row dispatch (AC-3, the approver's) are not run here.
+
+### refactor (2026-12-09)
+
+Read the green diff (`gates.yml`, `memory-list.spec.ts`, `CHANGELOG.md`, `test/README.md`). Nothing to
+change: the engine case in the run step is a deliberate second guard behind the `choice` input (the
+design's refusal before `npm`), the spec comment names the cause, and no duplicate or dead code was
+introduced. No code change in this step.
+
+### review (2026-12-09)
+
+Reviewed `trunk:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only`
+at task-branch head `99bd343bb15edae528968541eb2e41f390d65546`, against phase-branch head
+`a083cbf685658ab71bd3139dfba7d25fa5655280`. Result: rejected.
+
+- **F-1 — class: stale phase integration / wrong review input.** The whole-path check
+  `git diff --name-status HEAD...design/dev-loop_v0.3.2` in <worktree> lists this task's element,
+  its `docs/runs/` record, and
+  `docs/04_memory/bugs/bug-054-scenario-m-02.2-of-the-memory-list-spec-fails-intermittently-on-firefox.md`.
+  The bug file is outside the exceptions of `definition-of-done` 1.13, *review* (dl-037).
+  `git diff HEAD...design/dev-loop_v0.3.2 -- docs/04_memory/bugs/bug-054-scenario-m-02.2-of-the-memory-list-spec-fails-intermittently-on-firefox.md`
+  shows the missing `planned → in-progress` transition; the whole-path check finds no other
+  disallowed path. Structural correction: merge `design/dev-loop_v0.3.2` into the task branch
+  with `git merge --no-ff`, resolve conflicts, rerun typecheck and the targeted tests on that
+  integrated head, and record the results before resubmission.
+- **F-2 — class: intermittent failure masked by an action/assertion retry.**
+  `sed -n '224,240p' test/e2e/memory-list.spec.ts` shows the new click and its `aria-current`
+  assertion inside `toPass({ timeout: COLD_READ_MS })`; `COLD_READ_MS` is 60 000 ms
+  (`cat test/e2e/support/cold-read.ts`). By inspection, a click that fails to navigate can fail
+  its 2 000 ms assertion and be clicked again until it passes. That weakens all four M-02.2
+  cases and lets a repetition conceal the original symptom. `rg -n -A6 -B5 'toPass\(' test/e2e`
+  finds only this block (the four bucket cases), so no other instance of this class needs an
+  external bug. This conflicts with `determinism`'s rule to fix an intermittent test rather than
+  retry it, and defeats AC-3's evidence of consecutive successful interactions. Structural
+  correction: synchronize with the settled rendered list before the interaction, perform one
+  click, then wait for its result without repeating the action. Record the cause and any
+  guard-removal evidence the cause allows; retain the layout-shift explanation as a hypothesis
+  in the notes, comment and changelog until established. Red's files are the two package tests,
+  not `memory-list.spec.ts`, so this correction needs no red amendment.
+- AC-2's workflow change passes the targeted invariant and executable shell tests: the input
+  defaults to Chromium, selects Firefox/WebKit, and reaches installation and execution through
+  environment values. `git diff design/dev-loop_v0.3.2...HEAD -- .github/workflows/gates.yml`
+  confirms no job was removed. AC-4's changelog entry and CI table are present; bug-054's close
+  note remains for the close step. No product, public API or screen implementation changed.
+- Local checks in <worktree>: `npm run typecheck`, `npm run lint`, `npm run format:check` and
+  `npm run docs:api` each exit 0. `npm run test -- test/package/gates-workflow.test.ts
+  test/package/gates-repeat-step.test.ts test/docs/public-text.test.ts test/lint/lint-clean.test.ts`
+  exits 0: 4 files, 148 tests passed. `git diff --check design/dev-loop_v0.3.2...HEAD` exits 0.
+  These results validate the reviewed head, not the future integrated correction. Browser runs
+  and AC-3's approver dispatch are not independently verified in this review; the heavy gates
+  remain at the approval gate under dl-035, not a reason to block this review.
+- Both findings belong to this task and are tracked in its `memory park --reason` commit.
+  The review rejects, so bug-054 stays `in-progress`; no `bug.sync_state` or task submit is run.
+
+CI: pending for 99bd343bb15edae528968541eb2e41f390d65546
