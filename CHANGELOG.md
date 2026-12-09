@@ -9,6 +9,19 @@ the npm version `wingfoil-ui@0.3.1`.
 
 ## [Unreleased]
 
+## [0.3.2] - unreleased
+
+### Fixed
+
+- Scenario M-02.2 of the Memory list e2e spec (bug-054) waits for the settled list before it clicks
+  a bucket link, and repeats a click that missed because the type filters re-rendered when the
+  configuration read answered (task-100).
+
+### Changed
+
+- The `repeat` input of `gates.yml` runs on the engine the new `engine` input names: Chromium by
+  default, Firefox or WebKit selectable (task-100).
+
 ## [0.3.1] - 2026-12-09
 
 **Corrections.** Security, display and layout fixes of v0.3: a Content Security Policy on the
