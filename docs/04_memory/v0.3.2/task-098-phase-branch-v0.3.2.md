@@ -119,3 +119,40 @@ headless run):
   and pushed; the runner home fast-forwarded to it. The commit exists
   (`git log -1 e5fc713b` in <trunk checkout>). The phase branch on origin is at `feca3db7`
   (`main` merged in `ad33dae8`, the line's green in `feca3db7`). Met.
+
+### review (2026-12-09)
+
+Reviewed `trunk:task-098-phase-branch-v0.3.2` at task-branch head
+`45e6cecf8e8585639b04f9d52e346409ec32058a`, against phase-branch head
+`0541739ccee3a9142c2f341632566d09b64ed364`. Result: rejected.
+
+- AC-1 and AC-2 verified in the phase history: `git rev-parse 819c1416^` gives `edf810d4`;
+  `git show edf810d4:docs/04_memory/planning/v1/patch-v0.3.1.md` reads `status: released`;
+  `git show 819c1416 -- .github/workflows/gates.yml` changes only `PHASE_BRANCH` from v0.3.1 to
+  v0.3.2 (one insertion, one deletion).
+- AC-3 evidence is the approver's N-080 ruling, read with
+  `git show design/dev-loop_v0.3.2:docs/notices.md`: run `48305775506`, head
+  `819c14163292cb45e14fd7dfb04e8581b3874c26`, the named jobs successful and wave/repeat
+  skipped. This review did not independently query GitHub. AC-4 is recorded in that same ruling;
+  `git show e5fc713b -- config/runner.yaml` verifies the committed line switch.
+- **F-1 — class: stale phase integration / wrong review input.** The whole-path check
+  `git diff --name-status HEAD...design/dev-loop_v0.3.2` lists five paths: the task's own element,
+  `docs/notices.md`, its `docs/runs/` record, `.github/workflows/gates.yml` and
+  `config/runner.yaml`. The last two violate `definition-of-done` 1.13's review rule (dl-037).
+  `git diff HEAD...design/dev-loop_v0.3.2 -- .github/workflows/gates.yml config/runner.yaml`
+  confirms both cases of this class: the task branch still has
+  `PHASE_BRANCH: design/dev-loop_v0.3.1` and `lines.trunk.branch: main`.
+  `git merge-base --is-ancestor HEAD design/dev-loop_v0.3.2` exits 0: the task head predates its
+  own implementation. Structural correction: merge `design/dev-loop_v0.3.2` into
+  `task/task-098-phase-branch-v0.3.2` with `git merge --no-ff`, resolve any conflicts, run
+  typecheck and the targeted tests on that integrated head, and record the evidence before
+  resubmitting. No red amendment or external bug is needed.
+- Local checks on the reviewed task head: `npm run typecheck`, `npm run lint` and
+  `npm run format:check` each exit 0; `npm run test -- test/package/gates-workflow.test.ts
+  test/docs/public-text.test.ts test/governance` exits 0 (8 files, 175 tests passed). These checks
+  cover the stale task head; they do not establish checks on the integrated head.
+- `bug: []` and `workflow next sw-life-cycle-1-plan` name no bug target for this task's
+  `bug.sync_state`; no bug transition is required. The finding is tracked by this review's
+  `memory park --reason` commit.
+
+CI: pending for 45e6cecf8e8585639b04f9d52e346409ec32058a
