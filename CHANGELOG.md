@@ -120,10 +120,12 @@ The bugs still open, each planned for v0.3.2 (`release: "v0.3.2"` in its record 
   about 2.4 s (a long final lazy line of `-`, `*` or `_`; task-088's measurements under machine
   load, observations, not guarantees). Planned: the parse in a Worker with a time limit, *Source* on
   timeout.
-- **A click inside a linked element chip's tooltip opens the row's detail** (bug-059): on
-  *Traceability*, a click on the tooltip of a chip in *Linked elements* toggles the detail of the
-  reference row the chip is in, as before task-090 made the tooltip hoverable; the row's toggle
-  closes it again.
+- **A click inside a linked element chip's tooltip opens the row's detail or the element's page**
+  (bug-059): on *Traceability*, a click on the tooltip of a chip in *Linked elements* toggles the
+  detail of the reference row the chip is in, as before task-090 made the tooltip hoverable; once,
+  at the approver's inspection at release validation, it opened the linked element's page instead
+  (seen once, not reproduced; `release-submit-rel-v0.3.1-plan` step 8). The row's toggle closes the
+  detail again, *Back* returns from the page.
 - **A state bucket of the Memory list may not open on the first click** (bug-054): once, in the
   end-to-end suite on Firefox, a click on the *To approve* bucket did not navigate (the rerun
   passed); the cause is not confirmed — the suspicion is a click while the bucket's count is still
@@ -133,6 +135,9 @@ The bugs still open, each planned for v0.3.2 (`release: "v0.3.2"` in its record 
   stayed on the side panel instead of its *Open document* button (the same test passes on its own
   and in CI, task-116's ruling); seen in the test environment only, the browser behaviour is
   unverified. Press Tab to move on from the panel.
+- **A vertical scrollbar beside the Configuration tabs** (bug-063, since v0.2): on a system that
+  always shows scrollbars, a disabled vertical scrollbar shows at the right end of the tab row of
+  *Configuration*, at any window width; the tabs work as before.
 
 ## [0.3.0] - 2026-11-17
 
