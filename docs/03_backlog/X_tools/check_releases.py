@@ -13,13 +13,16 @@ their own checks, below):
   advances through the packs' verbs — `sprint` › `plan-release`, `release-submit`,
   `release-publishing`).
 
-Patch releases (patch-vX.Y.Z.md, task-093; dl-021 *Actions*): a patch is not in the sequencer (it
-carries no feature) and is checked on its own:
+Patch releases (patch-vX.Y.Z.md, task-093; dl-021 *Actions*): a patch is not in the sequencer and
+is checked on its own:
 - the required fields of `release` are set as for a minor, `kind` is `patch`, `release-line` = v1;
 - `version` is `vX.Y.Z`, the file is `patch-vX.Y.Z.md`, and `patch-of` names an existing
   `minor-vX.Y` of the same line in status `released` (a patch corrects a shipped minor);
-- `features` is the empty flow list `[]` (a missing field, `null`, a block list or any other form
-  fails; the same flow-list rule applies to the minors) and `wingfoil_min` is the patched minor's;
+- `features` is a flow list, empty (`[]`) except on the patches dl-021 Decision 2 names
+  (`PATCH_WITH_FEATURES`, task-116), whose features are not counted in the MVP coverage; a missing
+  field, `null`, a block list or any other form fails (the same flow-list rule, ids bare or in a
+  pair of double quotes, applies to the minors);
+- `wingfoil_min` is the patched minor's;
 - `requirements` points to the existing by-release partition of the patch's version
   (`by-release/vX.Y.Z.json`, written by build_backlog.py, no item).
 The sequencer comparisons (pillar, features, MVP coverage) concern the minors only.
@@ -45,6 +48,8 @@ import argparse, pathlib, re, sys, collections
 
 # release states of .wingfoil/memory.yaml (draft at seeding; advanced by the packs' verbs)
 RELEASE_STATES = ("draft", "planning", "in-development", "releasing", "released")
+# the patches that carry features (dl-021 Decision 2)
+PATCH_WITH_FEATURES = ("v0.3.2", "v0.3.3", "v0.4.1")
 
 parser = argparse.ArgumentParser(description="Check the release elements of rl-v1 against the sequencer.")
 parser.add_argument("--root", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parents[3],
@@ -90,10 +95,11 @@ def fm(text):
     return out
 
 def feature_list(name, f):
-    """The ids of `features`, read only from the flow-list form `[A1, B2]` (`[]` for none); a missing
+    """The ids of `features`, read only from the flow-list form `[A1, "B2"]` (`[]` for none); a missing
     field, `null`, an empty value (a block list) or any other form is an error (fails closed)."""
     raw = f.get("features")
-    if raw is None or not re.fullmatch(r"\[\s*(?:[A-Z]\d+\s*(?:,\s*[A-Z]\d+\s*)*)?\]", raw):
+    item = r'(?:[A-Z]\d+|"[A-Z]\d+")'
+    if raw is None or not re.fullmatch(rf"\[\s*(?:{item}\s*(?:,\s*{item}\s*)*)?\]", raw):
         errors.append(f"{name}: features {raw!r} is missing or not a flow list ([] or [A1, B2])")
         return []
     return re.findall(r"[A-Z]\d+", raw)
@@ -150,7 +156,7 @@ for p in patches:
             errors.append(f"{p.name}: patch-of {f.get('patch-of')} is {base.get('status')}, not released")
         if f.get("wingfoil_min") != base.get("wingfoil_min"):
             errors.append(f"{p.name}: wingfoil_min {f.get('wingfoil_min')} != {base.get('wingfoil_min')} of {f.get('patch-of')}")
-    if feature_list(p.name, f):
+    if feature_list(p.name, f) and v not in PATCH_WITH_FEATURES:
         errors.append(f"{p.name}: a patch carries no feature, features {f.get('features')}")
     req = f.get("requirements", "")
     if req != f"docs/03_backlog/04_backlog/by-release/{v}.json" or not (ROOT / req).is_file():

@@ -35,9 +35,13 @@ MODULES = set(re.findall(r"^\s*- name: (\S+)",
 ITEMS = {i["id"]: i for i in json.loads(
     (ROOT / "docs/03_backlog/04_backlog/by-release" / f"{REL}.json").read_text())["items"]}
 backlog = set(ITEMS)
-RANK = {r: i for i, r in enumerate(["v0.1", "v0.2", "v0.3", "v0.3.1", "v0.4", "v1.0"])}
 STORY_RELEASE = {i["id"]: i["release"] for i in json.loads(
     (ROOT / "docs/03_backlog/04_backlog/backlog.json").read_text())["items"] if i["kind"] == "user-story"}
+
+
+def rel_key(r):
+    """A release as numbers, so a patch ranks between its minor and the next one."""
+    return tuple(int(x) for x in r.lstrip("v").split("."))
 
 
 def release_scenarios():
@@ -60,7 +64,7 @@ def release_scenarios():
 
 # earlier-release stories carrying @<REL> scenarios (B2 (c))
 EARLIER = {sid: scs for sid, scs in release_scenarios().items()
-           if sid in STORY_RELEASE and RANK[STORY_RELEASE[sid]] < RANK[REL]}
+           if sid in STORY_RELEASE and rel_key(STORY_RELEASE[sid]) < rel_key(REL)}
 
 
 def fm(text):
@@ -149,8 +153,9 @@ for t in deps:
 for x in sorted(backlog):
     if seen[x] != 1:
         errors.append(f"{x}: listed by {seen[x]} tasks (expected 1)")
-for x in sorted(EARLIER if RANK[REL] >= RANK["v0.3"] else seen_earlier):
-    if seen_earlier[x] != 1 and (RANK[REL] >= RANK["v0.3"] or seen_earlier[x] > 1):
+every_earlier = rel_key(REL) >= rel_key("v0.3")
+for x in sorted(EARLIER if every_earlier else seen_earlier):
+    if seen_earlier[x] != 1 and (every_earlier or seen_earlier[x] > 1):
         errors.append(f"{x} ({STORY_RELEASE[x]}): earlier story with @{REL} scenarios listed by "
                       f"{seen_earlier[x]} tasks (expected 1)")
 

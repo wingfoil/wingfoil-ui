@@ -31,7 +31,7 @@
         "id": { "type": "string", "pattern": "^[A-Z]-\\d{2}\\.\\d+$" },
         "title": { "type": "string", "minLength": 1 },
         "file": { "type": "string", "pattern": "^docs/02_requirements/02_bdd/features/.+\\.feature$" },
-        "release": { "$ref": "#/$defs/release" },
+        "release": { "type": "string", "pattern": "^v\\d+\\.\\d+(\\.\\d+)?$" },
         "kind": { "enum": ["nominal", "edge"] },
         "fixture": { "enum": ["kanban", "custom", "unknown", "any"] },
         "steps": { "type": "array", "minItems": 2, "items": { "type": "string", "pattern": "^(Given|When|Then|And|But|\\|) " } }

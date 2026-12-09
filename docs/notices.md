@@ -11,20 +11,34 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning -->
+### N-079 · 2026-12-08 · trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning
+
+- **Status:** closed 2026-12-08T19:29:58Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-08T17:08:27Z
+- **Line:** trunk
+- **Element:** trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning
+- **Reason:** backlog-item.approve@task:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning waits for the approver
+- **Ready:** yes
+- **Head:** 1708003e
+- **Evidence:** run task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning/review/4 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a governance task on the lockfile and the repository's own tools: no red-first criterion of the product; the failing governance tests of bug-061 are its red: no red-first criterion, red is skipped
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-079 --reason 'Approved backlog-item.approve@task:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning at 1708003e: run task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning/review/4 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a governance task on the lockfile and the repository'\''s own tools: no red-first criterion of the product; the failing governance tests of bug-061 are its red: no red-first criterion, red is skipped'`
+
 <!-- key:halt-trunk-rejected-task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning -->
 ### N-078 · 2026-12-08 · trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning
 
-- **Status:** open
+- **Status:** closed 2026-12-08T17:00:49Z — resumed by the approver
 - **Kind:** halt
 - **Opened:** 2026-12-08T16:07:19Z
 - **Line:** trunk
 - **Element:** trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning
 - **Reason:** trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning rejected 2 times in review: rule it first (npx wingfoil memory history task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning)
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning/review/2 -->
 ### N-077 · 2026-12-08 · trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning

@@ -3,7 +3,7 @@
   "release": "v0.1",
   "generated_from": {
     "story_map": "docs/02_requirements/01_user_story_map/02_story-map.md v0.8",
-    "bdd": "docs/02_requirements/02_bdd/00_conventions.md v0.13",
+    "bdd": "docs/02_requirements/02_bdd/00_conventions.md v0.14",
     "sard": "docs/02_requirements/03_sard/00_sard.md v0.11"
   },
   "items": [
@@ -1115,6 +1115,39 @@
             "When I select the custom fixture in the project switcher",
             "Then no element panel is open"
           ]
+        },
+        {
+          "id": "S-16.3",
+          "title": "Choose a project from its card on the home page",
+          "file": "docs/02_requirements/02_bdd/features/s/projects.feature",
+          "release": "v0.3.2",
+          "kind": "nominal",
+          "fixture": "any",
+          "steps": [
+            "Given the console is running",
+            "And I am Alex",
+            "Given the project list holds the kanban fixture and the custom fixture",
+            "When I open the home page",
+            "Then it shows one card per project, each with its name, its project completion and its count of items requiring me",
+            "And each figure equals the one the project's own Today shows for my role view",
+            "And selecting the card of the custom fixture opens the custom fixture on Today"
+          ]
+        },
+        {
+          "id": "S-16.4",
+          "title": "Show an unavailable project's card without its figures",
+          "file": "docs/02_requirements/02_bdd/features/s/projects.feature",
+          "release": "v0.3.2",
+          "kind": "edge",
+          "fixture": "any",
+          "steps": [
+            "Given the console is running",
+            "And I am Alex",
+            "Given the project list holds the kanban fixture and a project whose folder was deleted",
+            "When I open the home page",
+            "Then the card of the deleted project reads \"Unavailable\" with no completion and no count",
+            "And the card of the kanban fixture still shows its figures"
+          ]
         }
       ],
       "dependencies": []
@@ -1471,6 +1504,36 @@
             "Then Today is shown with the side panel of \"task-001-login-form\"",
             "And the address is Today's with \"?panel=task-001-login-form\""
           ]
+        },
+        {
+          "id": "G-01.9",
+          "title": "Show the UI category of the element and of each reference",
+          "file": "docs/02_requirements/02_bdd/features/g/element-panel.feature",
+          "release": "v0.3.2",
+          "kind": "nominal",
+          "fixture": "custom",
+          "steps": [
+            "Given the console is running",
+            "Given the custom fixture with the sw-life-cycle preset is open",
+            "When I open the element panel of \"task-002\"",
+            "Then its header shows the UI category the preset's taxonomy gives the type \"task\"",
+            "And its reference \"US-M-01\" shows the category \"requirement\", as on Traceability"
+          ]
+        },
+        {
+          "id": "G-01.10",
+          "title": "Warn of a missing required reference in the panel",
+          "file": "docs/02_requirements/02_bdd/features/g/element-panel.feature",
+          "release": "v0.3.2",
+          "kind": "edge",
+          "fixture": "custom",
+          "steps": [
+            "Given the console is running",
+            "Given the custom fixture with the sw-life-cycle preset is open",
+            "When I open the element panel of \"task-004-themes\"",
+            "Then a warning in its References section names each category the type requires and the element does not reference",
+            "And the element panel of \"task-002\" shows no such warning"
+          ]
         }
       ],
       "dependencies": [
@@ -1613,6 +1676,36 @@
             "Then the type filter \"adr\" shows the count 0",
             "And the list shows \"No adr yet\""
           ]
+        },
+        {
+          "id": "M-01.6",
+          "title": "Filter the list by a text in the title or the id",
+          "file": "docs/02_requirements/02_bdd/features/m/memory-list.feature",
+          "release": "v0.3.2",
+          "kind": "nominal",
+          "fixture": "kanban",
+          "steps": [
+            "Given the console is running",
+            "Given the kanban fixture is open on the Memory list",
+            "When I type \"login\" in the text filter",
+            "Then the list shows only the elements whose title or id contains \"login\", ignoring case",
+            "And the type filters' counts follow the text filter",
+            "And clearing the text filter shows the whole list again"
+          ]
+        },
+        {
+          "id": "M-01.7",
+          "title": "Say when no element matches the text filter",
+          "file": "docs/02_requirements/02_bdd/features/m/memory-list.feature",
+          "release": "v0.3.2",
+          "kind": "edge",
+          "fixture": "kanban",
+          "steps": [
+            "Given the console is running",
+            "Given the kanban fixture is open on the Memory list",
+            "When I type \"zzz-no-such-element\" in the text filter",
+            "Then the list shows \"No element matches “zzz-no-such-element”\""
+          ]
         }
       ],
       "dependencies": [
@@ -1747,6 +1840,21 @@
             "When I open the DNA view",
             "Then the Modules section shows \"No module declared\""
           ]
+        },
+        {
+          "id": "R-05.3",
+          "title": "Show an icon beside each card title",
+          "file": "docs/02_requirements/02_bdd/features/r/dna.feature",
+          "release": "v0.3.2",
+          "kind": "edge",
+          "fixture": "custom",
+          "steps": [
+            "Given the console is running",
+            "Given the custom fixture is open",
+            "When I open the DNA view",
+            "Then each card title (modules, technologies, methodologies, team, paths) has its own icon beside it",
+            "And each icon is decorative, hidden from assistive technology, the title unchanged"
+          ]
         }
       ],
       "dependencies": [
@@ -1824,6 +1932,35 @@
             "When I open the Directives view",
             "Then the filter \"only mine\" is disabled with \"You hold no role in this project\"",
             "And the filter \"all\" is selected"
+          ]
+        },
+        {
+          "id": "R-06.5",
+          "title": "Mark each directive built-in or custom",
+          "file": "docs/02_requirements/02_bdd/features/r/directives.feature",
+          "release": "v0.3.2",
+          "kind": "nominal",
+          "fixture": "custom",
+          "steps": [
+            "Given the console is running with the custom fixture open",
+            "When I open the Directives view with the filter \"all\"",
+            "Then each directive carries a badge \"Built-in\" or \"Custom\", from the folder it is read from under `.wingfoil/directives/`"
+          ]
+        },
+        {
+          "id": "R-06.6",
+          "title": "Show an overridden built-in directive dimmed and labelled",
+          "file": "docs/02_requirements/02_bdd/features/r/directives.feature",
+          "release": "v0.3.2",
+          "kind": "edge",
+          "fixture": "custom",
+          "steps": [
+            "Given the console is running with the custom fixture open",
+            "Given a custom directive overrides the built-in directive \"definition-of-done\"",
+            "When I open the Directives view with the filter \"all\"",
+            "Then the custom \"definition-of-done\" is listed with the badge \"Custom\"",
+            "And the built-in \"definition-of-done\" is listed dimmed with the label \"Overridden by the custom directive\", its body still readable",
+            "And only the custom one counts for \"only mine\" (this amends R-06.2 from v0.3.2: the shadowed file is listed, dimmed)"
           ]
         }
       ],
