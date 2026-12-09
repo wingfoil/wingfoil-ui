@@ -121,5 +121,18 @@ active day, no split.
 `python3 docs/03_backlog/X_tools/check_tasks.py v0.3.2` (each must pass), `npm run format:check`.
 A headless design session may not run `python3` (it needs approval), so none ran at design.
 
+### Green
+
+Edited on the task branch: `06_features.md` 0.11 (rows S2, T1, G1, M1, M2, R1, R2, R5 take the dl-021
+Decision 4 text; *WF* column and release unchanged), `07_sequencer.md` 0.10 (the release-order section
+says `check_releases.py` reads patch releases since task-116 and points to `patch-v0.3.2`),
+`00_backlog.md` 0.6 (partition rows `v0.3.1` and `v0.3.2`, `wingfoil_min` through v0.3.2, the sentence
+on the empty files). On the line: `minor-v0.4.md` body paragraph (the three Decision 6 additions need
+WingFoil 0.4, the floor-rule exception, read-only with the reason); front matter untouched.
+
+Checks: `npm run format:check` — "All matched files use Prettier code style!". The three Python checks
+(`check_releases.py`, `check_backlog.py`, `check_tasks.py v0.3.2`) were **not run**: a headless run may
+not run `python3` (approval needed). They remain to run at review by a session that may.
+
 **Doc versioning.** Each of the four documents gets `Version` +0.1 and `Date` today with a history
 entry naming this task, on the first edit after its last commit (`doc-versioning`).
