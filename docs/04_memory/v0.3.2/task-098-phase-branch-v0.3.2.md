@@ -91,3 +91,13 @@ Plan for green: create `design/dev-loop_v0.3.2` from `main`, commit the one-line
 change, then stop with `RESULT: blocked decision` asking the approver to push the branch (AC-3) and
 then to switch the line (AC-4), one question per stop. No security probe applies (no console, git
 read or project-run change).
+
+### green (2026-12-09)
+
+- AC-1: branch `design/dev-loop_v0.3.2` created from `main` at `edf810d4`;
+  `git show edf810d4:docs/04_memory/planning/v1/patch-v0.3.1.md` shows `status: released`.
+- AC-2: commit `819c1416` on the branch; `git diff --stat edf810d4 HEAD` → `.github/workflows/gates.yml`,
+  1 insertion, 1 deletion (`PHASE_BRANCH: design/dev-loop_v0.3.2`), nothing else.
+- AC-3 and AC-4 need the approver: push of the branch (then the green `gates.yml` run's id, SHA and
+  job results are recorded here), then the line switch (`wingfoil-cli` rule 13).
+- No product code changed; no tests apply (`flow: direct`).

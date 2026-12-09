@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-098-phase-branch-v0.3.2/green/1 -->
+### N-080 · 2026-12-09 · trunk:task-098-phase-branch-v0.3.2
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-09T12:47:22Z
+- **Line:** trunk
+- **Element:** trunk:task-098-phase-branch-v0.3.2
+- **Reason:** decision (run task-098-phase-branch-v0.3.2/green/1): Approve pushing `design/dev-loop_v0.3.2` (tip `819c1416`) to origin so `gates.yml` can run on it (AC-3), and then switching the runner's line `trunk` to it (AC-4)?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-080 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
