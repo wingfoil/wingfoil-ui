@@ -71,3 +71,55 @@ Python tools run as named above.
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### Design
+
+Read: this task; the Execution Notes of `depends_on` task-098 (a branch task, no constraint on
+documents); `dl-021-scope-and-order-of-the-releases-from-v0.3.1-to-v0.4.1` Decisions 2, 4, 6 and
+*Actions*; `patch-v0.3.2`; the four documents below; `docs/03_backlog/00_backlog.md`. The directives
+of the step are the ones `workflow next` prints. No tech-spec is needed: no file format, schema,
+constant set or module API is implemented (documents only). No security probe, no parser of
+repository text, no git-touching code: the probes and the strict-identity recipe do not apply.
+
+**Classification.** AC-5 is a documentation criterion of a `flow: direct` task: no red-first
+criterion, no characterization test, so no red and no `blocked decision` on `flow`. Size: under one
+active day, no split.
+
+**State found (what the edit must change).**
+
+- `docs/01_vision/07_sequencer.md` (0.9) already has the `## Release order after v0.3` section with
+  no `### vX.Y —` heading (dl-021 *Actions*, first bullet). Left to change: its sentence that the
+  feature tables "move with them, once `check_releases.py` reads patch releases (a task of v0.3.1)"
+  — task-116 made the tool read them — and a pointer to `patch-v0.3.2`'s features. The v0.4 table
+  row and the Overview keep the release's scope until v0.3.3's planning (dl-021 *Actions*).
+- `docs/01_vision/06_features.md` (0.10): rows S2, T1, G1, M1, M2, R1, R2, R5 carry no v0.3.2
+  behaviour; each row's *Description* takes the dl-021 Decision 4 text (S2 home page with one card
+  per project; T1 count badge on Today's sidebar entry; G1 UI category of the element and of its
+  references, the frontmatter fields box before the rendered body; M1 text filter by title or id;
+  M2 the warning for a missing required reference; R1 icons beside the card titles; R2 built-in or
+  custom badge, the overridden directive dimmed and labelled; R5 rows of uniform height with
+  truncated text and the full content reachable, the checkbox that hides linked bugs, each
+  percentage with and without bugs, bugs shown by default). The *WF* column stays 0.2.2 (nothing
+  needs more) and no row changes release, so the table's count and the MVP total (44) are
+  unchanged. A line under the table of each area is not needed; the version history names
+  `patch-v0.3.2`.
+- `docs/04_memory/planning/v1/minor-v0.4.md`: its *Scope change decided, not yet applied* paragraph
+  already names the three Decision 6 additions; what is missing is that they need WingFoil 0.4,
+  above `wingfoil_min`, an explicit exception to the sequencer's floor rule, and that on a project
+  whose WingFoil lacks it the feature is read-only with the reason (S3). The file is a Memory
+  element: its body is edited only in the way `cli-only-writes` allows for a draft release — to be
+  checked at the edit; if the CLI forbids it, a note goes to the approver instead of a hand edit.
+  `features`/backlog stay for v0.3.3's planning.
+- `docs/03_backlog/00_backlog.md` (0.5): the *Partition* table has no v0.3.1/v0.3.2 rows, and its
+  line `wingfoil_min follows the release` omits them. `by-release/v0.3.1.json` and `v0.3.2.json`
+  exist with `"items": []` (their scenarios are on stories of earlier releases, the rule of
+  *From backlog to Memory*): rows `v0.3.1 | 0 | 0 | 0`, `v0.3.2 | 0 | 0 | 0` and the sentence saying
+  why. The JSON files are generated: not touched.
+
+**Test plan (checks, no scenario).** Each result goes into the Execution Notes at the green step:
+`python3 docs/03_backlog/X_tools/check_releases.py`, `python3 docs/03_backlog/X_tools/check_backlog.py`,
+`python3 docs/03_backlog/X_tools/check_tasks.py v0.3.2` (each must pass), `npm run format:check`.
+A headless design session may not run `python3` (it needs approval), so none ran at design.
+
+**Doc versioning.** Each of the four documents gets `Version` +0.1 and `Date` today with a history
+entry naming this task, on the first edit after its last commit (`doc-versioning`).
