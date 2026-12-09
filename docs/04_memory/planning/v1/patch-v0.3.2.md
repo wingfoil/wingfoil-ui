@@ -108,6 +108,13 @@ Each criterion names its check (dl-020 action 1); `pre-release-checks` records e
   release accepts the dl-021 Decision 2 deviation; `requirements` names `by-release/v0.3.2.json`,
   which that task writes.
 
+- Added after the planning, 2026-12-09, once `patch-v0.3.1` was released: three fix tasks of bugs
+  the approver triaged for v0.3.2 — task-117 (bug-064, high: a project's reads never answer after a
+  write until the console restarts; wave 1), task-118 (bug-062, medium: the nested document dialog's
+  focus; wave 2) and task-119 (bug-063, low: the Configuration tabs' scrollbar; wave 2). The wave
+  gates task-106 and task-115 take them in their `depends_on` by the approver's amend. Budget: the
+  15 active days are not raised; the retrospective weighs the addition.
+
 ### Implementation (`backlog-item`, per task)
 
 <!-- Recurring blockers across tasks, tech-specs revised mid-release, review rejections and why,
