@@ -136,3 +136,47 @@ not run `python3` (approval needed). They remain to run at review by a session t
 
 **Doc versioning.** Each of the four documents gets `Version` +0.1 and `Date` today with a history
 entry naming this task, on the first edit after its last commit (`doc-versioning`).
+
+### Review round 1 (2026-12-09)
+
+Independent review of `trunk:task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features`
+at task head `6d241f7c9de6bb5d9fc52731a098c51a35ed5c0a`, against phase head
+`6387cad206a19edbdc972541c83af0fb754b78b2`. Read the current task on the line, its reviewer context,
+`workflow next sw-life-cycle-1-plan`, dl-021 Decisions 2, 4, 6 and Actions, the changed documents
+and the phase branch's `minor-v0.4.md` change (`f7785601`).
+
+**F-1 — class: stale phase integration / wrong review input.**
+`git diff --name-only HEAD...design/dev-loop_v0.3.2` lists
+`docs/04_memory/planning/v1/minor-v0.4.md` in addition to this task's element and its run record.
+The first path is outside the allowance of `definition-of-done` 1.13, review (dl-037).
+Whole-class inspection of every path in that diff finds this one disallowed path:
+`git diff HEAD...design/dev-loop_v0.3.2 -- docs/04_memory/planning/v1/minor-v0.4.md` confirms that
+the reviewed head lacks the AC-5 paragraph specifying WingFoil 0.4, the floor-rule exception
+and read-only behaviour with the reason. That edit is committed on the phase branch, not in
+the reviewed task head. The three task-branch documents otherwise carry the requested eight
+feature descriptions, the release-order section and the empty patch-partition rows, with their
+Version/Date bumps (`git diff design/dev-loop_v0.3.2...HEAD`; the two patch JSON files).
+
+**Structural solution before resubmission:** merge `design/dev-loop_v0.3.2` into
+`task/task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features`
+with `git merge --no-ff`, resolve conflicts preserving both document changes, then check that
+`git diff --name-only HEAD...design/dev-loop_v0.3.2` contains only the permitted task element,
+`docs/runs/` and `docs/notices.md`. Rerun typecheck and the targeted tests on that integrated head
+and record their results. This is within this task's change; no external bug or red amendment.
+
+Checks on the reviewed head, all exit 0:
+
+- `npm run typecheck`;
+- `npm run lint`;
+- `npm run format:check` — "All matched files use Prettier code style!";
+- `npm run test -- test/governance/check-releases.test.ts test/governance/backlog-tools.test.ts test/governance/patch-release-review.test.ts test/docs/public-text.test.ts`
+  — 4 files, 107 tests passed;
+- `git diff --check design/dev-loop_v0.3.2...HEAD` — no output.
+
+The existing npm tests exercise the Python tools without a direct Python command. The v0.3.2
+task-checker test accepts either a successful or a failing verdict, so these results do not
+establish that `check_tasks.py v0.3.2` passes. The checks above validate the current head; they
+do not validate a subsequent merge. No product code or UI changes, so no browser gate was run.
+The GitHub connector's `fetch_commit_workflow_runs` returned no runs for this head for `push`,
+`workflow_dispatch` or `pull_request`. Review rejected for F-1; no linked bugs (`bug: []`) to move.
+CI: pending for 6d241f7c9de6bb5d9fc52731a098c51a35ed5c0a
