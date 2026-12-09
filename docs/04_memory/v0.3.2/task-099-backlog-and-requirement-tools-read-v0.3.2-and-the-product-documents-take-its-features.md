@@ -134,8 +134,9 @@ Checks: `npm run format:check` — "All matched files use Prettier code style!".
 (`check_releases.py`, `check_backlog.py`, `check_tasks.py v0.3.2`) were **not run**: a headless run may
 not run `python3` (approval needed). They remain to run at review by a session that may.
 
-**Doc versioning.** Each of the four documents gets `Version` +0.1 and `Date` today with a history
-entry naming this task, on the first edit after its last commit (`doc-versioning`).
+**Doc versioning.** The three documents that carry `Version`/`Date` get a version bump, today's
+date and a history entry naming this task. `minor-v0.4.md` carries no such header and is versioned
+by git alone (`doc-versioning`; wording corrected at review round 2 after inspecting all four files).
 
 ### Review round 1 (2026-12-09)
 
@@ -180,3 +181,73 @@ do not validate a subsequent merge. No product code or UI changes, so no browser
 The GitHub connector's `fetch_commit_workflow_runs` returned no runs for this head for `push`,
 `workflow_dispatch` or `pull_request`. Review rejected for F-1; no linked bugs (`bug: []`) to move.
 CI: pending for 6d241f7c9de6bb5d9fc52731a098c51a35ed5c0a
+
+### Review round 2 (2026-12-09)
+
+Independent review of
+`trunk:task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features`
+at task head `0b95756540ffd6a9587fd80c3da2fd2f4ae2cceb`, against phase head
+`1960356e24a44b8287d25a120360616d6ce0f379`. Read the current task on the line, its reviewer context,
+`workflow next sw-life-cycle-1-plan`, dl-021 Decisions 2, 4, 6 and Actions, and the complete changes
+in the four product/backlog documents.
+
+**F-1 resolved.** `git show --format=full --stat HEAD` identifies the phase merge at the task head.
+`git diff --name-only HEAD...design/dev-loop_v0.3.2` lists only this task's element and its
+`docs/runs/` record, within `definition-of-done` 1.13's allowance. The integrated
+`minor-v0.4.md` contains the three additions, their WingFoil 0.4 requirement, the floor-rule
+exception and read-only behaviour with the reason. The feature rows and release-order section
+match dl-021 and `patch-v0.3.2` (`git diff design/dev-loop_v0.3.2...HEAD`; the four documents).
+
+**F-2 — class: stale duplicated summaries of generated data / incomplete AC-5 consistency.**
+The Partition table edited by this task in `docs/03_backlog/00_backlog.md` still reports
+`v0.3 | 25 | 3 | 28` and `v0.4 | 11 | 2 | 13`. The required `check_backlog.py` run instead reports
+14 stories and 2 technical tasks for v0.3 (16 total), and 22 stories and 3 technical tasks for
+v0.4 (25 total). Thus the updated product/backlog documents do not yet agree with the partitions
+as AC-5 requires. This is an omitted correction in the table this task owns, not a request to
+change the generated JSON.
+
+**Whole-class inspection.** Compared every Partition row with the check's output: the other
+five release rows and the total of 111 stories + 50 technical tasks = 161 items agree. Inspected
+the numeric summaries in all four documents with
+`rg -n '^\| v|Total:|user stories|technical tasks|dependency links|Features \(' docs/01_vision/06_features.md docs/01_vision/07_sequencer.md docs/03_backlog/00_backlog.md docs/04_memory/planning/v1/minor-v0.4.md`:
+`minor-v0.4.md` already says 22 stories and 3 technical tasks; the MVP feature total is 44,
+confirmed by `check_releases.py`. The stop-check paragraph explicitly describes a historical
+initial-design result, not a current count. No other current count mismatch found in these summaries.
+
+**Structural solution before resubmission:** reconcile every row of the human-maintained
+Partition table against `check_backlog.py`/the generated `by-release` data, including v0.3 and
+v0.4, and record the full comparison so adding patch rows cannot leave older summaries stale.
+Expected rows: `v0.3 | 14 | 2 | 16` and `v0.4 | 22 | 3 | 25`; the grand total stays 161.
+Follow `doc-versioning` on the next edit, rerun formatting and the relevant npm checks, and keep
+the phase merge current before resubmission. This finding is within AC-5's document change;
+no external bug or red amendment is required.
+
+Checks on the integrated task head, all exit 0:
+
+- `npm run typecheck`;
+- `npm run lint`;
+- `npm run format:check` — "All matched files use Prettier code style!";
+- `npm run test -- test/governance/check-releases.test.ts test/governance/backlog-tools.test.ts test/governance/patch-release-review.test.ts test/docs/public-text.test.ts`
+  — 4 files, 107 tests passed;
+- `git diff --check design/dev-loop_v0.3.2...HEAD` — no output.
+
+The existing task-checker test permits either verdict. To verify the required verdicts rather
+than infer success from that test, ran
+`npm run test -- test/governance/task-099-review-probe.test.ts --silent=false` — 1 test passed.
+This temporary review probe copied `.wingfoil/`, the vision, requirements, backlog and Memory
+inputs to a scratch directory, ran the three checks below with exit-0 assertions and printed
+their output. The scratch directory and probe were removed afterward; no code or test change
+remains in the task worktree. The checks exercised the integrated documents, not modified fixtures:
+
+- `python3 docs/03_backlog/X_tools/check_releases.py` — exit 0,
+  "releases: 5 minor + 2 patch · features: 44 / 44 MVP", "OK";
+- `python3 docs/03_backlog/X_tools/check_backlog.py` — exit 0; release counts
+  v0.1 39/33, v0.2 34/12, v0.3 14/2, v0.3.1 0/0, v0.3.2 0/0, v0.4 22/3, v1.0 2/0
+  (stories/technical tasks), "161 items · 246 dependency links", "all checks passed";
+- `python3 docs/03_backlog/X_tools/check_tasks.py v0.3.2` — exit 0,
+  "21 tasks · 0 backlog items · 0 listed", "OK".
+
+No product code or UI change, so no browser gate was run. The GitHub connector's
+`fetch_commit_workflow_runs` returned no runs for this head for `push`, `workflow_dispatch`
+or `pull_request`. Review rejected for F-2; no linked bugs (`bug: []`) to move.
+CI: pending for 0b95756540ffd6a9587fd80c3da2fd2f4ae2cceb
