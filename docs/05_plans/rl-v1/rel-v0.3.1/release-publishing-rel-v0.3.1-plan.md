@@ -91,3 +91,19 @@ whether `v0.3.1` is tagged again on the fixed commit or a patch follows (`docs/p
     task-092 (RS31-8), dogfooding at 0 % under the runner (RS31-9), `wingfoil-cli` W-27 (numbering
     on 0.3.2 is max+1), the script runner 1.2.17 to adopt, bug-059's element-page variant not
     reproduced.
+- Plan added with `memory add --type plan` (`aff257e8`); `parent`, `element`, `release` and
+  `version` set by hand before the submit (`4447e4f2`), as for `release-submit-rel-v0.3.1-plan`.
+- **Step 2** — Execution Notes of `patch-v0.3.1` (`d21a05d0`): *Implementation* (Sprint
+  `sprint-002` by wave, the runner's governance runs, task-116) and *Submit & Publishing* so far.
+- **Step 3 — release-commit** `1a127c1d` `chore(release): v0.3.1`: `0.3.1` in `package.json`,
+  `contracts/`, `server/`, `web/` and five `package-lock.json` entries (`npm version 0.3.1
+  --no-git-tag-version --workspaces --include-workspace-root`); CHANGELOG `[0.3.1] - 2026-12-09`
+  and its links; README (status released, the release tag in the checkout steps, the support
+  matrix); user guide 0.59; CLI reference 0.11; `CLAUDE.md` 0.33. `node bin/wingfoil-ui.cjs
+  --version` → `0.3.1`; `npm test -- test/package test/docs` 165 passed.
+- **Step 4** — independent fresh-context read-only review of `d21a05d0` and `1a127c1d`: round 1
+  FAIL (major: most tasks' done commits and dates in the Execution Notes were other commits —
+  bug approvals, finalizes, the runner's records; minor: "unreleased v0.3.1" left in
+  `docs/00_reference/ux-reference.md`; nit: the README status line wrap), fixed in `6936d9bb`
+  (done commits from `git log -S'status: done'`, by wave; ux-reference 1.37); round 2 **PASS**
+  (one nit accepted: an older version-history entry of the user guide keeps "not tagged yet").
