@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features -->
+### N-083 · 2026-12-09 · trunk:task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-09T19:18:22Z
+- **Line:** trunk
+- **Element:** trunk:task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features
+- **Reason:** backlog-item.approve@task:task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features waits for the approver
+- **Ready:** yes
+- **Head:** f0189edf
+- **Evidence:** run task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features/review/3 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a governance task on the repository's own tools and documents: no red-first criterion of the product: no red-first criterion, red is skipped
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-083 --reason 'Approved backlog-item.approve@task:task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features at f0189edf: run task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features/review/3 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a governance task on the repository'\''s own tools and documents: no red-first criterion of the product: no red-first criterion, red is skipped'`
+
 ## Closed
 
 <!-- runner:closed -->
