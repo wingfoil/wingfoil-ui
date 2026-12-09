@@ -4,7 +4,7 @@ type: task
 title: "Wave 2 gate — v0.3.2"              # REQUIRED — e.g. "Today view: pending gates list (REQ-UI-03)"
 status: backlog          # auto-set by wingfoil
 release: "v0.3.2"            # REQUIRED — target release version, e.g. "v0.1"
-sprint: "n/a — held until patch-v0.3.1 is released"             # REQUIRED — the Sprint that selects it (sprint-NNN), or "n/a — <reason>" until one does (methodology/scrum)
+sprint: "sprint-003"             # REQUIRED — the Sprint that selects it (sprint-NNN), or "n/a — <reason>" until one does (methodology/scrum)
 module: "governance"             # optional — server | web | contracts (dna.yaml modules)
 priority: "high"           # optional — high | medium | low
 tags: ["v0.3.2", "gate", "wave-2"]               # optional — additional labels, e.g. [today, a11y]
