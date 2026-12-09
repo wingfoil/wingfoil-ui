@@ -1,7 +1,7 @@
 # Features — WingFoil UI
 
-**Version:** 0.10
-**Date:** 2026-11-26 (0.2: journey coverage completed by the coherence audit; 0.3: external review — session 7; 0.4: S8 row completed — specification session 1; 0.5: permissions left to WingFoil — specification session 3; 0.6: X4 wording — coherence audit of the specification — session 6; 0.7: S3 supported range rule — dev-loop task-006; 0.8: S8 content fingerprint, Key Decisions rows split — audit follow-up of the Wave 2 amendments; 0.9: *Update* is `git pull --ff-only`, the automatic update a fast-forward `merge --ff-only` of the fetched upstream — dev-loop task-040, D40-8; 0.10: L10 the git worktrees of one repository read as one project, in v0.3.3 — dl-013, dl-021, dl-030)
+**Version:** 0.11
+**Date:** 2026-12-09 (0.2: journey coverage completed by the coherence audit; 0.3: external review — session 7; 0.4: S8 row completed — specification session 1; 0.5: permissions left to WingFoil — specification session 3; 0.6: X4 wording — coherence audit of the specification — session 6; 0.7: S3 supported range rule — dev-loop task-006; 0.8: S8 content fingerprint, Key Decisions rows split — audit follow-up of the Wave 2 amendments; 0.9: *Update* is `git pull --ff-only`, the automatic update a fast-forward `merge --ff-only` of the fetched upstream — dev-loop task-040, D40-8; 0.10: L10 the git worktrees of one repository read as one project, in v0.3.3 — dl-013, dl-021, dl-030; 0.11: S2, T1, G1, M1, M2, R1, R2, R5 take the behaviour `patch-v0.3.2` adds, no row changes release — task-099, dl-021 Decision 4)
 **Status:** Accepted in lean-inception session 4 (2026-10-01)
 **Input:** `05_journeys.md` (steps and gaps) · `04_personas.md` · `02_product-vision.md` ·
 `03_is-isnot.md` · **Evidence:** `docs/00_reference/ux-reference.md`, the prototype,
@@ -22,7 +22,7 @@ know how to build it (H/M/L).
 | ID | Feature | Journeys | Personas | Description | WF | Val | Eff | UX | Conf |
 |----|---------|----------|----------|-------------|----|-----|-----|----|------|
 | S1 | Local server + CLI adapter | all | all | Node server on `localhost` that runs **the observed project's own** `wingfoil` (pinned in its `node_modules`, else on the PATH) with `--format json`, as `execFile` without a shell; reads git; serves the UI (draft ADR) | 0.2.2 | 3 | 3 | 1 | M |
-| S2 | Project list | J0, J5 | Alex, all | Add a local folder or clone a remote; remove; persisted as local UI state. The same repository cannot be added twice (Q3) | — | 3 | 2 | 2 | H |
+| S2 | Project list | J0, J5 | Alex, all | Add a local folder or clone a remote; remove; persisted as local UI state. The same repository cannot be added twice (Q3). v0.3.2: a home page with one card per project, showing its completion and the actions required from the user | — | 3 | 2 | 2 | H |
 | S3 | WingFoil version and capabilities | J0, J3 | all | Detect the project's WingFoil version against the supported range (declared minimum 0.2.2 → the caret line of the latest contract-tested version, e.g. 0.2.2 to 0.2.x): outside it the project is read-only with the reason; no CLI found → not opened, with install instructions. Per capability: **read-only with the reason** when it applies to the project but the version or the role lacks it, **hidden** when it does not apply (GAP J0/J3) | 0.2.2 | 3 | 2 | 2 | M |
 | S4 | Identity and role views | J1–J6 | all | User from `git config user.email` → `dna.team.members`; role-view switch for multi-role members; "not in team" badge. No git email → read-only ("no identity"); email matching several members → read-only with a warning | 0.2.2 | 3 | 1 | 3 | H |
 | S5 | All-roles summary | J5 | Alex | In Today, per role held: count and top items requiring it (GAP J5) | 0.2.2 | 2 | 1 | 2 | H |
@@ -35,7 +35,7 @@ know how to build it (H/M/L).
 
 | ID | Feature | Journeys | Personas | Description | WF | Val | Eff | UX | Conf |
 |----|---------|----------|----------|-------------|----|-----|-----|----|------|
-| T1 | Requires you | J1, J3, J4 | Morgan, Jordan, Sam, Alex | Items whose next move needs one of the view's roles, **computed by the action descriptor (S9)**: gates, rejected-back work, reviews; rejected first; one primary action each; generic "Action required" for unknown states | 0.2.2 | 3 | 2 | 3 | H |
+| T1 | Requires you | J1, J3, J4 | Morgan, Jordan, Sam, Alex | Items whose next move needs one of the view's roles, **computed by the action descriptor (S9)**: gates, rejected-back work, reviews; rejected first; one primary action each; generic "Action required" for unknown states. v0.3.2: a count badge on Today's sidebar entry | 0.2.2 | 3 | 2 | 3 | H |
 | T2 | Progress card | J2 | Casey, all | Scope, phase X of Y (0.3), project/phase completion, iterated x/y, open bugs, pending gates; each figure clickable (→ M1) | 0.2.2 (phases 0.3) | 3 | 2 | 3 | M |
 | T3 | Next workflow step | J3 | Jordan | Next step for the role with the context the agent will receive | 0.3 | 3 | 2 | 3 | L |
 | T4 | Waiting on others | J1 | Morgan | Items blocked on another role, with the role that must act | 0.2.2 | 2 | 1 | 2 | H |
@@ -45,7 +45,7 @@ know how to build it (H/M/L).
 
 | ID | Feature | Journeys | Personas | Description | WF | Val | Eff | UX | Conf |
 |----|---------|----------|----------|-------------|----|-----|-----|----|------|
-| G1 | Element panel | J1–J4, J7 | all | State machine chips, rejection banner, summary, references (missing required flagged), directives, history with commits | 0.2.2 | 3 | 2 | 3 | H |
+| G1 | Element panel | J1–J4, J7 | all | State machine chips, rejection banner, summary, references (missing required flagged), directives, history with commits. v0.3.2: the element's UI category and that of its references; the document opens with an expandable box of the frontmatter fields before the rendered body | 0.2.2 | 3 | 2 | 3 | H |
 | G2 | Gate footer — all outcomes | J1, J2, J4, J7 | Morgan, Casey, Sam | Every outcome of the gate side by side (approve + each reject target), reason field focused; runs `memory approve/reject --reason`. The reason is **required for approve too** (WingFoil 0.2.2 requires it, `wingfoil-cli` W-05), pre-filled with an editable default. Blocked (with the reason) when the element has local changes or the copy is behind; informational for roles without `approver` on 0.2.2 | 0.2.2 | 3 | 2 | 3 | H |
 | G3 | Single-action footer | J3, J7 | Jordan, all | Submit (and, with 0.3+, start review / launch agent); blocked like G2 on local changes or when behind | 0.2.2 | 3 | 1 | 2 | H |
 | G4 | Action feedback | J1–J4, J7, J8 | all | Toast with result and the `wf(…)` commit ("pushed" when pushed); red toast with the CLI's reason on refusal | 0.2.2 | 3 | 1 | 3 | H |
@@ -55,8 +55,8 @@ know how to build it (H/M/L).
 
 | ID | Feature | Journeys | Personas | Description | WF | Val | Eff | UX | Conf |
 |----|---------|----------|----------|-------------|----|-----|-----|----|------|
-| M1 | Memory list | J2, J4, J7 | all | Type filters from `memory.yaml` with counts; state filters (buckets for all types, real states per type); list → element panel | 0.2.2 | 3 | 2 | 2 | H |
-| M2 | Missing references | J2 | Morgan, Casey | Filter and badge for elements missing a reference their type `requires` (`ui.yaml`) | 0.2.2 | 2 | 1 | 2 | H |
+| M1 | Memory list | J2, J4, J7 | all | Type filters from `memory.yaml` with counts; state filters (buckets for all types, real states per type); list → element panel. v0.3.2: a text filter by title or id | 0.2.2 | 3 | 2 | 2 | H |
+| M2 | Missing references | J2 | Morgan, Casey | Filter and badge for elements missing a reference their type `requires` (`ui.yaml`). v0.3.2: the warning for a missing required reference on the element panel | 0.2.2 | 2 | 1 | 2 | H |
 | W1 | Workflow tree | J2, J3 | all | Main workflow tree from the definitions; current position, iterated elements and who must act | 0.2.2 (position 0.3) | 2 | 2 | 2 | M |
 | W2 | Ingestion cards | J7 | all | One card per ingestion workflow: steps, open runs, Start (→ G5) | 0.2.2 | 2 | 1 | 2 | H |
 
@@ -64,11 +64,11 @@ know how to build it (H/M/L).
 
 | ID | Feature | Journeys | Personas | Description | WF | Val | Eff | UX | Conf |
 |----|---------|----------|----------|-------------|----|-----|-----|----|------|
-| R1 | DNA view | J6 | Riley, all | Modules, stacks, methodologies, team and roles, paths | 0.2.2 | 2 | 1 | 1 | H |
-| R2 | Directives view | J3, J4, J6 | Jordan, Sam | Directives with bound roles; "only mine / all"; rendered body | 0.2.2 | 2 | 1 | 2 | H |
+| R1 | DNA view | J6 | Riley, all | Modules, stacks, methodologies, team and roles, paths. v0.3.2: icons beside the card titles | 0.2.2 | 2 | 1 | 1 | H |
+| R2 | Directives view | J3, J4, J6 | Jordan, Sam | Directives with bound roles; "only mine / all"; rendered body. v0.3.2: a built-in or custom badge on each directive, the overridden directive dimmed and labelled | 0.2.2 | 2 | 1 | 2 | H |
 | R3 | Team view | J1, J6 | Morgan | Member cards, roles, pending gates per member; agents "never approve" | 0.2.2 | 2 | 1 | 2 | H |
 | R4 | Documentation | J2, J6 | Casey, Riley | Index of `paths.docs` **excluding Memory/plan files** (Q9); Markdown rendered in the UI; links stay in the UI | 0.2.2 | 2 | 2 | 2 | H |
-| R5 | Traceability | J2 | Casey, Morgan | Reference → linked elements, completion (Q8), coverage, missing references | 0.2.2 | 3 | 3 | 2 | M |
+| R5 | Traceability | J2 | Casey, Morgan | Reference → linked elements, completion (Q8), coverage, missing references. v0.3.2: rows of uniform height, truncated text with the full content reachable; a checkbox that hides linked bugs, each percentage returned with and without bugs, bugs shown by default | 0.2.2 | 3 | 3 | 2 | M |
 | R6 | Timeline — time axis | J2 | Casey | Memory creations and state changes per day, parsed from `wf(…)` commits | 0.2.2 | 2 | 2 | 2 | M |
 | R7 | Timeline — git tree | J8 | Morgan, Alex | Commits with lanes and filters; Memory commits marked; commit → files, element | — | 1 | 2 | 1 | M |
 | R8 | Files (read-only) | J6, J9 | all | Tree + viewer of the **working tree**, files differing from HEAD marked; highlighting and Markdown preview; New/Edit/Delete shown as "coming"; no path outside the repository | — | 2 | 2 | 1 | H |
