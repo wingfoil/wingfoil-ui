@@ -181,3 +181,61 @@ at task-branch head `99bd343bb15edae528968541eb2e41f390d65546`, against phase-br
   The review rejects, so bug-054 stays `in-progress`; no `bug.sync_state` or task submit is run.
 
 CI: pending for 99bd343bb15edae528968541eb2e41f390d65546
+
+### review, round 2 (2026-12-09)
+
+Reviewed `trunk:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only`
+at task-branch head `7f6ee2ca7bc66e0a74a159cec1d3c2265c6ce6d0`, against phase-branch head
+`e8d5869a5b78f8a9b97635c9b4a19e9a45060a27`. Result: rejected for AC-1's remaining evidence gap.
+
+- Previous F-1 is resolved: `git show --stat 9ad49ba3` shows the phase merge, including
+  bug-054's transition. `git diff --name-status HEAD...design/dev-loop_v0.3.2` in <worktree>
+  lists only this task's Memory file and its run record, permitted by dl-037.
+- Previous F-2 is resolved by `a41470a7` (`git show --format=full a41470a7`): M-02.2 registers
+  `trackApi` before navigation, awaits its settled point, clicks once, and awaits `aria-current`
+  without repeating the action. `rg -n 'toPass\(' test/e2e` exits 1 with no matches.
+- **F-3 — class: unverified causal fix / acceptance evidence gap.** AC-1 requires the cause
+  with evidence. `sed -n '224,240p' test/e2e/memory-list.spec.ts` and
+  `sed -n '13,20p' CHANGELOG.md` explicitly state that the cause is not established.
+  Reading this task's design, green and refactor notes finds a hypothesis and a promised
+  before/after repetition, but no reproduction, causal trace analysis or guard-removal result.
+  The original bug's missed navigation establishes the symptom, not why it happened or that
+  waiting for API quiet removes its cause. The general explanation about extra declared types
+  also needs checking against this scenario: `cat test/harness/fixtures/unknown-schema.ts` and
+  `sed -n '372,382p' test/harness/fixtures/builder.ts` show that its two declared types, story
+  and note, both already have elements. `sed -n '74,79p' web/src/memory/model.ts` explains the
+  independent type-filter inputs but does not establish a layout shift in the failing trace.
+  Structural correction: investigate this fixture's actual failing interaction, name the
+  supported cause with a trace or controlled reproduction, synchronize on the condition that
+  removes it, and record a failing-before/passing-after check where the cause allows one.
+  If a deterministic reproduction is unavailable, record the concrete causal evidence and
+  the attempted probes, rather than treating the hypothesis as established. Keep the single
+  click and record the rework and local checks in Execution Notes. This does not ask green or
+  refactor to change red's files: `git diff bbfae702 HEAD -- test/package/gates-repeat-step.test.ts
+  test/package/gates-workflow.test.ts` is empty; the e2e spec is green's characterization file.
+- Searched this class with `rg -n 'Cause|hypoth|not established|guard-removal|reproduc|###'`
+  over the task, spec and changelog, and read `trackApi` and all four M-02.2 cases in
+  `memory-list.spec.ts`. They share the same synchronization and evidence gap. The finding is
+  inside this task's change and is recorded in its park reason; no external bug is required.
+- AC-2's workflow change retains all jobs (`git diff design/dev-loop_v0.3.2...HEAD --
+  .github/workflows/gates.yml`). Its package tests exercise Chromium, Firefox, WebKit and
+  refused engine values; the invariant suite checks the default and environment plumbing.
+  The scenario outline in `docs/02_requirements/02_bdd/features/m/memory-list.feature:79`
+  still maps to the four M-02.2 tests and their exact element assertions.
+- One minor documentation finding was fixed during review: **class: Markdown table delimiter
+  inside an example**. `rg -n 'engine=<|<chromium\|firefox\|webkit>'` over the changed workflow,
+  changelog and test guide found only the new `repeat` table cell. Commit `7f6ee2ca` replaces
+  the unescaped pipe alternatives with one engine example and a prose list; the guide is
+  version 0.111. The same search then exits 1. No test or product code was changed by review.
+- Local checks in <worktree>: `npm run typecheck`, `npm run lint`, `npm run format:check` and
+  `npm run docs:api` each exit 0. `npm run test -- test/package/gates-workflow.test.ts
+  test/package/gates-repeat-step.test.ts test/docs/public-text.test.ts
+  test/scripts/e2e-own-specs.test.ts` exits 0: 4 files, 170 tests passed. After the guide edit,
+  `npm run format:check` passes again and `npm run test -- test/docs/public-text.test.ts`
+  passes 68 tests. `git diff --check design/dev-loop_v0.3.2...HEAD` exits 0.
+- Three-engine browser gates and AC-3's 20-run Firefox dispatch remain unverified here and
+  belong at approval under dl-035. They are not this rejection's reason: AC-1's causal evidence
+  is separate. AC-4's changelog entry is present; bug-054's close note belongs at close.
+  The rejecting review moves no bug: bug-054 remains `in-progress`; no task submit is run.
+
+CI: pending for 7f6ee2ca7bc66e0a74a159cec1d3c2265c6ce6d0
