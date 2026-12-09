@@ -60,3 +60,34 @@ record each check with its evidence.
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### design (2026-12-09)
+
+Read: the task, its `flow: direct` reason, `definition-of-done` › *The `direct` path*; no
+`depends_on`; no spec, ADR or UX reference applies (no file format, schema, constant set or module
+API is implemented; no product code changes).
+
+Facts checked (command → result):
+
+- `main` is at `7292b22f`, after `e0e13821 wf(release): approve patch-v0.3.1 [releasing → released]`
+  (`git log -1 main`, `git log` of the session) — AC-1's base qualifies; the exact SHA is recorded in
+  green with `git show <sha>:docs/04_memory/planning/v1/patch-v0.3.1.md`.
+- `.github/workflows/gates.yml` line 64 reads `PHASE_BRANCH: design/dev-loop_v0.3.1` (`Grep`); the
+  branch `design/dev-loop_v0.3.2` does not exist yet, locally or on `origin`
+  (`git branch -a --list '*dev-loop*'` lists only `design/dev-loop_v0.3.1`).
+
+Classification (no red-first criterion; the task's `flow` stands, no ruling needed):
+
+| AC | Kind | Check in green | Needs |
+|----|------|----------------|-------|
+| AC-1 | characterization (git fact) | create the branch from `main`; `git show <sha>:…/patch-v0.3.1.md` shows `released` | agent |
+| AC-2 | characterization | one commit changing only line 64 of `gates.yml`; `git diff --stat` shows one file, one line | agent |
+| AC-3 | gate evidence | push and a green `gates.yml` run on the tip: run id, SHA, each job's result | approver (push), then `gh run view` |
+| AC-4 | gate evidence | `lines.trunk.branch` committed on `main`, home fast-forwarded, `--dry-run` (`wingfoil-cli` rule 13) | approver |
+
+Test plan: none (no tests are written); each check's output goes into green's Execution Notes.
+
+Plan for green: create `design/dev-loop_v0.3.2` from `main`, commit the one-line `PHASE_BRANCH`
+change, then stop with `RESULT: blocked decision` asking the approver to push the branch (AC-3) and
+then to switch the line (AC-4), one question per stop. No security probe applies (no console, git
+read or project-run change).
