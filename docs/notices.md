@@ -11,10 +11,14 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-098-phase-branch-v0.3.2 -->
 ### N-081 · 2026-12-09 · trunk:task-098-phase-branch-v0.3.2
 
-- **Status:** open
+- **Status:** closed 2026-12-09T17:40:32Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-09T14:23:47Z
 - **Line:** trunk
@@ -24,10 +28,6 @@ command it names.
 - **Head:** c6db2cf2
 - **Evidence:** run task-098-phase-branch-v0.3.2/review/2 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — the phase-branch task: no red-first criterion, its checks run in green: no red-first criterion, red is skipped
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-081 --reason 'Approved backlog-item.approve@task:task-098-phase-branch-v0.3.2 at c6db2cf2: run task-098-phase-branch-v0.3.2/review/2 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — the phase-branch task: no red-first criterion, its checks run in green: no red-first criterion, red is skipped'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-098-phase-branch-v0.3.2/green/1 -->
 ### N-080 · 2026-12-09 · trunk:task-098-phase-branch-v0.3.2
