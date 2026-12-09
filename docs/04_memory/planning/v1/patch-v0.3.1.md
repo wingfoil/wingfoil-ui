@@ -109,6 +109,36 @@ Each criterion names its check (dl-020 action 1); `pre-release-checks` records e
 <!-- Recurring blockers across tasks, tech-specs revised mid-release, review rejections and why,
      anything that deviated from the plan in Scope/Pillar Focus above. -->
 
+- 2026-11-24 – 2026-12-03 — Sprint `sprint-002`, the script runner's pilot on line `trunk`: the 14
+  tasks done in three waves — task-091 (`31200ea8`), task-092 (`c9712848`), task-093 (`7d2aa5b9`) on
+  2026-11-25; task-094 (`7cd6e6cd`) 2026-11-30; task-084 (`08c0f96b`), task-085 (`00af8e7c`),
+  task-086 (`555d62ed`), task-087 (`94f9b66e`) and the Wave 2 gate task-096 (`be3608e5`) on
+  2026-12-01; task-088 (`0a3897fc`) 2026-12-02; task-089 (`6a0d8bb4`), task-090 (`52d5173a`),
+  task-095 (`ff723565`) and the Wave 3 gate task-097 (`a9b72128`) on 2026-12-03. Bugs closed with
+  their tasks: bug-039, bug-041, bug-044, bug-045, bug-047, bug-048, bug-052, bug-053; closed by the
+  approver's reject as fixed outside a task: bug-051 (`cd59124a`), bug-055 (`471c8798`), bug-056
+  (`46639bee`). The Sprint closed on 2026-12-05 (`33dad571`) with this release carried into
+  `sprint-003` (N-072).
+- The runner's own governance changed during the Sprint through `governance-evolution-8-plan` …
+  `-20-plan` (2026-11-20 – 2026-12-08): the runner adopted (1.1.15) and moved up to 1.2.13, design,
+  red, green and refactor as steps (dl-028), the rework after a review's park, CI at the approve
+  gate and the phase branch before the review (dl-035), the review's ancestry check past the
+  runner's own commits (dl-037).
+- 2026-12-08 — task-116 (`sprint-003`; the lockfile at the fixed versions `npm audit` names, the
+  backlog tools reading the v0.3.2 planning) done (`47aba2d0`, merged `149d5548`, gate N-079 on
+  `gates.yml` run 48116776927); bug-060 and bug-061 closed with it; its review found bug-062
+  (planned for v0.3.2).
+
 ### Submit & Publishing
 
 <!-- pre-release-checks failures and fixes, approve-release rejections, publishing issues. -->
+
+- 2026-12-05 – 2026-12-09 — `release-submit-rel-v0.3.1-plan` (`done`, `de551fe2`): the scope grew
+  by task-116, bug-060 and bug-061 before the docs; user and agent docs reviewed in five rounds
+  (PASS); governance checks, local checks and `test:timing` green; `gates.yml` wave run 48263700795
+  green on `9df7e060` (coverage 96.84 %, e2e on three engines, 1555 passed); the e2e smoke gate
+  green. Not met: `npm outdated` by registry drift after task-092, accepted (RS31-8). Measured:
+  dogfooding 0 % (RS31-9). The approver's inspection found bug-063 (since v0.2, planned for v0.3.2)
+  and a seen-once variant of bug-059. `pre-release-checks` finalized `ae6b43bc`; `releasing`
+  `69c2cdb2`; `approve-release` by the approver `992aa573`.
+- 2026-12-09 — `release-publishing-rel-v0.3.1-plan` opened (`aff257e8`, `4447e4f2`).
