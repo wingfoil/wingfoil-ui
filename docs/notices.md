@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:halt-trunk-rejected-task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features -->
 ### N-082 · 2026-12-09 · trunk:task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features
 
-- **Status:** open
+- **Status:** closed 2026-12-09T19:12:51Z — resumed by the approver
 - **Kind:** halt
 - **Opened:** 2026-12-09T18:24:11Z
 - **Line:** trunk
 - **Element:** trunk:task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features
 - **Reason:** trunk:task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features rejected 2 times in review: rule it first (npx wingfoil memory history task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features)
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-098-phase-branch-v0.3.2 -->
 ### N-081 · 2026-12-09 · trunk:task-098-phase-branch-v0.3.2
