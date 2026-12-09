@@ -251,3 +251,63 @@ No product code or UI change, so no browser gate was run. The GitHub connector's
 `fetch_commit_workflow_runs` returned no runs for this head for `push`, `workflow_dispatch`
 or `pull_request`. Review rejected for F-2; no linked bugs (`bug: []`) to move.
 CI: pending for 0b95756540ffd6a9587fd80c3da2fd2f4ae2cceb
+
+### Review round 3 (2026-12-09)
+
+Independent review of
+`trunk:task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features`
+at task head `f33b593adc776684a1461d023ee3657ea27ba421`, against phase head
+`cd452befa3ddd24880cbd7ddc13c70025711e3c3`. Read the current task on the line, its reviewer MCP
+context, `npx --no-install wingfoil workflow next sw-life-cycle-1-plan`, the reviewer directives,
+dl-021 Decisions 2, 4, 6 and Actions, `patch-v0.3.2`, and all four documents scoped by AC-5.
+
+**F-1 remains resolved.** `git diff --name-only HEAD...design/dev-loop_v0.3.2` lists only this
+task's element and its `docs/runs/` record, within `definition-of-done` 1.13's allowance.
+The reviewed head includes `minor-v0.4.md`'s three Decision 6 additions, their WingFoil 0.4
+requirement, the floor-rule exception and read-only behaviour with the reason.
+
+**F-2 resolved.** Commit `f33b593a` corrects the Partition rows to `v0.3 | 14 | 2 | 16` and
+`v0.4 | 22 | 3 | 25` and bumps `00_backlog.md` to 0.7 with the current date. Whole-class
+verification used the temporary npm review probe below: it compared every table row against
+the corresponding generated partition, verified that every partition has a table row, and
+checked the grand total. All seven rows agree: v0.1 39/33/72, v0.2 34/12/46, v0.3 14/2/16,
+v0.3.1 0/0/0, v0.3.2 0/0/0, v0.4 22/3/25, v1.0 2/0/2 (stories/technical tasks/total);
+the total is 111/50/161. The numeric-summary search used at round 2 was repeated across all
+four documents; no further current count mismatch was found.
+
+**AC-5 passes.** `git diff design/dev-loop_v0.3.2...HEAD` and the complete documents show the
+eight requested feature rows with the v0.3.2 behaviour, the release-order section without a
+patch `### vX.Y` heading, and the empty patch-partition explanation. The three versioned
+documents carry their Version/Date updates; `minor-v0.4.md` is versioned by git alone.
+The existing minor feature assignments stay consistent with the sequencer and the staged
+v0.3.3 planning described in `minor-v0.4.md`; `check_releases.py` confirms 44/44 MVP features.
+No remaining review finding. No product code or UI change, so no browser gate was run.
+
+Checks on the reviewed task head, all exit 0:
+
+- `npm run typecheck`;
+- `npm run lint`;
+- `npm run format:check` — "All matched files use Prettier code style!";
+- `npm run test -- test/governance/check-releases.test.ts test/governance/backlog-tools.test.ts test/governance/patch-release-review.test.ts test/docs/public-text.test.ts`
+  — 4 files, 107 tests passed;
+- `git diff --check design/dev-loop_v0.3.2...HEAD` — no output;
+- `npm run test -- test/governance/task-099-review-probe.test.ts --silent=false` — 1 test passed.
+
+The temporary probe copied `.wingfoil/`, the vision, requirements, backlog and Memory inputs
+to a scratch directory, asserted exit 0 for each required Python check, and printed the output:
+
+- `python3 docs/03_backlog/X_tools/check_releases.py` — exit 0,
+  "releases: 5 minor + 2 patch · features: 44 / 44 MVP", "OK";
+- `python3 docs/03_backlog/X_tools/check_backlog.py` — exit 0, the release counts above,
+  "161 items · 246 dependency links", "all checks passed";
+- `python3 docs/03_backlog/X_tools/check_tasks.py v0.3.2` — exit 0,
+  "21 tasks · 0 backlog items · 0 listed", "OK".
+
+It also asserted the complete Partition comparison above against the unchanged generated
+files in the task worktree. The scratch directory and temporary probe were removed;
+`git status --short` in the task worktree returned no output afterward.
+
+Review accepted; the runner performs the task's `memory submit` after this answer.
+No linked bugs (`bug: []`) to synchronize. The GitHub connector's `fetch_commit_workflow_runs`
+returned no runs for this head for `push`, `workflow_dispatch` or `pull_request`.
+CI: pending for f33b593adc776684a1461d023ee3657ea27ba421
