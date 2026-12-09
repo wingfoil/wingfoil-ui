@@ -205,3 +205,10 @@ the main checkout.
   - `launch`: `smoke` 4/4 (and `publish-smoke` 11/11);
   - `gate`: every step green — these results, with the local checks and `test:timing` of step 6, for
     the approver's decision at `approve-release`.
+  The step recorded with `workflow finalize sw-life-cycle-1-plan --step
+  release-submit.pre-release-checks@release:patch-v0.3.1` (`ae6b43bc`).
+- **Step 10 — enter-releasing:** `memory submit patch-v0.3.1` (`69c2cdb2`, `in-development →
+  releasing`); `check_releases.py` OK; `workflow next` lists
+  `release-submit.approve-release@release:patch-v0.3.1`.
+- Next: step 11, the approver's `workflow finalize --step
+  release-submit.approve-release@release:patch-v0.3.1 --reason "…"`.
