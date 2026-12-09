@@ -91,3 +91,17 @@ Plan for green: create `design/dev-loop_v0.3.2` from `main`, commit the one-line
 change, then stop with `RESULT: blocked decision` asking the approver to push the branch (AC-3) and
 then to switch the line (AC-4), one question per stop. No security probe applies (no console, git
 read or project-run change).
+
+### green (2026-12-09)
+
+- AC-1: `design/dev-loop_v0.3.2` exists, branched from `main` at `edf810d4`
+  (`git merge-base main design/dev-loop_v0.3.2`); `git show edf810d4:docs/04_memory/planning/v1/patch-v0.3.1.md`
+  reads `status: released`. Met.
+- AC-2: the branch's first commit `819c1416` changes `.github/workflows/gates.yml` only, one line
+  (`git show --stat 819c1416`: 1 file, 1 insertion, 1 deletion); line 64 now reads
+  `PHASE_BRANCH: design/dev-loop_v0.3.2` (`grep -n PHASE_BRANCH .github/workflows/gates.yml`). Met.
+- AC-3: `origin/design/dev-loop_v0.3.2` exists (`git branch -a --list '*dev-loop*'`); at the time of
+  this note `git rev-parse origin/design/dev-loop_v0.3.2` is `819c1416`, the tip when this note began. The
+  `gates.yml` run on it could not be read here (`gh run list` is not permitted in a headless run):
+  run id and job results are not yet recorded. Open.
+- AC-4: the line switch is the approver's (`wingfoil-cli` rule 13). Open.
