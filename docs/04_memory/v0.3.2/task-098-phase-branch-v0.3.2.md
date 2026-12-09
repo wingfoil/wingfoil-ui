@@ -105,3 +105,17 @@ read or project-run change).
   `gates.yml` run on it could not be read here (`gh run list` is not permitted in a headless run):
   run id and job results are not yet recorded. Open.
 - AC-4: the line switch is the approver's (`wingfoil-cli` rule 13). Open.
+
+### green, after the ruling on N-080 (2026-12-09)
+
+The approver approved N-080 and gave the evidence (their statement; the run is not readable by a
+headless run):
+
+- AC-3: `gates.yml` run `48305775506` (push on `design/dev-loop_v0.3.2`, head
+  `819c14163292cb45e14fd7dfb04e8581b3874c26`) concluded success. Jobs: `checks`, `coverage`,
+  `contract`, `e2e-chromium` (1) and (2), own-specs Firefox and WebKit, `smoke`, `publish-smoke`
+  succeeded; `e2e-wave` and `repeat` skipped (task scope). Met.
+- AC-4: `lines.trunk.branch` set to `design/dev-loop_v0.3.2`, committed on `main` in `e5fc713b`
+  and pushed; the runner home fast-forwarded to it. The commit exists
+  (`git log -1 e5fc713b` in <trunk checkout>). The phase branch on origin is at `feca3db7`
+  (`main` merged in `ad33dae8`, the line's green in `feca3db7`). Met.
