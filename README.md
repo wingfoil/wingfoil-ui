@@ -3,11 +3,10 @@
 Local web UI for [WingFoil](https://github.com/wingfoil/wingfoil)-governed projects, served by a
 local server that drives the `wingfoil` CLI.
 
-> **Status: v0.3 — Project state, released as `0.3.0`, with its patch v0.3.1 — Corrections,
-> released as `0.3.1`** (git tag `v0.3.1`, npm `wingfoil-ui@0.3.1`; security, display and layout
-> fixes: [CHANGELOG](CHANGELOG.md) *[0.3.1]*; the previous release `v0.2.0` was *Unblock*). See on
-> *Today* what
-> requires you, where the project stands and what happened last, decide gates and submit work
+> **Status: v0.3 — Project state, released as `0.3.0`, with its patch v0.3.1 — Corrections, released
+> as `0.3.1`** (git tag `v0.3.1`, npm `wingfoil-ui@0.3.1`; security, display and layout fixes:
+> [CHANGELOG](CHANGELOG.md) *[0.3.1]*; the previous release `v0.2.0` was *Unblock*). See on *Today*
+> what requires you, where the project stands and what happened last, decide gates and submit work
 > through the project's own WingFoil CLI, follow every reference on *Traceability*, read the
 > project's `.wingfoil/ui.yaml` or apply a preset, and keep your copy in sync with its remote. No
 > editing, no workflow views and no agents yet (see [What v0.3 does not do](#what-v03-does-not-do)).

@@ -109,16 +109,17 @@ Each criterion names its check (dl-020 action 1); `pre-release-checks` records e
 <!-- Recurring blockers across tasks, tech-specs revised mid-release, review rejections and why,
      anything that deviated from the plan in Scope/Pillar Focus above. -->
 
-- 2026-11-24 – 2026-12-03 — Sprint `sprint-002`, the script runner's pilot on line `trunk`: the 14
-  tasks done in three waves — task-091 (`31200ea8`), task-092 (`c9712848`), task-093 (`7d2aa5b9`) on
-  2026-11-25; task-094 (`7cd6e6cd`) 2026-11-30; task-084 (`08c0f96b`), task-085 (`00af8e7c`),
-  task-086 (`555d62ed`), task-087 (`94f9b66e`) and the Wave 2 gate task-096 (`be3608e5`) on
-  2026-12-01; task-088 (`0a3897fc`) 2026-12-02; task-089 (`6a0d8bb4`), task-090 (`52d5173a`),
-  task-095 (`ff723565`) and the Wave 3 gate task-097 (`a9b72128`) on 2026-12-03. Bugs closed with
-  their tasks: bug-039, bug-041, bug-044, bug-045, bug-047, bug-048, bug-052, bug-053; closed by the
-  approver's reject as fixed outside a task: bug-051 (`cd59124a`), bug-055 (`471c8798`), bug-056
-  (`46639bee`). The Sprint closed on 2026-12-05 (`33dad571`) with this release carried into
-  `sprint-003` (N-072).
+- 2026-11-21 – 2026-12-03 — Sprint `sprint-002`, the script runner's pilot on line `trunk`
+  (`docs/04_memory/sprints/sprint-002.md`): the 14 tasks in three waves. Wave 1 (2026-11-21 –
+  11-24): task-091 done `19eed99c` (11-23), task-092 done `42cbd125` and task-093 done `f080569c`
+  (11-24). Wave 2 (to 11-30): task-084 done `d3ea3017` (11-27), task-085 done `0aaa465a` (11-28),
+  task-087 done `b38f90b8` and task-094 done `61ad3e07` (11-30); its gate task-096 done `6b536167`
+  (12-01). Wave 3 (to 12-03): task-086 done `143444c1` (12-01), task-088 done `672433d9` and
+  task-089 done `1ddcbcc7` (12-02), task-090 done `ef9aa3ac` and task-095 done `f0c89df8`
+  (12-03); its gate task-097 done `e8ddb489` (12-03). Bugs closed with their tasks: bug-039,
+  bug-041, bug-044, bug-045, bug-047, bug-048, bug-052, bug-053; closed by the approver's reject as
+  fixed outside a task: bug-051 (`cd59124a`), bug-055 (`471c8798`), bug-056 (`46639bee`). The
+  Sprint closed on 2026-12-05 (`33dad571`) with this release carried into `sprint-003` (N-072).
 - The runner's own governance changed during the Sprint through `governance-evolution-8-plan` …
   `-20-plan` (2026-11-20 – 2026-12-08): the runner adopted (1.1.15) and moved up to 1.2.13, design,
   red, green and refactor as steps (dl-028), the rework after a review's park, CI at the approve
