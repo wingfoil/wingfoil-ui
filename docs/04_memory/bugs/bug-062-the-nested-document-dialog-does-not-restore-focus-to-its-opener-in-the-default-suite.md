@@ -5,7 +5,7 @@ title: "The nested document dialog does not restore focus to its opener in the d
 status: triaged          # auto-set by wingfoil; memory.submit → open
 severity: "medium"           # REQUIRED — critical | high | medium | low
 release-origin: "v0.3.1"     # found while reviewing the unreleased v0.3.1 tree
-release: ""            # optional — fix/implementation release, stamped by release-planning/build-backlog; required once closed, unless closed by a reject
+release: "v0.3.2"            # optional — fix/implementation release, stamped by release-planning/build-backlog; required once closed, unless closed by a reject
 feature: ""            # optional — related feature ID from docs/01_vision/06_features.md
 module: "web"             # optional — server | web | contracts
 wingfoil_version: ""   # optional — `wingfoil --version` of the OBSERVED project (the UI drives its CLI)
