@@ -16,10 +16,10 @@ command it names.
 
 - **Status:** open
 - **Kind:** decision
-- **Opened:** 2026-12-09T12:47:22Z
+- **Opened:** 2026-12-09T13:23:26Z
 - **Line:** trunk
 - **Element:** trunk:task-098-phase-branch-v0.3.2
-- **Reason:** decision (run task-098-phase-branch-v0.3.2/green/1): Approve pushing `design/dev-loop_v0.3.2` (tip `819c1416`) to origin so `gates.yml` can run on it (AC-3), and then switching the runner's line `trunk` to it (AC-4)?
+- **Reason:** decision (run task-098-phase-branch-v0.3.2/green/1): Is the `gates.yml` run on origin/design/dev-loop_v0.3.2 at 819c1416 green? Please give its run id and each job's result for AC-3, then switch the runner's line `trunk` to the phase branch for AC-4 (wingfoil-cli rule 13).
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-080 --reason "<ruling>" [--reject]`
 
 ## Closed
