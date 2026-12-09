@@ -226,14 +226,13 @@ test.describe('US-M-02 — unknown types and states', () => {
       const c = await consoles.start({ projects: [await fixtures.get('unknown')] });
       const api = trackApi(page);
       await openList(page, c);
-      // bug-054: the type row is re-rendered when /config answers and can move the bucket link under a
-      // click aimed at its old place. Wait for the settled list, and repeat a click that missed (it is
-      // idempotent: the link is current after it).
+      // bug-054: the cause is not established; a re-render of the type row when /config answers is a
+      // hypothesis. The click is made once, after the list has settled, and its result is awaited
+      // without repeating the action: a missed click fails the test and shows the symptom.
       await api.settled();
-      await expect(async () => {
-        await bucketLink(page, bucket).click({ timeout: 2_000 });
-        await expect(bucketLink(page, bucket)).toHaveAttribute('aria-current', 'page', { timeout: 2_000 });
-      }).toPass({ timeout: COLD_READ_MS });
+      await expect(bucketLink(page, bucket)).toBeVisible({ timeout: COLD_READ_MS });
+      await bucketLink(page, bucket).click({ timeout: COLD_READ_MS });
+      await expect(bucketLink(page, bucket)).toHaveAttribute('aria-current', 'page', { timeout: COLD_READ_MS });
       await expect.poll(async () => (await listed(page)).sort()).toEqual([...elements].sort());
       if (elements.length === 0) {
         await expect(page.getByText('No element matches these filters.', { exact: true })).toBeVisible();
