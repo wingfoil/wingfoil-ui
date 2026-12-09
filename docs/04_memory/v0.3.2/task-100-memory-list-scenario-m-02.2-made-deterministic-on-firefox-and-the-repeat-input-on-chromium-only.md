@@ -134,3 +134,50 @@ Read the green diff (`gates.yml`, `memory-list.spec.ts`, `CHANGELOG.md`, `test/R
 change: the engine case in the run step is a deliberate second guard behind the `choice` input (the
 design's refusal before `npm`), the spec comment names the cause, and no duplicate or dead code was
 introduced. No code change in this step.
+
+### review (2026-12-09)
+
+Reviewed `trunk:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only`
+at task-branch head `99bd343bb15edae528968541eb2e41f390d65546`, against phase-branch head
+`a083cbf685658ab71bd3139dfba7d25fa5655280`. Result: rejected.
+
+- **F-1 — class: stale phase integration / wrong review input.** The whole-path check
+  `git diff --name-status HEAD...design/dev-loop_v0.3.2` in <worktree> lists this task's element,
+  its `docs/runs/` record, and
+  `docs/04_memory/bugs/bug-054-scenario-m-02.2-of-the-memory-list-spec-fails-intermittently-on-firefox.md`.
+  The bug file is outside the exceptions of `definition-of-done` 1.13, *review* (dl-037).
+  `git diff HEAD...design/dev-loop_v0.3.2 -- docs/04_memory/bugs/bug-054-scenario-m-02.2-of-the-memory-list-spec-fails-intermittently-on-firefox.md`
+  shows the missing `planned → in-progress` transition; the whole-path check finds no other
+  disallowed path. Structural correction: merge `design/dev-loop_v0.3.2` into the task branch
+  with `git merge --no-ff`, resolve conflicts, rerun typecheck and the targeted tests on that
+  integrated head, and record the results before resubmission.
+- **F-2 — class: intermittent failure masked by an action/assertion retry.**
+  `sed -n '224,240p' test/e2e/memory-list.spec.ts` shows the new click and its `aria-current`
+  assertion inside `toPass({ timeout: COLD_READ_MS })`; `COLD_READ_MS` is 60 000 ms
+  (`cat test/e2e/support/cold-read.ts`). By inspection, a click that fails to navigate can fail
+  its 2 000 ms assertion and be clicked again until it passes. That weakens all four M-02.2
+  cases and lets a repetition conceal the original symptom. `rg -n -A6 -B5 'toPass\(' test/e2e`
+  finds only this block (the four bucket cases), so no other instance of this class needs an
+  external bug. This conflicts with `determinism`'s rule to fix an intermittent test rather than
+  retry it, and defeats AC-3's evidence of consecutive successful interactions. Structural
+  correction: synchronize with the settled rendered list before the interaction, perform one
+  click, then wait for its result without repeating the action. Record the cause and any
+  guard-removal evidence the cause allows; retain the layout-shift explanation as a hypothesis
+  in the notes, comment and changelog until established. Red's files are the two package tests,
+  not `memory-list.spec.ts`, so this correction needs no red amendment.
+- AC-2's workflow change passes the targeted invariant and executable shell tests: the input
+  defaults to Chromium, selects Firefox/WebKit, and reaches installation and execution through
+  environment values. `git diff design/dev-loop_v0.3.2...HEAD -- .github/workflows/gates.yml`
+  confirms no job was removed. AC-4's changelog entry and CI table are present; bug-054's close
+  note remains for the close step. No product, public API or screen implementation changed.
+- Local checks in <worktree>: `npm run typecheck`, `npm run lint`, `npm run format:check` and
+  `npm run docs:api` each exit 0. `npm run test -- test/package/gates-workflow.test.ts
+  test/package/gates-repeat-step.test.ts test/docs/public-text.test.ts test/lint/lint-clean.test.ts`
+  exits 0: 4 files, 148 tests passed. `git diff --check design/dev-loop_v0.3.2...HEAD` exits 0.
+  These results validate the reviewed head, not the future integrated correction. Browser runs
+  and AC-3's approver dispatch are not independently verified in this review; the heavy gates
+  remain at the approval gate under dl-035, not a reason to block this review.
+- Both findings belong to this task and are tracked in its `memory park --reason` commit.
+  The review rejects, so bug-054 stays `in-progress`; no `bug.sync_state` or task submit is run.
+
+CI: pending for 99bd343bb15edae528968541eb2e41f390d65546
