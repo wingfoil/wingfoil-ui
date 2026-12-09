@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-098-phase-branch-v0.3.2/green/1 -->
 ### N-080 · 2026-12-09 · trunk:task-098-phase-branch-v0.3.2
 
-- **Status:** open
+- **Status:** closed 2026-12-09T13:29:59Z — approved by the approver: Approved. gates.yml run 48305775506 (push on design/dev-loop_v0.3.2, head 819c14163292cb45e14fd7dfb04e8581b3874c26) success: checks, coverage, contract, e2e-chromium (1) and (2), own-specs firefox and webkit, smoke, publish-smoke; e2e-wave and repeat skipped (task scope). Line trunk switched to design/dev-loop_v0.3.2: lines.trunk.branch committed on main in e5fc713b and pushed, the runner home fast-forwarded to it; the phase branch on origin at feca3db7 (main merged in ad33dae8, the line's green merged in feca3db7).
 - **Kind:** decision
 - **Opened:** 2026-12-09T13:23:26Z
 - **Line:** trunk
 - **Element:** trunk:task-098-phase-branch-v0.3.2
 - **Reason:** decision (run task-098-phase-branch-v0.3.2/green/1): Is the `gates.yml` run on origin/design/dev-loop_v0.3.2 at 819c1416 green? Please give its run id and each job's result for AC-3, then switch the runner's line `trunk` to the phase branch for AC-4 (wingfoil-cli rule 13).
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-080 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning -->
 ### N-079 · 2026-12-08 · trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning
