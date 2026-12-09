@@ -127,3 +127,10 @@ Results: `npm run test -- test/package/gates-workflow.test.ts test/package/gates
 typecheck, lint, format:check clean; `npm run test:e2e:chromium -- test/e2e/memory-list.spec.ts` 21 passed;
 `npm run test:e2e -- --project=firefox test/e2e/memory-list.spec.ts -g "M-02.2"` 4 passed. WebKit and the
 20-in-a-row dispatch (AC-3, the approver's) are not run here.
+
+### refactor (2026-12-09)
+
+Read the green diff (`gates.yml`, `memory-list.spec.ts`, `CHANGELOG.md`, `test/README.md`). Nothing to
+change: the engine case in the run step is a deliberate second guard behind the `choice` input (the
+design's refusal before `npm`), the spec comment names the cause, and no duplicate or dead code was
+introduced. No code change in this step.
