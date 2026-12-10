@@ -179,3 +179,12 @@ identity, `readOnly` `not-in-team` + `repository-unavailable`, `repository: null
 other project read routes keep 500 `internal` — as the reading of AC-1 and the content of the
 spec-004 erratum; reject to require every project route to answer 200 (a snapshot redesign beyond
 this task, to be re-planned).
+
+**Ruling (2026-12-10, N-086): approved.** AC-1 reads as the header route that opens the project.
+The spec-004 erratum is the contract above, items 1 to 6: `GET /api/p/:pid` answers 200 with
+`identity` `no-identity`, `readOnly` `not-in-team` and `repository-unavailable`, `repository: null`,
+`X-Repo-State: unavailable`; the other project read routes keep 500 `internal`, shown per view
+(US-S-27); a warm failure drops the cached state and publishes `repo` with state `unavailable`. A 200
+on every route (a snapshot redesign) is out of this task. The design is closed: red follows the
+test plan above. The security probes run as red's committed test
+`test/server/http/unavailable-repository-probes.test.ts` (row 7), before green's code.
