@@ -272,3 +272,19 @@ found to simplify — the summary already composes `progressOf`, `todayOf` and `
 
 Evidence: `npm test` — 312 files passed, 1 skipped, 5 521 tests passed, 3 skipped, 0 failed;
 `npm run typecheck`, `npm run lint`, `npm run format:check` clean.
+
+### refactor (2026-12-10) — resumed: the phase branch merged
+
+The first pass ended without the last item of `definition-of-done` › *refactor*: its post check
+`phase-merged` rejected it (run record `refactor/1`, `check-failed`: `git diff --name-only
+HEAD...design/dev-loop_v0.3.2` listed 47 files). This pass merged `design/dev-loop_v0.3.2` into the
+task branch with `git merge --no-ff` (commit `6a80100c`), with no conflict — the auto-merged files
+`contracts/src/index.ts`, `server/src/http/project-routes.ts` and
+`test/server/http/text-sweep.test.ts` needed no hand edit. No other change.
+
+Evidence (at `6a80100c`): `git diff --name-only HEAD...design/dev-loop_v0.3.2` empty; `npm run
+typecheck`, `npm run lint`, `npm run format:check` clean; `npm test --
+test/server/http/projects-summary.test.ts test/server/http/projects-summary-probes.test.ts
+test/contracts/projects-summary-api-schema.test.ts test/server/http/text-sweep.test.ts
+test/server/http/traceability-routes.test.ts test/server/project-state/traceability.test.ts
+test/contracts/traceability-api-schema.test.ts` — 7 files, 124 passed.
