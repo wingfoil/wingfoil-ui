@@ -5,7 +5,9 @@
  * `render-client.ts`. A body above the render budget is Source at once (task-088, nothing is sent);
  * a body no longer shown has its parse dropped. A new body of the same page (a refetch after a
  * commit) keeps the previous outcome until its own arrives, so the article is updated in place and
- * the focus kept (task-078 F-3), never replaced by the loading line.
+ * the focus kept (task-078 F-3), never replaced by the loading line. A page is its project and its
+ * item together ({@link RenderPage}): the same path or id in another project is another page, and
+ * never shows this one's outcome.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { renderBound } from './render.js';
@@ -14,14 +16,23 @@ import { renderMarkdown, type RenderOutcome } from './render-client.js';
 /** A body being rendered, or its outcome. */
 export type RenderState = { status: 'loading' } | RenderOutcome;
 
+/**
+ * The page a body belongs to: the project and the item (a repository path, a directive or an
+ * element id) together. Required, so no view retains an outcome across projects.
+ */
+export interface RenderPage {
+  pid: string;
+  id: string;
+}
+
 /** How a view renders its body. */
 export interface UseRenderedOptions {
   /** HTML comments shown as text (`keep`) or left out (`drop`, an element's document). */
   comments: 'keep' | 'drop';
   /** Whether to give the summary (the first paragraph) too. */
   summary?: boolean;
-  /** The page the body belongs to (a path, an id): a new body of the same page keeps the last outcome. */
-  page?: string;
+  /** The page the body belongs to: a new body of the same page keeps the last outcome. */
+  page: RenderPage;
 }
 
 const LOADING: RenderState = { status: 'loading' };
@@ -39,7 +50,7 @@ interface Answer {
 /** The state of `source` rendered as `options` say; `undefined` while there is no body. */
 export function useRenderedMarkdown(
   source: string | undefined,
-  { comments, summary = false, page = '' }: UseRenderedOptions,
+  { comments, summary = false, page }: UseRenderedOptions,
 ): RenderState | undefined {
   const bound = useMemo<RenderState | 'within' | undefined>(() => {
     if (source === undefined) return undefined;
@@ -48,7 +59,7 @@ export function useRenderedMarkdown(
   }, [source]);
   const within = bound === 'within';
   // The page and options an answer belongs to: an answer of another page or options is never shown.
-  const key = `${page}\u0000${comments}\u0000${String(summary)}`;
+  const key = [page.pid, page.id, comments, String(summary)].join('\u0000');
   const [answer, setAnswer] = useState<Answer>();
   useEffect(() => {
     if (source === undefined || !within) return;

@@ -64,7 +64,7 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
   const rendered = useRenderedMarkdown(empty ? undefined : body, {
     comments: 'drop',
     summary: true,
-    page: `${pid}/${detail.element.id}`,
+    page: { pid, id: detail.element.id },
   });
   const loading = rendered?.status === 'loading';
   const sourceReason = rendered?.status === 'source' ? rendered.reason : undefined;

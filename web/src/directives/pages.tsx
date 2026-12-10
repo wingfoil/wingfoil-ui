@@ -46,7 +46,7 @@ export function DirectivePage(): ReactNode {
     [list.data, list.error],
   );
   // Parsed by the render Worker (task-102), comments shown as text as in the Documentation view.
-  const rendered = useRenderedMarkdown(detail.data?.body, { comments: 'keep', page: `${pid}/${did}` });
+  const rendered = useRenderedMarkdown(detail.data?.body, { comments: 'keep', page: { pid, id: did } });
   const safeHtml = renderedHtml(rendered);
   const options = useMemo<FinishOptions>(
     () => ({

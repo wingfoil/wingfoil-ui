@@ -41,13 +41,15 @@ export interface DocumentViewProps {
 
 /**
  * The document `markdown` rendered through the render Worker (task-102: comments shown as text) and
- * its sanitised HTML (step 1 of `docs/render.ts`), `''` until rendered.
+ * its sanitised HTML (step 1 of `docs/render.ts`), `''` until rendered. The page is the project
+ * `pid` and the document `path` together: only a refetch of that document keeps the last outcome.
  */
 export function useDocumentRender(
   markdown: string | undefined,
+  pid: string,
   path: string,
 ): { rendered: RenderState | undefined; safeHtml: string } {
-  const rendered = useRenderedMarkdown(markdown, { comments: 'keep', page: path });
+  const rendered = useRenderedMarkdown(markdown, { comments: 'keep', page: { pid, id: path } });
   return { rendered, safeHtml: renderedHtml(rendered) };
 }
 

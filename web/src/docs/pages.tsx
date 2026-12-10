@@ -37,7 +37,7 @@ export function DocumentPage(): ReactNode {
   // The document's label is the view (project data, W5-5): the path as the server escaped it
   // (task-072 D72-6) — the view's name until it is read, never the raw path.
   useProjectTitle(pid, content.data?.label ?? intl.formatMessage(DOCS_LABELS.nav));
-  const { rendered, safeHtml } = useDocumentRender(content.data?.content, path);
+  const { rendered, safeHtml } = useDocumentRender(content.data?.content, pid, path);
   const lookup = useLinkLookup(pid, path, safeHtml);
   const navigate = useCallback((href: string) => void router.navigate({ href }), [router]);
   return (
