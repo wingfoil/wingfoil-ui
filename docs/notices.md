@@ -11,24 +11,14 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed -->
-### N-091 · 2026-12-10 · trunk:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed
+## Closed
 
-- **Status:** open
-- **Kind:** gate
-- **Opened:** 2026-12-10T14:39:30Z
-- **Line:** trunk
-- **Element:** trunk:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed
-- **Reason:** backlog-item.approve@task:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed waits for the approver
-- **Ready:** yes
-- **Head:** 867c9cf8
-- **Evidence:** run task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed/review/2 completed
-- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-091 --reason 'Approved backlog-item.approve@task:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed at 867c9cf8: run task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed/review/2 completed'`
+<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive -->
 ### N-089 · 2026-12-10 · trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
 
-- **Status:** open
+- **Status:** closed 2026-12-10T16:49:40Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-10T11:26:57Z
 - **Line:** trunk
@@ -39,9 +29,19 @@ command it names.
 - **Evidence:** run task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/review/2 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-089 --reason 'Approved backlog-item.approve@task:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive at 9cd9cbc8: run task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/review/2 completed'`
 
-## Closed
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed -->
+### N-091 · 2026-12-10 · trunk:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed
 
-<!-- runner:closed -->
+- **Status:** closed 2026-12-10T16:49:40Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-10T14:39:30Z
+- **Line:** trunk
+- **Element:** trunk:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed
+- **Reason:** backlog-item.approve@task:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed waits for the approver
+- **Ready:** yes
+- **Head:** 867c9cf8
+- **Evidence:** run task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed/review/2 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-091 --reason 'Approved backlog-item.approve@task:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed at 867c9cf8: run task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed/review/2 completed'`
 
 <!-- key:blocked-trunk-task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity/done/1 -->
 ### N-090 · 2026-12-10 · trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity
