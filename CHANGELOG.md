@@ -11,6 +11,18 @@ the npm version `wingfoil-ui@0.3.1`.
 
 ## [0.3.2] - unreleased
 
+### Added
+
+- **Traceability figures with and without bugs in the API** (task-104): `GET
+  /api/p/:pid/traceability` marks each named element with `bug` (of the project's effective
+  `progress.defects` type, none when there is no such type) and gives each reference row a
+  `withoutBugs` figure (`done`, `total`, `percent`, `status`) and the project a
+  `figures.withoutBugs` (`completion`, `referencesWithoutElements`), the bugs left out of the linked
+  elements. The figures with bugs are unchanged; both come from the same read, with no new CLI call
+  (spec-012 *Process Notes*, 2026-12-10). One additive contract change:
+  `contracts/api/traceability.schema.json` requires the new fields. The page shows them from
+  task-108.
+
 ### Fixed
 
 - Scenario M-02.2 of the Memory list e2e spec (bug-054) no longer misses its bucket click on
