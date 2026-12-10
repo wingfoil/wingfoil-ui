@@ -9,6 +9,17 @@ the npm version `wingfoil-ui@0.3.1`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A Markdown body within the render budget keeps the page responsive** (task-102, bug-058): the
+  Documentation view, a directive's page and an element's summary and document parse the body with
+  markdown-it in a Web Worker served from the console's own `assets/` (the Content Security Policy
+  unchanged), and sanitise its output on the page with DOMPurify as before. While it parses, the
+  view reads *Rendering the document…* (the summary *Loading the summary…*). A body not answered
+  within 3 seconds, or whose rendered form holds more than 5 000 elements — one line of unmatched
+  emphasis delimiters at 128 KiB holds 32 769 — is shown as source under a notice naming that
+  limit, as a body above the budget of 2 000 lines or 128 KiB already is.
+
 ## [0.3.1] - 2026-12-09
 
 **Corrections.** Security, display and layout fixes of v0.3: a Content Security Policy on the
