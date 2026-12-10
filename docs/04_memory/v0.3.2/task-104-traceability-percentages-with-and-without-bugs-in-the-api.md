@@ -197,3 +197,19 @@ Commits `2437ffe8`, `05ed5460`, `cf666a62` on `task/task-104-…`; red's three f
 Checks: `npm test -- <red's three files>` 62 passed; `npm test` 305 files passed, 1 skipped, 5466
 tests passed, 5 skipped; `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run
 docs:api` pass. `test:contract` and `test:coverage` are `gates.yml`'s (not run locally).
+
+### refactor (2026-12-10)
+
+Commits `160bdfeb`, `a0d9e617` on `task/task-104-…`; red's three files untouched.
+
+- Green's code read again (`figures.ts` `bugOf` and the `completionFigure` filter, `traceability.ts`
+  `rowFigures`, `bodies.ts`, the schema's JSON-pointer `percent`/`status`): no duplication or dead
+  path left to remove, so no product code changed.
+- `CHANGELOG.md` *[0.3.2] Added*: the additive API and contract change (directive `documentation`);
+  spec-012's Process Note was written at design.
+- The phase branch `design/dev-loop_v0.3.2` merged with `--no-ff` (`a0d9e617`, dl-035), no conflict
+  (task-101's server and contract changes, `CHANGELOG.md` auto-merged).
+
+Checks on the merged head `a0d9e617`: `npm run typecheck`, `npm run lint`, `npm run format:check`,
+`npm run docs:api` pass; `npm test` 309 files passed, 1 skipped, 5483 tests passed, 3 skipped.
+`test:coverage` and `test:contract` are `gates.yml`'s, run at `approve` (not run locally).
