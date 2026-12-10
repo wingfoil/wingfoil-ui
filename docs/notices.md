@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/design/1 -->
+### N-096 · 2026-12-10 · trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-10T20:44:32Z
+- **Line:** trunk
+- **Element:** trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
+- **Reason:** decision (run task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/design/1): Do you approve option (a), another design session with an HTTP-level reproduction (approve + real watcher + auto-fetch racing the reads), keeping AC-1 unchanged, or do you rule for (b) re-scoping AC-1 to logging plus a read time limit (or (c) deferring the task to v0.3.3)?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-096 --reason "<ruling>" [--reject]`
+
 <!-- key:blocked-trunk-task-105-projects-summary-for-the-home-page-in-the-api/refactor/3 -->
 ### N-095 · 2026-12-10 · trunk:task-105-projects-summary-for-the-home-page-in-the-api
 
