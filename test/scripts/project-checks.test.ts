@@ -3,6 +3,8 @@
 // direct`) and `scripts/project-checks/task-tests.mjs` (tests-red, tests-green on red's own files),
 // on a throwaway repository whose `npm test` and `test:e2e:chromium` are a fake that fails on a file
 // holding the word FAIL, and fails a full run while a `full-fails` file exists.
+// dl-038 (governance-evolution-21-plan): `scripts/project-checks/phase-merged.mjs`, the post check that
+// holds refactor (green on the `direct` path) to the merge of the phase branch, on a repository of its own.
 // bug-055: these tests pass when the runner itself runs them (tests-green runs `npm test` with the
 // runner's variables, the line's branch among them).
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -15,6 +17,7 @@ import { TempWorkspace } from '../harness/temp-workspace.js';
 
 const FLOW = path.join(REPO_ROOT, 'scripts', 'project-checks', 'flow-tdd.mjs');
 const TESTS = path.join(REPO_ROOT, 'scripts', 'project-checks', 'task-tests.mjs');
+const MERGED = path.join(REPO_ROOT, 'scripts', 'project-checks', 'phase-merged.mjs');
 const TASK = 'task-901-a-scratch-task';
 const FAKE = `import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 const [tool, ...files] = process.argv.slice(2);
@@ -212,6 +215,89 @@ describe('scripts/project-checks/task-tests.mjs', () => {
     expect(res.stderr).toContain('npm test failed (exit 1)');
     await rm(path.join(repo, 'full-fails'));
     await calls();
+  });
+});
+
+describe('scripts/project-checks/phase-merged.mjs (dl-038)', () => {
+  const PHASE = 'design/dev-loop_v9.9';
+  const ELEMENT = `docs/04_memory/v9.9/${TASK}.md`;
+  let pm: string;
+
+  async function save(file: string, text: string, subject: string): Promise<void> {
+    await mkdir(path.dirname(path.join(pm, file)), { recursive: true });
+    await writeFile(path.join(pm, file), text);
+    await git(pm, ['add', file], env);
+    await git(pm, ['commit', '--quiet', '-m', subject], env);
+  }
+
+  function merged(args: string[], extra: NodeJS.ProcessEnv = {}) {
+    return ws.run(process.execPath, [MERGED, ...args], {
+      cwd: pm,
+      env: {
+        ...env,
+        WINGFOIL_ELEMENT: TASK,
+        WINGFOIL_RUNNER_CHECKOUT: pm,
+        WINGFOIL_RUNNER_LINE_BRANCH: PHASE,
+        ...extra,
+      },
+      allowFailure: true,
+    });
+  }
+
+  beforeAll(async () => {
+    pm = path.join(ws.dir, 'phase-merged');
+    await mkdir(pm);
+    await git(pm, ['init', '--quiet', `--initial-branch=${PHASE}`], env);
+    await git(pm, ['config', 'user.email', 'alex@example.test'], env);
+    await git(pm, ['config', 'user.name', 'Alex'], env);
+    await save(ELEMENT, `---\nid: ${TASK}\ntype: task\nstatus: in-progress\nflow: "direct — a gate"\n---\n`, 'task');
+    await git(pm, ['checkout', '--quiet', '-b', `task/${TASK}`], env);
+    await save('server/a.ts', 'code\n', 'feat: the task');
+    await git(pm, ['checkout', '--quiet', PHASE], env);
+    await save('docs/04_memory/bugs/bug-901-a-bug.md', 'in-progress\n', 'wf(bug): submit bug-901');
+    await git(pm, ['checkout', '--quiet', `task/${TASK}`], env);
+  });
+
+  it('rejects a head that lacks a phase-branch commit outside the allowed paths, naming the path', async () => {
+    const res = await merged([]);
+    expect(res.code).toBe(1);
+    expect(res.stderr).toContain(`the head lacks the phase branch ${PHASE}`);
+    expect(res.stderr).toContain('docs/04_memory/bugs/bug-901-a-bug.md');
+  });
+
+  it("passes after the merge, with the runner's records and the task's own element still missing", async () => {
+    await git(pm, ['merge', '--quiet', '--no-ff', '--no-edit', PHASE], env);
+    await git(pm, ['checkout', '--quiet', PHASE], env);
+    await save('docs/runs/task-901.jsonl', '{}\n', 'agent: record');
+    await save('docs/notices.md', '# notices\n', 'docs(notices)');
+    await save(ELEMENT, `---\nid: ${TASK}\ntype: task\nstatus: in-review\n---\n`, 'wf(task): submit');
+    await git(pm, ['checkout', '--quiet', `task/${TASK}`], env);
+    const res = await merged([]);
+    expect(res.code).toBe(0);
+    expect(res.stdout).toContain(`the head contains the phase branch ${PHASE}`);
+  });
+
+  it('--when-direct passes for a task whose red ran, and checks when the runner skipped red', async () => {
+    await git(pm, ['checkout', '--quiet', PHASE], env);
+    await save('web/b.ts', 'other task\n', "merge: another task's done");
+    await git(pm, ['checkout', '--quiet', `task/${TASK}`], env);
+    let res = await merged(['--when-direct'], { WINGFOIL_RUNNER_SKIPPED: 'design:x' });
+    expect(res.code).toBe(0);
+    expect(res.stdout).toContain('runs red');
+    res = await merged(['--when-direct'], { WINGFOIL_RUNNER_SKIPPED: 'red:flow-tdd' });
+    expect(res.code).toBe(1);
+    expect(res.stderr).toContain('web/b.ts');
+  });
+
+  it("--when-direct reads the task's flow when the runner gives no skipped steps", async () => {
+    const res = await merged(['--when-direct']);
+    expect(res.code).toBe(1);
+  });
+
+  it('takes --phase, and cannot run on a phase branch that is no commit', async () => {
+    const res = await merged(['--phase', 'design/absent']);
+    expect(res.code).toBe(2);
+    expect(res.stderr).toContain('design/absent is not a commit here');
   });
 });
 
