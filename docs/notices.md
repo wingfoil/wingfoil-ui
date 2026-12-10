@@ -22,17 +22,6 @@ command it names.
 - **Reason:** decision (run task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/design/1): Approve task-102's design as recorded in its Execution Notes: the parse in a module Worker with a 3 s time limit, a new limit on rendered elements (proposed 5 000, value fixed by green's measurement; reasons `time` and `elements` shown as *Source* with their notice), the AC-1 bound of no main-thread task over 200 ms, the CSP unchanged, kept as one task of about 1.5 active days (option a)? Reject to take option (b), which splits off the element limit and amends AC-1, or to rule otherwise on the element limit.
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-087 --reason "<ruling>" [--reject]`
 
-<!-- key:decision-trunk-task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity/design/1 -->
-### N-086 · 2026-12-10 · trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity
-
-- **Status:** open
-- **Kind:** decision
-- **Opened:** 2026-12-10T08:03:33Z
-- **Line:** trunk
-- **Element:** trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity
-- **Reason:** decision (run task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity/design/1): Do you approve the spec-004 erratum in the task's design — the header alone answers 200 on a repository git cannot read (no identity, read-only reasons `not-in-team` and `repository-unavailable`, `repository: null`, `X-Repo-State: unavailable`, a `repo` event with state `unavailable` on a warm failure) while the other project read routes keep 500 `internal` — as the meaning of AC-1? Reject if every project route must answer 200, which needs a snapshot redesign beyond this task and new planning.
-- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-086 --reason "<ruling>" [--reject]`
-
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only -->
 ### N-085 · 2026-12-10 · trunk:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only
 
@@ -50,6 +39,17 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:decision-trunk-task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity/design/1 -->
+### N-086 · 2026-12-10 · trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity
+
+- **Status:** closed 2026-12-10T08:16:23Z — approved by the approver: Approved: AC-1 reads as the header route that opens the project. The spec-004 erratum as designed: GET /api/p/:pid answers 200 with no-identity, readOnly not-in-team and repository-unavailable, repository null, X-Repo-State unavailable; the other project read routes keep 500 internal, shown per view (US-S-27); warm failure drops the cached state and publishes repo state unavailable. A 200 on every route (snapshot redesign) is out of this task.
+- **Kind:** decision
+- **Opened:** 2026-12-10T08:03:33Z
+- **Line:** trunk
+- **Element:** trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity
+- **Reason:** decision (run task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity/design/1): Do you approve the spec-004 erratum in the task's design — the header alone answers 200 on a repository git cannot read (no identity, read-only reasons `not-in-team` and `repository-unavailable`, `repository: null`, `X-Repo-State: unavailable`, a `repo` event with state `unavailable` on a warm failure) while the other project read routes keep 500 `internal` — as the meaning of AC-1? Reject if every project route must answer 200, which needs a snapshot redesign beyond this task and new planning.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-086 --reason "<ruling>" [--reject]`
 
 <!-- key:halt-trunk-rejected-task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only -->
 ### N-084 · 2026-12-09 · trunk:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only
