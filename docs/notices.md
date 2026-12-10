@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity/done/1 -->
+### N-090 · 2026-12-10 · trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-10T14:23:23Z
+- **Line:** trunk
+- **Element:** trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity
+- **Reason:** blocked (run task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity/done/1): rebase of task/task-101 onto design/dev-loop_v0.3.2 conflicts in CHANGELOG.md (commit 4831f67b vs task-100's new [0.3.2] section); needs the phase branch merged into the task branch with the bug-057 entry moved under [0.3.2] › Fixed, gates re-run and the reviewer's re-check before done
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-090 --how "<what solved it>"`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive -->
 ### N-089 · 2026-12-10 · trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
 
