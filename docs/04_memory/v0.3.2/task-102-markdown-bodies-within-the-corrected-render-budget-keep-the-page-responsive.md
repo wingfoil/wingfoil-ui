@@ -290,3 +290,26 @@ test/e2e/element-page.spec.ts test/e2e/element-panel.spec.ts test/e2e/side-panel
 test/e2e/render-responsive.spec.ts`: 39 passed. Firefox and WebKit: on `gates.yml`, not run here.
 Docs (AC-3): `CHANGELOG.md` *[Unreleased]* *Fixed*, `docs/00_reference/ux-reference.md` 1.38,
 `docs/user-guide.md` 0.60; bug-058's close note is left to its transition.
+
+### refactor (2026-12-10)
+
+Commits `1d7b9102` (refactor) and `954a366a` (the phase branch `design/dev-loop_v0.3.2` merged
+with `--no-ff`, no conflicts) on `task/task-102-…`; red's test files untouched.
+
+- `renderedHtml(state)` in `web/src/docs/useRenderedMarkdown.ts`: the four reads of a rendered
+  body's HTML (`DocumentView.tsx` twice, `directives/pages.tsx`, `element/document.tsx`) share it
+  instead of repeating the status check.
+- `firstParagraph` (`web/src/docs/render-work.ts`) searches each paragraph's close from its open:
+  the former `findIndex` from token 0 made a body of many blank-looking paragraphs quadratic
+  (pre-existing in `summary.ts`, now in the Worker). Behaviour unchanged (`summary.test.ts`,
+  `render-worker.test.ts`).
+- `RENDER_ELEMENT_LIMIT`'s comment carries green's measured figures (2 415 at most,
+  `docs/notices.md`; `docs/user-guide.md` 1 583) in place of the design's.
+
+**Checks** (in `<worktree>`). Before the merge: `npm run typecheck`, `npm run lint`,
+`npm run format:check`, `npm run docs:api` pass; `npm test -- test/web/docs test/web/element
+test/web/directives`: 34 files, 579 tests passed. After the merge: `npm run typecheck` passes;
+`npm test`: 308 files passed, 1 skipped; 5 483 tests passed, 5 skipped. Not run here (dl-016, on
+`gates.yml` at `approve`): `test:coverage`, `test:e2e:chromium` and the task's specs on Firefox
+and WebKit; `npm run test:timing` is the approver's machine-free slot. No UI behaviour changed in
+this step (the refactor is internal to the views' data flow).
