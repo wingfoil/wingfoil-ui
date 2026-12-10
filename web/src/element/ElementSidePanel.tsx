@@ -10,7 +10,7 @@
  * inside the panel and not handled by an inner control, review R8), not with a click outside.
  */
 import type { UseQueryResult } from '@tanstack/react-query';
-import type { DirectiveList, ElementDetail, MemoryHistory, ProjectHeader } from '@wingfoil-ui/contracts';
+import type { DirectiveList, ElementDetail, MemoryHistory, ProjectHeaderResponse } from '@wingfoil-ui/contracts';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Button, Dialog, Heading } from 'react-aria-components';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -30,7 +30,7 @@ export interface ElementSidePanelProps {
   element: Pick<UseQueryResult<ElementDetail>, 'data' | 'error'>;
   history: Pick<UseQueryResult<MemoryHistory>, 'data' | 'error'>;
   directives: Pick<UseQueryResult<DirectiveList>, 'data' | 'error'>;
-  header: Pick<UseQueryResult<ProjectHeader>, 'data'>;
+  header: Pick<UseQueryResult<ProjectHeaderResponse>, 'data'>;
   /** Opened by a gate's *Approve* / *Review*: the gate footer's reason takes the focus (D37-1). */
   focusReason?: boolean;
   /** Called once the reason took that focus. */

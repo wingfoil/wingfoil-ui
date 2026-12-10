@@ -96,7 +96,9 @@ function GitStatusOf({ pid }: { pid: string }): ReactNode {
   const cancelFor = useRef<GitOperation>('fetch');
 
   const data = header.data;
-  const view = data ? gitStatusView(data.repository, data.conditions, data.identity.kind === 'member') : null;
+  // No repository status (task-101: git cannot read the repository): no git status, no action.
+  const view =
+    data?.repository != null ? gitStatusView(data.repository, data.conditions, data.identity.kind === 'member') : null;
   const runningNow = running ?? runningGitOperation(pid);
 
   // A control that held the focus and went with the new state — whoever moved the state: this
@@ -115,7 +117,7 @@ function GitStatusOf({ pid }: { pid: string }): ReactNode {
     target?.focus();
   });
   // "Not pushed" stays while a commit is still local (R1; also on a diverged copy, R2-1).
-  const nothingLocal = data !== undefined && data.repository.ahead === 0;
+  const nothingLocal = data?.repository != null && data.repository.ahead === 0;
   useEffect(() => {
     if (nothingLocal && runningNow !== 'push') dismissToastKey(pushToastKey(pid));
   }, [nothingLocal, runningNow, pid]);
@@ -124,7 +126,7 @@ function GitStatusOf({ pid }: { pid: string }): ReactNode {
 
   const alert = last && alerts(last.op, last.error) ? last : undefined;
 
-  if (!data || !view) return null;
+  if (!data?.repository || !view) return null;
   const { repository } = data;
   const lastSuccessAt = repository.sync.fetch.lastSuccessAt;
   // Shown while the repository is still as the operation found it (D39-5, review R7), a reference

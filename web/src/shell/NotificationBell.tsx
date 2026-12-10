@@ -19,7 +19,7 @@
  * A write or a `repo` event invalidates the project's queries, so the count follows an action
  * (S-21.3). A refused read is an error inside the panel, never "Nothing to unblock" (D31-3).
  */
-import type { ProjectHeader, Today } from '@wingfoil-ui/contracts';
+import type { ProjectHeaderResponse, Today } from '@wingfoil-ui/contracts';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { useId, useState, type MouseEvent, type ReactNode } from 'react';
@@ -87,7 +87,7 @@ function ElementLink({
 export interface NotificationBellProps {
   pid: string;
   /** The project header: its role view chooses the Today read. */
-  header: ProjectHeader;
+  header: ProjectHeaderResponse;
 }
 
 /** The bell of project `pid`. */

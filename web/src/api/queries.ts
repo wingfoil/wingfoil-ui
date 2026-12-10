@@ -8,7 +8,7 @@ import type {
   ElementList,
   MemoryEventsPage,
   ProjectConfig,
-  ProjectHeader,
+  ProjectHeaderResponse,
   ProjectListResponse,
   Progress,
   ServerInfo,
@@ -83,7 +83,7 @@ export function elementsQuery(pid: string, archived: boolean) {
 export function projectHeaderQuery(pid: string) {
   return queryOptions({
     queryKey: queryKeys.project(pid, 'header'),
-    queryFn: ({ signal }) => apiGet<ProjectHeader>(projectPath(pid), signal),
+    queryFn: ({ signal }) => apiGet<ProjectHeaderResponse>(projectPath(pid), signal),
   });
 }
 

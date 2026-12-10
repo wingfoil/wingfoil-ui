@@ -5,7 +5,7 @@
  * catalogue text (spec-008 §6, D35-3): its words are WingFoil's CLI and are never translated; only
  * its two placeholders come from the catalogue.
  */
-import type { DnaShow, ProjectHeader } from '@wingfoil-ui/contracts';
+import type { DnaShow, ProjectHeaderResponse } from '@wingfoil-ui/contracts';
 
 /**
  * The role whose holders *How to join* names: WingFoil's own vocabulary (spec-003 §4), the same
@@ -35,7 +35,7 @@ export type JoinTeam =
  * A member, no identity (no email for the command), an ambiguous identity (already a member) and
  * an unreadable DNA (*team unknown*) get no panel.
  */
-export function joinEmail(header: ProjectHeader): string | undefined {
+export function joinEmail(header: ProjectHeaderResponse): string | undefined {
   return header.identity.kind === 'not-in-team' && !header.dnaError ? header.identity.email : undefined;
 }
 

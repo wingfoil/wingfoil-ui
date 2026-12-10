@@ -6,7 +6,7 @@
  * state, never per element; a failed read stays inside this section.
  */
 import type { UseQueryResult } from '@tanstack/react-query';
-import type { DirectiveList, ProjectHeader } from '@wingfoil-ui/contracts';
+import type { DirectiveList, ProjectHeaderResponse } from '@wingfoil-ui/contracts';
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { FormattedMessage } from 'react-intl';
@@ -20,7 +20,7 @@ import '../dna/rules.css';
 export interface ElementDirectivesProps {
   pid: string;
   directives: Pick<UseQueryResult<DirectiveList>, 'data' | 'error'>;
-  header: Pick<UseQueryResult<ProjectHeader>, 'data'>;
+  header: Pick<UseQueryResult<ProjectHeaderResponse>, 'data'>;
 }
 
 /** The section. */

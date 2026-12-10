@@ -10,7 +10,7 @@
  * and Escape (pressed inside the page and not handled by an inner control) call `onClose`.
  */
 import type { UseQueryResult } from '@tanstack/react-query';
-import type { DirectiveList, ElementDetail, MemoryHistory, ProjectHeader } from '@wingfoil-ui/contracts';
+import type { DirectiveList, ElementDetail, MemoryHistory, ProjectHeaderResponse } from '@wingfoil-ui/contracts';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { Button } from 'react-aria-components';
 import { FormattedMessage } from 'react-intl';
@@ -32,7 +32,7 @@ export interface ElementPageProps {
   /** `GET /directives` of the project (task-019: one read per project, not per element). */
   directives: Pick<UseQueryResult<DirectiveList>, 'data' | 'error'>;
   /** `GET /api/p/:pid`: the footer's identity and the directives' role view. */
-  header: Pick<UseQueryResult<ProjectHeader>, 'data'>;
+  header: Pick<UseQueryResult<ProjectHeaderResponse>, 'data'>;
   /** Opened from Today: the gate footer's reason takes the focus (task-037, G-04.3, D37-1). */
   focusReason?: boolean;
   /** Called once the reason took that focus (the route forgets the request, review F7). */

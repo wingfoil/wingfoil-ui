@@ -5,7 +5,7 @@
  * disabled with the reason and "all" is selected (R-06.4).
  */
 import type { UseQueryResult } from '@tanstack/react-query';
-import type { DirectiveList as DirectiveListData, ProjectHeader } from '@wingfoil-ui/contracts';
+import type { DirectiveList as DirectiveListData, ProjectHeaderResponse } from '@wingfoil-ui/contracts';
 import { Link } from '@tanstack/react-router';
 import { useId, type ReactNode } from 'react';
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
@@ -22,7 +22,7 @@ export interface DirectiveListProps {
   requested: typeof SHOW_ALL | undefined;
   onShowAll(all: boolean): void;
   directives: Pick<UseQueryResult<DirectiveListData>, 'data' | 'error'>;
-  header: Pick<UseQueryResult<ProjectHeader>, 'data'>;
+  header: Pick<UseQueryResult<ProjectHeaderResponse>, 'data'>;
 }
 
 /** The "only mine" key of the toggle. */

@@ -23,7 +23,7 @@ import type {
   DescriptorVerb,
   DisabledReason,
   HoldReason,
-  ProjectHeader,
+  ProjectHeaderResponse,
 } from '@wingfoil-ui/contracts';
 import { joinEmail } from '../project/join.js';
 
@@ -65,7 +65,7 @@ function isGateVerb(v: DescriptorVerb): v is DescriptorVerb & { verb: GateVerb }
 }
 
 /** The footer of an element whose descriptor is `descriptor`, for the user of `header`. */
-export function footerView(descriptor: ActionDescriptor, header: ProjectHeader): FooterView {
+export function footerView(descriptor: ActionDescriptor, header: ProjectHeaderResponse): FooterView {
   const identity = header.identity;
   if (identity.kind !== 'member') {
     const email = joinEmail(header);

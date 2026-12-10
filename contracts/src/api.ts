@@ -130,8 +130,12 @@ export interface ApiCapabilities {
   missing: { id: string; minVersion: string }[];
 }
 
-/** Why the whole project is read-only (codes of spec-003 §6 `DisabledReason`). */
-export type ReadOnlyReason = { code: 'not-in-team' } | { code: 'version-unsupported'; range: string };
+/**
+ * Why the whole project is read-only (codes of spec-003 §6 `DisabledReason`); `repository-unavailable`
+ * when git cannot read the repository (task-101, spec-004 erratum of 2026-12-10).
+ */
+export type ReadOnlyReason =
+  { code: 'not-in-team' } | { code: 'version-unsupported'; range: string } | { code: 'repository-unavailable' };
 
 /** `GET /api/p/:pid` — the project header (`contracts/api/project.schema.json`). */
 export interface ProjectHeader extends IdentityView {
@@ -142,13 +146,25 @@ export interface ProjectHeader extends IdentityView {
   capabilities: ApiCapabilities;
   /** Empty when the user may act; otherwise every reason, identity first. */
   readOnly: ReadOnlyReason[];
-  /** The repository status (spec-010 §3). */
+  /** The repository status (spec-010 §3); see {@link UnavailableProjectHeader} for none. */
   repository: RepositoryStatus;
   /** The project conditions that hold (spec-001 §6, spec-010 §7). */
   conditions: ProjectCondition[];
   /** Present when `dna show` failed: the identity is then matched against no member (S-27.1). */
   dnaError?: ApiError;
 }
+
+/**
+ * `GET /api/p/:pid` when git cannot read the repository (task-101, spec-004 erratum of 2026-12-10):
+ * no identity, read-only with `repository-unavailable`, no repository status and no condition.
+ */
+export interface UnavailableProjectHeader extends Omit<ProjectHeader, 'repository' | 'conditions'> {
+  repository: null;
+  conditions: [];
+}
+
+/** The body of `GET /api/p/:pid` (`contracts/api/project.schema.json`). */
+export type ProjectHeaderResponse = ProjectHeader | UnavailableProjectHeader;
 
 /** One section of `GET /config`: the read, or its error (a failure stays in its section). */
 export type ConfigSection<T> = { data: T; warnings?: string[] } | { error: ApiError };

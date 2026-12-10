@@ -32,7 +32,7 @@
  * whatever the state of Today's (task-080 Q2 (a)).
  */
 import { useQueryClient, type UseQueryResult } from '@tanstack/react-query';
-import type { ProjectHeader, Today, TodayActionRow, TodayRow } from '@wingfoil-ui/contracts';
+import type { ProjectHeaderResponse, Today, TodayActionRow, TodayRow } from '@wingfoil-ui/contracts';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from 'react-aria-components';
@@ -57,7 +57,7 @@ type Read<T> = Pick<UseQueryResult<T>, 'data' | 'error'>;
 export interface TodayViewProps {
   pid: string;
   /** The project header; `dataUpdatedAt` clears a refused summary switch once read again (R2-1). */
-  header: Read<ProjectHeader> & Pick<UseQueryResult<ProjectHeader>, 'dataUpdatedAt'>;
+  header: Read<ProjectHeaderResponse> & Pick<UseQueryResult<ProjectHeaderResponse>, 'dataUpdatedAt'>;
   /** `GET /today` for the header's role view; not started until the header is read. */
   today: Read<Today> & Pick<UseQueryResult<Today>, 'isFetching'>;
   /** The progress card (task-065), after the greeting whatever the state of Today's read. */
@@ -189,7 +189,7 @@ function WaitingRow({ pid, row }: { pid: string; row: TodayRow }): ReactNode {
 }
 
 /** The sentence shown in place of Requires you to a user not identified in the team (D36-8). */
-function IdentitySentence({ header }: { header: ProjectHeader }): ReactNode {
+function IdentitySentence({ header }: { header: ProjectHeaderResponse }): ReactNode {
   const join = useHowToJoin();
   const note = identityNote(header);
   if (note === undefined) return null;
@@ -237,7 +237,7 @@ export function TodayView({ pid, header, today, progress, activity }: TodayViewP
   const requiresHeading = useRef<HTMLHeadingElement>(null);
   // A refusal is reported once the header was read again (the hook's `onError` awaits it); it stays
   // until the header is read once more — a later switch from the header, a `repo` event — or another
-  // switch starts here (review round 2, R2-1; the header's own pattern, `ProjectHeader.tsx`).
+  // switch starts here (review round 2, R2-1; the header's own pattern, `ProjectHeaderResponse.tsx`).
   const refusedAt = useRef(0);
   const { isError, reset } = roleView;
   const queryClient = useQueryClient();

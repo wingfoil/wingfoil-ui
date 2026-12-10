@@ -8,7 +8,8 @@
  * {@link Snapshots.open} with the project's id and root, {@link Snapshots.close} when a project is
  * removed from the list; the launcher calls {@link Snapshots.closeAll} in the stop sequence.
  */
-import { realpath } from 'node:fs/promises';
+import { lstat, realpath } from 'node:fs/promises';
+import path from 'node:path';
 import { WingfoilCli, type CliLogger } from '../cli/adapter.js';
 import { discoverCli } from '../cli/discovery.js';
 import { VersionCache } from '../cli/version.js';
@@ -29,6 +30,12 @@ export const DEGRADED_FALLBACK_MS = 2_000;
 
 /** Wait after a file event before the check: a burst of events (a commit, a save) is one check. */
 export const DEFAULT_DEBOUNCE_MS = 100;
+
+/**
+ * The `state` of the `repo` event and the `X-Repo-State` value of a repository git cannot read
+ * (task-101, spec-004 erratum of 2026-12-10).
+ */
+export const UNAVAILABLE_STATE = 'unavailable';
 
 /** Where the registry logs (pino's `Logger` fits). */
 export interface SnapshotLogger extends CliLogger {
@@ -63,6 +70,20 @@ interface Entry {
   snapshot: ProjectSnapshot;
   watcher: RepositoryWatcher | undefined;
   timers: Set<NodeJS.Timeout>;
+}
+
+/** The first folder from `dir` up that holds a `.git` entry (file or folder), if any. */
+async function repositoryTop(dir: string): Promise<string | undefined> {
+  for (let current = dir; ;) {
+    const found = await lstat(path.join(current, '.git')).then(
+      () => true,
+      () => false,
+    );
+    if (found) return current;
+    const parent = path.dirname(current);
+    if (parent === current) return undefined;
+    current = parent;
+  }
 }
 
 /** The registry. */
@@ -133,6 +154,34 @@ export class Snapshots {
     for (const pid of [...this.entries.keys()]) await this.close(pid);
   }
 
+  /**
+   * The CLI of the project at `root` (realpath) whose snapshot could not be opened — its repository
+   * git cannot read (task-101, the header of an unavailable repository): the snapshot's when one is
+   * open, else one resolved now. Its refusal messages lose the project's folder and the repository's
+   * top level, found as the first folder from `root` up that holds a `.git` entry (file reads only,
+   * no process: git's own layout is not readable there).
+   */
+  async cliWithoutRepository(pid: string, root: string): Promise<WingfoilCli> {
+    const open = this.entries.get(pid);
+    if (open && open.root === root) return open.snapshot.cli();
+    const { runner, logger } = this.options;
+    const env = this.options.env ?? process.env;
+    const resolved = await discoverCli(root, { env });
+    const top = await repositoryTop(root);
+    const roots = {
+      project: [root],
+      repository: top === undefined ? [] : [top, path.join(top, '.git')],
+      ...(resolved.packageDir !== undefined ? { wingfoil: [resolved.packageDir] } : {}),
+    };
+    return new WingfoilCli({
+      cli: resolved,
+      runner,
+      env,
+      redact: (text: string): string => redactLocalPaths(text, roots),
+      ...(logger ? { logger } : {}),
+    });
+  }
+
   private resolveGit(env: NodeJS.ProcessEnv): Promise<string> {
     if (!this.git) {
       const resolving = resolveGit(env);
@@ -173,6 +222,8 @@ export class Snapshots {
         }),
       ...(this.options.fs ? { fs: this.options.fs } : {}),
       onChange: (state) => bus.publish({ event: 'repo', data: { pid, state: state.key } }),
+      // task-101 item 4 (spec-004 §6 erratum): a repository git cannot read, once per failure.
+      onUnavailable: () => bus.publish({ event: 'repo', data: { pid, state: UNAVAILABLE_STATE } }),
       versions: this.versions,
       commonDir,
       gitDir: layout.gitDir,
@@ -183,8 +234,9 @@ export class Snapshots {
 
     const live = (): boolean => this.entries.get(pid) === entry;
     const check = (): void => {
-      // Never before the first view: an unread project has nothing to refresh.
-      if (!live() || !snapshot.current()) return;
+      // Never before the first view: an unread project has nothing to refresh. An unavailable one
+      // is checked on, so a repaired configuration is seen without a request (task-101 item 4).
+      if (!live() || (!snapshot.current() && !snapshot.unavailable)) return;
       snapshot.check().catch((error: unknown) => {
         // The kind and the exit only: git's message may quote paths or configuration.
         const e = error as Partial<GitReadError>;
