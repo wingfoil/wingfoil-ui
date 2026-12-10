@@ -41,6 +41,9 @@ export default defineConfig(({ mode }) => ({
   root: WEB,
   base: '/',
   plugins: [react(), appTitle(mode === 'keys'), ...(mode === 'keys' ? [keyRendering()] : [])],
+  // The render Worker (task-102, `src/docs/render.worker.ts`) is a module worker, bundled under
+  // `assets/` like the application: same origin, covered by `script-src 'self'` (task-084).
+  worker: { format: 'es' },
   build: {
     outDir: path.join(WEB, mode === 'keys' ? 'dist-keys' : 'dist'),
     emptyOutDir: true,
