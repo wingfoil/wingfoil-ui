@@ -7,11 +7,11 @@
  * Pure; rows in natural id order (an element row before a pattern row of the same id), `linked` in
  * natural order.
  */
-import type { TraceabilityReference, TraceabilityScope } from '@wingfoil-ui/contracts';
+import type { TraceabilityReference, TraceabilityRowFigures, TraceabilityScope } from '@wingfoil-ui/contracts';
 import { DONE_FIELD, REFERENCE_STATUS } from '../presets/api.js';
 import type { IndexedElement, ReferenceIndex } from '../references/index.js';
 import type { EffectiveUiConfig, UiCategory } from '../ui-config/types.js';
-import { counted, inScopeElements, referenceKey } from './figures.js';
+import { bugOf, counted, inScopeElements, referenceKey } from './figures.js';
 import { naturalCompare } from './order.js';
 import { percentOf } from './percent.js';
 
@@ -39,9 +39,25 @@ function statusOf(finished: number, total: number): TraceabilityReference['statu
   return finished === 0 ? REFERENCE_STATUS.notStarted : REFERENCE_STATUS.inProgress;
 }
 
-/** The reference rows (spec-012 §4 `references`). */
+/** A row's figures over `elements` (spec-012 §4). */
+function rowFigures(elements: readonly IndexedElement[]): TraceabilityRowFigures {
+  const finished = elements.filter((e) => e.finished).length;
+  const total = elements.length;
+  return {
+    [DONE_FIELD]: finished,
+    total,
+    percent: total === 0 ? null : percentOf(finished, total),
+    status: statusOf(finished, total),
+  };
+}
+
+/**
+ * The reference rows (spec-012 §4 `references`), each with its figures without the bugs
+ * (`withoutBugs`, task-104 D104-2), counted in the same walk.
+ */
 export function traceabilityRows(inputs: RowInputs): TraceabilityReference[] {
   const { index, ui, applied } = inputs;
+  const bug = bugOf(ui);
   const scoped = inScopeElements({ index, current: applied === 'current' ? inputs.current : undefined });
   const rows = new Map<string, Row>();
   const keyOf = (element: boolean, id: string): string => `${element ? 'e' : 'p'}\0${id}`;
@@ -67,18 +83,14 @@ export function traceabilityRows(inputs: RowInputs): TraceabilityReference[] {
   return [...rows.values()]
     .sort((a, b) => naturalCompare(a.id, b.id) || Number(b.element) - Number(a.element))
     .map((row) => {
-      const linked = [...row.linked.keys()].sort(naturalCompare);
-      const finished = [...row.linked.values()].filter((e) => e.finished).length;
-      const total = linked.length;
+      const elements = [...row.linked.values()];
       return {
         id: row.id,
         category: row.category,
         element: row.element,
-        linked,
-        [DONE_FIELD]: finished,
-        total,
-        percent: total === 0 ? null : percentOf(finished, total),
-        status: statusOf(finished, total),
+        linked: [...row.linked.keys()].sort(naturalCompare),
+        ...rowFigures(elements),
+        withoutBugs: rowFigures(elements.filter((e) => !bug(e))),
       };
     });
 }

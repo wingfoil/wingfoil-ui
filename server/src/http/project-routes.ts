@@ -74,7 +74,7 @@ import { repositoryStatus, type SyncStatus } from '../git/sync-status.js';
 import { MEMORY_EVENTS_MAX_LIMIT, memoryDirectories, memoryEventsPage } from '../git/memory-log.js';
 import { directivesForRoleView, identityView } from '../identity/identity.js';
 import { identityOf } from '../identity/snapshot-identity.js';
-import { ARCHIVED_QUERY, DONE_FIELD, TRACEABILITY_SCOPES } from '../presets/api.js';
+import { ARCHIVED_QUERY, BUG_FIELD, DONE_FIELD, TRACEABILITY_SCOPES } from '../presets/api.js';
 import { ARCHIVED_STATES, LIMITS_SINCE } from '../presets/wingfoil.js';
 import { DirectReadError } from '../reads/confine.js';
 import { shortIdsOf, type ShortIds } from '../reads/short-id.js';
@@ -918,9 +918,10 @@ async function traceabilityOf(read: ProjectRead, query: Record<string, unknown>)
   const [shortIds, sanitise] = await Promise.all([read.shortIds(), read.toolText()]);
   return {
     ...built.parts.body,
-    elements: built.parts.elements.map(({ id, finished, inScope }) => {
+    elements: built.parts.elements.map(({ id, finished, inScope, [BUG_FIELD]: defect }) => {
       const { match, localChanges, descriptor } = built.rows.get(id)!;
-      return { ...listedRow(match, localChanges, shortIds, descriptor, sanitise), [DONE_FIELD]: finished, inScope };
+      const row = listedRow(match, localChanges, shortIds, descriptor, sanitise);
+      return { ...row, [DONE_FIELD]: finished, inScope, [BUG_FIELD]: defect };
     }),
     ...(events.error ? { eventsError: events.error } : {}),
   };

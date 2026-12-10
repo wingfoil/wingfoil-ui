@@ -151,5 +151,6 @@ export type {
   Traceability,
   TraceabilityElement,
   TraceabilityReference,
+  TraceabilityRowFigures,
   TraceabilityScope,
 } from './traceability.js';

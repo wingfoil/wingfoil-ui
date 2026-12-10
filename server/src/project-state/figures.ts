@@ -46,8 +46,23 @@ export function inScopeElements(inputs: Pick<FigureInputs, 'index' | 'current'>)
 export const counted = (category: UiCategory | null | undefined): boolean =>
   category != null && (COMPLETION_CATEGORIES as readonly string[]).includes(category);
 
-/** `figures.completion` (spec-012 §3). */
-export function completionFigure(inputs: Pick<FigureInputs, 'index' | 'ui' | 'current'>): CompletionFigure {
+/**
+ * Whether an element is a bug (task-104 D104-1): its type is the effective `progress.defects`,
+ * compared raw as {@link openDefectsFigure} does; with no defects type, no element is.
+ */
+export function bugOf(ui: EffectiveUiConfig): (element: Pick<IndexedElement, 'type'>) => boolean {
+  const type = ui.progress.defects.value;
+  return type === null ? () => false : (element) => element.type === type;
+}
+
+/**
+ * `figures.completion` (spec-012 §3). `include` leaves the elements it refuses out of every
+ * reference's linked elements (task-104 D104-3: the figure without bugs, over the same index).
+ */
+export function completionFigure(
+  inputs: Pick<FigureInputs, 'index' | 'ui' | 'current'>,
+  include: (element: IndexedElement) => boolean = () => true,
+): CompletionFigure {
   const { ui } = inputs;
   const categorised =
     [...ui.categories.value.values()].some(counted) || ui.patterns.value.some((p) => counted(p.category));
@@ -58,7 +73,7 @@ export function completionFigure(inputs: Pick<FigureInputs, 'index' | 'ui' | 'cu
   // no grouping and no number.
   const linked = new Map<string, { element: boolean; elements: IndexedElement[] }>();
   for (const element of inScopeElements(inputs)) {
-    if (element.unreadable !== undefined) continue;
+    if (element.unreadable !== undefined || !include(element)) continue;
     const seen = new Map<string, boolean>();
     for (const r of element.references) {
       if (!counted(r.category)) continue;

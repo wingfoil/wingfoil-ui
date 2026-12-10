@@ -40,7 +40,7 @@
     "figures": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["completion", "phaseCompletion", "coverage", "referencesWithoutElements"],
+      "required": ["completion", "phaseCompletion", "coverage", "referencesWithoutElements", "withoutBugs"],
       "properties": {
         "completion": {
           "$ref": "progress.schema.json#/definitions/completion"
@@ -106,6 +106,21 @@
         "referencesWithoutElements": {
           "type": "integer",
           "minimum": 0
+        },
+        "withoutBugs": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "completion and referencesWithoutElements with the elements of the effective progress.defects type left out of every reference's linked elements (task-104 D104-2).",
+          "required": ["completion", "referencesWithoutElements"],
+          "properties": {
+            "completion": {
+              "$ref": "progress.schema.json#/definitions/completion"
+            },
+            "referencesWithoutElements": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
         }
       }
     },
@@ -114,7 +129,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "category", "element", "linked", "done", "total", "percent", "status"],
+        "required": ["id", "category", "element", "linked", "done", "total", "percent", "status", "withoutBugs"],
         "properties": {
           "id": {
             "type": "string",
@@ -139,19 +154,32 @@
             "minimum": 0
           },
           "percent": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 100
-              }
-            ]
+            "$ref": "#/definitions/rowPercent"
           },
           "status": {
-            "enum": ["completed", "in-progress", "not-started", "no-elements"]
+            "$ref": "#/definitions/referenceStatus"
+          },
+          "withoutBugs": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "The row's figures over its linked elements but those of the effective progress.defects type (task-104 D104-2).",
+            "required": ["done", "total", "percent", "status"],
+            "properties": {
+              "done": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "percent": {
+                "$ref": "#/definitions/rowPercent"
+              },
+              "status": {
+                "$ref": "#/definitions/referenceStatus"
+              }
+            }
           }
         }
       }
@@ -182,7 +210,7 @@
         "type": "object",
         "additionalProperties": false,
         "description": "An element named by the answer (spec-012 §4): the /elements row (each property by reference to elements.schema.json definitions.row, missingCategories left to the missing section) plus done (descriptor kind last) and inScope (in the current element's scope; true for every element when there is none).",
-        "required": ["path", "id", "title", "type", "status", "tags", "localChanges", "done", "inScope"],
+        "required": ["path", "id", "title", "type", "status", "tags", "localChanges", "done", "inScope", "bug"],
         "properties": {
           "path": {
             "$ref": "elements.schema.json#/definitions/row/properties/path"
@@ -216,6 +244,10 @@
           },
           "inScope": {
             "type": "boolean"
+          },
+          "bug": {
+            "type": "boolean",
+            "description": "Of the effective progress.defects type (task-104 D104-1); false for every element when there is none."
           }
         }
       }
@@ -228,6 +260,24 @@
     },
     "eventsError": {
       "$ref": "error.schema.json"
+    }
+  },
+  "definitions": {
+    "rowPercent": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      ],
+      "description": "null when total is 0."
+    },
+    "referenceStatus": {
+      "enum": ["completed", "in-progress", "not-started", "no-elements"]
     }
   }
 }
