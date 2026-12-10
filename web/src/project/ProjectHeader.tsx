@@ -17,7 +17,7 @@
  * For a user not in the team (task-035, D35-2, D35-8) the *not in team* badge is a button and the
  * notice ends with *How to join*: both open the *How to join* panel (`HowToJoin.tsx`).
  */
-import type { ProjectHeader as HeaderData } from '@wingfoil-ui/contracts';
+import type { ProjectHeaderResponse as HeaderData } from '@wingfoil-ui/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Button, Label, ListBox, ListBoxItem, Popover, Select, SelectValue } from 'react-aria-components';
@@ -223,6 +223,14 @@ function Notice({ notice }: { notice: ReadOnlyNotice }): ReactNode {
         <FormattedMessage
           id="shell.header.notice.noIdentity"
           description="'<your email>' is quoted with ICU apostrophes so that it is text, not a tag: keep the quotes when translating the placeholder"
+          values={{ code: (chunks: ReactNode[]) => <code>{chunks}</code> }}
+        />
+      );
+      break;
+    case 'repositoryUnavailable':
+      text = (
+        <FormattedMessage
+          id="shell.header.notice.repositoryUnavailable"
           values={{ code: (chunks: ReactNode[]) => <code>{chunks}</code> }}
         />
       );

@@ -32,6 +32,18 @@ describe('hidden', () => {
     expect(presetControl(h, ui)).toEqual({ kind: 'hidden' });
   });
 
+  // task-101 (characterization): the header of an unavailable repository has no identity, so C-02.5
+  // hides the control before any read of the (null) repository.
+  it('an unavailable repository (repository null, no identity): hidden', () => {
+    const h = {
+      ...header({ kind: 'no-identity' }, 'r-dev'),
+      readOnly: [{ code: 'not-in-team' }, { code: 'repository-unavailable' }],
+      repository: null,
+      conditions: [],
+    } as unknown as ProjectHeader;
+    expect(presetControl(h, UI_INFERRED)).toEqual({ kind: 'hidden' });
+  });
+
   it('a member after a failed `dna show` is matched against no member: hidden', () => {
     const h = headerWith('in-sync', { identity: OUTSIDER });
     h.dnaError = { code: 'cli-output', message: 'x' };

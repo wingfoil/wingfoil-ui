@@ -404,6 +404,7 @@
   "shell.header.notice.ambiguous": "Read-only: {email} matches {count, plural, one {# member} other {# members}}: {members}. Give each member an email of their own in the DNA.",
   "shell.header.notice.noIdentity": "Read-only: git has no user.email for this project. Set it with: <code>git config user.email '<your email>'</code>",
   "shell.header.notice.notInTeam": "Read-only: {email} is not in the team of this project.",
+  "shell.header.notice.repositoryUnavailable": "Read-only: git cannot read this repository's configuration. Repair <code>.git/config</code>, then reload this page.",
   "shell.header.notice.teamUnknown": "Read-only: the DNA could not be read, so the team is unknown.",
   "shell.header.unknownVersion": "(unknown version)",
   "shell.header.version": "WingFoil {version}{source, select, path { (from PATH)} other {}}",

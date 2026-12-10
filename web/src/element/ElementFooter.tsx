@@ -23,7 +23,7 @@
  * kept on a refusal. After a success the actions stay disabled until the new state arrives (review
  * F4), and the focus moves to the panel's heading (review F5).
  */
-import type { ElementDetail, ProjectHeader } from '@wingfoil-ui/contracts';
+import type { ElementDetail, ProjectHeaderResponse } from '@wingfoil-ui/contracts';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from 'react';
 import { FormattedMessage, defineMessages, useIntl } from 'react-intl';
 import { Button } from 'react-aria-components';
@@ -51,7 +51,7 @@ function reasonKey(reason: DisabledReason): string {
 export interface ElementFooterProps {
   pid: string;
   detail: ElementDetail;
-  header: ProjectHeader | undefined;
+  header: ProjectHeaderResponse | undefined;
   /** Opened from Today: the reason takes the focus once (G-04.3, D37-1). */
   focusReason: boolean;
   /** Cancel: what Close does. */

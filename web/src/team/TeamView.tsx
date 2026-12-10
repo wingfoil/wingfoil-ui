@@ -5,7 +5,7 @@
  * The pending gates come from the action descriptors (`team/model.ts`), never from the states.
  */
 import type { UseQueryResult } from '@tanstack/react-query';
-import type { ElementList, ProjectConfig, ProjectHeader } from '@wingfoil-ui/contracts';
+import type { ElementList, ProjectConfig, ProjectHeaderResponse } from '@wingfoil-ui/contracts';
 import { Link } from '@tanstack/react-router';
 import { useId, useState, type ReactNode } from 'react';
 import { Checkbox, Input, Label, SearchField } from 'react-aria-components';
@@ -22,7 +22,7 @@ export interface TeamViewProps {
   onFilters(filters: TeamFilters): void;
   config: Pick<UseQueryResult<ProjectConfig>, 'data' | 'error'>;
   elements: Pick<UseQueryResult<ElementList>, 'data' | 'error'>;
-  header: Pick<UseQueryResult<ProjectHeader>, 'data'>;
+  header: Pick<UseQueryResult<ProjectHeaderResponse>, 'data'>;
 }
 
 /** One member card. */
