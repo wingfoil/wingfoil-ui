@@ -213,3 +213,41 @@ Commits `160bdfeb`, `a0d9e617` on `task/task-104-…`; red's three files untouch
 Checks on the merged head `a0d9e617`: `npm run typecheck`, `npm run lint`, `npm run format:check`,
 `npm run docs:api` pass; `npm test` 309 files passed, 1 skipped, 5483 tests passed, 3 skipped.
 `test:coverage` and `test:contract` are `gates.yml`'s, run at `approve` (not run locally).
+
+### review (2026-12-10)
+
+Independent review of `a0d9e617b553426ca775b354d2f713253f23999e` for
+`trunk:task-104-traceability-percentages-with-and-without-bugs-in-the-api`: PASS, no findings.
+
+- Read the current task in `<trunk checkout>`, the reviewer session resource, the role's
+  directives, spec-012 §3–§4 and §7–§9 with its 2026-12-10 Process Note, spec-005 §3–§4,
+  `ux-reference.md` §7 and R-01.11/R-01.12. Reviewed every changed file with
+  `git diff design/dev-loop_v0.3.2...HEAD`; the checkbox's UI scenarios remain task-108's.
+- AC-1: the module and schema-checked route tests assert the linked-bug figures (row 33/50,
+  project 17/25), equality without linked bugs, both scopes and the per-element bug mark. The
+  module tests also cover a bug-only row and the unavailable mean when all linked elements are
+  bugs. AC-2: the contract tests compile the schema in strict mode and reject missing, unknown or
+  invalid new fields; the module tests use a declared defects type different from `bug` and no
+  defects type. The implementation uses the effective raw type in `bugOf`, matching D104-1.
+- AC-3: the route's process audit passes with both figures in one answer, each CLI command at
+  most once, one `ls-tree`, no per-element process, one computation per scope and no process or
+  computation for repeated requests. The diff adds no file read or process call.
+- `npm test -- test/server/project-state/traceability.test.ts
+  test/server/http/traceability-routes.test.ts test/contracts/traceability-api-schema.test.ts
+  test/server/http/text-sweep.test.ts test/web/traceability`: 8 files, 144 tests passed. This
+  includes the repository-text sweep and the web fixtures affected by the required fields.
+- `npm test -- test/server/project-state/figures.test.ts
+  test/server/http/progress-routes.test.ts test/contracts/progress-api-schema.test.ts`: 3 files,
+  71 tests passed, checking the existing progress consumer of the shared completion function.
+- `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run docs:api`: exit 0.
+- `git diff 2ef8b61a1c39aa42da2e263168f5bec19395e5fe HEAD --
+  test/server/project-state/traceability.test.ts test/server/http/traceability-routes.test.ts
+  test/contracts/traceability-api-schema.test.ts`: empty; red's files remain untouched.
+  `git diff --name-only HEAD...design/dev-loop_v0.3.2` lists only this task's Memory file and
+  `docs/runs/task-104-traceability-percentages-with-and-without-bugs-in-the-api.jsonl`; the phase
+  ancestry check passes (dl-037). The task has `bug: []`, so no bug transition applies.
+- GitHub's commit workflow-run reads for `push` and `workflow_dispatch` returned no runs for the
+  reviewed head. `test:coverage` and the full support-matrix `test:contract` stay at `approve`,
+  as `definition-of-done` and `wingfoil-cli` rule 12 require.
+
+CI: pending for a0d9e617b553426ca775b354d2f713253f23999e
