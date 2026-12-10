@@ -8,6 +8,9 @@
 #   manifest), which runs red's own files: vitest files through `npm test -- <files>`, specs through
 #   `npm run -s test:e2e:chromium -- <files>`; the heavy gates stay on gates.yml (dl-016).
 # - flow-tdd: passes unless the task's `flow` is `direct`, so the optional red is skipped only then.
+# - phase-merged, phase-merged-direct: the head contains the phase branch past the runner's records and
+#   the task's own element (dl-038, the review's check of dl-037 moved to the step that merges):
+#   after refactor, and after green when red was skipped (`direct`).
 # - red-tests-untouched, commit-trailers: the runner's common checks (scripts/checks/).
 format: 1
 version: 1
@@ -20,6 +23,12 @@ checks:
     severity: reject
   tests-green:
     run: [node, scripts/project-checks/task-tests.mjs, --expect, green]
+    severity: reject
+  phase-merged:
+    run: [node, scripts/project-checks/phase-merged.mjs]
+    severity: reject
+  phase-merged-direct:
+    run: [node, scripts/project-checks/phase-merged.mjs, --when-direct]
     severity: reject
   red-tests-untouched:
     run: [node, scripts/checks/red-tests-untouched.mjs]

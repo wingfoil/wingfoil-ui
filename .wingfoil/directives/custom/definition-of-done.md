@@ -9,7 +9,7 @@ tags: [custom, scrum, testing, review]
 
 # Directive — Definition of Done of WingFoil UI
 
-**Version:** 1.13 · **Date:** 2026-12-08 (1.0: replaces `methodology/scrum`'s generic
+**Version:** 1.14 · **Date:** 2026-12-10 (1.0: replaces `methodology/scrum`'s generic
 `definition-of-done` with this repository's, at the packs' adoption —
 governance-alignment-rel-v0.3-plan step 3; 1.1: the bugs' moves after GA3-11 R-3, the source of
 `docs:api` — the adoption's review round 1, m2; 1.2: the gates of the former `dev-loop` procedure,
@@ -17,7 +17,7 @@ one section per `backlog-item` phase, its file removed — task-049; 1.3: review
 the `memory add --type tech-spec --title` form; 1.4: the heavy gates on `.github/workflows/gates.yml`
 where it exists on the branch, the local checks, a run as a gate's evidence, the wave gate on the
 phase branch's tip — `governance-evolution-3-plan`, dl-016; 1.5: the wave scope's engine × shard
-jobs — `governance-evolution-5-plan`, dl-018; 1.6: the parser cost probe, deferrals, the audit and the wave record at the wave gate, the UX reference alone — dl-022, dl-020 actions 1 … 5; 1.7: a task's bugs moved by `bug.sync_state` at start and review, the approver's moves of the bugs, the wave gate and the phase branch as tasks under the script runner — `governance-evolution-10-plan`, dl-025; 1.8: targeted runs through `npm test -- <files>`, a finding in the task's own change recorded in the park's reason — `governance-evolution-11-plan`, dl-026; 1.9: the Execution Notes committed in the step that writes them — `governance-evolution-12-plan`, dl-027; 1.10: design, red, green and refactor as steps of `backlog-item` version 2, the `direct` path, the runner's submit after the review — `governance-evolution-13-plan`, dl-028; 1.11: the rework after a review's park done by the start — `governance-evolution-16-plan`, dl-032; 1.12: the CI run at `approve`, `CI: pending for <sha>` at review, the phase branch merged at the end of refactor (of green on the `direct` path) and checked at review — `governance-evolution-19-plan`, dl-035; 1.13: the review's ancestry check past the runner's own commits — `governance-evolution-20-plan`, dl-037)
+jobs — `governance-evolution-5-plan`, dl-018; 1.6: the parser cost probe, deferrals, the audit and the wave record at the wave gate, the UX reference alone — dl-022, dl-020 actions 1 … 5; 1.7: a task's bugs moved by `bug.sync_state` at start and review, the approver's moves of the bugs, the wave gate and the phase branch as tasks under the script runner — `governance-evolution-10-plan`, dl-025; 1.8: targeted runs through `npm test -- <files>`, a finding in the task's own change recorded in the park's reason — `governance-evolution-11-plan`, dl-026; 1.9: the Execution Notes committed in the step that writes them — `governance-evolution-12-plan`, dl-027; 1.10: design, red, green and refactor as steps of `backlog-item` version 2, the `direct` path, the runner's submit after the review — `governance-evolution-13-plan`, dl-028; 1.11: the rework after a review's park done by the start — `governance-evolution-16-plan`, dl-032; 1.12: the CI run at `approve`, `CI: pending for <sha>` at review, the phase branch merged at the end of refactor (of green on the `direct` path) and checked at review — `governance-evolution-19-plan`, dl-035; 1.13: the review's ancestry check past the runner's own commits — `governance-evolution-20-plan`, dl-037; 1.14: the phase branch named by `PHASE_BRANCH`, the merge held by the post checks `phase-merged` and `phase-merged-direct` — `governance-evolution-21-plan`, dl-038)
 
 A Sprint Backlog item (a task, run through `backlog-item` version 2: start · design · red · green ·
 refactor · review · approve · done, deviation R-11) is done only when every rule below holds; until
@@ -46,7 +46,8 @@ runs, and `red-tests-untouched` passes with "red skipped". Every other task runs
   task.bug)` (deviation R-10): `memory submit <bug>` (`planned → in-progress`, GA3-11 R-3) for each
   bug `workflow next` names under that action — the bugs the task lists in `bug:`. WingFoil has no
   `sync` verb: the commit reads `submit` (`wingfoil-cli` W-55).
-- A branch `task/<task-id>` from the phase branch the stage's plan names, in its own worktree
+- A branch `task/<task-id>` from the release's phase branch (`PHASE_BRANCH` in
+  `.github/workflows/gates.yml`, the runner's line branch; dl-038), in its own worktree
   `.worktrees/<task-id>` (dl-014 G1, G2) — parallel tasks never share a checkout.
 - **After a review's park** (dl-032): the park returns the task to `start`, and the step offered
   after it is `review` — design, red, green and refactor stay finalized (`wingfoil-cli` W-58). This
@@ -104,7 +105,7 @@ orders (`run.mjs --red-amend`), never by green or refactor.
 The minimum code that makes red's tests pass (`tests.passing`), red's test files untouched
 (`red-tests-untouched`). `tests-green` runs `npm test` and red's specs on Chromium. For a `direct`
 task this is the step that does its work, and it ends as *refactor* does, with the phase branch
-merged (dl-035).
+merged (dl-035); its post check `phase-merged-direct` rejects the step without that merge (dl-038).
 
 ## refactor (developer)
 
@@ -118,11 +119,14 @@ With the tests green, on the task's branch, the characterization tests of the de
 - when the UI changes, `npm run test:e2e:chromium` and the task's own specs on the three engines;
   the launch and publish smokes when packaging, the launcher, the bin or the publish workflow
   change (`CLAUDE.md` *Checks before handing work back*);
-- last, **the phase branch merged into the task branch** (dl-035): `git merge --no-ff` of the
-  phase branch the stage's plan names, the conflicts resolved on the task branch (`CHANGELOG.md`
+- last, **the phase branch merged into the task branch** (dl-035), even when the step changes
+  nothing else: `git merge --no-ff` of the release's phase branch (`PHASE_BRANCH` in
+  `.github/workflows/gates.yml`, the runner's line branch; dl-038), the conflicts resolved on the task branch (`CHANGELOG.md`
   included), then `typecheck` and the targeted `npm test -- <files>` again, so the review sees the
   head that *done* will merge. The runner's own commits on the phase branch after the step (the
-  finalize and the run record) are expected: the review's check lets them through (dl-037).
+  finalize and the run record) are expected: the review's check lets them through (dl-037). The
+  post check `phase-merged` runs that same check when the step ends and rejects it without the
+  merge, so the step comes back to merge it before a reviewer is engaged (dl-038).
 
 **Where the gates run** (dl-016). Where `.github/workflows/gates.yml` exists on the branch, the
 heavy gates — `test:coverage`, `test:contract`, `test:e2e:chromium`, the task's own specs on Firefox
