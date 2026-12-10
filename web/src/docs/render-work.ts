@@ -22,8 +22,8 @@ import { commentFreeMarkdown, plainMarkdown } from './markdown.js';
 /**
  * The most elements a rendered body may hold (task-102, N-087): above it the body is shown as Source
  * with its notice. The value is green's measurement under AC-1's bound of no main-thread task over
- * 200 ms (task-102 Execution Notes): the repository's own documents hold at most a few thousand
- * (`docs/user-guide.md` 1 424 at the design), well within it.
+ * 200 ms (task-102 Execution Notes): the repository's own Markdown holds at most 2 415 elements
+ * (`docs/notices.md`; `docs/user-guide.md` 1 583 at green), well within it.
  */
 export const RENDER_ELEMENT_LIMIT = 5000;
 
@@ -74,19 +74,21 @@ export function countElements(tokens: readonly Token[]): number {
   return count;
 }
 
-/** The tokens of the first top-level paragraph with text (task-078 D78-2), or `undefined`. */
+/**
+ * The tokens of the first top-level paragraph with text (task-078 D78-2), or `undefined`. One pass:
+ * each paragraph's close is searched from its open, so a body of many blank-looking paragraphs costs
+ * linear time.
+ */
 export function firstParagraph(tokens: readonly Token[]): Token[] | undefined {
   for (let i = 0; i < tokens.length; i++) {
     const open = tokens[i]!;
     if (open.type !== 'paragraph_open' || open.level !== 0) continue;
-    const close = tokens.findIndex((t, j) => j > i && t.type === 'paragraph_close' && t.level === 0);
-    if (close < 0) return undefined;
+    let close = i + 1;
+    while (close < tokens.length && !(tokens[close]!.type === 'paragraph_close' && tokens[close]!.level === 0)) close++;
+    if (close === tokens.length) return undefined;
     const paragraph = tokens.slice(i, close + 1);
-    if (paragraph.map((t) => t.content).join('').trim() === '') {
-      i = close;
-      continue;
-    }
-    return paragraph;
+    if (paragraph.map((t) => t.content).join('').trim() !== '') return paragraph;
+    i = close;
   }
   return undefined;
 }

@@ -26,6 +26,11 @@ export interface UseRenderedOptions {
 
 const LOADING: RenderState = { status: 'loading' };
 
+/** The sanitised HTML of a rendered body; `''` while loading, absent or shown as Source. */
+export function renderedHtml(state: RenderState | undefined): string {
+  return state?.status === 'rendered' ? state.html : '';
+}
+
 interface Answer {
   key: string;
   outcome: RenderOutcome;

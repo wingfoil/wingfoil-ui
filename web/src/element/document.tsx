@@ -31,7 +31,7 @@ import { classifyLink, resolveLink, type LinkLookup } from '../docs/links.js';
 import { RenderedArticle, useRenderTexts } from '../docs/RenderedArticle.js';
 import { BoundedSource, RenderLoading, SkippedSummary } from '../docs/BoundedSource.js';
 import { documentHref, finishDocument, type FinishOptions } from '../docs/render.js';
-import { useRenderedMarkdown } from '../docs/useRenderedMarkdown.js';
+import { renderedHtml, useRenderedMarkdown } from '../docs/useRenderedMarkdown.js';
 import '../docs/docs.css';
 
 /** The heading ids of an element's document (D78-5). */
@@ -72,7 +72,7 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
   // Not rendered, the document is Source and Rendered is unavailable, whatever mode was chosen.
   const effectiveMode = outOfBound ? SOURCE : mode;
 
-  const documentHtml = rendered?.status === 'rendered' ? rendered.html : '';
+  const documentHtml = renderedHtml(rendered);
   const summary = (rendered?.status === 'rendered' && rendered.summary) || '';
   // One lookup for the whole body (the summary's links are some of them): nothing is read when no
   // link names a repository path (D78-6).

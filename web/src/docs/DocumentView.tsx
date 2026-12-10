@@ -15,7 +15,7 @@ import { QueryError, refusedKind } from './QueryError.js';
 import { BoundedSource, RenderLoading } from './BoundedSource.js';
 import { documentHref, documentLinks, finishDocument, type FinishOptions } from './render.js';
 import { RenderedArticle, useRenderTexts } from './RenderedArticle.js';
-import { useRenderedMarkdown, type RenderState } from './useRenderedMarkdown.js';
+import { renderedHtml, useRenderedMarkdown, type RenderState } from './useRenderedMarkdown.js';
 import './docs.css';
 
 /** While the index is loading every repository link waits. */
@@ -48,7 +48,7 @@ export function useDocumentRender(
   path: string,
 ): { rendered: RenderState | undefined; safeHtml: string } {
   const rendered = useRenderedMarkdown(markdown, { comments: 'keep', page: path });
-  return { rendered, safeHtml: rendered?.status === 'rendered' ? rendered.html : '' };
+  return { rendered, safeHtml: renderedHtml(rendered) };
 }
 
 /** The links of `safeHtml` resolved against `path`. */
@@ -77,7 +77,7 @@ export function DocumentView({
       ...texts,
     };
   }, [texts, lookup, path, pid]);
-  const safeHtml = rendered?.status === 'rendered' ? rendered.html : '';
+  const safeHtml = renderedHtml(rendered);
   const html = useMemo(() => (safeHtml === '' ? '' : finishDocument(safeHtml, options)), [safeHtml, options]);
   const hrefOf = useCallback((fragment: string) => documentHref(pid, path, fragment), [pid, path]);
 

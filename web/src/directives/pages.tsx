@@ -13,7 +13,7 @@ import { RulesError } from '../dna/DnaView.js';
 import { RenderedArticle, useRenderTexts } from '../docs/RenderedArticle.js';
 import { BoundedSource, RenderLoading } from '../docs/BoundedSource.js';
 import { finishDocument, type FinishOptions } from '../docs/render.js';
-import { useRenderedMarkdown } from '../docs/useRenderedMarkdown.js';
+import { renderedHtml, useRenderedMarkdown } from '../docs/useRenderedMarkdown.js';
 import { directiveQuery } from '../routes/directives.js';
 import { useProjectTitle } from '../shell/page-title.js';
 import { keyText } from '../text/key-text.js';
@@ -47,7 +47,7 @@ export function DirectivePage(): ReactNode {
   );
   // Parsed by the render Worker (task-102), comments shown as text as in the Documentation view.
   const rendered = useRenderedMarkdown(detail.data?.body, { comments: 'keep', page: `${pid}/${did}` });
-  const safeHtml = rendered?.status === 'rendered' ? rendered.html : '';
+  const safeHtml = renderedHtml(rendered);
   const options = useMemo<FinishOptions>(
     () => ({
       pid,
