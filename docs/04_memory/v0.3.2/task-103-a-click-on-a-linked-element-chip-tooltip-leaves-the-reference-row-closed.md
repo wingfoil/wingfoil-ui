@@ -140,3 +140,20 @@ Commit `a2ab28a9` on the task branch, as designed, no deviation:
   Firefox and WebKit — task-103 AC-1 (with its `scanThemes` axe check, AC-2) and the unchanged
   keyboard tests of task-067 and task-081 (AC-2); `npm run typecheck`, `npm run lint`,
   `npm run format:check` clean.
+
+### refactor (2026-12-10)
+
+- Commit `b3d09ee6` on the task branch, no change in behaviour: `ignoredClick` in
+  `web/src/traceability/ReferenceTable.tsx` takes `MouseEvent<HTMLTableRowElement>`, so the row's
+  `currentTarget` is typed and green's `instanceof Node` guard on it goes; the file's header comment
+  reflowed. Red's test files untouched.
+- Phase branch `design/dev-loop_v0.3.2` merged into the task branch with `--no-ff` (merge commit
+  `6319014c`, no conflicts); after it `npm run typecheck` clean and `npm test --
+  test/web/traceability/ test/scripts/project-checks.test.ts` 5 files, 91 passed.
+- Evidence (before the merge): `npm run typecheck`, `npm run lint`, `npm run format:check`,
+  `npm run docs:api` clean; `npm test -- test/web/traceability/` 4 files, 73 passed. After the
+  merge: `npm run build`, then `npm run test:e2e -- test/e2e/traceability.spec.ts` 60 passed on
+  Chromium, Firefox and WebKit (task-103 AC-1 with its `scanThemes` axe check; the keyboard tests
+  of task-067 and task-081, AC-2).
+- Not run here: `test:coverage` and the rest of the heavy gates — they run on `gates.yml` on the
+  push, which belongs to `approve` (dl-016); CI: pending for the head.
