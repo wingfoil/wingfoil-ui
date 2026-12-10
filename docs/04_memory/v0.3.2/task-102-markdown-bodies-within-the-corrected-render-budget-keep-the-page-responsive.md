@@ -313,3 +313,36 @@ test/web/directives`: 34 files, 579 tests passed. After the merge: `npm run type
 `gates.yml` at `approve`): `test:coverage`, `test:e2e:chromium` and the task's specs on Firefox
 and WebKit; `npm run test:timing` is the approver's machine-free slot. No UI behaviour changed in
 this step (the refactor is internal to the views' data flow).
+
+### review (2026-12-10, round 1)
+
+**Rejected, F-1 (P2), class: a retained asynchronous result scoped to an incomplete document
+identity.** `useDocumentRender` (`web/src/docs/DocumentView.tsx`) gives `useRenderedMarkdown` only
+the repository path as its page key. Navigating from project A's `docs/guide.md` to project B's
+same path retains A's rendered text while B's worker request is pending, under B's URL. The new
+regression in `test/web/docs/render-navigation.test.tsx`, commit `1e3a5de4` on the task branch,
+holds the worker answer: `npm run test -- test/web/docs/render-navigation.test.tsx` fails one
+test, showing `First project document.` after the second project's URL and worker source are
+asserted. Product code and red's tests were not changed.
+
+**Other cases and structural solution.** `rg -n 'useRenderedMarkdown|useDocumentRender' web/src`
+finds the Documentation, Directives and element callers. Directives and elements already include
+`pid`; Documentation does not. Scope its render identity to the project id and repository path,
+retaining the previous result only for a refetch of that same project and document. Make the new
+regression pass and retain the focus checks in `classification-in-place.test.tsx`. No red
+amendment, new architectural decision or separate bug is needed: the finding is inside this
+task's change and its tracked record is the review's `memory park --reason` commit.
+
+**Checks** (in `<worktree>`). On the submitted implementation, `npm run test -- test/web/docs
+test/web/element test/web/directives test/docs/api-docs.test.ts test/docs/public-text.test.ts`:
+36 files and 648 tests passed. `npm run docs:api` passed. After adding the regression,
+`npm run typecheck`, `npm run lint`, `npm run format:check` and `git diff --check` passed; the
+regression intentionally remains red for rework. `git diff --name-only
+HEAD...design/dev-loop_v0.3.2` listed only this task's Memory file and its runner record at the
+submitted head `954a366a`: the phase-branch check passed. The review inspected the worker's
+element counting, timeout and cancellation, sanitisation and async view changes against design
+N-087. The strict `npm run test:timing` was not run (the approver's machine-free slot); the heavy
+three-engine and coverage gates remain at approval under `gates.yml`. The GitHub connector's
+commit workflow-run queries for `954a366a` returned no push or workflow-dispatch runs.
+
+CI: pending for 1e3a5de444f8c254324629d5e63e753c42563602
