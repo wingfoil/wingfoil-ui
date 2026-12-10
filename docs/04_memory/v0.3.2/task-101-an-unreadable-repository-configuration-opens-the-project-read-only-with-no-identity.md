@@ -280,3 +280,28 @@ test/server/http/project-routes.test.ts test/server/snapshot test/web/i18n test/
 files passed, 1 skipped; 737 passed, 3 skipped. `npm run typecheck`, `npm run lint` (with the
 catalogue order), `npm run format:check`, `npm run docs:api`: pass. Not run here: `npm run
 test:contract` and the e2e specs (the heavy gates on `gates.yml`, at review).
+
+### refactor (2026-12-10)
+
+Commits on the task branch: `17b05d09` (`refactor(task-101): …`), then the merge of the phase branch
+`design/dev-loop_v0.3.2` (dl-035, dl-038; clean, no conflict). No behaviour change; red's files
+untouched.
+
+**What changed.** `Snapshots.newCli(resolved, env, roots)` is the one place that builds the
+redacting `WingfoilCli` (D33-5, bug-012): the open snapshot's factory and green's
+`cliWithoutRepository` both call it, where green had copied the construction. `unavailableHeader`
+takes the root from its `entry` (`entry.path`) instead of a second argument that always held it.
+Reviewed and kept as green wrote them: the header-only `unavailable` argument of `route`, the
+`read` closure and `markUnavailable` of `ProjectSnapshot.runCheck`, the web's
+`ProjectHeaderResponse` union.
+
+**Characterization tests of the design's plan.** Rows 4, 5 and 7 and the row 8 preset-control case
+were written by red and pass (green's notes); none added here.
+
+**Checks.** Before the merge: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run
+docs:api`: pass; `npm test -- <red's 7 files> test/server/http/project-routes.test.ts
+test/server/snapshot`: 20 files passed, 265 tests passed. After the merge: `npm run typecheck`:
+pass; the same files plus `test/scripts/project-checks.test.ts` (brought by the merge): 21 files
+passed, 283 tests passed. Not run here: `npm run test:coverage`, `npm run test:contract`,
+`test:e2e:chromium` and the header spec on Firefox and WebKit — heavy gates on `gates.yml`, on the
+run a push starts (the push belongs to `approve`; this step does not push).
