@@ -9,6 +9,13 @@ the npm version `wingfoil-ui@0.3.1`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A click inside a linked element chip's tooltip leaves the reference row closed** (task-103,
+  bug-059): on *Traceability* the row toggles only on a click inside the row on screen; a click in
+  the chip's tooltip (rendered in a portal) no longer opens or closes its inline detail. A click
+  elsewhere on the row and the keyboard paths are unchanged.
+
 ## [0.3.1] - 2026-12-09
 
 **Corrections.** Security, display and layout fixes of v0.3: a Content Security Policy on the
