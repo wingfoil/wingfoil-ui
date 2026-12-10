@@ -238,3 +238,45 @@ the existing rule C-02.5 (`preset-control.ts`) hides the control for any user no
 it reads the repository: the control is hidden, not disabled, with no code change. Red characterizes
 that (hidden with `repository: null`) rather than a disabled reason no header of the contract can
 reach.
+
+### green (2026-12-10)
+
+Commits on the task branch: `7edf7b32` (`fix(task-101): …` — server, contracts, web), `c695c2ce`
+(`test(task-101): review round 3 m1 …`), `4831f67b` (`docs(task-101): …`). Red's files untouched.
+
+**What changed.** `ProjectSnapshot.runCheck` marks the snapshot unavailable on a `GitReadError`
+(`markUnavailable`: the cached state and both memos dropped, `onUnavailable` once); the first
+successful check publishes its state (`recovered`). `Snapshots` publishes `repo {pid, state:
+"unavailable"}` (`UNAVAILABLE_STATE`), runs the periodic check while unavailable, and gains
+`cliWithoutRepository(pid, root)` (the open snapshot's CLI, else one discovered now, its redaction
+covering the project root and the first ancestor holding `.git`, found by `lstat` only). The header
+route catches a `GitReadError` from `open`/`view` and answers `unavailableHeader` (design item 1)
+with `X-Repo-State: unavailable`; the other routes are unchanged (500 `internal`). Schema and web as
+design items 5 and 6; catalogue key `shell.header.notice.repositoryUnavailable`.
+
+**Deviation (types).** `ProjectHeader.repository` typed `RepositoryStatus | null` made red's test
+files fail `tsc -p test` (spreads of `header().repository` in `preset-control.test.ts` and
+`git-status.test.tsx`). The contract types instead keep `ProjectHeader` with a repository and add
+`UnavailableProjectHeader` (`repository: null`, `conditions: []`) and `ProjectHeaderResponse`, the
+union, which `projectHeaderQuery` returns; the web consumers of the header take the union (15
+files, type only), and only `GitStatus`, `api/git.ts` and `preset-control.ts` read `repository`.
+The JSON schema is the single `project.schema.json` of item 5.
+
+**A pre-existing test changed.** `test/server/http/project-routes.test.ts` › *review round 3 m1*
+asserted the header's 500 on a failed git read — the behaviour ruling N-086 replaces. It now checks
+the header's 200 (schema, `repository: null`, no marker) and the 500 `internal` on `/elements`, with
+the log free of git's message as before.
+
+**Docs (AC-2, AC-3).** spec-004 *Process Notes* 2026-12-10 (items 1 to 6); `CHANGELOG.md`
+*[Unreleased]* › *Fixed* (the `[0.3.2]` section is opened at release); `docs/user-guide.md` 0.60
+(the troubleshooting row, the limitation marked fixed in the unreleased v0.3.2). bug-057's close
+note is written when the bug closes (not this step).
+
+**Checks.** `npm test -- <red's 7 files>`: 7 files passed, 105 tests passed. `npm test` (full):
+before the routes test change, 306 files passed, 1 failed (the m1 case above), 1 skipped; 5 449
+passed, 1 failed, 3 skipped; after it, `npm test -- test/server/http/project-routes.test.ts -t
+"review round 3 m1"`: 1 passed, and `npm test -- test/docs/public-text.test.ts
+test/server/http/project-routes.test.ts test/server/snapshot test/web/i18n test/contracts`: 42
+files passed, 1 skipped; 737 passed, 3 skipped. `npm run typecheck`, `npm run lint` (with the
+catalogue order), `npm run format:check`, `npm run docs:api`: pass. Not run here: `npm run
+test:contract` and the e2e specs (the heavy gates on `gates.yml`, at review).
