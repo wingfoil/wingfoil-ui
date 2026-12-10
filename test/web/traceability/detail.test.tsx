@@ -61,6 +61,7 @@ function el(
         }),
     done,
     inScope: true,
+    bug: false,
   };
 }
 
@@ -82,17 +83,20 @@ const ELEMENTS: TraceabilityElement[] = [
 ];
 
 function ref(id: string, extra: Partial<TraceabilityReference>): TraceabilityReference {
-  return {
+  const row = {
     id,
-    category: 'requirement',
+    category: 'requirement' as const,
     element: false,
     linked: [],
     done: 0,
     total: 0,
     percent: null,
-    status: 'not-started',
+    status: 'not-started' as const,
     ...extra,
   };
+  // No bug linked: the figures without bugs are the row's (task-104 D104-2).
+  const { done, total, percent, status } = row;
+  return { withoutBugs: { done, total, percent, status }, ...row };
 }
 
 const REFERENCES: TraceabilityReference[] = [
@@ -125,6 +129,10 @@ function answer(over: Partial<Traceability> = {}): Traceability {
       phaseCompletion: { state: 'read-only', reason: { code: 'not-in-release' } },
       coverage: { state: 'unavailable', reason: { code: 'no-requires' } },
       referencesWithoutElements: 0,
+      withoutBugs: {
+        completion: { state: 'unavailable', reason: { code: 'no-reference-categories' } },
+        referencesWithoutElements: 0,
+      },
     },
     references: REFERENCES,
     missing: [],

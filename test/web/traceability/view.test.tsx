@@ -42,6 +42,7 @@ function el(
     descriptor: { id, type: 'x', status, kind: done ? 'last' : 'work', tone, verbs: [], actor: { kind: 'none' } },
     done,
     inScope: true,
+    bug: false,
   };
 }
 
@@ -53,17 +54,20 @@ const ELEMENTS: TraceabilityElement[] = [
 ];
 
 function ref(id: string, extra: Partial<TraceabilityReference>): TraceabilityReference {
-  return {
+  const row = {
     id,
-    category: 'requirement',
+    category: 'requirement' as const,
     element: false,
     linked: [],
     done: 0,
     total: 0,
     percent: null,
-    status: 'not-started',
+    status: 'not-started' as const,
     ...extra,
   };
+  // No bug linked: the figures without bugs are the row's (task-104 D104-2).
+  const { done, total, percent, status } = row;
+  return { withoutBugs: { done, total, percent, status }, ...row };
 }
 
 const REFERENCES: TraceabilityReference[] = [
@@ -85,6 +89,17 @@ const REFERENCES: TraceabilityReference[] = [
 ];
 
 function answer(over: Partial<Traceability> = {}): Traceability {
+  const completion: Traceability['figures']['completion'] = {
+    state: 'shown',
+    value: 0.25,
+    percent: 25,
+    references: [
+      { id: 'US-M-01', element: false, done: 1, total: 2, percent: 50 },
+      { id: 'US-S-01', element: false, done: 0, total: 1, percent: 0 },
+    ],
+    referencesCount: 2,
+    ids: ['k-002-memory-list', 'k-003-element-panel', 'k-004-themes'],
+  };
   return {
     ui: { source: 'file' },
     patterns: true,
@@ -94,20 +109,11 @@ function answer(over: Partial<Traceability> = {}): Traceability {
       applied: 'current',
     },
     figures: {
-      completion: {
-        state: 'shown',
-        value: 0.25,
-        percent: 25,
-        references: [
-          { id: 'US-M-01', element: false, done: 1, total: 2, percent: 50 },
-          { id: 'US-S-01', element: false, done: 0, total: 1, percent: 0 },
-        ],
-        referencesCount: 2,
-        ids: ['k-002-memory-list', 'k-003-element-panel', 'k-004-themes'],
-      },
+      completion,
       phaseCompletion: { state: 'read-only', reason: { code: 'not-in-release' } },
       coverage: { state: 'shown', carrying: 3, total: 5, percent: 60 },
       referencesWithoutElements: 0,
+      withoutBugs: { completion, referencesWithoutElements: 0 },
     },
     references: REFERENCES,
     missing: [{ id: 'k-004-themes', categories: ['requirement'] }],

@@ -50,7 +50,10 @@ function ref(
   status: ReferenceStatus,
   extra: Partial<TraceabilityReference> = {},
 ): TraceabilityReference {
-  return { id, category, element: false, linked: [], done: 0, total: 0, percent: null, status, ...extra };
+  const row = { id, category, element: false, linked: [], done: 0, total: 0, percent: null, status, ...extra };
+  // No bug linked: the figures without bugs are the row's (task-104 D104-2).
+  const { done, total, percent } = row;
+  return { withoutBugs: { done, total, percent, status: row.status }, ...row };
 }
 
 const [IN_PROGRESS] = statuses().filter((s) => !['completed', 'not-started', 'no-elements'].includes(s));
@@ -66,6 +69,10 @@ function answer(references: TraceabilityReference[], applied: 'current' | 'proje
       phaseCompletion: { state: 'read-only', reason: { code: 'not-in-release' } },
       coverage: { state: 'unavailable', reason: { code: 'no-requires' } },
       referencesWithoutElements: 0,
+      withoutBugs: {
+        completion: { state: 'unavailable', reason: { code: 'no-linked-elements' } },
+        referencesWithoutElements: 0,
+      },
     },
     references,
     missing: [],
@@ -81,6 +88,7 @@ function answer(references: TraceabilityReference[], applied: 'current' | 'proje
         localChanges: false,
         done: false,
         inScope: true,
+        bug: false,
       },
     ],
     unreadable: [],

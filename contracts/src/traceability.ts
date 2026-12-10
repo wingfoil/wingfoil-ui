@@ -15,6 +15,15 @@ export type TraceabilityScope = 'current' | 'project';
 /** The status of a reference row: the four filters of R-01.3. */
 export type ReferenceStatus = 'completed' | 'in-progress' | 'not-started' | 'no-elements';
 
+/** A row's figures over a set of its linked elements (spec-012 §4). */
+export interface TraceabilityRowFigures {
+  done: number;
+  total: number;
+  /** `null` when `total` is 0. */
+  percent: number | null;
+  status: ReferenceStatus;
+}
+
 /** One reference row. */
 export interface TraceabilityReference {
   /** An element reference's target id, or a pattern reference's escaped value (its id only, D9). */
@@ -29,6 +38,8 @@ export interface TraceabilityReference {
   /** `null` when `total` is 0. */
   percent: number | null;
   status: ReferenceStatus;
+  /** The row's figures with the bugs left out of `linked` (task-104 D104-2). */
+  withoutBugs: TraceabilityRowFigures;
 }
 
 /** `figures.coverage`: the elements carrying every required category (project-wide). */
@@ -41,6 +52,8 @@ export interface TraceabilityElement extends Omit<ListedElement, 'missingCategor
   done: boolean;
   /** In the current element's scope; `true` for every element when there is none (task-074 Q1). */
   inScope: boolean;
+  /** Of the effective `progress.defects` type (task-104 D104-1); `false` for all when there is none. */
+  bug: boolean;
 }
 
 /** `GET /api/p/:pid/traceability?scope=` (spec-012 §4). */
@@ -54,6 +67,8 @@ export interface Traceability {
     phaseCompletion: ReadOnlyFigure;
     coverage: CoverageFigure;
     referencesWithoutElements: number;
+    /** `completion` and `referencesWithoutElements` with the bugs left out (task-104 D104-2). */
+    withoutBugs: { completion: CompletionFigure; referencesWithoutElements: number };
   };
   references: TraceabilityReference[];
   /** The elements missing required references (spec-012 §5), natural id order. */
