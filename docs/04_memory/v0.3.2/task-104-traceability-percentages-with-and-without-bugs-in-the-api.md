@@ -130,3 +130,38 @@ Notes for green: `contracts/src/traceability.ts` gains the fields as required, s
 build a `Traceability` body (`test/web/traceability/*.test.ts*`, `test/web/text/key-sites-screens.test.tsx`)
 need the fields to typecheck — they are not red's files; `npm run docs:api` since a contract export
 changes.
+
+### red (2026-12-10)
+
+Commit `2ef8b61a` on `task/task-104-…` (`test(task-104): red — …`), test files only, as the plan
+says. `npm test -- test/server/project-state/traceability.test.ts
+test/contracts/traceability-api-schema.test.ts test/server/http/traceability-routes.test.ts`: 3
+files failed, **24 failed, 38 passed** (62); every failure is a missing `withoutBugs`, `bug` or
+schema key — no other assertion fails. `npm run typecheck`, `npm run lint`, `npm run format:check`
+pass.
+
+- `test/server/project-state/traceability.test.ts` (15 failing): R-01.11 with a linked bug in both
+  scopes (`WITH_BUG`: bug-001 given the values `v0.1` and `US-M-01`); R-01.12 in both scopes and
+  with a `no-elements` row; a row whose only linked element is a bug (`US-B-01`: `withoutBugs`
+  `no-elements`, `figures.withoutBugs.referencesWithoutElements` 1, the mean 17 → 25); every linked
+  element a bug (`figures.withoutBugs.completion` `no-linked-elements`, a case the plan did not
+  name, from D104-2's "none left"); AC-2 `progress.defects: adr` marks adr-001, not bug-001; AC-2
+  no defects type (`taxonomy.categories` without `bug`) → no mark, equal figures; `traceabilityRows`
+  alone carries `withoutBugs` (D104-3).
+- `test/contracts/traceability-api-schema.test.ts` (4 failing): the module bodies with a linked bug
+  pass; 12 mutations of the new fields fail (missing, unknown key, percent 101, bad status, bad
+  completion code, `bug` not a boolean); the element item's keys end with `done`, `inScope`, `bug`;
+  `figures.withoutBugs.completion` is `progress.schema.json#/definitions/completion`.
+- `test/server/http/traceability-routes.test.ts` (5 failing): a variant `linkedBug` (bug-001 given
+  `feature: US-M-01` and `release: v0.1`, committed outside the UI, with the preset); R-01.11 and
+  R-01.12 through the route in both scopes, schema-checked; AC-3 on `linkedBug`: each CLI command at
+  most once, one `ls-tree`, `traceabilityParts` called once per scope, a repeat starts no process.
+- Existing exact-shape assertions changed to the new shape (D104-2), so green need not touch red's
+  files: the rows' `toEqual` (R-01.1, R-01.7, the `no-elements` row), the `NamedElement` lists
+  (`bug: false`), R-01.6's key list (`withoutBugs`), the AC-1 element test (`bug` a boolean), the
+  schema test's element keys.
+- The with-bugs figures were checked against today's code before the new fields: US-M-01 `1/3 33`,
+  `completion` 17 (the exact mean 1/6, `percent.ts` `meanOf`) on the module index and on the real
+  fixture (the AC-3 test passes its `percent: 17` line and fails on `withoutBugs`).
+- For green: the module tests read `traceabilityParts(...).elements[].bug` — `NamedElement` gains
+  `bug`, which the route passes into the element row; the schema test passes it through the same way.
