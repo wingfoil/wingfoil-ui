@@ -116,6 +116,18 @@ but red's fixture list does not include it (characterization), so green writes i
 the spec on Firefox and WebKit (`npm run test:e2e -- --project=firefox test/e2e/memory-list.spec.ts`).
 Size: under one active day.
 
+### red (2026-12-09; provenance reconstructed at review on 2026-12-10)
+
+The original red step omitted its Execution Notes entry. This paragraph is a retrospective
+reconstruction from committed evidence, not a contemporaneous log: `git show --stat --format=full
+bbfae7028e057e8bc5f86debff0dbe017c8d2891` changes only `test/package/gates-repeat-step.test.ts` and
+`test/package/gates-workflow.test.ts`, adding AC-2's engine expectations. The task's
+`docs/runs/` record for `red/1` names that head, a fresh qa session, and
+`checks=tests-red:pass,commit-trailers:pass`; it establishes the runner's failing-test check before
+green. Exact failing-test counts are not recorded here. At review round 3,
+`git diff bbfae702 HEAD -- test/package/gates-repeat-step.test.ts test/package/gates-workflow.test.ts`
+is empty on the task branch: red's files remain untouched by the implementation and rework.
+
 ### green (2026-12-09)
 
 `gates.yml`: `engine` input (`choice`, chromium/firefox/webkit, default chromium, placed before `repeat`
@@ -295,3 +307,59 @@ before and after `/config` (story and note both declared and both on elements).
     5 files, 171 passed.
 
   AC-3's 20-run Firefox dispatch remains the approver's (dl-035).
+
+### review, round 3 (2026-12-10)
+
+Reviewed `trunk:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only`
+at task-branch head `7a67204b90e62a8ab84dd2ec87d9ef02de82ec1c`, against phase-branch head
+`e7b6adb2d93b3a22b974c5a6c902051ba750aba5`. Result: accepted; no remaining finding in the change.
+
+- **F-1 resolved.** `git diff --name-status HEAD...design/dev-loop_v0.3.2` in <worktree>
+  lists only the task's element, `docs/notices.md` and the task's `docs/runs/` record, all
+  permitted by `definition-of-done` 1.13. `git diff --check design/dev-loop_v0.3.2...HEAD`
+  exits 0. No product file is in the task diff.
+- **F-2 resolved.** `git diff design/dev-loop_v0.3.2...HEAD -- test/e2e/memory-list.spec.ts`
+  shows one click per M-02.2 case after the intro wait, followed by the same current-link and
+  exact-element assertions. `rg -n 'toPass\(' test/e2e` finds no action/assertion retry.
+- **F-3 resolved by independently reproduced evidence.** A temporary review probe used the
+  unknown fixture, held `/config` until the rows appeared, measured the To approve link,
+  released the read, waited for the intro, and clicked the old point. Chromium moved the link
+  from y 219.640625 to 243.9375; Firefox from y 219.64999 to 243.94999 (about 24.3 px on each).
+  The old-point click left the URL at `/memory` and `aria-current` unset; a single click at the
+  settled link navigated to `?bucket=toApprove`. Holding `/today` instead left the link in
+  place, and the old-point click navigated on both engines. Command:
+  `npm run test:e2e -- --project=chromium --project=firefox --workers=2
+  test/e2e/task100-review-probe.spec.ts`: 4 passed (24.4 s). The first probe attempt was
+  interrupted after its two config cases passed because the control's URL matcher omitted
+  `?view=`; the corrected probe matched the pathname and produced the four-pass result above.
+  The temporary probe was removed; `git status --short` in <worktree> is empty. This establishes
+  the layout-shift mechanism, not a deterministic failure of Playwright's locator click or a
+  new reading of the original CI trace. The rework explicitly records its successful
+  locator-level guard-removal run and that limitation.
+- **AC-1 / scenario closure.** `sed -n '243,267p' test/e2e/memory-list.spec.ts` shows the late
+  config ordering forced in all four cases and synchronization on the intro rendered by
+  `web/src/memory/MemoryList.tsx:382-386`. The four buckets and exact element sets still match
+  `docs/02_requirements/02_bdd/features/m/memory-list.feature` M-02.2. The probe verifies the
+  named condition removes the demonstrated cause; no product behavior was changed.
+- **AC-2 / AC-4.** The workflow diff retains every job, exposes the three engines with Chromium
+  as default, and passes the engine only through quoted environment values. The package tests
+  execute the actual validation/run shell blocks for all three engines and refused inputs.
+  `test/README.md` *CI gates* documents the input; `CHANGELOG.md` *[0.3.2]* names the cause and
+  fix. Bug-054's close note belongs at close. The API, UI, accessibility and UX implementation
+  are unchanged (`git diff --stat design/dev-loop_v0.3.2...HEAD`).
+- **Documentation correction — class: missing phase provenance.** The Execution Notes had no
+  red entry. The committed red test diff and `docs/runs/` record above supply a clearly labelled
+  retrospective entry; the other executed phases already have entries. No test file was changed.
+- **Local checks on the reviewed head:** `npm run typecheck`, `npm run lint`,
+  `npm run format:check` and `npm run docs:api` each exit 0. `npm run test --
+  test/package/gates-workflow.test.ts test/package/gates-repeat-step.test.ts
+  test/docs/public-text.test.ts test/scripts/e2e-own-specs.test.ts test/lint/lint-clean.test.ts`
+  exits 0: 5 files, 171 passed. Red's files are unchanged (`git diff bbfae702 HEAD --` those two
+  package test files is empty).
+- **Approval evidence still due.** GitHub `fetch_commit_workflow_runs` for the reviewed SHA
+  returns no runs for either `push` or `workflow_dispatch`. Under dl-035, the heavy gates,
+  the full own spec on the three engines, and AC-3's 20-run Firefox dispatch remain the
+  approver's evidence; none is claimed by this review. The review accepts locally. The runner
+  submits the task after this answer; `bug.sync_state` is performed with the bug's own submit.
+
+CI: pending for 7a67204b90e62a8ab84dd2ec87d9ef02de82ec1c
