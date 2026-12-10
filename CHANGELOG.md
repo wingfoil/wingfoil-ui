@@ -9,6 +9,17 @@ the npm version `wingfoil-ui@0.3.1`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A repository configuration git cannot read opens the project read-only with no identity**
+  (bug-057, task-101): with a line git cannot parse in the project's `.git/config`, `GET /api/p/:pid`
+  answers 200 — identity `no-identity`, read-only `not-in-team` and `repository-unavailable`,
+  `repository: null`, `X-Repo-State: unavailable` — on a fresh console and on one that had read the
+  project before (the cached member is dropped; `repo` with state `unavailable` is published once,
+  and the repaired state again by the periodic check). The header shows *Read-only: git cannot read
+  this repository's configuration…* and the sidebar no git status; the other project routes keep
+  the 500 `internal` (spec-004 *Process Notes*, 2026-12-10, ruling N-086).
+
 ## [0.3.1] - 2026-12-09
 
 **Corrections.** Security, display and layout fixes of v0.3: a Content Security Policy on the
