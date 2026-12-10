@@ -12,9 +12,10 @@
  *
  * task-081 (D81-3, D81-4, Q1 (b)): the row toggle in the *Reference* cell's slot — a button named
  * "Details of <id>", `aria-expanded`, `aria-controls` naming the detail row while it is open; a click
- * on the row toggles it too (not on a link, a button or the end of a text selection) and focuses its
- * toggle; the detail row (`ReferenceDetail.tsx`) right after it. The table can take the focus
- * (`tabIndex={-1}`): when a refresh removes the node that held it (Q1 (b), `TraceabilityView.tsx`).
+ * on the row toggles it too (not on a link, a button, the end of a text selection or a click in a
+ * portal, such as a chip's tooltip — task-103, bug-059) and focuses its toggle; the detail row
+ * (`ReferenceDetail.tsx`) right after it. The table can take the focus (`tabIndex={-1}`): when a
+ * refresh removes the node that held it (Q1 (b), `TraceabilityView.tsx`).
  */
 import { Link } from '@tanstack/react-router';
 import type { TraceabilityElement, TraceabilityReference } from '@wingfoil-ui/contracts';
@@ -89,12 +90,18 @@ function ReferenceCell({
   );
 }
 
-/** Whether a click on a row is on a control, the end of a text selection or a double-click's second. */
-function ignoredClick(event: MouseEvent): boolean {
+/**
+ * Whether a click on a row is on a control, outside the row in the DOM (a portal, such as a chip's
+ * tooltip), the end of a text selection or a double-click's second.
+ */
+function ignoredClick(event: MouseEvent<HTMLTableRowElement>): boolean {
   // Review round 1 F-6: the second click of a double-click (selecting a word) toggles nothing more.
   if (event.detail > 1) return true;
-  const target = event.target instanceof Element ? event.target : null;
-  if (target?.closest('a, button, input, [role="link"], [role="button"]')) return true;
+  const target = event.target instanceof Node ? event.target : null;
+  // task-103 (bug-059): React bubbles a portal's click along the component tree; the tooltip is not
+  // part of the row on screen, so a click the row does not contain in the DOM toggles nothing.
+  if (!event.currentTarget.contains(target)) return true;
+  if (target instanceof Element && target.closest('a, button, input, [role="link"], [role="button"]')) return true;
   const selection = window.getSelection();
   return selection !== null && !selection.isCollapsed && selection.toString() !== '';
 }
