@@ -247,3 +247,46 @@ budget with the frontmatter's line break (so the element tests passed by task-08
 fixed in `b44d2a6f` before the run above. Checks: `npm run lint` and `npm run format:check` pass;
 `npm run typecheck` fails only on the two missing modules and the missing `docs.render.loading`
 key, which green adds.
+
+### green (2026-12-10)
+
+Commits `0ca31e8b`, `64de3bea`, `3406b899`, `66ab29dd` on `task/task-102-…`; red's test files
+untouched.
+
+- `web/src/docs/markdown.ts`: the two markdown-it configurations moved out of `render.ts` unchanged
+  (re-exported there), so the Worker loads no DOMPurify. `render-work.ts` (`renderInWorker`, the
+  element count, `RENDER_ELEMENT_LIMIT = 5000`, `firstParagraph` shared with `summary.ts`),
+  `render.worker.ts` (module worker, `worker: { format: 'es' }` in `web/vite.config.ts`),
+  `render-client.ts` (budget first, DOMPurify on the answer, 3 s limit, one body at a time, an
+  aborted body's parse dropped), `useRenderedMarkdown.ts` (the shared hook). The four views and
+  `BoundedSource` take the reasons `time` and `elements`; five catalogue strings.
+- **Deviations.** (1) The element count skips hidden tokens (a tight list item's paragraph writes no
+  tag): found by the probe below, a 2 000-item link list counted 6 000. (2) The hook keeps the last
+  outcome of the same page while a refetched body renders: without it the article was replaced by
+  the loading line and `classification-in-place.test.tsx` (task-078 F-3, the focus kept by key)
+  failed 2 tests. (3) `test/web/setup.ts` gives the jsdom component tests an in-process worker
+  (`renderInWorker` on a microtask), as red's notes foresaw; no existing view test changed.
+- **`RENDER_ELEMENT_LIMIT` fixed at 5 000 by measurement** (temporary probes, removed): the
+  repository's own Markdown (450 files under `docs/`, `.wingfoil/` and the root) holds at most
+  2 415 elements (`docs/notices.md`; `docs/user-guide.md` 1 583), all rendered. A Chromium probe of
+  the Documentation view (load 8–9), longest `longtask` / heartbeat: emphasis paragraphs of 2 500
+  elements 60 / 64–92 ms, 4 000 59–114 / 128–219 ms, 4 950 80–97 / 177–199 ms.
+  **Observation for the approver (not bug-058's shapes, not changed here):** a body of external
+  links costs far more per element — 2 500 elements 228–287 / 403–551 ms, 4 950 327–356 /
+  609–626 ms — the page's link work (`finishDocument`, classification, the article's link
+  patching), present before this task; the element limit does not bound it to 200 ms.
+- **AC-1 measures** (`npm run -s test:e2e:chromium -- test/e2e/render-responsive.spec.ts …`, load
+  ~20, not asserted outside `test:timing`): emphasis 21–56 ms (red: 2 190–3 377 ms), bracket 21–40,
+  distributed and concentrated shapes 116–263 ms heartbeat / 113–177 ms `longtask`. Margin under the
+  200 ms bound on these rendered shapes (about 3 000 elements) is thin under load; the assertion is
+  `npm run test:timing` in the machine-free slot (the approver's), not run here.
+
+**Checks.** `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`: pass.
+`npm test`: 308 files passed, 1 skipped; 5 478 tests passed, 5 skipped. `npm run -s
+test:e2e:chromium -- test/e2e/render-responsive.spec.ts test/e2e/content-security-policy.spec.ts`:
+54 passed (the 3 AC-1 tests and the Worker CSP test, red's failures, now pass). `npm run -s
+test:e2e:chromium -- test/e2e/directives.spec.ts test/e2e/documentation.spec.ts
+test/e2e/element-page.spec.ts test/e2e/element-panel.spec.ts test/e2e/side-panel.spec.ts
+test/e2e/render-responsive.spec.ts`: 39 passed. Firefox and WebKit: on `gates.yml`, not run here.
+Docs (AC-3): `CHANGELOG.md` *[Unreleased]* *Fixed*, `docs/00_reference/ux-reference.md` 1.38,
+`docs/user-guide.md` 0.60; bug-058's close note is left to its transition.
