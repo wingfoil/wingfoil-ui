@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://wingfoil-ui.local/contracts/api/projects.summary.response.schema.json",
+  "title": "GET /api/projects/summary response",
+  "description": "The figures of the home page's project cards (task-105 D105-2; spec-004 and spec-012 Process Notes of 2026-12-10): one item per listed project, in the order of GET /api/projects. An available project gives its completion (GET /api/p/:pid/progress's figures.completion) and its count of Requires you in the remembered role view (GET /api/p/:pid/today), each figure shown or unavailable with its code; an unavailable project gives its reason and no figure. Ids, codes and numbers only: no repository text.",
+  "type": "object",
+  "required": ["projects"],
+  "additionalProperties": false,
+  "properties": {
+    "projects": { "type": "array", "items": { "$ref": "#/definitions/item" } }
+  },
+  "definitions": {
+    "id": { "type": "string", "minLength": 1, "description": "The project's id in GET /api/projects." },
+    "item": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "state", "completion", "requiresYou"],
+          "properties": {
+            "id": { "$ref": "#/definitions/id" },
+            "state": { "const": "shown" },
+            "completion": { "$ref": "#/definitions/completion" },
+            "requiresYou": { "$ref": "#/definitions/requiresYou" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "state", "reason"],
+          "properties": {
+            "id": { "$ref": "#/definitions/id" },
+            "state": { "const": "unavailable" },
+            "reason": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["code"],
+              "properties": {
+                "code": { "enum": ["folder-not-found", "not-wingfoil", "cli-not-found", "repository-unavailable"] }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "completion": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "percent"],
+          "properties": {
+            "state": { "const": "shown" },
+            "percent": { "type": "integer", "minimum": 0, "maximum": 100 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "reason"],
+          "properties": {
+            "state": { "const": "unavailable" },
+            "reason": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["code"],
+              "properties": {
+                "code": { "enum": ["no-reference-categories", "no-linked-elements", "read-failed"] }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "requiresYou": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "view", "count"],
+          "properties": {
+            "state": { "const": "shown" },
+            "view": { "type": "string" },
+            "count": { "type": "integer", "minimum": 0 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "reason"],
+          "properties": {
+            "state": { "const": "unavailable" },
+            "reason": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["code"],
+              "properties": {
+                "code": { "enum": ["not-in-team", "read-failed"] }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
