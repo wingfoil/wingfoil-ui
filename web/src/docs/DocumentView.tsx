@@ -12,16 +12,10 @@ import { Link } from 'react-aria-components';
 import { FormattedMessage } from 'react-intl';
 import { classifyLink, resolveLink, type LinkLookup } from './links.js';
 import { QueryError, refusedKind } from './QueryError.js';
-import { BoundedSource } from './BoundedSource.js';
-import {
-  documentHref,
-  documentLinks,
-  finishDocument,
-  markdownToSafeHtml,
-  renderBound,
-  type FinishOptions,
-} from './render.js';
+import { BoundedSource, RenderLoading } from './BoundedSource.js';
+import { documentHref, documentLinks, finishDocument, type FinishOptions } from './render.js';
 import { RenderedArticle, useRenderTexts } from './RenderedArticle.js';
+import { renderedHtml, useRenderedMarkdown, type RenderState } from './useRenderedMarkdown.js';
 import './docs.css';
 
 /** While the index is loading every repository link waits. */
@@ -35,8 +29,8 @@ export interface DocumentViewProps {
   /** The URL fragment (a heading of the document), without `#`. */
   hash: string;
   content: Pick<UseQueryResult<FileContent>, 'data' | 'error'>;
-  /** The content as sanitised HTML ({@link useDocumentHtml}). */
-  safeHtml: string;
+  /** The content rendered through the Worker ({@link useDocumentRender}); `undefined` while absent. */
+  rendered: RenderState | undefined;
   /** What the links are classified against; `undefined` while the index loads. */
   lookup: LinkLookup | undefined;
   /** Open an in-UI URL (a document or an element panel) without reloading the page. */
@@ -45,9 +39,18 @@ export interface DocumentViewProps {
   indexHref: string;
 }
 
-/** The document `markdown` as sanitised HTML (step 1 of `docs/render.ts`), `''` while absent. */
-export function useDocumentHtml(markdown: string | undefined): string {
-  return useMemo(() => (markdown === undefined ? '' : markdownToSafeHtml(markdown)), [markdown]);
+/**
+ * The document `markdown` rendered through the render Worker (task-102: comments shown as text) and
+ * its sanitised HTML (step 1 of `docs/render.ts`), `''` until rendered. The page is the project
+ * `pid` and the document `path` together: only a refetch of that document keeps the last outcome.
+ */
+export function useDocumentRender(
+  markdown: string | undefined,
+  pid: string,
+  path: string,
+): { rendered: RenderState | undefined; safeHtml: string } {
+  const rendered = useRenderedMarkdown(markdown, { comments: 'keep', page: { pid, id: path } });
+  return { rendered, safeHtml: renderedHtml(rendered) };
 }
 
 /** The links of `safeHtml` resolved against `path`. */
@@ -61,7 +64,7 @@ export function DocumentView({
   path,
   hash,
   content,
-  safeHtml,
+  rendered,
   lookup,
   onNavigate,
   indexHref,
@@ -76,11 +79,10 @@ export function DocumentView({
       ...texts,
     };
   }, [texts, lookup, path, pid]);
+  const safeHtml = renderedHtml(rendered);
   const html = useMemo(() => (safeHtml === '' ? '' : finishDocument(safeHtml, options)), [safeHtml, options]);
   const hrefOf = useCallback((fragment: string) => documentHref(pid, path, fragment), [pid, path]);
 
-  const text = content.data?.content;
-  const bound = useMemo(() => (text === undefined ? undefined : renderBound(text)), [text]);
   const kind = refusedKind(content.error);
   return (
     <div className="page docs-document">
@@ -102,8 +104,10 @@ export function DocumentView({
           <FormattedMessage id="docs.document.loading" />
         </p>
       )}
-      {bound && !bound.within && content.data ? (
-        <BoundedSource source={content.data.content} reason={bound.reason} label={content.data.label} />
+      {rendered?.status === 'loading' ? (
+        <RenderLoading />
+      ) : rendered?.status === 'source' && content.data ? (
+        <BoundedSource source={content.data.content} reason={rendered.reason} label={content.data.label} />
       ) : (
         <RenderedArticle
           html={html}

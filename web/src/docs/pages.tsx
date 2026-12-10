@@ -11,7 +11,7 @@ import { useIntl } from 'react-intl';
 import { DOCS_LABELS, docsIndexQuery, documentContentQuery } from '../routes/docs.js';
 import { useProjectTitle } from '../shell/page-title.js';
 import { DocsIndex } from './DocsIndex.js';
-import { DocumentView, useDocumentHtml } from './DocumentView.js';
+import { DocumentView, useDocumentRender } from './DocumentView.js';
 import { useLinkLookup } from './link-lookup.js';
 
 /** Distinct repository targets of one document checked with the server (W3-36). */
@@ -37,7 +37,7 @@ export function DocumentPage(): ReactNode {
   // The document's label is the view (project data, W5-5): the path as the server escaped it
   // (task-072 D72-6) — the view's name until it is read, never the raw path.
   useProjectTitle(pid, content.data?.label ?? intl.formatMessage(DOCS_LABELS.nav));
-  const safeHtml = useDocumentHtml(content.data?.content);
+  const { rendered, safeHtml } = useDocumentRender(content.data?.content, pid, path);
   const lookup = useLinkLookup(pid, path, safeHtml);
   const navigate = useCallback((href: string) => void router.navigate({ href }), [router]);
   return (
@@ -46,7 +46,7 @@ export function DocumentPage(): ReactNode {
       path={path}
       hash={hash}
       content={content}
-      safeHtml={safeHtml}
+      rendered={rendered}
       lookup={lookup}
       onNavigate={navigate}
       indexHref={`/p/${encodeURIComponent(pid)}/docs`}
