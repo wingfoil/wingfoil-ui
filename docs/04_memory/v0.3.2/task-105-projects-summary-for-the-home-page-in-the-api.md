@@ -247,3 +247,15 @@ not of the code, and no product can pass them:
    view `tech-lead` and the summary, equal to it (the test's own third assertion), gives
    `requiresYou` shown. Amendment: unset or replace the copy's `user.email` with a non-member
    address (e.g. `git config user.email nobody@example.test`) when `email` is `null`.
+
+### green (2026-12-10) — resumed after red's amendment
+
+Red amended the two tests (commit `41af5b3a`, run `red/2`); no product change was needed on this
+pass — the code of `b629a723` and `b677c5d1` passes them unchanged, and no test file was touched.
+
+Evidence (on `task/task-105-projects-summary-for-the-home-page-in-the-api` at `41af5b3a`):
+`npm test -- test/server/http/projects-summary.test.ts test/server/http/projects-summary-probes.test.ts
+test/contracts/projects-summary-api-schema.test.ts` — 3 files, 52 passed; `npm test` — 312 files
+passed, 1 skipped, 5 521 tests passed, 3 skipped, 0 failed; `npm run typecheck`, `npm run lint`,
+`npm run format:check` clean; `npm run docs:api` generated (`docs-api/` is not tracked). The heavy
+gates (`test:contract`, `test:coverage`) run on `gates.yml`.
