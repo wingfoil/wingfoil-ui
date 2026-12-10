@@ -379,3 +379,51 @@ Red's eight files untouched: `git diff --name-only 8a4eaa05 f4fc894f` lists only
 test/web/project/project-header.test.tsx test/web/i18n test/docs/public-text.test.ts`: 6 files
 passed, 98 tests passed. `npm run typecheck`, `npm run lint`, `npm run format:check`: pass. Not run
 here: the heavy gates on `gates.yml` (with `approve`'s push).
+
+### review round 2 (2026-12-10)
+
+Reviewed `trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity`
+at task-branch head `f4fc894fe0d81c9025251a343fbf973a3b4e5752` against ruling N-086,
+spec-004's 2026-12-10 erratum and the reviewer directives. Accepted for the runner's submission;
+no remaining findings.
+
+**F-1 resolved.** `git show --stat --format=full e396c5c6 f4fc894f` and
+`git diff design/dev-loop_v0.3.2...HEAD -- docs/user-guide.md web/src/i18n/en.json` establish
+the regression test followed by the correction of the notice and both guide passages. The notice
+asks the user to reload after repair; the guide distinguishes cold manual recovery from warm
+periodic recovery. `rg -n 'reloads by itself|repositoryUnavailable|repository-unavailable|bug-057'
+web/src docs/user-guide.md CHANGELOG.md` finds no remaining unconditional automatic-reload
+promise in the current guidance. The guidance test and cold recovery characterization pass in
+the run below. The spec's cold contract is unchanged.
+
+**Implementation and traceability.** Reviewed the full change with
+`git diff design/dev-loop_v0.3.2...HEAD`: header-only degradation, cache invalidation and recovery
+events, nullable schema/types and their consumers, notice, tests and documentation. The targeted
+tests below establish cold/warm 200 headers with no identity, warm recovery, unchanged errors on
+other reads, refused writes, hidden git/preset controls and no configuration execution or leaked
+marker. `git diff --name-only f787a676 HEAD --` the eight files of red prints nothing.
+Before this review's Memory commits, `git diff --name-only HEAD...design/dev-loop_v0.3.2`
+lists only this task's element and its run record, satisfying the ancestry rule.
+
+**Local checks.** Under the strict git wrapper of `test/README.md` > *Git identity*:
+`npm test -- test/server/http/broken-config-review.test.ts
+test/server/http/cold-repository-recovery-review.test.ts
+test/server/http/unavailable-repository-probes.test.ts test/server/identity/git-email-probes.test.ts
+test/server/http/project-routes.test.ts test/server/snapshot
+test/contracts/api-project-unavailable-schema.test.ts test/web/project test/web/repository
+test/web/configuration/preset-control.test.ts test/web/api/git.test.ts test/web/api/queries.test.ts
+test/web/i18n test/docs/public-text.test.ts test/docs/repository-unavailable-recovery.test.ts`:
+34 files passed, 459 tests passed. `npm run typecheck`, `npm run lint`, `npm run format:check`,
+`npm run docs:api` and `git diff --check`: passed. Heavy gates remain for `approve` as required by
+`definition-of-done` and `wingfoil-cli` rule 12; the GitHub connector's
+`fetch_commit_workflow_runs` for this head and event `push` returned no runs.
+
+**Workflow evidence.** `npx --no-install wingfoil workflow next sw-life-cycle-1-plan` offers this
+review and names bug-057 for `bug.sync_state`. In <trunk checkout>,
+`npx --no-install wingfoil memory submit
+bug-057-a-repository-configuration-git-cannot-read-answers-500-on-the-project-pages` moved it
+`in-progress → in-review` (commit `46cfd6f2`, with the required attribution trailers). The task
+stays `in-progress` for the runner's `memory submit` after this completed review. The bug's close
+note remains for `done`, as the directive requires.
+
+CI: pending for f4fc894fe0d81c9025251a343fbf973a3b4e5752
