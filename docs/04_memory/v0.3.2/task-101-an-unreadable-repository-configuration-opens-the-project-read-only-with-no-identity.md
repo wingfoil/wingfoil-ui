@@ -57,3 +57,125 @@ Gates: `npm run typecheck`, `npm run lint`, `npm run format:check`, the changed 
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### design (2026-12-10)
+
+**Read** (dl-015): this task; bug-057 (its *Notes* › *Cause* and *Fix (outline)*); the Execution
+Notes of `depends_on` task-098 (the phase branch `design/dev-loop_v0.3.2` only, no constraint on
+the code) and of task-094 (design, review F-1 … F-3, the rework, ruling N-040); `patch-v0.3.2`
+item 11 and its bug-057 success criterion; spec-004 §3 (identity addendum, v0.2 bodies), §4 row 5,
+§5 error table (the 500 `internal` of a failed git read), §6 (`repo`), its Process Note of
+2026-11-30; `release-planning` › *identify-specs* (an erratum of an approved spec is a dated
+*Process Note*); the code: `server/src/http/project-routes.ts` (`route`, `header`, `refusalOf`),
+`server/src/snapshot/snapshots.ts` (`start`: `git.layout()` before any snapshot),
+`server/src/snapshot/snapshot.ts` (`runCheck`: `status()`, `email()`, `remotes()` in one
+`Promise.all`; `state()` returns the cached `last`; `view()`), `server/src/identity/project-identity.ts`
+(`createLocalIdentitySource`), `contracts/api/project.schema.json` (`repository` required,
+`readOnly` codes `not-in-team`, `version-unsupported`), the web consumers `web/src/project/model.ts`
+(`readOnlyNotices`), `web/src/repository/GitStatus.tsx`, `web/src/configuration/preset-control.ts`,
+`web/src/api/git.ts`, and the catalogue entry `shell.header.notice.noIdentity` (`web/src/i18n/en.json:405`).
+
+**Today, measured.** `npm test -- test/server/http/broken-config-review.test.ts
+test/server/identity/git-email-probes.test.ts`: 2 files passed, 4 passed, 2 skipped — the cold
+header answers 500 `internal` without the config marker (characterization), the local identity
+source reads DNA through the real pinned CLI on a broken configuration and answers `no-identity`,
+and the two header cases of the later release are `it.skip`.
+
+**Cause (from the code).** Cold: `Snapshots.start` runs `git rev-parse` (layout) before a snapshot
+exists; it exits 128, `route` maps the `GitReadError` to 500. Warm: `ProjectSnapshot.state()`
+returns the cached `last`; a failed `runCheck` leaves `last` as it was, so the header still answers
+the cached member and `readOnly: []`. Every view (`SnapshotView`) is keyed by a `RepoState`
+(HEAD, status hash, email), which cannot be read.
+
+**Gap between the task and the bug (needs the approver's ruling, see the end).** AC-1 reads "the
+project routes answer 200"; bug-057's *Fix (outline)* reads "the header answers 200 … the other
+routes keep 500 `internal`", and the task cites US-S-27 ("a failing read shown on the affected view,
+the rest usable"). A 200 on every route would need every view without a `RepoState` (its caches,
+ties and memory events all key on HEAD and the status hash): a redesign of the snapshot, well over
+one active day. The design below follows the bug's outline and reads AC-1's "project routes" as the
+header route that opens the project; the other read routes keep 500 `internal`, shown by each view
+as its failed read (US-S-27).
+
+**Proposed contract (the erratum of spec-004, a dated *Process Note* written in green with the
+schemas; spec-010 is not changed: no git status read changes, the status is simply absent).**
+
+1. `GET /api/p/:pid` on a repository whose state git cannot read (a `GitReadError` from the layout
+   or from the repository check, any `ended`/status: the console never parses git's stderr) answers
+   **200** with: `identity: { kind: "no-identity" }`, `roleViews: []`, `roleView: null` — no identity
+   is ever guessed, the email is not read; `readOnly: [{code: "not-in-team"},
+   {code: "repository-unavailable"}]` (plus `version-unsupported` when it applies); `repository:
+   null`; `conditions: []`; `name`, `wingfoil`, `capabilities` and `dnaError` as today, from the
+   project's own CLI (DNA and `--version`, no git).
+2. `X-Repo-State: unavailable` on that answer.
+3. Every other project read route keeps 500 `internal` (logged `{kind: 'git-read', ended,
+   exitCode}`, git's message never in the body or the log); every write keeps its refusal (it reads
+   the repository first: 500 `internal`) and touches nothing.
+4. Warm: a repository check that fails with `GitReadError` marks the snapshot unavailable — the
+   cached state is dropped (`current()` → `undefined`), with its memos, so no member identity
+   outlives it — and publishes `repo {pid, state: "unavailable"}` once (§6); the periodic check
+   keeps running while it is unavailable, and the first check that succeeds publishes the new
+   state, so an open page refetches by itself after the configuration is repaired. Cold (no
+   snapshot could be opened): no watcher exists; the next request opens again.
+5. Schemas: `project.schema.json` — `repository` stays required, `oneOf [repository.schema.json,
+   null]`; a third `readOnly` item `{code: "repository-unavailable"}`. `repository.schema.json`,
+   `identity.schema.json` unchanged.
+6. Web: `repository: null` shows no git status and no sync actions (`GitStatus`, `api/git.ts`), the
+   preset control disabled (`preset-control.ts`, a `repository-unavailable` reason); the notice of
+   `repository-unavailable` replaces the `noIdentity` one (whose text tells the user to run
+   `git config user.email`, which itself fails on that file): a new catalogue string (spec-008),
+   e.g. "Read-only: git cannot read this repository's configuration. Repair `.git/config` and the
+   project reloads by itself." — no path, no git message.
+
+**Implementation outline (for green).** `Snapshots` gains a read of the project without a snapshot:
+its CLI (`discoverCli` + `WingfoilCli` with the server's `VersionCache`), whose `redact` covers the
+project root and the repository top level found by walking up to the first ancestor holding a
+`.git` entry (file reads only, no process: the layout of `git rev-parse` is not available); the
+header route catches `GitReadError` from `open`/`view` and builds the header of item 1 from it.
+`ProjectSnapshot.runCheck` handles item 4. No new git command, argument or environment.
+
+**Security (definition-of-done › *design*).** No new git verb, argument or environment variable: the
+change only reads the `GitReadError` the existing reads already raise, and adds file reads (the
+`.git` walk) and CLI reads the header already makes. The probes — `GIT_TRACE` of `rev-parse`,
+`status`, `remote`, `config --get-regexp` on the broken configuration, the `.git` listing and the
+config bytes before and after, `core.fsmonitor = touch EXECUTED` never run — could not be run by
+this session: a scratch directory (`mktemp -d`) and a probe script both answered "This command
+requires approval" in this headless run. They are therefore written by red as a committed test,
+`test/server/http/unavailable-repository-probes.test.ts`, on the pattern of
+`test/server/identity/git-email-probes.test.ts` (task-094), and run through the opened project
+(cold header, warm check, one refused write); their results go in red's notes. Strict identity:
+the real-git tests run with the fixtures' strict environment and, for the review, the wrapper of
+`test/README.md` *Fixtures* › *Git identity* (dl-011). No parser of repository text changes: no
+hostile-input cost probe applies (dl-020 action 2).
+
+**Size.** About one active day (server: header fallback and the unavailable mark; two schemas; the
+web's null handling and one notice; tests; spec note, CHANGELOG). The server and web halves cannot
+be split: a server answering `repository: null` breaks today's web. No split proposed.
+
+**Classification and test plan (for red's session; files are proposals, red picks the nearest
+existing suite).**
+
+| # | Scenario | Kind | File |
+|---|----------|------|------|
+| 1 | cold header on a broken `.git/config`: 200, item 1's body, `X-Repo-State: unavailable`, no marker | red-first (AC-1) | `test/server/http/broken-config-review.test.ts` — the skipped cases unskipped and brought to item 1; the cold-500 characterization removed |
+| 2 | warm: member first, then a broken config and a failed check → header as in 1; `current()` undefined; one `repo {state: "unavailable"}` | red-first (AC-1) | same file; `test/server/snapshot/` for the event |
+| 3 | warm, repaired: the next check succeeds, publishes the state, header member again | red-first | `test/server/snapshot/` |
+| 4 | another read route (`/today`, `/elements`) on the broken config: 500 `internal`, no marker | characterization | `broken-config-review.test.ts` |
+| 5 | a write (`POST …/submit`) on the broken config: refused, `.git` listing unchanged | characterization | `broken-config-review.test.ts` |
+| 6 | the degraded header validates against `project.schema.json`; a `repository: null` and the new reason accepted, another reason code refused | red-first (AC-2) | `test/contracts/` (new file beside `api-git-schema.test.ts`) and `npm run test:contract` |
+| 7 | probes of *Security* above | characterization (evidence) | `test/server/http/unavailable-repository-probes.test.ts` |
+| 8 | web: `readOnlyNotices` gives the repository-unavailable notice, not `noIdentity`; `GitStatus` with `repository: null` renders no status and no actions; the preset control disabled | red-first | `test/web/project/`, `test/web/repository/`, `test/web/configuration/` |
+| 9 | the notice's catalogue key exists in every locale | red-first | the catalogue's existing completeness test |
+
+AC-3 (docs): no test — `CHANGELOG.md` *[0.3.2]* (Fixed), the spec-004 Process Note, the user
+guide's read-only notices (`docs/user-guide.md`, green greps it), bug-057's close note.
+
+**Gates:** `npm run typecheck`, `lint`, `format:check`, `docs:api` (exports change), targeted
+`npm test -- <files>`, `npm run test:contract`; the UI changes, so `npm run test:e2e:chromium` and
+the header spec on the three engines through `gates.yml`.
+
+**Ruling needed (approver):** approve the contract above — the header alone answers 200 (no
+identity, `readOnly` `not-in-team` + `repository-unavailable`, `repository: null`,
+`X-Repo-State: unavailable`, a `repo` event with state `unavailable` on a warm failure) while the
+other project read routes keep 500 `internal` — as the reading of AC-1 and the content of the
+spec-004 erratum; reject to require every project route to answer 200 (a snapshot redesign beyond
+this task, to be re-planned).
