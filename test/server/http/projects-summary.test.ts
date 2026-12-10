@@ -39,6 +39,8 @@ const MARKER = 'summary-probe-marker';
 const BROKEN = `[core]\n\tfsmonitor = touch EXECUTED\n[core\n\tbad line ${MARKER}\n`;
 /** A member holding seven roles (`test/harness/fixtures/team.ts`). */
 const ALEX = 'alex@example.test';
+/** An address no member of the fixtures' team holds: `/today` answers `view: null`. */
+const OUTSIDER = 'nobody@example.test';
 
 const ajv = new Ajv({ allErrors: true });
 const CONTRACTS = path.join(REPO_ROOT, 'contracts');
@@ -80,11 +82,14 @@ afterAll(async () => {
   await ws.dispose();
 });
 
-/** A copy of `template` under a folder of its own; `email` set as the repository's `user.email`. */
-async function copy(template: Fixture, email: string | null = ALEX): Promise<Fixture> {
+/**
+ * A copy of `template` under a folder of its own; `email` set as the repository's `user.email`
+ * (every fixture already makes Alex the current identity, so a non-member is an address set here).
+ */
+async function copy(template: Fixture, email: string = ALEX): Promise<Fixture> {
   n += 1;
   const fx = await copyFixture(template, path.join(root, `copy-${n}`));
-  if (email !== null) await git(fx.dir, ['config', 'user.email', email], fx.env);
+  await git(fx.dir, ['config', 'user.email', email], fx.env);
   return fx;
 }
 
@@ -228,7 +233,7 @@ describe('GET /api/projects/summary — the figures (AC-1, S-16.3)', () => {
   }, 300_000);
 
   it('a user not in the team: requiresYou not-in-team, completion still shown as /progress gives it', async () => {
-    const a = await copy(preset, null);
+    const a = await copy(preset, OUTSIDER);
     const w = await world([a.dir], a.env);
     const body = await summary(w);
     expect(body.projects[0].requiresYou).toEqual({ state: 'unavailable', reason: { code: 'not-in-team' } });
@@ -248,7 +253,9 @@ describe('GET /api/projects/summary — the figures (AC-1, S-16.3)', () => {
       const res = await w.get(`${SUMMARY}${query}`);
       expect(res.status, query).toBe(400);
       expect(res.body.error.code, query).toBe('invalid-request');
-      expectSchema('error.schema.json', res.body);
+      // spec-004 §5: the envelope `{ error: { code, message, detail? } }`; the schema is its inner object.
+      expect(Object.keys(res.body), query).toEqual(['error']);
+      expectSchema('error.schema.json', res.body.error);
     }
   });
 });
