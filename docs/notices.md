@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity/design/1 -->
+### N-086 · 2026-12-10 · trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-10T08:03:33Z
+- **Line:** trunk
+- **Element:** trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity
+- **Reason:** decision (run task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity/design/1): Do you approve the spec-004 erratum in the task's design — the header alone answers 200 on a repository git cannot read (no identity, read-only reasons `not-in-team` and `repository-unavailable`, `repository: null`, `X-Repo-State: unavailable`, a `repo` event with state `unavailable` on a warm failure) while the other project read routes keep 500 `internal` — as the meaning of AC-1? Reject if every project route must answer 200, which needs a snapshot redesign beyond this task and new planning.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-086 --reason "<ruling>" [--reject]`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only -->
 ### N-085 · 2026-12-10 · trunk:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only
 
