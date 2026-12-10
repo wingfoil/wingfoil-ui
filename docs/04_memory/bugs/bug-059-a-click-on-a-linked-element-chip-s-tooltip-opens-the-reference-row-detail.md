@@ -52,3 +52,8 @@ acceptance criteria, hence a bug of its own (dl-026). `release-origin` is the re
 the Traceability row detail; the behaviour was not reproduced on the `v0.3.0` tag itself.
 
 ## Triage & Execution Notes
+
+- 2026-12-10 — fixed by task-103 (green, commit `a2ab28a9` on its task branch): the row's
+  `ignoredClick` (`web/src/traceability/ReferenceTable.tsx`) skips a click its `<tr>` does not
+  contain in the DOM, so a click in the tooltip's portal toggles nothing. The suspected cause is
+  confirmed by task-103's red tests, which failed with `aria-expanded` `true` and pass after the fix.

@@ -124,3 +124,19 @@ Commit `f7b0c6da` on the task branch, test files only (no product code):
   `Received: "true"` on the toggle after the click inside the tooltip.
 - **AC-2** characterization (keyboard tests unchanged), **AC-3** docs: no red, as designed.
 - `npm run lint`, `npm run typecheck`, `npm run format:check`: clean.
+
+### green (2026-12-10)
+
+Commit `a2ab28a9` on the task branch, as designed, no deviation:
+
+- **AC-1** — `web/src/traceability/ReferenceTable.tsx`: `ignoredClick` returns `true` when the row
+  (`event.currentTarget`) does not `contains` the click's target (a portal, such as the chip's
+  tooltip); the header comment names that click. `HoverableTooltip` is untouched.
+- **AC-3** — `CHANGELOG.md` *[Unreleased]* › *Fixed* names the fix (bug-059); bug-059's *Triage &
+  Execution Notes* point here.
+- Evidence: `npm test -- test/web/traceability/` 4 files, 73 passed (the red test included);
+  `npm test` 305 files passed (1 skipped), 5437 tests passed (5 skipped);
+  `npm run build`, then `npm run test:e2e -- test/e2e/traceability.spec.ts` 60 passed on Chromium,
+  Firefox and WebKit — task-103 AC-1 (with its `scanThemes` axe check, AC-2) and the unchanged
+  keyboard tests of task-067 and task-081 (AC-2); `npm run typecheck`, `npm run lint`,
+  `npm run format:check` clean.
