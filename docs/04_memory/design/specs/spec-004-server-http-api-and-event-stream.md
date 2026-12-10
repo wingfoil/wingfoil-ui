@@ -634,3 +634,31 @@ goes away by itself when the stream reconnects. A network failure is not rendere
   change (`repository` of `project.schema.json`) and, by the approver's ruling (N-040), moves to
   a later release with its own spec (its tests are skipped in the same file). The `repo` check of
   §6 is unchanged.
+- 2026-12-10 — v0.3.2, task-101 (bug-057; erratum of §3, §5 and §6, ruling N-086): a repository
+  whose state git cannot read (a `GitReadError` from the layout of a cold snapshot or from the
+  repository check, whatever its end; git's stderr is never parsed).
+  1. `GET /api/p/:pid` answers **200**: `identity` `{kind: "no-identity"}`, `roleViews: []`,
+     `roleView: null` — the email is not read and no identity is guessed —; `readOnly`
+     `[{code: "not-in-team"}, {code: "repository-unavailable"}]` (and `version-unsupported` when it
+     applies); `repository: null`; `conditions: []`; `name`, `wingfoil`, `capabilities` and
+     `dnaError` from the project's own CLI (DNA and `--version`, no git process). The stored project
+     entry is not refreshed (its `origin` is git's).
+  2. `X-Repo-State: unavailable` on that answer.
+  3. Every other project read route keeps 500 `internal` (§5, logged `{kind: 'git-read', ended,
+     exitCode}`), each view showing its failed read (US-S-27); a write keeps its refusal and touches
+     nothing.
+  4. §6: a repository check that fails with a `GitReadError` drops the snapshot's cached state and the
+     reads memoised for it, and publishes `repo {pid, state: "unavailable"}` once; the periodic check
+     keeps running while it is unavailable, and the first check that succeeds publishes its state, so
+     an open page refetches by itself. A cold failure registers no snapshot: the next request opens
+     again.
+  5. `contracts/api/project.schema.json`: `repository` is `repository.schema.json` or `null`; the
+     `readOnly` item `{code: "repository-unavailable"}`. `contracts/src/api.ts`: the body is
+     `ProjectHeaderResponse` = `ProjectHeader | UnavailableProjectHeader`.
+  6. The page shows the notice `shell.header.notice.repositoryUnavailable` instead of the no-identity
+     one (spec-008), no git status and no sync action; *Use preset* is hidden (C-02.5: no identity).
+  Proved by `test/server/http/broken-config-review.test.ts`,
+  `test/server/http/unavailable-repository-probes.test.ts`,
+  `test/contracts/api-project-unavailable-schema.test.ts`, `test/web/project/model.test.ts`,
+  `test/web/project/project-header.test.tsx`, `test/web/repository/git-status.test.tsx` and
+  `test/web/configuration/preset-control.test.ts`.
