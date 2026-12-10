@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-task-105-projects-summary-for-the-home-page-in-the-api/refactor/3 -->
+### N-095 · 2026-12-10 · trunk:task-105-projects-summary-for-the-home-page-in-the-api
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-10T20:40:30Z
+- **Line:** trunk
+- **Element:** trunk:task-105-projects-summary-for-the-home-page-in-the-api
+- **Reason:** blocked (run task-105-projects-summary-for-the-home-page-in-the-api/refactor/3): red-tests-untouched flags test/server/http/text-sweep.test.ts, but its only change since 41af5b3a is task-104's 5f41dfa1, brought in by the phase-branch merge that phase-merged requires; the two checks cannot both pass without the runner ignoring changes merged from the phase branch, or the approver waiving the check.
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-095 --how "<what solved it>"`
+
 ## Closed
 
 <!-- runner:closed -->
