@@ -215,3 +215,35 @@ test/server/http/projects-summary-probes.test.ts` — 12 failed, each summary re
 the reference `/today` and `/progress` reads of the same tests 200. `npm run lint` clean, `npm run
 format:check` clean; `npm run typecheck` reports only TS2353 `'projects' does not exist in type
 'ProjectRoutesOptions'` in the two server test files — the option green adds.
+
+### green (2026-12-10) — blocked on two red tests
+
+Code (commits `b629a723`, `b677c5d1` on `task/task-105-projects-summary-for-the-home-page-in-the-api`):
+`contracts/api/projects.summary.response.schema.json` and its types (`contracts/src/projects.ts`);
+`GET /api/projects/summary` in `server/src/http/project-routes.ts` — the option `projects` of
+`registerProjectRoutes` (the launcher passes its `ProjectList`), `openRead` factored out of
+`route`, the figures from `progressOf` and `todayOf`, each settled on its own (D105-3); a project
+whose availability is not `ok` is not read; a `GitReadError` on open → `repository-unavailable`.
+Deviations: the schema's `id` is a non-empty string, not the list's id pattern (the AC-2 test's
+sample ids `p_0123456789AB` are outside that alphabet; D105-2 says only "the list's id"); the
+existing guard `test/server/http/text-sweep.test.ts` classifies the two new string leaves
+(`id` (e), `requiresYou.view` (c)) and lists the route among `EXEMPT_ROUTES` (ids, codes, numbers,
+a role name: no repository text).
+
+Evidence: `npm test` — 313 files, 5 519 passed, 3 skipped, **2 failed**, both in
+`test/server/http/projects-summary.test.ts`; `npm run typecheck`, `npm run lint`, `npm run
+format:check` clean; `npm run docs:api` generated. The two failures are defects of the red tests,
+not of the code, and no product can pass them:
+
+1. *any query parameter → 400 invalid-request* validates the whole body `{ error: { code, message } }`
+   against `contracts/api/error.schema.json`, which is the inner `error` object of spec-004 §5's
+   envelope (`additionalProperties: false`, `code` and `message` required at the top): a body that
+   passes it cannot also have `body.error.code`, which the same test asserts. The route answers the
+   spec-004 §5 envelope, as every route does. Amendment: `expectSchema('error.schema.json',
+   res.body.error)`.
+2. *a user not in the team* builds the copy with `copy(preset, null)` expecting no identity, but
+   every fixture makes Alex the current identity (`git config user.email alex@example.test`,
+   `test/harness/fixtures.test.ts` *Alex is the current identity*), so `/today` answers the role
+   view `tech-lead` and the summary, equal to it (the test's own third assertion), gives
+   `requiresYou` shown. Amendment: unset or replace the copy's `user.email` with a non-member
+   address (e.g. `git config user.email nobody@example.test`) when `email` is `null`.
