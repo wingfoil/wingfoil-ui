@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity -->
+### N-088 · 2026-12-10 · trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-10T09:28:23Z
+- **Line:** trunk
+- **Element:** trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity
+- **Reason:** backlog-item.approve@task:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity waits for the approver
+- **Ready:** yes
+- **Head:** 18c57de7
+- **Evidence:** run task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity/review/2 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-088 --reason 'Approved backlog-item.approve@task:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity at 18c57de7: run task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity/review/2 completed'`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only -->
 ### N-085 · 2026-12-10 · trunk:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only
 
