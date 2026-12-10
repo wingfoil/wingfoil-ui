@@ -25,20 +25,20 @@ command it names.
 - **Evidence:** run task-104-traceability-percentages-with-and-without-bugs-in-the-api/review/1 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-094 --reason 'Approved backlog-item.approve@task:task-104-traceability-percentages-with-and-without-bugs-in-the-api at ca97bbab: run task-104-traceability-percentages-with-and-without-bugs-in-the-api/review/1 completed'`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:blocked-trunk-task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed/done/1 -->
 ### N-093 · 2026-12-10 · trunk:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed
 
-- **Status:** open
+- **Status:** closed 2026-12-10T18:10:20Z — Integrate with git merge --no-ff of the task branch into design/dev-loop_v0.3.2, as runner.yaml sets (merge: no-ff), without rebasing: a rebase drops the task's merge commit 86899aa5 and replays the CHANGELOG conflict it resolved; the --no-ff merge of the current phase branch and the task branch is clean (checked at 86899aa5 on the line's phase head)
 - **Kind:** blocked
 - **Opened:** 2026-12-10T17:02:13Z
 - **Line:** trunk
 - **Element:** trunk:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed
 - **Reason:** blocked (run task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed/done/1): rebase of task/task-103-… onto design/dev-loop_v0.3.2 conflicts in CHANGELOG.md at a2ab28a9: the rebase drops merge commit 86899aa5, which held the already-resolved [0.3.2] conflict; the integration needs a --no-ff merge of the task branch or a conflict resolution the step's instructions do not allow
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-093 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:blocked-trunk-task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/done/1 -->
 ### N-092 · 2026-12-10 · trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
