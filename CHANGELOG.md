@@ -9,8 +9,15 @@ the npm version `wingfoil-ui@0.3.1`.
 
 ## [Unreleased]
 
+## [0.3.2] - unreleased
+
 ### Fixed
 
+- Scenario M-02.2 of the Memory list e2e spec (bug-054) no longer misses its bucket click on
+  Firefox (task-100). The cause: when the configuration read answers after the element list, the
+  page intro appears above the filters and moves the bucket link down by one line, so a click
+  measured before lands off the link. The scenario now forces that late answer on every run, waits
+  for the intro and clicks the link once.
 - **A repository configuration git cannot read opens the project read-only with no identity**
   (bug-057, task-101): with a line git cannot parse in the project's `.git/config`, `GET /api/p/:pid`
   answers 200 — identity `no-identity`, read-only `not-in-team` and `repository-unavailable`,
@@ -19,6 +26,11 @@ the npm version `wingfoil-ui@0.3.1`.
   and the repaired state again by the periodic check). The header shows *Read-only: git cannot read
   this repository's configuration…* and the sidebar no git status; the other project routes keep
   the 500 `internal` (spec-004 *Process Notes*, 2026-12-10, ruling N-086).
+
+### Changed
+
+- The `repeat` input of `gates.yml` runs on the engine the new `engine` input names: Chromium by
+  default, Firefox or WebKit selectable (task-100).
 
 ## [0.3.1] - 2026-12-09
 

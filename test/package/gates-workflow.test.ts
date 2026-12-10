@@ -79,6 +79,7 @@ const EXPRESSIONS = new Set([
   "inputs.scope == 'wave'",
   'inputs.specs',
   'inputs.repeat',
+  'inputs.engine',
   "inputs.repeat != ''",
   'matrix.shard',
   'matrix.engine',
@@ -115,7 +116,17 @@ function problems(text: string): string[] {
   const inputs = isMap(on['workflow_dispatch']) ? on['workflow_dispatch']['inputs'] : undefined;
   const scope = isMap(inputs) ? inputs['scope'] : undefined;
   const specs = isMap(inputs) ? inputs['specs'] : undefined;
-  if (!isMap(inputs) || JSON.stringify(Object.keys(inputs).sort()) !== '["repeat","scope","specs"]') out.push('inputs');
+  if (!isMap(inputs) || JSON.stringify(Object.keys(inputs).sort()) !== '["engine","repeat","scope","specs"]')
+    out.push('inputs');
+  // task-100 (AC-2): the engine the `repeat` job runs on, one of the three, Chromium by default.
+  const engine = isMap(inputs) ? inputs['engine'] : undefined;
+  if (
+    !isMap(engine) ||
+    engine['type'] !== 'choice' ||
+    JSON.stringify(engine['options']) !== '["chromium","firefox","webkit"]' ||
+    engine['default'] !== 'chromium'
+  )
+    out.push('engine input');
   const repeat = isMap(inputs) ? inputs['repeat'] : undefined;
   if (!isMap(repeat) || repeat['type'] !== 'string' || repeat['default'] !== '') out.push('repeat input');
   if (
@@ -504,7 +515,7 @@ describe('gates.yml — the jobs (task-071, AC-2, AC-3)', () => {
       'e2e-chromium': 'npx playwright install --with-deps chromium',
       'own-specs': 'npx playwright install --with-deps "$ENGINE"',
       'e2e-wave': 'npx playwright install --with-deps "$ENGINE"',
-      repeat: 'npx playwright install --with-deps chromium',
+      repeat: 'npx playwright install --with-deps "$ENGINE"',
     };
     for (const [name, j] of Object.entries(jobs)) {
       const all = runsOf(j).join('\n');
@@ -612,6 +623,21 @@ describe('gates.yml — the jobs (task-071, AC-2, AC-3)', () => {
     const run = lines.findIndex((l) => l.startsWith('npm run test:e2e'));
     expect(run).toBeGreaterThan(list);
     expect(lines[run]!.split(/\s+/)).not.toContain('--pass-with-no-tests');
+  });
+
+  it('repeat: the engine input reaches the install and the run only as an env value (task-100, AC-2)', () => {
+    const j = job('repeat');
+    expect(j.if).toBe("${{ inputs.repeat != '' }}");
+    expect(j.needs).toBe('checks');
+    for (const cmd of ['playwright install', '--repeat-each']) {
+      const step = stepsOf(j).find((s) => s.run?.includes(cmd))!;
+      expect(step.env?.['ENGINE'], cmd).toBe('${{ inputs.engine }}');
+      expect(step.run, cmd).not.toContain('inputs.');
+    }
+    const run = stepsOf(j).find((s) => s.run?.includes('--repeat-each'))!.run!;
+    expect(run).toContain('--project="$ENGINE"');
+    expect(run).not.toContain('test:e2e:chromium');
+    expect(run).toMatch(/chromium \| firefox \| webkit\)/);
   });
 
   it('uploads a report from each Playwright job under a name of its own, on failure (AC-4, D71-10, D71-11)', () => {
