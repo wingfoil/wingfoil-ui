@@ -259,3 +259,16 @@ test/contracts/projects-summary-api-schema.test.ts` — 3 files, 52 passed; `npm
 passed, 1 skipped, 5 521 tests passed, 3 skipped, 0 failed; `npm run typecheck`, `npm run lint`,
 `npm run format:check` clean; `npm run docs:api` generated (`docs-api/` is not tracked). The heavy
 gates (`test:contract`, `test:coverage`) run on `gates.yml`.
+
+### refactor (2026-12-10)
+
+One refactor, no behaviour change (commit `e4553561` on
+`task/task-105-projects-summary-for-the-home-page-in-the-api`): the `GitReadError` log fields
+(`kind`, `ended`, `exitCode` — never git's message) were built in three places of
+`server/src/http/project-routes.ts` (`refusalOf`, the `route` helper, the summary's
+`summaryItem`); they come from one function, `gitReadLog`, carrying the reason once. The
+`Summary*` type imports are put back in alphabetical order. No test file touched; nothing else
+found to simplify — the summary already composes `progressOf`, `todayOf` and `openRead` (D105-3).
+
+Evidence: `npm test` — 312 files passed, 1 skipped, 5 521 tests passed, 3 skipped, 0 failed;
+`npm run typecheck`, `npm run lint`, `npm run format:check` clean.
