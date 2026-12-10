@@ -28,6 +28,7 @@ import { commitFile } from './support/events.js';
 import { expect, test } from './support/fixtures.js';
 import { actAs } from './support/identity.js';
 import { PERF_TAG, STRICT_PERF } from './support/perf.js';
+import { renderBound } from '../../web/src/docs/render.js';
 
 /** AC-1's bound (web.dev, INP "good"): no main-thread task longer than this. */
 const RESPONSIVE_BOUND_MS = 200;
@@ -47,21 +48,33 @@ interface Shape {
   source: boolean;
 }
 
-/** The probe's shapes at the budget (each at most 128 KiB of UTF-8 and 2 000 lines). */
-const SHAPES: Shape[] = [
-  { name: 'emphasis', body: '*a'.repeat(BUDGET / 2), source: true },
-  { name: 'bracket', body: '['.repeat(BUDGET), source: false },
-  { name: 'distributed-star', body: `> # h\n${'*'.repeat(123)}y\n`.repeat(999), source: false },
-  { name: 'distributed-underscore', body: `> # h\n${'_'.repeat(123)}y\n`.repeat(999), source: false },
-  {
-    name: 'concentrated-star',
-    body: (() => {
-      const head = '> # h\nx\n'.repeat(900);
-      return `${head}${'*'.repeat(BUDGET - head.length - 1)}y`;
-    })(),
-    source: false,
-  },
-];
+/**
+ * The probe's shapes up to `size` bytes (ASCII: one byte per character) and within 2 000 lines.
+ * A document is its body (`size` = the budget); an element's body is what follows its frontmatter,
+ * so its shapes keep a few bytes of headroom for the line break after the closing `---`.
+ */
+function shapes(size: number): Shape[] {
+  const even = size - (size % 2);
+  const head = '> # h\nx\n'.repeat(900);
+  const all: Shape[] = [
+    { name: 'emphasis', body: '*a'.repeat(even / 2), source: true },
+    { name: 'bracket', body: '['.repeat(size), source: false },
+    { name: 'distributed-star', body: `> # h\n${'*'.repeat(123)}y\n`.repeat(999), source: false },
+    { name: 'distributed-underscore', body: `> # h\n${'_'.repeat(123)}y\n`.repeat(999), source: false },
+    { name: 'concentrated-star', body: `${head}${'*'.repeat(size - head.length - 1)}y`, source: false },
+  ];
+  // Every shape is within the budget: none is Source by task-088's limits (AC-2's ground).
+  for (const shape of all) {
+    if (!renderBound(shape.body).within) throw new Error(`the ${shape.name} shape is above the render budget`);
+  }
+  return all;
+}
+
+/** The documents' shapes: at the budget. */
+const SHAPES = shapes(BUDGET);
+
+/** The elements' shapes: the budget less the headroom after the frontmatter. */
+const ELEMENT_SHAPES = shapes(BUDGET - 64);
 
 interface Watch {
   /** The longest gap between two heartbeats, less the interval. */
@@ -98,22 +111,40 @@ async function startWatch(page: Page): Promise<void> {
   }, BEAT_MS);
 }
 
+/** How long the page may take to answer the end of a measure before it is called unresponsive. */
+const ANSWER_WITHIN_MS = 30_000;
+
 /** Stop measuring after two more frames (a last task is closed) and return the longest task. */
 async function stopWatch(page: Page): Promise<Watch> {
-  return page.evaluate(
-    () =>
-      new Promise<Watch>((resolve) =>
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() =>
-            setTimeout(() => {
-              const w = window as unknown as { wfuiWatch: { gap: number; long: number; stop(): void } };
-              w.wfuiWatch.stop();
-              resolve({ gap: w.wfuiWatch.gap, long: w.wfuiWatch.long });
-            }, 2 * BEAT_MS),
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const unresponsive = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error(`the page did not answer within ${ANSWER_WITHIN_MS} ms (main thread blocked)`)),
+      ANSWER_WITHIN_MS,
+    );
+  });
+  try {
+    return await Promise.race([
+      page.evaluate(
+        (beat) =>
+          new Promise<Watch>((resolve) =>
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() =>
+                setTimeout(() => {
+                  const w = window as unknown as { wfuiWatch: { gap: number; long: number; stop(): void } };
+                  w.wfuiWatch.stop();
+                  resolve({ gap: w.wfuiWatch.gap, long: w.wfuiWatch.long });
+                }, 2 * beat),
+              ),
+            ),
           ),
-        ),
+        BEAT_MS,
       ),
-  );
+      unresponsive,
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** Report the measure of `label` and, in the timing run, assert AC-1's bound. */
@@ -158,6 +189,7 @@ test.describe(`task-102 AC-1 — a body at the budget keeps the page responsive 
       if (shape.source) {
         await expect(notice(page)).toHaveAttribute('role', 'status');
         await expect(notice(page)).toContainText('shown as source');
+        await expect(notice(page)).not.toContainText(/KiB|lines/);
         await expect(page.getByRole('region', { name: file })).toBeVisible();
         await expect(article).toHaveCount(0);
       }
@@ -173,7 +205,7 @@ test.describe(`task-102 AC-1 — a body at the budget keeps the page responsive 
     const file = 'docs/memory/task/task-001-login-form.md';
     const original = await readFile(path.join(kanban.dir, file), 'utf8');
     const end = original.indexOf('\n---\n', 4) + '\n---\n'.length;
-    for (const shape of SHAPES) {
+    for (const shape of ELEMENT_SHAPES) {
       const id = `task-001-login-form-${shape.name}`;
       const frontmatter = original
         .slice(0, end)
@@ -200,9 +232,12 @@ test.describe(`task-102 AC-1 — a body at the budget keeps the page responsive 
     await expect(dialog.locator('.element-document-body').or(notice(dialog))).toBeVisible({ timeout: SETTLED_WITHIN });
     judge(`${label}, ${shape.name}`, await stopWatch(page));
     if (shape.source) {
+      // Source by the element limit, not by task-088's byte or line limit.
       await expect(summary).toContainText('The summary is not shown');
+      await expect(summary).not.toContainText(/KiB|lines/);
       await expect(notice(dialog)).toHaveAttribute('role', 'status');
       await expect(notice(dialog)).toContainText('shown as source');
+      await expect(notice(dialog)).not.toContainText(/KiB|lines/);
       await expect(dialog.locator('.element-document-body')).toHaveCount(0);
     }
     await page.keyboard.press('Escape');
@@ -212,7 +247,7 @@ test.describe(`task-102 AC-1 — a body at the budget keeps the page responsive 
   test('the element page', async ({ page, fixtures, consoles }) => {
     const c = await consoles.start({ projects: [await shapedKanban(fixtures)], settings: { autoFetch: false } });
     const pid = c.pids[0]!;
-    for (const shape of SHAPES) {
+    for (const shape of ELEMENT_SHAPES) {
       const id = `task-001-login-form-${shape.name}`;
       await openConsole(page, c, { path: `/p/${pid}/memory?type=task` });
       const row = page.locator(`.memory-row[data-eid="${id}"]`);
@@ -228,7 +263,7 @@ test.describe(`task-102 AC-1 — a body at the budget keeps the page responsive 
     const c = await consoles.start({ projects: [await shapedKanban(fixtures)], settings: { autoFetch: false } });
     const pid = c.pids[0]!;
     const requiresYou = page.getByRole('region', { name: 'Requires you' });
-    for (const shape of SHAPES) {
+    for (const shape of ELEMENT_SHAPES) {
       const id = `task-001-login-form-${shape.name}`;
       await openConsole(page, c, { path: `/p/${pid}/today` });
       await expectFirstLoad(requiresYou.locator('li[data-eid]').first());
