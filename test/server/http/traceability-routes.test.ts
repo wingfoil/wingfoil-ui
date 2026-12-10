@@ -4,6 +4,8 @@
 // its schema, the figures behind each R-01 scenario's text, the errors of spec-012 §10, the
 // processes (0 for a repeated request, each CLI command at most once on a cold state, none per
 // element), an events failure not kept for the state, and K1.
+// task-104 AC-1, AC-3 (D104-1 … D104-3): the figures with and without a linked bug (R-01.11, R-01.12),
+// the per-element bug mark, and both figures from one computation with no new process.
 /* eslint-disable @typescript-eslint/no-explicit-any -- JSON bodies, each validated against its schema */
 import { Ajv } from 'ajv';
 import type { FastifyInstance } from 'fastify';
@@ -61,6 +63,7 @@ vi.mock('../../../server/src/project-state/bodies.js', async (original) => {
 const computations = vi.mocked(bodies.traceabilityParts);
 
 const DL_001 = 'dl-001-initialise-wingfoil-before-inception';
+const BUG_001 = 'bug-001-toast-overlap';
 
 /** Edit element `id`'s file with `edit` and commit it outside the UI. */
 async function editElement(fx: Fixture, id: string, edit: (text: string) => string): Promise<void> {
@@ -86,6 +89,13 @@ const VARIANTS = {
   prePacks: async (fx: Fixture) => {
     await usePrePacksStates(fx);
     await usePresetUiConfig(fx);
+  },
+  // task-104 R-01.11: bug-001 (open) given `feature: US-M-01` and `release: v0.1`, committed outside
+  // the UI, with the preset — US-M-01 links it.
+  linkedBug: async (fx: Fixture) => {
+    await usePresetUiConfig(fx);
+    await setFrontmatterValue(fx, BUG_001, 'feature', 'US-M-01');
+    await setFrontmatterValue(fx, BUG_001, 'release', 'v0.1');
   },
   // spec-012 §10: an ignored ui.yaml.
   ignored: async (fx: Fixture) => {
@@ -241,6 +251,7 @@ describe('GET /api/p/:pid/traceability — the R-01 scenarios (TT-STATE-08)', ()
       'percent',
       'status',
       'total',
+      'withoutBugs',
     ]);
     expect(body.elements.some((e: any) => e.id === 'US-M-01')).toBe(false);
   }, 300_000);
@@ -276,17 +287,18 @@ describe('GET /api/p/:pid/traceability — the R-01 scenarios (TT-STATE-08)', ()
 });
 
 describe('GET /api/p/:pid/traceability — the body (AC-1)', () => {
-  it('AC-1 the elements are the /elements rows plus done and inScope; phaseCompletion read-only', async () => {
+  it('AC-1 the elements are the /elements rows plus done, inScope and bug (task-104); phaseCompletion read-only', async () => {
     const c = await start('preset');
     const body = await traceability(c);
     const list = (await c.get(`/api/p/${c.pid}/elements`)).body;
     for (const e of body.elements) {
-      const { done, inScope, ...rest } = e;
+      const { done, inScope, bug, ...rest } = e;
       const listed = list.elements.find((l: any) => l.id === e.id);
       const { missingCategories: _m, ...expected } = listed;
       expect(rest).toEqual(expected);
       expect(typeof done).toBe('boolean');
       expect(typeof inScope).toBe('boolean');
+      expect(typeof bug).toBe('boolean');
     }
     expect(body.figures.phaseCompletion.state).toBe('read-only');
     expect(body.unreadable).toEqual([]);
@@ -455,6 +467,78 @@ describe('review round 1 F-2 — the body computed once per state and scope', ()
     expect(await traceability(c)).not.toHaveProperty('eventsError');
     await traceability(c);
     expect(computations).toHaveBeenCalledTimes(1);
+  }, 300_000);
+});
+
+describe('task-104 — the figures with and without bugs (AC-1, D104-1, D104-2)', () => {
+  it('R-01.11 a linked bug: US-M-01 1/3 33 with bugs, 1/2 50 without; completion 17 and 25; bug-001 marked', async () => {
+    const c = await start('linkedBug');
+    for (const query of ['', '?scope=project']) {
+      const body = await traceability(c, query);
+      expect(row(body, 'US-M-01')).toEqual({
+        id: 'US-M-01',
+        category: 'requirement',
+        element: false,
+        linked: [BUG_001, 'task-002-memory-list', 'task-003-element-panel'],
+        done: 1,
+        total: 3,
+        percent: 33,
+        status: 'in-progress',
+        withoutBugs: { done: 1, total: 2, percent: 50, status: 'in-progress' },
+      });
+      expect(row(body, 'US-S-01').withoutBugs).toEqual({ done: 0, total: 1, percent: 0, status: 'not-started' });
+      expect(body.figures.completion).toMatchObject({ state: 'shown', percent: 17 });
+      expect(body.figures.withoutBugs).toMatchObject({
+        completion: { state: 'shown', percent: 25 },
+        referencesWithoutElements: 0,
+      });
+      const el = (id: string) => body.elements.find((e: any) => e.id === id);
+      expect(el(BUG_001)).toMatchObject({ bug: true, done: false });
+      expect(el('task-002-memory-list')).toMatchObject({ bug: false });
+      expect(body.elements.filter((e: any) => e.bug).map((e: any) => e.id)).toEqual([BUG_001]);
+    }
+  }, 300_000);
+
+  it('R-01.12 no linked bug: every row’s withoutBugs and figures.withoutBugs equal the figures with bugs', async () => {
+    const c = await start('preset');
+    for (const query of ['', '?scope=project']) {
+      const body = await traceability(c, query);
+      expect(body.references.length).toBeGreaterThan(0);
+      for (const r of body.references) {
+        expect(r.withoutBugs).toEqual({ done: r.done, total: r.total, percent: r.percent, status: r.status });
+      }
+      expect(body.figures.withoutBugs).toEqual({
+        completion: body.figures.completion,
+        referencesWithoutElements: body.figures.referencesWithoutElements,
+      });
+      expect(body.elements.every((e: any) => e.bug === false)).toBe(true);
+    }
+  }, 300_000);
+});
+
+describe('task-104 — the cost (AC-3, D104-3, spec-012 §8)', () => {
+  it('a cold /traceability with a linked bug: each CLI command at most once, both figures in one answer, computed once per scope', async () => {
+    const c = await start('linkedBug');
+    computations.mockClear();
+    const current = await traceability(c);
+    const project = await traceability(c, '?scope=project');
+    expect(computations).toHaveBeenCalledTimes(2);
+    for (const body of [current, project]) {
+      expect(body.figures.completion).toMatchObject({ percent: 17 });
+      expect(body.figures.withoutBugs.completion).toMatchObject({ percent: 25 });
+    }
+    const commands = c.runner.wingfoilCommands();
+    expect(new Set(commands).size).toBe(commands.length);
+    const kinds = c.runner.spawned.filter((r) => processKind(r) === 'git').map((r) => gitSubcommand(r.args));
+    expect(kinds.filter((k) => k === 'ls-tree')).toHaveLength(1);
+    expect(c.runner.spawned.filter((r) => r.args.some((a) => a.endsWith('.md')))).toEqual([]);
+    expect(c.runner.spawned.length).toBeLessThan(20);
+    // Repeated: no process, no computation, the same answer.
+    const before = c.runner.spawned.length;
+    expect(await traceability(c)).toEqual(current);
+    expect(await traceability(c, '?scope=project')).toEqual(project);
+    expect(c.runner.spawned.length).toBe(before);
+    expect(computations).toHaveBeenCalledTimes(2);
   }, 300_000);
 });
 

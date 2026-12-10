@@ -3,6 +3,7 @@
 // probe P1) and variations of it: rows of every category by kind and key, the `current` omission, the
 // `no-elements` rows of `project`, the status codes, natural order and the element-first tie,
 // `percent: null`, coverage and `no-requires`, `inScope` (Q1), the escape of titles and values.
+// task-104 AC-1, AC-2 (D104-1, D104-2): the figures without bugs and the per-element bug mark.
 import type { TraceabilityScope } from '@wingfoil-ui/contracts';
 import { describe, expect, it } from 'vitest';
 import { traceabilityParts, type TraceabilityInputs } from '../../../server/src/project-state/bodies.js';
@@ -16,6 +17,9 @@ import { customPacks } from '../ui-config/samples.js';
 import { CUSTOM, indexOf, matchesOf, uiOf, withRow, type Row } from './support.js';
 
 const DL_001 = 'dl-001-initialise-wingfoil-before-inception';
+const BUG_001 = 'bug-001-toast-overlap';
+// task-104: bug-001 (open, so not done) linked to US-M-01 and in minor-v0.1's scope (`release: v0.1`).
+const WITH_BUG = withRow(CUSTOM, BUG_001, { values: ['medium', '', 'v0.1', 'US-M-01'] });
 
 async function inputs(
   rows: readonly Row[] = CUSTOM,
@@ -60,6 +64,7 @@ describe('the rows (D74-2, spec-012 §4)', () => {
         total: 2,
         percent: 50,
         status: 'in-progress',
+        withoutBugs: { done: 1, total: 2, percent: 50, status: 'in-progress' },
       },
       {
         id: 'US-S-01',
@@ -70,6 +75,7 @@ describe('the rows (D74-2, spec-012 §4)', () => {
         total: 1,
         percent: 0,
         status: 'not-started',
+        withoutBugs: { done: 0, total: 1, percent: 0, status: 'not-started' },
       },
     ]);
   });
@@ -106,6 +112,7 @@ describe('the rows (D74-2, spec-012 §4)', () => {
       total: 1,
       percent: 0,
       status: 'not-started',
+      withoutBugs: { done: 0, total: 1, percent: 0, status: 'not-started' },
     });
     // Without ui.yaml: the inferred categories only, no pattern rows (R-01.7's note).
     const plain = await rowsOf(rows, 'current', uiOf(null));
@@ -154,6 +161,7 @@ describe('the rows (D74-2, spec-012 §4)', () => {
       total: 0,
       percent: null,
       status: 'no-elements',
+      withoutBugs: { done: 0, total: 0, percent: null, status: 'no-elements' },
     });
     // Referenced, it is an ordinary element row; with current, no no-elements row at all.
     const referenced = withRow(CUSTOM, 'task-004-themes', { values: ['v0.1', 'adr-001-local-server'] });
@@ -238,11 +246,11 @@ describe('the body without its rows (D74-4, Q1 (a), K1)', () => {
       { id: 'task-004-themes', categories: ['requirement'] },
     ]);
     expect(elements).toEqual([
-      { id: 'adr-001-local-server', finished: false, inScope: false },
-      { id: 'task-001-cli-adapter', finished: false, inScope: true },
-      { id: 'task-002-memory-list', finished: true, inScope: true },
-      { id: 'task-003-element-panel', finished: false, inScope: true },
-      { id: 'task-004-themes', finished: false, inScope: true },
+      { id: 'adr-001-local-server', finished: false, inScope: false, bug: false },
+      { id: 'task-001-cli-adapter', finished: false, inScope: true, bug: false },
+      { id: 'task-002-memory-list', finished: true, inScope: true, bug: false },
+      { id: 'task-003-element-panel', finished: false, inScope: true, bug: false },
+      { id: 'task-004-themes', finished: false, inScope: true, bug: false },
     ]);
     expect(body.unreadable).toEqual([]);
     expect(body.capped).toEqual([]);
@@ -253,7 +261,7 @@ describe('the body without its rows (D74-4, Q1 (a), K1)', () => {
     const { body, elements } = traceabilityParts(await inputs(rows, 'project'));
     expect(body.scope).toMatchObject({ applied: 'project', current: { id: 'minor-v0.1' } });
     expect(body.references.map((r) => r.id)).toEqual(['US-M-01', 'US-S-01', 'US-S-09']);
-    expect(elements.find((e) => e.id === DL_001)).toEqual({ id: DL_001, finished: true, inScope: false });
+    expect(elements.find((e) => e.id === DL_001)).toEqual({ id: DL_001, finished: true, inScope: false, bug: false });
     expect(body.figures.completion).toMatchObject({ referencesCount: 3 });
   });
 
@@ -288,5 +296,150 @@ describe('the body without its rows (D74-4, Q1 (a), K1)', () => {
     const { body } = traceabilityParts(await inputs(rows));
     expect(body.unreadable).toEqual(['task-004-themes']);
     expect(body.capped).toEqual(['task-001-cli-adapter']);
+  });
+});
+
+// task-104 AC-1, AC-2 (D104-1, D104-2; spec-012 §4 Process Note 2026-12-10) — each row and the
+// project completion with and without the linked bugs, a bug being an element of the effective
+// `progress.defects` type (never a type name in the code).
+describe('task-104 — the figures without bugs (D104-1, D104-2)', () => {
+  const NO_DEFECTS_UI =
+    'version: 1\ntaxonomy: { categories: { adr: requirement }, patterns: [{ match: "^US-", category: requirement }] }\nprogress: { mode: sequence, scope: { type: release } }\n';
+  const bugOf = (e: object): unknown => (e as { bug?: unknown }).bug;
+
+  it.each(['current', 'project'] as const)(
+    'R-01.11 a linked bug (%s): US-M-01 1/3 33 with bugs, 1/2 50 without; completion 17 and 25; bug-001 marked',
+    async (asked) => {
+      const { body, elements } = traceabilityParts(await inputs(WITH_BUG, asked));
+      expect(body.references.find((r) => r.id === 'US-M-01')).toEqual({
+        id: 'US-M-01',
+        category: 'requirement',
+        element: false,
+        linked: [BUG_001, 'task-002-memory-list', 'task-003-element-panel'],
+        done: 1,
+        total: 3,
+        percent: 33,
+        status: 'in-progress',
+        withoutBugs: { done: 1, total: 2, percent: 50, status: 'in-progress' },
+      });
+      expect(body.references.find((r) => r.id === 'US-S-01')).toMatchObject({
+        withoutBugs: { done: 0, total: 1, percent: 0, status: 'not-started' },
+      });
+      expect(body.figures.completion).toMatchObject({ state: 'shown', percent: 17 });
+      expect(body.figures).toMatchObject({
+        withoutBugs: { completion: { state: 'shown', percent: 25 }, referencesWithoutElements: 0 },
+      });
+      expect(elements).toContainEqual(expect.objectContaining({ id: BUG_001, bug: true }));
+      expect(elements).toContainEqual(expect.objectContaining({ id: 'task-002-memory-list', bug: false }));
+      expect(elements.filter((e) => bugOf(e) === true).map((e) => e.id)).toEqual([BUG_001]);
+    },
+  );
+
+  it.each([
+    ['current', 'preset', null],
+    ['project', 'preset', null],
+    ['project', 'adr a requirement', 'version: 1\ntaxonomy: { categories: { adr: requirement } }\n'],
+  ] as const)(
+    'R-01.12 no linked bug (%s, %s): every figure without bugs equals its figure',
+    async (asked, _l, text) => {
+      const { body, elements } = traceabilityParts(await inputs(CUSTOM, asked, text === null ? uiOf() : uiOf(text)));
+      expect(body.references.length).toBeGreaterThan(0);
+      for (const r of body.references) {
+        expect(r).toMatchObject({
+          withoutBugs: { done: r.done, total: r.total, percent: r.percent, status: r.status },
+        });
+      }
+      expect(body.figures).toMatchObject({
+        withoutBugs: {
+          completion: body.figures.completion,
+          referencesWithoutElements: body.figures.referencesWithoutElements,
+        },
+      });
+      expect(elements.length).toBeGreaterThan(0);
+      for (const e of elements) expect(e).toMatchObject({ bug: false });
+    },
+  );
+
+  it('a row whose only linked element is a bug: no-elements without bugs, counted, out of the mean', async () => {
+    const rows = withRow(CUSTOM, BUG_001, { values: ['medium', '', 'v0.1', 'US-B-01'] });
+    const { body } = traceabilityParts(await inputs(rows));
+    expect(body.references.find((r) => r.id === 'US-B-01')).toEqual({
+      id: 'US-B-01',
+      category: 'requirement',
+      element: false,
+      linked: [BUG_001],
+      done: 0,
+      total: 1,
+      percent: 0,
+      status: 'not-started',
+      withoutBugs: { done: 0, total: 0, percent: null, status: 'no-elements' },
+    });
+    expect(body.figures.referencesWithoutElements).toBe(0);
+    // With bugs: mean(50, 0, 0) = 17; without: US-B-01 drops out, mean(50, 0) = 25.
+    expect(body.figures.completion).toMatchObject({ state: 'shown', percent: 17 });
+    expect(body.figures).toMatchObject({
+      withoutBugs: { completion: { state: 'shown', percent: 25 }, referencesWithoutElements: 1 },
+    });
+  });
+
+  it('every linked element a bug: the completion without bugs is no-linked-elements', async () => {
+    // Only bug-001 carries a counted reference: the tasks keep their release value only.
+    const rows = withRow(
+      CUSTOM.map((r) => (r.type === 'task' ? { ...r, values: ['v0.1'] } : r)),
+      BUG_001,
+      { values: ['medium', '', 'v0.1', 'US-B-01'] },
+    );
+    const { body } = traceabilityParts(await inputs(rows));
+    expect(body.figures.completion).toMatchObject({ state: 'shown', percent: 0 });
+    expect(body.figures).toMatchObject({
+      withoutBugs: {
+        completion: { state: 'unavailable', reason: { code: 'no-linked-elements' } },
+        referencesWithoutElements: 1,
+      },
+    });
+  });
+
+  it('AC-2 the bug type is the effective progress.defects: adr when ui.yaml says so, not bug', async () => {
+    const ui = uiOf(
+      'version: 1\ntaxonomy: { patterns: [{ match: "^US-", category: requirement }] }\nprogress: { mode: sequence, scope: { type: release }, defects: adr }\n',
+    );
+    expect(ui.progress.defects.value).toBe('adr');
+    const rows = withRow(WITH_BUG, 'adr-001-local-server', { values: ['US-M-01'] });
+    const { body, elements } = traceabilityParts(await inputs(rows, 'project', ui));
+    expect(body.references.find((r) => r.id === 'US-M-01')).toMatchObject({
+      linked: ['adr-001-local-server', BUG_001, 'task-002-memory-list', 'task-003-element-panel'],
+      done: 1,
+      total: 4,
+      // adr-001 left out; bug-001 counted as any other element.
+      withoutBugs: { done: 1, total: 3, percent: 33, status: 'in-progress' },
+    });
+    expect(elements).toContainEqual(expect.objectContaining({ id: 'adr-001-local-server', bug: true }));
+    expect(elements).toContainEqual(expect.objectContaining({ id: BUG_001, bug: false }));
+  });
+
+  it('AC-2 no defects type (progress.defects absent, no single defect category): no bug, figures equal', async () => {
+    const ui = uiOf(NO_DEFECTS_UI);
+    expect(ui.progress.defects.value).toBeNull();
+    const { body, elements } = traceabilityParts(await inputs(WITH_BUG, 'project', ui));
+    const row = body.references.find((r) => r.id === 'US-M-01')!;
+    expect(row).toMatchObject({ linked: [BUG_001, 'task-002-memory-list', 'task-003-element-panel'], total: 3 });
+    expect(row).toMatchObject({
+      withoutBugs: { done: row.done, total: row.total, percent: row.percent, status: row.status },
+    });
+    expect(body.figures).toMatchObject({
+      withoutBugs: {
+        completion: body.figures.completion,
+        referencesWithoutElements: body.figures.referencesWithoutElements,
+      },
+    });
+    for (const e of elements) expect(e).toMatchObject({ bug: false });
+  });
+
+  it('the rows alone carry withoutBugs (traceabilityRows, the one walk of D104-3)', async () => {
+    const got = await rowsOf(WITH_BUG);
+    expect(got.find((r) => r.id === 'US-M-01')).toMatchObject({
+      total: 3,
+      withoutBugs: { done: 1, total: 2, percent: 50, status: 'in-progress' },
+    });
   });
 });
