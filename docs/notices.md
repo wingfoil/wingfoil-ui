@@ -11,10 +11,50 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed/done/1 -->
+### N-093 · 2026-12-10 · trunk:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-10T17:02:13Z
+- **Line:** trunk
+- **Element:** trunk:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed
+- **Reason:** blocked (run task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed/done/1): rebase of task/task-103-… onto design/dev-loop_v0.3.2 conflicts in CHANGELOG.md at a2ab28a9: the rebase drops merge commit 86899aa5, which held the already-resolved [0.3.2] conflict; the integration needs a --no-ff merge of the task branch or a conflict resolution the step's instructions do not allow
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-093 --how "<what solved it>"`
+
+<!-- key:blocked-trunk-task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/done/1 -->
+### N-092 · 2026-12-10 · trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-10T17:01:43Z
+- **Line:** trunk
+- **Element:** trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
+- **Reason:** blocked (run task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/done/1): rebase of task/task-102-… onto design/dev-loop_v0.3.2 conflicts at 66ab29dd in CHANGELOG.md (the bug-058 entry vs the [0.3.2] section of task-100/101) and docs/user-guide.md (version 0.60 vs 0.61); aborted per the step's instructions, task left approved, trunk clean on design/dev-loop_v0.3.2
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-092 --how "<what solved it>"`
+
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive -->
+### N-089 · 2026-12-10 · trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
+
+- **Status:** closed 2026-12-10T16:49:40Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-10T11:26:57Z
+- **Line:** trunk
+- **Element:** trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
+- **Reason:** backlog-item.approve@task:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive waits for the approver
+- **Ready:** yes
+- **Head:** 9cd9cbc8
+- **Evidence:** run task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/review/2 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-089 --reason 'Approved backlog-item.approve@task:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive at 9cd9cbc8: run task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/review/2 completed'`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed -->
 ### N-091 · 2026-12-10 · trunk:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed
 
-- **Status:** open
+- **Status:** closed 2026-12-10T16:49:40Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-10T14:39:30Z
 - **Line:** trunk
@@ -28,31 +68,13 @@ command it names.
 <!-- key:blocked-trunk-task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity/done/1 -->
 ### N-090 · 2026-12-10 · trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity
 
-- **Status:** open
+- **Status:** closed 2026-12-10T16:48:59Z — Phase branch merged into task-101 with --no-ff (d2aaceda); the CHANGELOG conflict resolved by moving the bug-057 entry under [0.3.2] - unreleased › Fixed; typecheck, lint, format:check and 13 targeted test files (315 tests) pass locally; gates.yml run 48578313257 on d2aaceda green
 - **Kind:** blocked
 - **Opened:** 2026-12-10T14:23:23Z
 - **Line:** trunk
 - **Element:** trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity
 - **Reason:** blocked (run task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity/done/1): rebase of task/task-101 onto design/dev-loop_v0.3.2 conflicts in CHANGELOG.md (commit 4831f67b vs task-100's new [0.3.2] section); needs the phase branch merged into the task branch with the bug-057 entry moved under [0.3.2] › Fixed, gates re-run and the reviewer's re-check before done
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-090 --how "<what solved it>"`
-
-<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive -->
-### N-089 · 2026-12-10 · trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
-
-- **Status:** open
-- **Kind:** gate
-- **Opened:** 2026-12-10T11:26:57Z
-- **Line:** trunk
-- **Element:** trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
-- **Reason:** backlog-item.approve@task:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive waits for the approver
-- **Ready:** yes
-- **Head:** 9cd9cbc8
-- **Evidence:** run task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/review/2 completed
-- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-089 --reason 'Approved backlog-item.approve@task:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive at 9cd9cbc8: run task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/review/2 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only -->
 ### N-085 · 2026-12-10 · trunk:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only

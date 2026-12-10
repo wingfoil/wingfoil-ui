@@ -11,7 +11,7 @@
  *   as the descriptor's own `DisabledReason`, so the element footer's texts render it (C-02.4);
  * - **enabled** otherwise. The page never validates a preset (C-03.2 is the server's 422).
  */
-import type { DisabledReason, ProjectHeader, UiConfig, UiPresetId } from '@wingfoil-ui/contracts';
+import type { DisabledReason, ProjectHeaderResponse, UiConfig, UiPresetId } from '@wingfoil-ui/contracts';
 
 /**
  * The shipped presets, in the order of the request schema's enum and of the server's table
@@ -28,15 +28,18 @@ void everyPreset;
 export type PresetControl = { kind: 'hidden' } | { kind: 'disabled'; reason: DisabledReason } | { kind: 'enabled' };
 
 /** The control for the project `header` and the served `ui` section (either not read yet: `undefined`). */
-export function presetControl(header: ProjectHeader | undefined, ui: UiConfig | undefined): PresetControl {
+export function presetControl(header: ProjectHeaderResponse | undefined, ui: UiConfig | undefined): PresetControl {
   if (header === undefined || ui === undefined) return { kind: 'hidden' };
   if (ui.status.source !== 'none') return { kind: 'hidden' };
   if (header.identity.kind !== 'member' || header.dnaError !== undefined) return { kind: 'hidden' };
   const version = header.readOnly.find((r) => r.code === 'version-unsupported');
   if (version) return { kind: 'disabled', reason: version };
-  switch (header.repository.copy) {
+  // A repository git cannot read (task-101) comes with no identity, hidden above already.
+  const { repository } = header;
+  if (repository === null) return { kind: 'hidden' };
+  switch (repository.copy) {
     case 'behind':
-      return { kind: 'disabled', reason: { code: 'copy-behind', commits: header.repository.behind } };
+      return { kind: 'disabled', reason: { code: 'copy-behind', commits: repository.behind } };
     case 'diverged':
       return { kind: 'disabled', reason: { code: 'copy-diverged' } };
     case 'detached':

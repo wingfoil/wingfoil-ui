@@ -642,3 +642,18 @@ every object `additionalProperties: false`, as the other API schemas.
   Round 3 (R3-F1): the completion aggregation is unchanged — one reference per id (task-074 Q3 (a),
   the 2026-11-12 note), so no percentage changes; `element` is `true` when any element reference of
   that id contributes.
+- 2026-12-10 — amended in task-104 (design D104-1 … D104-3; `patch-v0.3.2` item 3, decision N-072,
+  `dl-021-scope-and-order-of-the-releases-from-v0.3.1-to-v0.4.1` Decision 4; US-R-01 R-01.11,
+  R-01.12). §4 `/traceability` returns each percentage with and without the linked bugs, additive
+  and required: `elements[].bug: boolean` — the element's type is the effective `progress.defects`
+  (spec-005 §3, declared or inferred; the type §3's `openDefects` counts), compared raw, never a
+  hard-coded name; with no such type no element is a bug; `references[].withoutBugs: { done, total,
+  percent, status }` — the row's figures over `linked` minus the bugs, by §4's rules (`percent`
+  `null`, `status` `no-elements` at `total` 0; the row stays listed); `figures.withoutBugs:
+  { completion, referencesWithoutElements }` — §3's completion over the applied scope with the bugs
+  left out of every reference's linked elements before the unweighted mean (`progress.schema.json`
+  `definitions.completion`, a reference with no element left drops out, none left →
+  `no-linked-elements`), and the rows whose `withoutBugs.status` is `no-elements`. Unchanged:
+  `figures.completion`, `figures.coverage`, `/progress`. §7 `traceability.schema.json` takes the three
+  fields (`withoutBugs` objects `additionalProperties: false`). §8: computed in the same pass over the
+  same index, no read or process added.
