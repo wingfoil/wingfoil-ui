@@ -13,10 +13,11 @@ the npm version `wingfoil-ui@0.3.1`.
 
 ### Fixed
 
-- Scenario M-02.2 of the Memory list e2e spec (bug-054) waits for the settled list and clicks a
-  bucket link once, without repeating the click (task-100). The cause of the intermittent Firefox
-  failure is not established; a re-render of the type filters when the configuration read answers
-  is a hypothesis only.
+- Scenario M-02.2 of the Memory list e2e spec (bug-054) no longer misses its bucket click on
+  Firefox (task-100). The cause: when the configuration read answers after the element list, the
+  page intro appears above the filters and moves the bucket link down by one line, so a click
+  measured before lands off the link. The scenario now forces that late answer on every run, waits
+  for the intro and clicks the link once.
 
 ### Changed
 
