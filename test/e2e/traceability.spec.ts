@@ -2,7 +2,7 @@
 // and refresh appended by task-081, D81-4 … D81-7; C-04.3 of US-C-04; ux-reference §4.8 v0.3; spec-012 §4; D67-1 … D67-17). Copies of the
 // custom fixture with the sw-life-cycle preset (`usePresetUiConfig`) and the Given steps of
 // task-059's harness (`setFrontmatterValue`, committed outside the UI); the unknown fixture; the
-// kanban fixture with an ignored `ui.yaml`. Assertions are on what the user sees; the user is the
+// kanban fixture with an ignored `ui.yaml`; task-103 (bug-059): a click inside a chip's tooltip. Assertions are on what the user sees; the user is the
 // scenario's (Casey, Alex). One console per test (bug-023).
 import type { Locator, Page } from '@playwright/test';
 import { setFrontmatterValue, usePrePacksStates, usePresetUiConfig, type Fixture } from '../harness/fixtures/index.js';
@@ -447,5 +447,31 @@ test.describe('task-081 acceptance criteria', () => {
       return cell.scrollWidth - cell.clientWidth;
     });
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+});
+
+test.describe('task-103 acceptance criteria', () => {
+  // bug-059: the tooltip is portalled under the body, yet React sends its click to the row.
+  test("AC-1 — a click inside a chip's tooltip leaves the row closed", async ({ page, fixtures, consoles }) => {
+    const c = await consoles.start({ projects: [await customCopy(fixtures)] });
+    await openPage(page, c);
+    const chip = chips(row(page, 'US-M-01')).first();
+    // A pointer user: the pointer moves on the page first (React Aria's modality).
+    await page.mouse.move(1, 1);
+    await chip.hover();
+    const tip = page.getByRole('tooltip');
+    await expect(tip).toContainText('task-002-memory-list');
+    const box = (await tip.boundingBox())!;
+    const inside = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    // `steps` sends the positions in between, as a real pointer does (task-090).
+    await page.mouse.move(inside.x, inside.y, { steps: 20 });
+    await expect(tip).toBeVisible();
+    await page.mouse.click(inside.x, inside.y);
+    await expect(toggle(page, 'US-M-01')).toHaveAttribute('aria-expanded', 'false');
+    await expect(detail(page)).toHaveCount(0);
+    // A click on the row outside the chip still toggles it.
+    await row(page, 'US-M-01').locator('td').nth(2).click();
+    await expect(toggle(page, 'US-M-01')).toHaveAttribute('aria-expanded', 'true');
+    expect(await scanThemes(page)).toEqual([]);
   });
 });
