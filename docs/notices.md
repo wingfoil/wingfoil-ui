@@ -36,20 +36,20 @@ command it names.
 - **Reason:** blocked (run task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed/done/1): rebase of task/task-103-… onto design/dev-loop_v0.3.2 conflicts in CHANGELOG.md at a2ab28a9: the rebase drops merge commit 86899aa5, which held the already-resolved [0.3.2] conflict; the integration needs a --no-ff merge of the task branch or a conflict resolution the step's instructions do not allow
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-093 --how "<what solved it>"`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:blocked-trunk-task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/done/1 -->
 ### N-092 · 2026-12-10 · trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
 
-- **Status:** open
+- **Status:** closed 2026-12-10T18:10:16Z — Phase branch merged into task-102 with --no-ff (6648ed33): CHANGELOG bug-058 entry under [0.3.2] - unreleased › Fixed, user guide 0.62 after task-101's 0.60-0.61; typecheck, lint, format:check, docs:api and 51 targeted test files (764 tests) pass; gates.yml run 48602977590 on 6648ed33 green. Integrate with git merge --no-ff of the task branch into design/dev-loop_v0.3.2, as runner.yaml sets (merge: no-ff), without rebasing: a rebase drops 6648ed33 and replays the conflicts it resolved
 - **Kind:** blocked
 - **Opened:** 2026-12-10T17:01:43Z
 - **Line:** trunk
 - **Element:** trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
 - **Reason:** blocked (run task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/done/1): rebase of task/task-102-… onto design/dev-loop_v0.3.2 conflicts at 66ab29dd in CHANGELOG.md (the bug-058 entry vs the [0.3.2] section of task-100/101) and docs/user-guide.md (version 0.60 vs 0.61); aborted per the step's instructions, task left approved, trunk clean on design/dev-loop_v0.3.2
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-092 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive -->
 ### N-089 · 2026-12-10 · trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
