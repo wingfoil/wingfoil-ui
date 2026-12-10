@@ -65,3 +65,59 @@ Gates: `npm run typecheck`, `npm run lint`, `npm run format:check`, the changed 
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### design (2026-12-10) — AC-1 not reproduced: blocked decision
+
+**Read:** this task; bug-064; directive `definition-of-done` › *design*;
+`server/src/snapshot/snapshot.ts`, `snapshots.ts`, `watcher.ts` (start); `server/src/cli/version.ts`
+(`VersionCache`, `detectVersion`); `server/src/process/runner.ts` (timeout, drain);
+`server/src/reads/project-reads.ts`; `server/src/writes/governed.ts` (`run`, `locked`, `settle`);
+`server/src/http/project-routes.ts` (the `route` wrapper, every `derived` / `contentDerived` name);
+`test/server/snapshot/read-tie.test.ts`, `support.ts`. The `depends_on` task-098 is the phase branch
+and carries no constraint on the snapshot.
+
+**What every hung route shares** (bug-064 *Evidence*: the header, an element, `/progress`,
+`/directives`, `/events/memory`, once an approve's `POST` before its lock): `snapshots.open(pid,
+root)` then `ProjectSnapshot.view()` (`project-routes.ts` `route`, `governed.ts` `run`). `/directives`
+reads only `directives list` and `dna show` (CLI ties); `/events/memory` only `memory.yaml` and the
+Memory log — so a stuck memo of one read name does not explain them all; something per project
+before or around the memo does.
+
+**Candidates examined, by reading the code** (none confirmed):
+
+| Candidate | Finding |
+|-----------|---------|
+| A promise cycle in the memo (`settle` → `dirs()` → `memoryTypes()`, the reads and derived holders, `contentDerived` → `derived`) | No cycle by name: `memory.yaml` ties on its own value (`own`); `ui.yaml`, the reference index and the derived values form a DAG; a dead holder runs a read uncached and never waits on a dropped one |
+| A process that never ends (git, the CLI) | Bounded: 30 s timeout, SIGKILL after grace, pipes drained after exit (`runner.ts` 246–275) |
+| `VersionCache` / `tools(generation)` kept across states | Each settles with its process or file reads; a failed one is evicted |
+| `state()` waiting on a stuck check | Only when `last` is unset (first view, or after `markUnavailable`); a check's git reads are bounded |
+| `Snapshots.open` pending forever | Only on a changed root (`start` awaits `git layout` and `watcher.started`); no caller found that reopens with another root |
+
+**Probe** (scratch file `test/server/snapshot/probe-117.test.ts`, run with `npm test --
+test/server/snapshot/probe-117.test.ts`, then deleted — not committed): the kanban fixture with the
+pinned CLI and a stand-in watcher; 12 rounds, each starting every read of the view (`memoryTypes`,
+`uiConfig`, `elements`, `referenceIndex`, `detected`, `dna`, `directives`, `events`, a `derived`
+and a `contentDerived` value, three elements) on three views while an element file is edited,
+the watcher fires, `check()` runs, and a commit is made or the edit reverted — every read raced
+under a 15 s bound. Result: `1 passed`, no read hung (18.4 s).
+
+**Not covered by the probe:** the HTTP routes and a real approve (`POST …/approve`) under the write
+lock, the real `fs.watch` watcher, the auto-fetch and auto-sync running beside the reads, several
+projects in one repository (a shared lock key), a console running for hours.
+
+**Classification:** not made — AC-1 orders the stop before any fix when design cannot reproduce
+the hang. AC-1 is red-first once reproduced; AC-2 and AC-3 are red-first on that test; AC-4 is
+docs.
+
+**Decision asked of the approver** (one of):
+
+- **(a)** Another design session with a probe through the HTTP routes: an approve on the kanban
+  fixture with the real watcher, auto-fetch on, reads of the header, the element and `/progress`
+  racing it, repeated for minutes — AC-1 unchanged.
+- **(b)** Re-scope AC-1 (`memory amend`): ship instrumentation in v0.3.2 — a read pending longer
+  than its bound logged with its memo name, kind and state key, and evicted from the memo so the
+  next request reads again — so the next occurrence names the cause; AC-2's "every read settles"
+  then holds by the bound, and the cause goes to a follow-up bug.
+- **(c)** Leave the task for v0.3.3 and keep bug-064 open, with this note as its evidence.
+
+Recommendation: **(a)** first, bounded to one session; if it does not reproduce either, (b).
