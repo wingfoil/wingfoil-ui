@@ -6,7 +6,9 @@ format: 1
 #   sessions (dl-028). WingFoil 0.3.2 validates distinct_from, checks and optional but runs none: the
 #   script runner enforces distinct_from, runs the checks bound in .wingfoil/workflows/bindings.yaml
 #   and, since runner 1.2.6, skips the optional red for a task whose pre check flow-tdd fails (a task
-#   with `flow: direct`), WingFoil v1.0's semantics (spec-003 optional, P4.12).
+#   with `flow: direct`), WingFoil v1.0's semantics (spec-003 optional, P4.12). The post checks
+#   phase-merged (refactor) and phase-merged-direct (green) hold the step to the phase branch's merge
+#   (dl-038).
 name: backlog-item
 kind: sub
 element: task
@@ -48,14 +50,14 @@ phases:
     actions:
       - agent.execute
     checks:
-      post: [tests-green, red-tests-untouched, commit-trailers]
+      post: [tests-green, red-tests-untouched, phase-merged-direct, commit-trailers]
   - name: refactor
     description: "Clean the code with the tests green: the local gates, the docs, the characterization tests."
     role: developer
     actions:
       - agent.execute
     checks:
-      post: [tests-green, red-tests-untouched, commit-trailers]
+      post: [tests-green, red-tests-untouched, phase-merged, commit-trailers]
   - name: review
     description: "A reviewer checks the work against the Definition of Done (to in-review)."
     role: reviewer
