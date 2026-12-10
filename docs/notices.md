@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-104-traceability-percentages-with-and-without-bugs-in-the-api -->
+### N-094 · 2026-12-10 · trunk:task-104-traceability-percentages-with-and-without-bugs-in-the-api
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-10T17:29:54Z
+- **Line:** trunk
+- **Element:** trunk:task-104-traceability-percentages-with-and-without-bugs-in-the-api
+- **Reason:** backlog-item.approve@task:task-104-traceability-percentages-with-and-without-bugs-in-the-api waits for the approver
+- **Ready:** yes
+- **Head:** ca97bbab
+- **Evidence:** run task-104-traceability-percentages-with-and-without-bugs-in-the-api/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-094 --reason 'Approved backlog-item.approve@task:task-104-traceability-percentages-with-and-without-bugs-in-the-api at ca97bbab: run task-104-traceability-percentages-with-and-without-bugs-in-the-api/review/1 completed'`
+
 <!-- key:blocked-trunk-task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed/done/1 -->
 ### N-093 · 2026-12-10 · trunk:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed
 
