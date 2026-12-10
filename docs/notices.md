@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive -->
+### N-089 · 2026-12-10 · trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-10T11:26:57Z
+- **Line:** trunk
+- **Element:** trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
+- **Reason:** backlog-item.approve@task:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive waits for the approver
+- **Ready:** yes
+- **Head:** 9cd9cbc8
+- **Evidence:** run task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/review/2 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-089 --reason 'Approved backlog-item.approve@task:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive at 9cd9cbc8: run task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/review/2 completed'`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity -->
 ### N-088 · 2026-12-10 · trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity
 
