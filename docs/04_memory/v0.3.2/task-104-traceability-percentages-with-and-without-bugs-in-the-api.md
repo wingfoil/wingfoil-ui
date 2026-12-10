@@ -165,3 +165,35 @@ pass.
   fixture (the AC-3 test passes its `percent: 17` line and fails on `withoutBugs`).
 - For green: the module tests read `traceabilityParts(...).elements[].bug` — `NamedElement` gains
   `bug`, which the route passes into the element row; the schema test passes it through the same way.
+
+### green (2026-12-10)
+
+Commits `2437ffe8`, `05ed5460`, `cf666a62` on `task/task-104-…`; red's three files untouched.
+
+- `server/src/project-state/figures.ts`: `bugOf(ui)` (the effective `progress.defects`, compared raw;
+  `null` → no bug, D104-1); `completionFigure` takes an optional element filter (D104-3).
+- `server/src/project-state/traceability.ts`: each row's `withoutBugs` counted in the same walk.
+- `server/src/project-state/bodies.ts`: `figures.withoutBugs` from the same index and rows, a second
+  `completionFigure` call with `(e) => !bug(e)`; `NamedElement` gains `bug`, passed by
+  `server/src/http/project-routes.ts` into the element row. No new read, git or CLI call.
+- `server/src/presets/api.ts`: `BUG_FIELD = 'bug'` — the lint rule REQ-ARC-05
+  (`wfui/no-methodology-literal`) refused the key `bug` as a fixture type name; the exemption follows
+  `DONE_FIELD`'s.
+- `contracts/api/traceability.schema.json`, `contracts/src/traceability.ts` (+ `TraceabilityRowFigures`
+  exported): the new fields required, `additionalProperties: false`; `withoutBugs.percent`/`status`
+  refer to the row's by JSON pointer, so the status list stays declared once
+  (`test/web/traceability/model.test.ts` reads it from the schema and expects one).
+- Tests outside red's files, as the design's notes for green foresaw: the web fixtures
+  (`test/web/traceability/{chip-tooltip,detail,view}.test.tsx`, `model.test.ts`) take the fields with
+  no bug linked, no assertion changed; `test/server/http/text-sweep.test.ts` classes
+  `figures.withoutBugs.completion.references[].id` (b) and `.ids[]` (c) as `figures.completion`'s,
+  and lists the id leaf in `REACHED_ELSEWHERE` — a surprise of this step: the hostile fixture's
+  `progress.defects` is the type of the element carrying the hostile reference, so it is a bug and
+  never reaches the figure without bugs (the same `completionFigure`, reached by the sweep at
+  `figures.completion.references[].id`).
+- Not changed: the e2e mocks (`test/e2e/support/screens.ts` spreads real bodies) and the cast
+  `TRACE` of `test/web/text/key-sites-screens.test.tsx` — the web reads the new fields from task-108.
+
+Checks: `npm test -- <red's three files>` 62 passed; `npm test` 305 files passed, 1 skipped, 5466
+tests passed, 5 skipped; `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run
+docs:api` pass. `test:contract` and `test:coverage` are `gates.yml`'s (not run locally).
