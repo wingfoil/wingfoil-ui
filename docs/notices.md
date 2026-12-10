@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:halt-trunk-rejected-task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only -->
 ### N-084 · 2026-12-09 · trunk:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only
 
-- **Status:** open
+- **Status:** closed 2026-12-10T07:31:13Z — resumed by the approver
 - **Kind:** halt
 - **Opened:** 2026-12-09T20:37:32Z
 - **Line:** trunk
 - **Element:** trunk:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only
 - **Reason:** trunk:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only rejected 2 times in review: rule it first (npx wingfoil memory history task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only)
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features -->
 ### N-083 · 2026-12-09 · trunk:task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features
