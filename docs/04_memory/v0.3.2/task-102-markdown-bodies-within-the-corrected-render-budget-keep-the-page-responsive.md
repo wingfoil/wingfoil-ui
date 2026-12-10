@@ -197,3 +197,11 @@ time limit, a third limit on the rendered elements (proposed 5 000, fixed by gre
 reasons `time` and `elements` shown as *Source* with their notice), the AC-1 bound of no
 main-thread task over 200 ms, the CSP unchanged, kept as **one task of about 1.5 active days**
 (option a); reject to take option (b) or to rule otherwise on the element limit.
+
+**Ruling (2026-12-10, N-087): approved, option (a).** One task of about 1.5 active days, as designed
+above: the parse in a module Worker with a 3 s time limit (`RENDER_TIME_LIMIT_MS`); a limit on the
+rendered elements (`RENDER_ELEMENT_LIMIT`, proposed 5 000, the value fixed by green's measurement
+under the AC-1 bound, the repository's own documents still rendered); the reasons `time` and
+`elements` shown as *Source* with their notice; DOMPurify stays on the main thread (both passes, the
+security boundary unchanged); AC-1's bound is no main-thread task over 200 ms; the CSP unchanged.
+Option (b), the split, is not taken. The design is closed: red follows the test plan above.
