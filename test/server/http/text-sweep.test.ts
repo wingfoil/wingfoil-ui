@@ -260,13 +260,14 @@ const RULES: readonly Rule[] = [
     note: 'a title escaped; the scope type echoed from ui.yaml, escaped as /config ui echoes it',
   },
   {
-    pattern: /^traceability \.(?:references\[\]\.id|figures\.completion\.references\[\]\.id)$/,
+    // task-104: figures.withoutBugs.completion is the same figure over fewer elements (D104-2).
+    pattern: /^traceability \.(?:references\[\]\.id|figures\.(?:withoutBugs\.)?completion\.references\[\]\.id)$/,
     cls: 'b',
     note: 'a pattern reference escaped (§9); an element reference the target id of memory search',
   },
   {
     pattern:
-      /^traceability \.(?:scope\.current\.(?:id|shortId|type|status)|references\[\]\.linked\[\]|figures\.completion\.ids\[\]|missing\[\]\.id|elements\[\]\.(?:path|id|shortId|type|status|tags\[\])|unreadable\[\]|capped\[\])$/,
+      /^traceability \.(?:scope\.current\.(?:id|shortId|type|status)|references\[\]\.linked\[\]|figures\.(?:withoutBugs\.)?completion\.ids\[\]|missing\[\]\.id|elements\[\]\.(?:path|id|shortId|type|status|tags\[\])|unreadable\[\]|capped\[\])$/,
     cls: 'c',
   },
   { pattern: /^traceability \.(?:figures\.phaseCompletion\.reason\..+|eventsError\.code)$/, cls: 'e' },
@@ -425,6 +426,12 @@ const REACHED_ELSEWHERE: Readonly<Record<string, string>> = {
   // (review round 1 F-3).
   'traceability .elements[].descriptor.actor.member.name': `this sweep › elements .elements[].descriptor.actor.member.name; ${TODAY_ACTOR}`,
   'traceability .elements[].descriptor.actor.member.email': `this sweep › elements .elements[].descriptor.actor.member.email; ${TODAY_ACTOR}`,
+  // task-104 D104-2, D104-3: the hostile fixture's `progress.defects` is the type of the element
+  // carrying the hostile reference, so that element is a bug and left out of the figure without
+  // bugs. The figure is the same `completionFigure` (figures.ts, `referenceKey`'s escape) over fewer
+  // elements, reached by this sweep as `traceability .figures.completion.references[].id`.
+  'traceability .figures.withoutBugs.completion.references[].id':
+    'this sweep › traceability .figures.completion.references[].id (the same completionFigure)',
 };
 
 /** `.a.<key>[]` → a pattern matching `.a.<any key>[]` of a body. */
