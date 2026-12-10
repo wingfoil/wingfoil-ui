@@ -9,12 +9,24 @@ the npm version `wingfoil-ui@0.3.1`.
 
 ## [Unreleased]
 
+## [0.3.2] - unreleased
+
 ### Fixed
 
 - **A click inside a linked element chip's tooltip leaves the reference row closed** (task-103,
   bug-059): on *Traceability* the row toggles only on a click inside the row on screen; a click in
   the chip's tooltip (rendered in a portal) no longer opens or closes its inline detail. A click
   elsewhere on the row and the keyboard paths are unchanged.
+- Scenario M-02.2 of the Memory list e2e spec (bug-054) no longer misses its bucket click on
+  Firefox (task-100). The cause: when the configuration read answers after the element list, the
+  page intro appears above the filters and moves the bucket link down by one line, so a click
+  measured before lands off the link. The scenario now forces that late answer on every run, waits
+  for the intro and clicks the link once.
+
+### Changed
+
+- The `repeat` input of `gates.yml` runs on the engine the new `engine` input names: Chromium by
+  default, Firefox or WebKit selectable (task-100).
 
 ## [0.3.1] - 2026-12-09
 
