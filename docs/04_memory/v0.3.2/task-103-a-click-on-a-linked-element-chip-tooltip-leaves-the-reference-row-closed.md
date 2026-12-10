@@ -157,3 +157,49 @@ Commit `a2ab28a9` on the task branch, as designed, no deviation:
   of task-067 and task-081, AC-2).
 - Not run here: `test:coverage` and the rest of the heavy gates — they run on `gates.yml` on the
   push, which belongs to `approve` (dl-016); CI: pending for the head.
+
+### review (2026-12-10)
+
+Reviewed `trunk:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed`
+at task-branch head `6319014c0dc96e244dd42f5cd9dc7da5fc904ca3`, against phase-branch head
+`3c2c8ae1a61cdb4ed8f9c77e674f66e727c6eb5d` (`git rev-parse HEAD design/dev-loop_v0.3.2`
+in <worktree>). Result: rejected.
+
+- **F-1 — class: stale phase integration / wrong review input.** The whole-path check
+  `git diff --name-only HEAD...design/dev-loop_v0.3.2` lists nine paths outside the permitted
+  runner records, notices and this task's own element: `.github/workflows/gates.yml`,
+  `CHANGELOG.md`, bug-054's element, task-100's element, task-101's element, `test/README.md`,
+  `test/e2e/memory-list.spec.ts`, `test/package/gates-repeat-step.test.ts` and
+  `test/package/gates-workflow.test.ts`. `git log --format='%h %s'
+  HEAD..design/dev-loop_v0.3.2` identifies task-100's integration (`2aeb4f9b`) after this task's
+  refactor merge. Reading the diff for all six non-Memory paths confirms the missing repeat-engine
+  support, M-02.2 correction and accompanying docs and tests. The three sibling Memory paths are
+  missing too. This violates `definition-of-done` 1.14's review ancestry rule (dl-037, dl-038).
+  Structural solution: merge the current `design/dev-loop_v0.3.2` into this task branch with
+  `git merge --no-ff`, resolve conflicts while preserving both tasks' changelog entries, rerun
+  typecheck and the targeted tests for the integrated changes, and record their results before
+  resubmission. The finding belongs to this task's integration; no external bug or red amendment
+  is required. Its tracked record is this review's `memory park --reason` commit.
+- Product and test inspection: `git diff design/dev-loop_v0.3.2...HEAD` contains the row's DOM
+  containment guard, the two AC-1 regression tests and the changelog entry. The guard applies to
+  any portal under a reference row; the shared `HoverableTooltip` is unchanged. The search
+  `rg -n 'ignoredClick|currentTarget\.contains|onClick=|<HoverableTooltip|createPortal'
+  web/src/traceability web/src/progress web/src/tooltip` checks the other tooltip consumer and
+  row handlers. No additional finding in the examined change. `git diff f7b0c6da HEAD --
+  test/web/traceability/detail.test.tsx test/e2e/traceability.spec.ts` is empty: red's files are
+  unchanged. `git show --format=fuller --stat f7b0c6da a2ab28a9 b3d09ee6 6319014c` confirms the
+  test-before-code commit sequence and refactor merge.
+- Local checks on the reviewed head: `npm run test -- test/web/traceability/` exits 0 (4 files,
+  73 tests passed, including AC-1 and the existing keyboard tests); `npm run typecheck`,
+  `npm run lint`, `npm run format:check` and `git diff --check
+  design/dev-loop_v0.3.2...HEAD` each exit 0. These results cover the current task head, before
+  the required integration. E2e and axe were not rerun by this review; green/refactor's
+  three-engine results remain the recorded evidence, not an independent review run.
+- AC-3's fix note is present in `CHANGELOG.md` and bug-059's *Triage & Execution Notes* points
+  here (both files read). `npx --no-install wingfoil workflow next sw-life-cycle-1-plan` offers
+  this review and names bug-059 for `bug.sync_state`. A rejected review moves no bug; bug-059
+  remains `in-progress`.
+- GitHub `fetch_commit_workflow_runs` for `wingfoil/wingfoil-ui` and the reviewed SHA returns no
+  runs for either `push` or `workflow_dispatch`. No push or CI dispatch was requested.
+
+CI: pending for 6319014c0dc96e244dd42f5cd9dc7da5fc904ca3
