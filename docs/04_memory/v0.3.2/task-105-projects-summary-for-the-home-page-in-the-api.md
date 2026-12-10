@@ -173,3 +173,45 @@ notes, three test files. No split.
 Notes for green: `npm run docs:api` (a contract export is added); `CHANGELOG.md` *[0.3.2]* is
 task-107's (the page); spec-004 §3's route table and §3's schema table take the row through the
 Process Note, not by editing the tables (the notes are the erratum, as task-101's).
+
+### red (2026-12-10)
+
+Tests written from the design's plan, no product code (commit `41155451` on
+`task/task-105-projects-summary-for-the-home-page-in-the-api`):
+
+- `test/server/http/projects-summary.test.ts` (new, 11 tests) — AC-1: S-16.3 (a kanban copy and the
+  custom fixture with the sw-life-cycle preset, `user.email` Alex: one item per project in the order
+  of `GET /api/projects`, each equal to the item derived from the project's own `/today` and
+  `/progress` on the same console, the preset's completion `{shown, 25}`, no `X-Repo-State`, item
+  keys `id, state, completion, requiresYou`), equal again after a commit, a user not in the team
+  (`requiresYou` `not-in-team`, completion 25), the empty list, any query parameter → 400
+  `invalid-request`; S-16.4 (a deleted folder → `folder-not-found`, a folder without `.wingfoil/`
+  → `not-wingfoil`, no process started in either); US-S-27 (an unreadable `memory.yaml` of one
+  project → both figures `read-failed`, the other shown, 200; a git configuration git cannot read →
+  `repository-unavailable`, the other shown, git's text absent from the body). AC-3: a cold summary
+  starts per available project at most the CLI commands of a cold `/today` + `/progress` on a
+  separate copy and 2 `git log`, none for a deleted folder; a repeated summary 0 processes; after a
+  warm `/today` and `/progress` of each project, a summary 0 processes. Every 200 body is validated
+  against `contracts/api/projects.summary.response.schema.json`.
+- `test/contracts/projects-summary-api-schema.test.ts` (new, 40 tests) — AC-2: the schema exists
+  and compiles in Ajv strict mode; a body of every variant (each figure state and code, each item
+  reason) and the empty list pass; 38 mutations fail (missing fields, an unknown key at each level,
+  `shown` without a figure, `unavailable` with one, `percent` 101 / −1 / 1.5 / a string, `count`
+  −1 / 1.5, `view` null, an unknown code in each reason).
+- `test/server/http/projects-summary-probes.test.ts` (new, 1 test) — the design's security probe:
+  a cold and a warm summary over two copies and a deleted folder leave each `.git` digest unchanged;
+  every spawn record (`file`, `args`, `cwd`, the project folder as `<dir>`) is one a cold `/today` +
+  `/progress` starts on a separate copy; git subcommands in `GIT_ALLOWED_SUBCOMMANDS`; no process in
+  the deleted folder. Written before the code, it fails with the route (404); after green it is the
+  characterization evidence the design asks for.
+
+The interface the tests fix, from D105-3: the route is registered by `registerProjectRoutes(app,
+{ store, snapshots, projects })` with the `ProjectList` as the new option `projects`; the AC-2
+characterization (`npm run test:contract` on `gates.yml`) needs no red.
+
+Evidence: `npm test -- test/contracts/projects-summary-api-schema.test.ts` — 40 failed (the
+schema is not among `contracts/api/`); `npm test -- test/server/http/projects-summary.test.ts
+test/server/http/projects-summary-probes.test.ts` — 12 failed, each summary request 404 (no route),
+the reference `/today` and `/progress` reads of the same tests 200. `npm run lint` clean, `npm run
+format:check` clean; `npm run typecheck` reports only TS2353 `'projects' does not exist in type
+'ProjectRoutesOptions'` in the two server test files — the option green adds.
