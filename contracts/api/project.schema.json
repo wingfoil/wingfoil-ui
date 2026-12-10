@@ -114,12 +114,31 @@
               }
             },
             "additionalProperties": false
+          },
+          {
+            "description": "Git cannot read the repository (task-101, spec-004 erratum of 2026-12-10): no identity is read and repository is null.",
+            "type": "object",
+            "required": ["code"],
+            "properties": {
+              "code": {
+                "const": "repository-unavailable"
+              }
+            },
+            "additionalProperties": false
           }
         ]
       }
     },
     "repository": {
-      "$ref": "repository.schema.json"
+      "description": "The repository status (spec-010 §3); null when git cannot read the repository (reason repository-unavailable).",
+      "oneOf": [
+        {
+          "$ref": "repository.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "conditions": {
       "description": "The project conditions that hold (spec-001 §6, spec-010 §7).",

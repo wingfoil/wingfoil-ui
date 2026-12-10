@@ -3,7 +3,7 @@
  * user is, the read-only notices of the identity and the version against the supported range. The
  * header data is `GET /api/p/:pid` (`projectHeaderQuery`); nothing here is re-derived from the DNA.
  */
-import type { ApiRange, ApiWingfoilVersion, ProjectHeader } from '@wingfoil-ui/contracts';
+import type { ApiRange, ApiWingfoilVersion, ProjectHeaderResponse } from '@wingfoil-ui/contracts';
 
 /**
  * The current user as the global header shows it (W4-17): a member with one role shows the role
@@ -21,6 +21,7 @@ export type ReadOnlyNotice =
   | { kind: 'notInTeam'; email: string }
   | { kind: 'teamUnknown' }
   | { kind: 'noIdentity' }
+  | { kind: 'repositoryUnavailable' }
   | { kind: 'ambiguous'; email: string; members: string[] };
 
 /** The avatar's text when the user is not one member (also read by the X-09.1 check, D35-10). */
@@ -38,7 +39,7 @@ export function initials(name: string): string {
 }
 
 /** Who the user is, for the global header. */
-export function userView(header: ProjectHeader): UserView {
+export function userView(header: ProjectHeaderResponse): UserView {
   const { identity } = header;
   switch (identity.kind) {
     case 'member':
@@ -59,7 +60,10 @@ export function userView(header: ProjectHeader): UserView {
 }
 
 /** The notices that make the project read-only because of who the user is. */
-export function readOnlyNotices(header: ProjectHeader): ReadOnlyNotice[] {
+export function readOnlyNotices(header: ProjectHeaderResponse): ReadOnlyNotice[] {
+  // task-101: git cannot read the repository — its notice replaces the identity's, whose advice
+  // (`git config user.email`) itself fails on that configuration.
+  if (header.readOnly.some((r) => r.code === 'repository-unavailable')) return [{ kind: 'repositoryUnavailable' }];
   const { identity } = header;
   switch (identity.kind) {
     case 'member':
@@ -79,7 +83,7 @@ export function versionOf(wingfoil: ApiWingfoilVersion): string | undefined {
 }
 
 /** The supported range carried by the capabilities of a project out of range (`unsupported-version`). */
-export function supportedRange(header: ProjectHeader): ApiRange | undefined {
+export function supportedRange(header: ProjectHeaderResponse): ApiRange | undefined {
   for (const c of header.capabilities.capabilities) {
     if (c.reason?.code === 'unsupported-version') return c.reason.range;
   }

@@ -14,7 +14,7 @@ import { createQueryClient, projectHeaderQuery } from '../../../web/src/api/quer
 import en from '../../../web/src/i18n/en.json' with { type: 'json' };
 import { AppIntlProvider, type MessageId } from '../../../web/src/i18n/index.js';
 import { GitStatus } from '../../../web/src/repository/GitStatus.js';
-import { header } from '../project/header-data.js';
+import { header, unavailable } from '../project/header-data.js';
 
 beforeEach(() => resetGitOperations());
 afterEach(() => {
@@ -163,6 +163,16 @@ describe('what the sidebar shows', () => {
     expect(text).toContain('error.fetchTimeout');
     expect(text).toContain('error.diverged');
     expect(text).not.toMatch(/ahead|behind|Fetch failed/);
+  });
+});
+
+// task-101 (design item 6): a header whose repository git cannot read carries `repository: null`;
+// the sidebar shows no git status and no sync action, and renders without an error.
+describe('an unavailable repository (task-101)', () => {
+  it('repository null: no git status, no Fetch, Update or Push', () => {
+    expect(() => show(unavailable())).not.toThrow();
+    expect(screen.queryByRole('region', { name: 'Git status' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^(Fetch|Update|Push)$/ })).toBeNull();
   });
 });
 

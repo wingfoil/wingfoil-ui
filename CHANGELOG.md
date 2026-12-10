@@ -9,8 +9,23 @@ the npm version `wingfoil-ui@0.3.1`.
 
 ## [Unreleased]
 
+## [0.3.2] - unreleased
+
 ### Fixed
 
+- Scenario M-02.2 of the Memory list e2e spec (bug-054) no longer misses its bucket click on
+  Firefox (task-100). The cause: when the configuration read answers after the element list, the
+  page intro appears above the filters and moves the bucket link down by one line, so a click
+  measured before lands off the link. The scenario now forces that late answer on every run, waits
+  for the intro and clicks the link once.
+- **A repository configuration git cannot read opens the project read-only with no identity**
+  (bug-057, task-101): with a line git cannot parse in the project's `.git/config`, `GET /api/p/:pid`
+  answers 200 — identity `no-identity`, read-only `not-in-team` and `repository-unavailable`,
+  `repository: null`, `X-Repo-State: unavailable` — on a fresh console and on one that had read the
+  project before (the cached member is dropped; `repo` with state `unavailable` is published once,
+  and the repaired state again by the periodic check). The header shows *Read-only: git cannot read
+  this repository's configuration…* and the sidebar no git status; the other project routes keep
+  the 500 `internal` (spec-004 *Process Notes*, 2026-12-10, ruling N-086).
 - **A Markdown body within the render budget keeps the page responsive** (task-102, bug-058): the
   Documentation view, a directive's page and an element's summary and document parse the body with
   markdown-it in a Web Worker served from the console's own `assets/` (the Content Security Policy
@@ -19,6 +34,11 @@ the npm version `wingfoil-ui@0.3.1`.
   within 3 seconds, or whose rendered form holds more than 5 000 elements — one line of unmatched
   emphasis delimiters at 128 KiB holds 32 769 — is shown as source under a notice naming that
   limit, as a body above the budget of 2 000 lines or 128 KiB already is.
+
+### Changed
+
+- The `repeat` input of `gates.yml` runs on the engine the new `engine` input names: Chromium by
+  default, Firefox or WebKit selectable (task-100).
 
 ## [0.3.1] - 2026-12-09
 

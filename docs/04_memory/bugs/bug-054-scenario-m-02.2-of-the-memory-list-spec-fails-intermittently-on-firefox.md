@@ -49,3 +49,16 @@ The counted bucket link and its locator are task-092's (`d0ad607a` names counted
        live on those tasks (docs/04_memory/{release}/{id}.md, `bug: {this id}`, their own
        Execution Notes section) — this section only needs a pointer plus anything that doesn't
        belong on a specific fix task (e.g. why 2 tasks were needed instead of 1). -->
+
+### close note (2026-12-10)
+
+Fixed by task-100 (`docs/04_memory/v0.3.2/task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only.md`),
+merged into `design/dev-loop_v0.3.2` at `2aeb4f9b`. The suspected cause in *Notes* was not the
+one: a controlled reproduction showed that `GET /config` answering after `GET /elements` inserts
+the page intro above the filter rows and moves the bucket link down one line, so a click measured
+before the insertion lands off the link (the task's *rework after review round 2* and *review,
+round 3*). The fix is in the test: M-02.2 forces the late `/config` answer, waits for the intro,
+then clicks once. The `repeat` input of `gates.yml` now takes an `engine` input (Chromium by
+default, Firefox and WebKit selectable). Evidence at the approval of task-100: `gates.yml` run
+48505423811 on `7a67204b` green (task scope); `test/e2e/memory-list.spec.ts` 20 times in a row on
+Firefox, 420 of 420 passed. The `resolved → closed` transition is the approver's.

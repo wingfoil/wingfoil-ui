@@ -60,6 +60,23 @@ export function outOfRange(version: string, state: 'above' | 'below' = 'above'):
   });
 }
 
+/**
+ * The header of a repository git cannot read (task-101, spec-004 erratum, ruling N-086): no
+ * identity, read-only `not-in-team` and `repository-unavailable`, `repository: null`, no conditions.
+ * Typed through `unknown` until the contract's types carry the nullable repository and the reason.
+ */
+export function unavailable(): ProjectHeader {
+  return {
+    ...header(),
+    identity: { kind: 'no-identity' },
+    roleViews: [],
+    roleView: null,
+    readOnly: [{ code: 'not-in-team' }, { code: 'repository-unavailable' }],
+    repository: null,
+    conditions: [],
+  } as unknown as ProjectHeader;
+}
+
 /** Riley, not in the team. */
 export function riley(): ProjectHeader {
   return header({
