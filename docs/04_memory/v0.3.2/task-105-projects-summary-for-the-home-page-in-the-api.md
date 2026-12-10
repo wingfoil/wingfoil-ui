@@ -288,3 +288,16 @@ test/server/http/projects-summary.test.ts test/server/http/projects-summary-prob
 test/contracts/projects-summary-api-schema.test.ts test/server/http/text-sweep.test.ts
 test/server/http/traceability-routes.test.ts test/server/project-state/traceability.test.ts
 test/contracts/traceability-api-schema.test.ts` — 7 files, 124 passed.
+
+### refactor (2026-12-10) — blocked: two post checks that cannot both pass
+
+The second pass (run record `refactor/2`, `check-failed`) passed `phase-merged` and failed
+`red-tests-untouched`: "test/server/http/text-sweep.test.ts, written by red, changed since
+41af5b3a". That change is not this task's: `git log 41af5b3a..HEAD --
+test/server/http/text-sweep.test.ts` lists only the merge `6a80100c` and task-104's
+`5f41dfa1` (*the sweep classes the new fields*), and `git diff 41af5b3a HEAD --` that file shows
+only task-104's two `withoutBugs` patterns and its `REACHED_ELSEWHERE` entry. Red never wrote the
+file in this task (its last commit here is green's `b677c5d1`). Reverting task-104's lines would
+undo the phase branch's own guard and fail its Traceability sweep. Leaving out the merge fails
+`phase-merged` again. No code or test change on this pass; the runner's `red-tests-untouched` has
+to leave out the changes a phase-branch merge brings in (or the approver waives it for this case).
