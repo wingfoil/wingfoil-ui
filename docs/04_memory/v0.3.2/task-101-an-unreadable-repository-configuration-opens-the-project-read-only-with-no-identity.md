@@ -305,3 +305,50 @@ pass; the same files plus `test/scripts/project-checks.test.ts` (brought by the 
 passed, 283 tests passed. Not run here: `npm run test:coverage`, `npm run test:contract`,
 `test:e2e:chromium` and the header spec on Firefox and WebKit — heavy gates on `gates.yml`, on the
 run a push starts (the push belongs to `approve`; this step does not push).
+
+### review (2026-12-10)
+
+Reviewed the implementation at `43e023618355e8b139e0617bed41be215d357ba0` against ruling N-086,
+spec-004's 2026-12-10 erratum and the role directives. The cold/warm degraded headers, warm
+recovery, nullable contract, hidden git controls, refusal of writes and security probes pass the
+targeted suites below. Red's eight files are unchanged (`git diff --name-only f787a676 HEAD --`
+those files prints nothing). `git diff --name-only HEAD...design/dev-loop_v0.3.2` lists only this
+task's element and its run record, satisfying the ancestry check.
+
+**F-1 (medium), class: recovery guidance promises an unavailable mechanism.** The new catalogue
+notice (`web/src/i18n/en.json`, `shell.header.notice.repositoryUnavailable`) says that repairing
+the configuration makes the project reload by itself. The same unconditional promise occurs in
+both new user-guide passages (the troubleshooting row and the bug-057 limitation). Other cases
+were searched first with `rg -n 'reloads by itself|repositoryUnavailable' web/src docs
+CHANGELOG.md`: these are the three current user-facing occurrences; the design's proposed wording
+is historical. On a cold failure there is no snapshot or watcher (spec-004 erratum item 4), and
+the browser's successful header remains fresh indefinitely, without polling or focus/reconnect
+refetch (`web/src/api/queries.ts`). A user who repairs the configuration and follows the notice
+therefore remains on the read-only/error views until another request is made.
+
+**Evidence and structural solution.** Added the characterization
+`test/server/http/cold-repository-recovery-review.test.ts`, commit `8a4eaa05`: cold header 200 with
+no identity; no watcher or snapshot; after repair and ten fallback intervals, no process or event;
+the next header request restores the member. Together with `test/web/api/queries.test.ts`, it
+passes under the strict git wrapper (2 files, 9 tests). Make recovery instructions true for both
+lifecycles: explicitly tell the user to reload after repair, or distinguish cold manual recovery
+from warm automatic recovery; update the notice and both user-guide passages together. Keep
+spec-004 item 4's cold contract. Add a failing user-facing regression test before the correction;
+red's files need no amendment (red left the wording to green). This finding belongs to this task's
+change, so its tracked record is the park reason, with no separate bug.
+
+**Checks run.** With the strict git wrapper (`test/README.md` > *Git identity*),
+`npm test -- test/server/http/broken-config-review.test.ts
+test/server/http/unavailable-repository-probes.test.ts test/server/identity/git-email-probes.test.ts
+test/server/http/project-routes.test.ts test/server/snapshot
+test/contracts/api-project-unavailable-schema.test.ts test/web/project test/web/repository
+test/web/configuration/preset-control.test.ts test/web/api/git.test.ts test/web/i18n
+test/docs/public-text.test.ts`: 31 files, 448 tests passed. Then
+`npm test -- test/server/http/cold-repository-recovery-review.test.ts test/web/api/queries.test.ts`:
+2 files, 9 tests passed. `npm run typecheck`, `npm run lint`, `npm run format:check`,
+`npm run docs:api`, `git diff --check`: passed; typecheck, lint and format:check passed again after
+the added test. The GitHub connector's `fetch_commit_workflow_runs` for the implementation head
+and event `push` returned no runs; the heavy gates remain for `approve`. Rejected for F-1; no bug
+state is moved by a rejecting review.
+
+CI: pending for 8a4eaa05478c6457d7d1c5d98ee7ab5a93e334bc
