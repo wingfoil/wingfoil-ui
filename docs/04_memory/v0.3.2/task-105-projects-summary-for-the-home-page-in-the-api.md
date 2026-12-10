@@ -63,3 +63,113 @@ Gates: `npm run typecheck`, `npm run lint`, `npm run format:check`, the changed 
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### design (2026-12-10)
+
+Read: this task; `depends_on` task-098 (its Execution Notes: the phase branch
+`design/dev-loop_v0.3.2`, nothing that constrains this design); task-107 (the consumer: S-16.3,
+S-16.4 and its AC-2 … AC-4); US-S-16 S-16.3 and S-16.4
+(`docs/02_requirements/02_bdd/features/s/projects.feature` lines 119–132); spec-004 §3, §5 and its
+Process Notes (task-101's of 2026-12-10: a repository git cannot read); spec-012 §3, §7, §8, §9, §10
+and its Process Notes; spec-006 §2 (the list's availability); `sprint-planning-rel-v0.3.2-plan`
+step 5 (no new spec: a dated *Process Note* of spec-004 and spec-012 written by this task, if the
+design adds a route) and the *Security probes* line of its step 6; the code
+`server/src/http/{projects,project-routes}.ts` (`todayOf`, `progressOf`, the `route` helper and its
+`GitReadError` path), `server/src/descriptor/today.ts` (`today()`: `requiresYou` of the role view,
+`null` for a user not in the team), `server/src/projects/project-list.ts` (`availability`: files
+only, no process), `contracts/api/{projects.item,progress,today}.schema.json`; the tests
+`test/server/snapshot/process-audit.test.ts`, `test/server/http/unavailable-repository-probes.test.ts`,
+`test/server/http/projects.test.ts`. No UX reference section applies (no screen here; task-107
+owns `ux-reference.md` §2, §3).
+
+Decisions (recorded in the Process Notes of spec-004 and spec-012 dated 2026-12-10, written in this
+step; no existing rule or shape changes):
+
+- **D105-1 — A new route, `GET /api/projects/summary`.** The existing routes do not suffice for the
+  home page: the count would be the length of `/today`'s `requiresYou`, a figure the web would
+  derive (spec-012 *Consequences*: the web never computes a figure), from a body carrying every row
+  and descriptor of each project; the page would make 2N requests with 2N failure modes; and the
+  cost of AC-3 could not be pinned on the server. `GET /api/projects` keeps its shape and its cost
+  (files only — the switcher reads it on every `projects` event): the figures are a route of their
+  own, which the home page reads beside the list.
+- **D105-2 — The shape** (`contracts/api/projects.summary.response.schema.json`, new; every object
+  `additionalProperties: false`; no query parameter, any → 400 `invalid-request`):
+  ```
+  { projects: [Item] }                 # one per listed project, in the order of GET /api/projects
+  Item = { id, state: "shown", completion: Completion, requiresYou: RequiresYou }
+       | { id, state: "unavailable",
+           reason: { code: "folder-not-found" | "not-wingfoil" | "cli-not-found"
+                         | "repository-unavailable" } }
+  Completion  = { state: "shown", percent }                 # integer 0 … 100, /progress's percent
+              | { state: "unavailable", reason: { code: "no-reference-categories"
+                                                      | "no-linked-elements" | "read-failed" } }
+  RequiresYou = { state: "shown", view, count }             # the role view and its Requires you
+              | { state: "unavailable", reason: { code: "not-in-team" | "read-failed" } }
+  ```
+  - `id` is the list's id; names and paths stay on `GET /api/projects` (no repository text in this
+    body: no new display string, spec-012 §9 unchanged).
+  - An item is `unavailable` with the list's `availability` as its code when that is not `ok` — no
+    read and no process for it (S-16.4) —, and with `repository-unavailable` when git cannot read
+    the repository (the `GitReadError` of the `route` helper, task-101's header code).
+  - `completion` is `/progress`'s `figures.completion` of the project (its `percent`, or its
+    `unavailable` code); `requiresYou` is `/today`'s answer without `view` — the remembered role
+    view (`view`) and the length of `requiresYou` (`count`); `not-in-team` where `/today` answers
+    `view: null`. `read-failed` where that route would refuse (an unreadable `memory.yaml`, a failed
+    `memory search` for both figures; a failed `dna show` or events read for `requiresYou` only):
+    the reason's detail is not echoed — the project's own pages show it.
+  - US-S-27: each project, and each figure, is read on its own; a failure becomes its item's or its
+    figure's `unavailable`, never the route's error. The route answers 200 whenever the list reads.
+  - No `X-Repo-State` (no single state); invalidation is the web's (task-107): refetch on
+    `projects` and on any `repo {pid}` (spec-004 §6), no new event.
+- **D105-3 — Equal by construction.** Per available project the summary runs the same functions as
+  the two routes — `todayOf(read, {})` and `progressOf(read, {})` of `project-routes.ts`, or the
+  parts they are factored into — on a `ProjectRead` opened as the `route` helper opens it (that
+  helper's opening part factored out, e.g. `openRead(entry, log)`), so a figure cannot drift from
+  Today and the progress card (AC-1). The route is registered with the project routes (it needs the
+  store and the snapshot registry) and takes the `ProjectList` for the order and the availability.
+- **D105-4 — Cost (AC-3).** Through the same snapshot registry and the same memoised values (`today
+  rows`, `progress body`, the DNA, the events, `memory search`): a warm summary starts **0**
+  processes (CLI or git) for N projects, as N warm `/progress` reads do; on a cold cache each
+  available project starts at most the commands of its cold Today page with the progress card (≤ 3
+  CLI processes and 2 `git log`, `process-audit.test.ts` *Today with the progress card (task-065)*),
+  an unavailable one none. Projects are read concurrently, each settled on its own.
+
+Classification of the acceptance criteria and test plan (red's session follows it; fixtures from
+`test/harness/fixtures`: the kanban fixture and the custom fixture with the sw-life-cycle preset —
+completion 25 %, spec-012 §11 — with `user.email` set to a member, e.g. `alex@example.test` as
+`process-audit.test.ts` does):
+
+| AC | Kind | Scenario → test file |
+|----|------|----------------------|
+| AC-1 | red-first | S-16.3: two projects listed → one item each, in list order; each `completion.percent` (or code) equals its `/progress` `figures.completion`, each `requiresYou` `{view, count}` equals its `/today` `view` and `requiresYou.length`, read on the same console; the custom fixture's completion 25 → `test/server/http/projects-summary.test.ts` (new; bodies validated against the new schema) |
+| AC-1 | red-first | S-16.4: the kanban fixture and a listed project whose folder was deleted → `{state: unavailable, reason: {code: folder-not-found}}`, the kanban item `shown`; a folder without `.wingfoil/` → `not-wingfoil` → same file |
+| AC-1 | red-first | US-S-27: a project whose `.wingfoil/memory.yaml` is unreadable → both figures `read-failed`, the other project `shown`, 200; a project whose git configuration git cannot read (task-101's broken configuration) → `repository-unavailable`, the other `shown`; a user not in the team → `requiresYou` `not-in-team`, `completion` shown; an empty list → `{projects: []}`; any query parameter → 400 `invalid-request` → same file |
+| AC-2 | red-first | the schema: a body of every variant passes; mutations fail (missing `id`, unknown key at each level, `shown` without `completion`, `unavailable` with a figure, `percent` 101 or 1.5, `count` −1, an unknown code) → `test/contracts/projects-summary-api-schema.test.ts` (new) |
+| AC-2 | characterization | `npm run test:contract` on every supported WingFoil version (`gates.yml`); the Process Notes of spec-004 §3/§5 and spec-012 §3/§8 (written in this design step) |
+| AC-3 | red-first | two fixture copies and one deleted folder, audited snapshots (`test/server/snapshot/support.ts` `auditedSnapshots`): a cold summary starts per available project at most the CLI commands of a cold Today with the progress card and 2 `git log`, none for the deleted one; a repeated summary starts 0 processes; after a warm `/today` and `/progress` of each project, a summary starts 0 → `test/server/http/projects-summary.test.ts` (or a `describe` added to `process-audit.test.ts`) |
+| Security | characterization | the probe below → `test/server/http/projects-summary-probes.test.ts` (new) |
+
+Security probes (`definition-of-done` › *design*; this task's Implementation Notes): the route runs
+the CLI on every listed project, but no new verb, argument or spawn site — it calls the reads of
+`/today` and `/progress`. Run in this step: `npm test -- test/server/snapshot/process-audit.test.ts`
+— 1 file, 6 tests passed (2026-12-10), among them *cold Today page with the progress card: 0 CLI
+processes added, 2 git log; warm, 0 processes* and the task-068 case whose `.git` digest
+(`treeDigest`) is unchanged across `/config` reads: the commands the summary will reuse are those.
+What a design-time run cannot show without the route — the summary's own spawn list and the `.git`
+of every listed project — red's probe test pins, as task-101's `unavailable-repository-probes.test.ts`
+did: on two fixture copies, a cold and a warm summary leave each project's `.git` digest unchanged
+(`treeDigest` of `process-audit.test.ts`); every spawn record of the summary (`file`, `args`, `cwd`)
+equals one of a cold `/today` + `/progress` of the same project (on a separate copy), and its git
+subcommands are in `GIT_ALLOWED_SUBCOMMANDS`; a deleted folder's item starts no process. The
+children's environment is the snapshot runner's, unchanged (no spawn site added; `SpawnRecord` has
+no `env` to compare): review checks that the diff adds no `spawn`/runner call. No hostile-input cost
+probe (no parser of repository text: the body carries ids, codes and numbers); no strict-identity
+recipe (no git write, no new git read).
+
+Size: within one active day — one route handler composed of existing functions, one helper
+factored out of `route`, one schema, one contract type (`contracts/src/projects.ts`), two spec
+notes, three test files. No split.
+
+Notes for green: `npm run docs:api` (a contract export is added); `CHANGELOG.md` *[0.3.2]* is
+task-107's (the page); spec-004 §3's route table and §3's schema table take the row through the
+Process Note, not by editing the tables (the notes are the erratum, as task-101's).

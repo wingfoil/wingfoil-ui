@@ -662,3 +662,21 @@ goes away by itself when the stream reconnects. A network failure is not rendere
   `test/contracts/api-project-unavailable-schema.test.ts`, `test/web/project/model.test.ts`,
   `test/web/project/project-header.test.tsx`, `test/web/repository/git-status.test.tsx` and
   `test/web/configuration/preset-control.test.ts`.
+- 2026-12-10 — v0.3.2, task-105 (design D105-1 … D105-4; `patch-v0.3.2` item 1, decision N-072,
+  `dl-021-scope-and-order-of-the-releases-from-v0.3.1-to-v0.4.1` Decision 4; US-S-16 S-16.3,
+  S-16.4): an erratum of §3 and §5, additive. §3 gains `GET /api/projects/summary` — the home page's
+  figures per listed project (v0.3.2), no query parameter (any → 400 `invalid-request`), 200
+  `projects.summary.response.schema.json` (new): `{ projects: [{ id, state: "shown", completion,
+  requiresYou } | { id, state: "unavailable", reason: { code } }] }`, one item per project of
+  `GET /api/projects`, in its order. `completion` is the project's `/progress`
+  `figures.completion` (`{state: "shown", percent}` or `unavailable` with its code, spec-012 §3);
+  `requiresYou` is `/today` without `view` — `{state: "shown", view, count}`, the remembered role
+  view and the length of its Requires you, or `unavailable` `not-in-team` where `/today` answers
+  `view: null`. An item is `unavailable` with the list's `availability` code when that is not `ok`
+  (no read, no process), and `repository-unavailable` when git cannot read the repository (as the
+  header, task-101). A figure whose route would refuse is `unavailable` `read-failed` (§5: the
+  detail is not echoed; the project's own pages show it); one project's or one figure's failure
+  never fails the route or another project (US-S-27). The body carries ids, codes and numbers only
+  (no repository text, §5 *Repository texts* unchanged) and no `X-Repo-State`; no event is added —
+  the page refetches it on `projects` and on any `repo` (§6). Cost and equality: spec-012's
+  Process Note of the same day.

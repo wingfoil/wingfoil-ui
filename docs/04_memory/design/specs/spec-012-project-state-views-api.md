@@ -657,3 +657,13 @@ every object `additionalProperties: false`, as the other API schemas.
   `figures.completion`, `figures.coverage`, `/progress`. §7 `traceability.schema.json` takes the three
   fields (`withoutBugs` objects `additionalProperties: false`). §8: computed in the same pass over the
   same index, no read or process added.
+- 2026-12-10 — amended in task-105 (design D105-1 … D105-4; `patch-v0.3.2` item 1, decision N-072;
+  US-S-16 S-16.3, S-16.4). §3's completion is also served, per listed project, by
+  `GET /api/projects/summary` (spec-004's Process Note of the same day): its `completion` is the
+  `percent` or the `unavailable` code of that project's `/progress` `figures.completion`, computed by
+  the same function on the same memoised `progress body` — no second computation, so the home page
+  and the progress card never differ. §7 adds `projects.summary.response.schema.json` (new). §8:
+  the summary reads each available project through the same snapshot registry and memoised values
+  as `/today` and `/progress` — a warm summary starts 0 processes for N projects (as N warm
+  `/progress` reads), a cold one per project at most the commands of a cold Today with the progress
+  card, an unavailable project none. No rule of §3 or §8 changes.
