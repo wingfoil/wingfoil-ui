@@ -563,12 +563,11 @@ async function header(read: ProjectRead): Promise<ProjectHeader> {
  */
 async function unavailableHeader(
   entry: ProjectEntry,
-  root: string,
   cli: WingfoilCli,
   versions: VersionCache,
   log: FastifyBaseLogger,
 ): Promise<UnavailableProjectHeader> {
-  const reads = new ProjectReads({ root, cli });
+  const reads = new ProjectReads({ root: entry.path, cli });
   const [detected, dna] = await Promise.all([versions.detect(cli), settle(reads.dna(), '', log)]);
   const ids = identityView({ kind: 'no-identity' }, entry.roleView);
   const readOnly: ReadOnlyReason[] = [{ code: 'not-in-team' }, { code: 'repository-unavailable' }];
@@ -1048,13 +1047,7 @@ export function registerProjectRoutes(app: FastifyInstance, options: ProjectRout
   });
 
   route(PROJECT_PATH, header, undefined, async (entry, log) =>
-    unavailableHeader(
-      entry,
-      entry.path,
-      await snapshots.cliWithoutRepository(entry.id, entry.path),
-      snapshots.versions,
-      log,
-    ),
+    unavailableHeader(entry, await snapshots.cliWithoutRepository(entry.id, entry.path), snapshots.versions, log),
   );
   route(`${PROJECT_PATH}/config`, config);
   route<object, Record<string, string | undefined>>(

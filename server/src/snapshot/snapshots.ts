@@ -11,11 +11,11 @@
 import { lstat, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { WingfoilCli, type CliLogger } from '../cli/adapter.js';
-import { discoverCli } from '../cli/discovery.js';
+import { discoverCli, type ResolvedCli } from '../cli/discovery.js';
 import { VersionCache } from '../cli/version.js';
 import type { EventBus } from '../events/bus.js';
 import { GitReads, resolveGit, type GitReadError } from '../git/git.js';
-import { redactLocalPaths } from '../git/redact.js';
+import { redactLocalPaths, type LocalRoots } from '../git/redact.js';
 import { SyncStatus } from '../git/sync-status.js';
 import type { ProcessRunner } from '../process/runner.js';
 import type { ReadFs } from '../reads/confine.js';
@@ -164,20 +164,31 @@ export class Snapshots {
   async cliWithoutRepository(pid: string, root: string): Promise<WingfoilCli> {
     const open = this.entries.get(pid);
     if (open && open.root === root) return open.snapshot.cli();
-    const { runner, logger } = this.options;
     const env = this.options.env ?? process.env;
     const resolved = await discoverCli(root, { env });
     const top = await repositoryTop(root);
-    const roots = {
+    const roots: LocalRoots = {
       project: [root],
       repository: top === undefined ? [] : [top, path.join(top, '.git')],
-      ...(resolved.packageDir !== undefined ? { wingfoil: [resolved.packageDir] } : {}),
     };
+    return this.newCli(resolved, env, () => roots);
+  }
+
+  /**
+   * A CLI of the project whose refusal messages lose the local folders `roots()` names and the
+   * CLI's own package folder (D33-5, bug-012).
+   */
+  private newCli(resolved: ResolvedCli, env: NodeJS.ProcessEnv, roots: () => LocalRoots): WingfoilCli {
+    const { runner, logger } = this.options;
     return new WingfoilCli({
       cli: resolved,
       runner,
       env,
-      redact: (text: string): string => redactLocalPaths(text, roots),
+      redact: (text: string): string =>
+        redactLocalPaths(text, {
+          ...roots(),
+          ...(resolved.packageDir !== undefined ? { wingfoil: [resolved.packageDir] } : {}),
+        }),
       ...(logger ? { logger } : {}),
     });
   }
@@ -207,19 +218,8 @@ export class Snapshots {
       prefix: layout.prefix,
       git,
       discover: () => discoverCli(root, { env }),
-      cli: (resolved): WingfoilCli =>
-        new WingfoilCli({
-          cli: resolved,
-          runner,
-          env,
-          // D33-5 (bug-012): the project's and the repository's folders out of every refusal message.
-          redact: (text: string): string =>
-            redactLocalPaths(text, {
-              ...snapshot.localRoots,
-              ...(resolved.packageDir !== undefined ? { wingfoil: [resolved.packageDir] } : {}),
-            }),
-          ...(logger ? { logger } : {}),
-        }),
+      // D33-5 (bug-012): the project's and the repository's folders out of every refusal message.
+      cli: (resolved): WingfoilCli => this.newCli(resolved, env, () => snapshot.localRoots),
       ...(this.options.fs ? { fs: this.options.fs } : {}),
       onChange: (state) => bus.publish({ event: 'repo', data: { pid, state: state.key } }),
       // task-101 item 4 (spec-004 §6 erratum): a repository git cannot read, once per failure.
