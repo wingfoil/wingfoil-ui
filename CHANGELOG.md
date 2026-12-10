@@ -9,6 +9,21 @@ the npm version `wingfoil-ui@0.3.1`.
 
 ## [Unreleased]
 
+## [0.3.2] - unreleased
+
+### Fixed
+
+- Scenario M-02.2 of the Memory list e2e spec (bug-054) no longer misses its bucket click on
+  Firefox (task-100). The cause: when the configuration read answers after the element list, the
+  page intro appears above the filters and moves the bucket link down by one line, so a click
+  measured before lands off the link. The scenario now forces that late answer on every run, waits
+  for the intro and clicks the link once.
+
+### Changed
+
+- The `repeat` input of `gates.yml` runs on the engine the new `engine` input names: Chromium by
+  default, Firefox or WebKit selectable (task-100).
+
 ## [0.3.1] - 2026-12-09
 
 **Corrections.** Security, display and layout fixes of v0.3: a Content Security Policy on the

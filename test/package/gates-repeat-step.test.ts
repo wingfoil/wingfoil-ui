@@ -44,7 +44,11 @@ afterAll(async () => {
 });
 
 /** The job's two steps in order; `calls` is what the recording `npm` got, null when it never ran. */
-async function job(specs: string, repeat = '3'): Promise<{ code: number; stderr: string; calls: string[] | null }> {
+async function job(
+  specs: string,
+  repeat = '3',
+  engine = 'chromium',
+): Promise<{ code: number; stderr: string; calls: string[] | null }> {
   const calls = path.join(folder, 'calls.txt');
   await rm(calls, { force: true });
   const env = { ...process.env, PATH: `${path.join(folder, 'bin')}:${process.env['PATH']}`, CALLS: calls };
@@ -56,7 +60,7 @@ async function job(specs: string, repeat = '3'): Promise<{ code: number; stderr:
     });
   const v = await bash(validate, { SPECS: specs });
   if (v.code !== 0) return { code: v.code ?? 1, stderr: v.stderr, calls: null };
-  const r = await bash(run, { REPEAT: repeat });
+  const r = await bash(run, { REPEAT: repeat, ENGINE: engine });
   const text = await readFile(calls, 'utf8').catch(() => null);
   return { code: r.code ?? 1, stderr: r.stderr, calls: text === null ? null : text.split('\n').filter(Boolean) };
 }
@@ -72,8 +76,9 @@ describe('gates.yml — the repeat job validates its specs input (task-091, bug-
     expect(r.code, r.stderr).toBe(0);
     expect(r.calls).toEqual([
       'run',
-      'test:e2e:chromium',
+      'test:e2e',
       '--',
+      '--project=chromium',
       '--repeat-each',
       '3',
       '--reporter=github,html',
@@ -81,6 +86,32 @@ describe('gates.yml — the repeat job validates its specs input (task-091, bug-
       'test/e2e/b.spec.ts',
     ]);
   });
+
+  // task-100, AC-2: the engine an input names, any of the three.
+  it.each(['chromium', 'firefox', 'webkit'])('runs the repetitions on %s when the engine input names it', async (e) => {
+    const r = await job('test/e2e/a.spec.ts', '2', e);
+    expect(r.code, r.stderr).toBe(0);
+    expect(r.calls).toEqual([
+      'run',
+      'test:e2e',
+      '--',
+      `--project=${e}`,
+      '--repeat-each',
+      '2',
+      '--reporter=github,html',
+      'test/e2e/a.spec.ts',
+    ]);
+  });
+
+  it.each(['', 'edge', 'Firefox', 'firefox --retries=2', '--project=webkit', 'chromium;id', 'all'])(
+    'refuses the engine %j before Playwright is invoked',
+    async (e) => {
+      const r = await job('test/e2e/a.spec.ts', '2', e);
+      expect(r.code).toBe(1);
+      expect(r.stderr).toMatch(/^refused: /m);
+      expect(r.calls).toBeNull();
+    },
+  );
 
   it.each([
     ['an option token', '--retries=2'],
