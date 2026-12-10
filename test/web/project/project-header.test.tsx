@@ -12,7 +12,7 @@ import { stopEventStream } from '../../../web/src/api/events.js';
 import en from '../../../web/src/i18n/en.json' with { type: 'json' };
 import { resetSession } from '../../../web/src/session/session.js';
 import { renderApp, serverInfo, type FakeApi } from '../shell/render.js';
-import { header, morgan, outOfRange, riley } from './header-data.js';
+import { header, morgan, outOfRange, riley, unavailable } from './header-data.js';
 
 beforeEach(() => {
   resetSession();
@@ -154,6 +154,24 @@ it('shows "No identity" with the command to set it (S-14.1)', async () => {
   expect(within(chip).getByText('No identity')).toBeTruthy();
   const notice = await within(strip()).findByText(/git has no user\.email/);
   expect(within(notice).getByText('git config user.email <your email>').tagName).toBe('CODE');
+});
+
+// task-101 (design item 6, US-S-14): the repository-unavailable notice from its own catalogue key
+// (no path, no git message), and not the no-identity advice to run `git config user.email`.
+it('shows the repository-unavailable notice for a repository git cannot read, not the no-identity one', async () => {
+  const KEY = 'shell.header.notice.repositoryUnavailable';
+  expect(en).toHaveProperty([KEY]);
+  const text = (en as Record<string, string>)[KEY]!;
+  stub(unavailable());
+  renderApp('/p/p_a/dna');
+  const chip = await screen.findByRole('group', { name: 'Current user: no identity' });
+  expect(within(chip).getByText('No identity')).toBeTruthy();
+  const notice = await within(strip()).findByText(
+    (_content, el) => el?.tagName === 'P' && el.textContent === text.replace(/<\/?code>/g, ''),
+  );
+  expect(notice).toBeTruthy();
+  expect(within(strip()).queryByText(/git has no user\.email/)).toBeNull();
+  expect(text).not.toMatch(/fatal:|\/home\/|\\Users\\/);
 });
 
 it('shows "Ambiguous identity" with the members (S-15.1)', async () => {

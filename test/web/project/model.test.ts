@@ -2,7 +2,7 @@
 // notices (W4-19), the version and its range (W4-18).
 import { describe, expect, it } from 'vitest';
 import { initials, readOnlyNotices, supportedRange, userView, versionOf } from '../../../web/src/project/model.js';
-import { header, morgan, outOfRange, riley } from './header-data.js';
+import { header, morgan, outOfRange, riley, unavailable } from './header-data.js';
 
 const DNA_ERROR = { code: 'cli-refused', message: 'invalid dna.yaml' };
 
@@ -60,6 +60,10 @@ describe('readOnlyNotices', () => {
         header({ identity: { kind: 'no-identity' }, roleViews: [], roleView: null, dnaError: DNA_ERROR }),
       ),
     ).toEqual([{ kind: 'noIdentity' }]));
+  // task-101 (design item 6): the repository-unavailable notice replaces the no-identity one, whose
+  // `git config user.email` advice itself fails on that configuration.
+  it('an unavailable repository: the repository-unavailable notice, not the no-identity one', () =>
+    expect(readOnlyNotices(unavailable())).toEqual([{ kind: 'repositoryUnavailable' }]));
   it('ambiguous, with the members', () =>
     expect(
       readOnlyNotices(
