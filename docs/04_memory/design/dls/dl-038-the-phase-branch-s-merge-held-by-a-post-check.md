@@ -12,20 +12,56 @@ tmpl_version: 260703   # Orignal template version
 
 ## Context
 
-<!-- The situation or question that prompted this decision. -->
+dl-035 Decision 2 has *refactor* (*green* on the `direct` path) merge the phase branch into the task
+branch last, and the review check it; dl-037 made the review's check tolerate the runner's own
+commits. On the first three tasks of `patch-v0.3.2` (task-098, task-099, task-100) the step did not
+merge: each first review rejected for a head that lacked the phase branch, each rework merged it,
+and on task-099 and task-100 a real finding in the next round halted the line after two rejects
+(N-082, N-084). `definition-of-done` 1.13 names "the phase branch the stage's plan names", and the
+v0.3.2 plan names none; in v0.3.1, where the plan named it, the same rejection still happened
+(task-095). No check holds the step to the merge (`governance-evolution-21-plan`, assessment).
 
 ## Decision
 
-<!-- What was decided. State it directly, in the present tense.
-     Do NOT mark the body as unratified (no "proposed, not yet ratified" preamble): `status:` already
-     says whether the decision is `in-discussion` or `ready`, and `memory approve` changes only
-     `status`, so a body marker would stay wrong. Where options are still open, present them as
-     options; the approver's choice is recorded in the approve commit's `Reason:`. -->
+This decision adds a check to dl-035 Decision 2's merge. dl-035 and dl-037 stay `ready` and
+unchanged.
+
+1. **A post check holds the merge.** `scripts/project-checks/phase-merged.mjs` runs the review's
+   check of dl-037 when the step ends: `git diff --name-only HEAD...<phase branch>` lists nothing
+   but `docs/runs/`, `docs/notices.md` and the task's own element file, or it rejects. It is bound
+   as `phase-merged` on *refactor* and as `phase-merged-direct` on *green*, where it applies only
+   when red was skipped.
+2. **The phase branch from one source:** the runner's line branch (`WINGFOIL_RUNNER_LINE_BRANCH`),
+   else `PHASE_BRANCH` in `.github/workflows/gates.yml`. `definition-of-done` names it so in place
+   of "the phase branch the stage's plan names".
+3. **The merge even when nothing else changes:** *refactor* merges also when it finds nothing to
+   clean.
+4. **Unchanged:** the review's check (dl-037), *done*'s `--no-ff` merge.
+5. **`definition-of-done` 1.14** carries items 2 and 3, and names the post checks.
+6. **When the runner merges the phase branch itself** (`integration.refresh_before`, at the runner
+   adoption), that adoption's governance-evolution decides whether these checks stay.
 
 ## Rationale
 
-<!-- Why this option was chosen over alternatives. Include the key trade-offs considered. -->
+- A missing merge costs a review, a rework start and, with any real finding, a halt and the
+  approver's `--resume`. A post check sends the step back before a reviewer is engaged: on a reject
+  the runner keeps the step on the frontier and tells it why.
+- The same condition as the review's check, so a step the check passes is a head the review's
+  ancestry accepts.
+- The runner's line branch is the branch the runner merges into at *done*, so the check and the merge
+  read the same name.
+
+Alternatives considered:
+
+- **The runner's merge before the review** (`integration.refresh_before`): the structural fix, in the
+  runner adoption waiting for the approver's OK.
+- **Naming the phase branch in the plan only:** v0.3.1 named it and the step still skipped the merge.
+- **A ruling per task:** a wasted review each, and a halt at the next real finding.
 
 ## Actions
 
-<!-- Optional: follow-up actions that result from this decision, with owners and deadlines. -->
+1. **Facilitator, at a loop stop,** on `design/governance-evolution-21` from `main`: the files of
+   `governance-evolution-21-plan` item 6; its probes; merge `--no-ff` into `main` and into
+   `design/dev-loop_v0.3.2`; `workflow end`.
+2. **Approver:** the push of `main` and of the phase branch, the runner home's fast-forward,
+   `--doctor` and the restart.
