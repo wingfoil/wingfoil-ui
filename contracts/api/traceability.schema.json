@@ -154,10 +154,19 @@
             "minimum": 0
           },
           "percent": {
-            "$ref": "#/definitions/rowPercent"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              }
+            ]
           },
           "status": {
-            "$ref": "#/definitions/referenceStatus"
+            "enum": ["completed", "in-progress", "not-started", "no-elements"]
           },
           "withoutBugs": {
             "type": "object",
@@ -174,10 +183,10 @@
                 "minimum": 0
               },
               "percent": {
-                "$ref": "#/definitions/rowPercent"
+                "$ref": "#/properties/references/items/properties/percent"
               },
               "status": {
-                "$ref": "#/definitions/referenceStatus"
+                "$ref": "#/properties/references/items/properties/status"
               }
             }
           }
@@ -260,24 +269,6 @@
     },
     "eventsError": {
       "$ref": "error.schema.json"
-    }
-  },
-  "definitions": {
-    "rowPercent": {
-      "oneOf": [
-        {
-          "type": "null"
-        },
-        {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100
-        }
-      ],
-      "description": "null when total is 0."
-    },
-    "referenceStatus": {
-      "enum": ["completed", "in-progress", "not-started", "no-elements"]
     }
   }
 }
