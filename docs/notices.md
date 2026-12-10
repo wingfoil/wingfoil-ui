@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/design/1 -->
+### N-087 · 2026-12-10 · trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-10T08:08:49Z
+- **Line:** trunk
+- **Element:** trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
+- **Reason:** decision (run task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/design/1): Approve task-102's design as recorded in its Execution Notes: the parse in a module Worker with a 3 s time limit, a new limit on rendered elements (proposed 5 000, value fixed by green's measurement; reasons `time` and `elements` shown as *Source* with their notice), the AC-1 bound of no main-thread task over 200 ms, the CSP unchanged, kept as one task of about 1.5 active days (option a)? Reject to take option (b), which splits off the element limit and amends AC-1, or to rule otherwise on the element limit.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-087 --reason "<ruling>" [--reject]`
+
 <!-- key:decision-trunk-task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity/design/1 -->
 ### N-086 · 2026-12-10 · trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity
 
