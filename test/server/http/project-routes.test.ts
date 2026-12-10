@@ -290,6 +290,8 @@ describe('GET /api/p/:pid — the project header', () => {
 
 // Review round 3 m1 (pre-existing): a failed git status read (a bad configuration value) is a 500
 // whose log line names the kind and the exit only, never git's message — it quotes the value.
+// task-101 (spec-004 erratum, ruling N-086): the header answers 200, read-only with
+// `repository-unavailable`; another read route keeps the 500. Neither body nor log quotes git.
 describe("review round 3 m1 — a failed git read: git's message in neither the log nor the body", () => {
   it('a bad numeric config value from an included working-tree file', async () => {
     const ESC = String.fromCharCode(0x1b);
@@ -304,10 +306,16 @@ describe("review round 3 m1 — a failed git read: git's message in neither the 
         await git(fx.dir, ['config', 'include.path', '../evil.cfg'], fx.env);
       },
     });
-    const res = await c.get(`/api/p/${c.pid}`);
+    const header = await c.get(`/api/p/${c.pid}`);
+    expect(header.status).toBe(200);
+    expectSchema('project.schema.json', header.body);
+    expect(header.body).toMatchObject({ repository: null, identity: { kind: 'no-identity' } });
+    expect(JSON.stringify(header.body)).not.toContain(MARK);
+    const res = await c.get(`/api/p/${c.pid}/elements`);
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ error: { code: 'internal', message: 'Internal error' } });
     const written = log.join('');
+    expect(written).toMatch(/repository unavailable/);
     expect(written).toMatch(/git read failed/);
     expect(written).not.toContain(MARK);
     expect(written).not.toContain(ESC);
