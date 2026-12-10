@@ -74,6 +74,25 @@ function bucketLink(page: Page, bucket: string): Locator {
   return stateList(page).getByRole('link', { name: new RegExp(`^${escaped} \\d+ `) });
 }
 
+/** The page intro, shown once `GET /config` answered (the type definitions). */
+function pageIntro(page: Page): Locator {
+  return page.getByText(/^\d+ types? defined in \.wingfoil\/memory\.yaml/);
+}
+
+/**
+ * Hold the page's `GET /config` of every project until `release` (bug-054): the list's rows come
+ * first, as on a machine where `/config` answers late.
+ */
+async function holdConfig(page: Page): Promise<{ release(): void }> {
+  let release: () => void = () => undefined;
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  await page.route(/\/api\/p\/[^/]+\/config$/, async (route) => {
+    await gate;
+    await route.continue();
+  });
+  return { release: () => release() };
+}
+
 function rows(page: Page): Locator {
   return page.getByRole('list', { name: 'Elements' }).getByRole('link');
 }
@@ -224,12 +243,15 @@ test.describe('US-M-02 — unknown types and states', () => {
   ] as const) {
     test(`M-02.2 — Group unknown states in generic buckets: ${bucket}`, async ({ page, fixtures, consoles }) => {
       const c = await consoles.start({ projects: [await fixtures.get('unknown')] });
-      const api = trackApi(page);
+      // bug-054: the rows show once `/elements` answered; when `/config` answers later, the page
+      // intro ("2 types defined in …") is inserted above the filters and moves the States row down
+      // by one line, so a click measured before lands off the bucket link (no navigation). The
+      // late answer is forced on every run, and the click waits for the intro: the row's final place.
+      const config = await holdConfig(page);
       await openList(page, c);
-      // bug-054: the cause is not established; a re-render of the type row when /config answers is a
-      // hypothesis. The click is made once, after the list has settled, and its result is awaited
-      // without repeating the action: a missed click fails the test and shows the symptom.
-      await api.settled();
+      await expect(pageIntro(page)).toHaveCount(0);
+      config.release();
+      await expect(pageIntro(page)).toBeVisible({ timeout: COLD_READ_MS });
       await expect(bucketLink(page, bucket)).toBeVisible({ timeout: COLD_READ_MS });
       await bucketLink(page, bucket).click({ timeout: COLD_READ_MS });
       await expect(bucketLink(page, bucket)).toHaveAttribute('aria-current', 'page', { timeout: COLD_READ_MS });
