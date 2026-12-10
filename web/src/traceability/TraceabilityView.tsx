@@ -11,7 +11,7 @@
  */
 import type { UseQueryResult } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import type { ProjectHeader, Traceability, UiCategory } from '@wingfoil-ui/contracts';
+import type { ProjectHeaderResponse, Traceability, UiCategory } from '@wingfoil-ui/contracts';
 import { useEffect, useId, useMemo, useRef, useState, type FocusEvent, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { QueryError } from '../docs/QueryError.js';
@@ -49,7 +49,7 @@ export interface TraceabilityViewProps {
   filters: TraceabilityFilters;
   answer: UseQueryResult<Traceability>;
   /** The project header (the identity of the *Use preset* rule, Q3). */
-  header: ProjectHeader | undefined;
+  header: ProjectHeaderResponse | undefined;
 }
 
 /** The space between the parts of a control's name (not text: the catalogue rule does not apply). */

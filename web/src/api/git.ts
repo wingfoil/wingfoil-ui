@@ -23,7 +23,7 @@
  * - {@link useLastGitError}: the last transport of a project and its error, whoever started it, so
  *   the sidebar's alert shows a refusal of the footer's *Update* too (review round 1 R2).
  */
-import type { GitOperation, GitResponse, ProjectHeader } from '@wingfoil-ui/contracts';
+import type { GitOperation, GitResponse, ProjectHeaderResponse } from '@wingfoil-ui/contracts';
 import { useMutation, useMutationState, useQueryClient } from '@tanstack/react-query';
 import { pushFailureToast, pushToastKey } from '../repository/push-toast.js';
 import { dismissToastKey, showToast } from '../shell/toasts.js';
@@ -115,8 +115,9 @@ export function useGitOperation() {
       if (v.op === 'push') dismissToastKey(pushToastKey(v.pid));
       // The read the operation starts from: a refusal shown against it clears once the state moves,
       // also after the sidebar was gone and shown again (review round 2 R2-2).
-      const header = queryClient.getQueryData<ProjectHeader>(projectHeaderQuery(v.pid).queryKey);
-      return header
+      const header = queryClient.getQueryData<ProjectHeaderResponse>(projectHeaderQuery(v.pid).queryKey);
+      // No repository status (task-101: git cannot read it): no reference.
+      return header?.repository
         ? { state: header.repository.state, lastSuccessAt: header.repository.sync.fetch.lastSuccessAt }
         : {};
     },
@@ -124,15 +125,16 @@ export function useGitOperation() {
       if (v.run !== undefined && transports.get(v.pid)?.run === v.run) transports.delete(v.pid);
     },
     onSuccess: (data, v) => {
-      queryClient.setQueryData<ProjectHeader>(projectHeaderQuery(v.pid).queryKey, (old) =>
-        old ? { ...old, repository: data.repository } : old,
+      queryClient.setQueryData<ProjectHeaderResponse>(projectHeaderQuery(v.pid).queryKey, (old) =>
+        // An unavailable header (task-101) is refetched, never patched into a mixed one.
+        old?.repository ? { ...old, repository: data.repository } : old,
       );
     },
     onError: (error, v, context) => {
       // The reference of the alert is also the read at the error: a state that moved while the
       // operation waited on the repository's lock does not hide its refusal (review round 3 R3-5).
-      const header = queryClient.getQueryData<ProjectHeader>(projectHeaderQuery(v.pid).queryKey);
-      if (context && header) {
+      const header = queryClient.getQueryData<ProjectHeaderResponse>(projectHeaderQuery(v.pid).queryKey);
+      if (context && header?.repository) {
         context.state = header.repository.state;
         context.lastSuccessAt = header.repository.sync.fetch.lastSuccessAt;
       }
@@ -175,7 +177,7 @@ function shownProject(): string | undefined {
 
 /** The name of project `pid` from its cached header, else its id. */
 function projectName(queryClient: ReturnType<typeof useQueryClient>, pid: string): string {
-  return queryClient.getQueryData<ProjectHeader>(projectHeaderQuery(pid).queryKey)?.name ?? pid;
+  return queryClient.getQueryData<ProjectHeaderResponse>(projectHeaderQuery(pid).queryKey)?.name ?? pid;
 }
 
 /** The last transport of a project and its error, if it failed (R2). */

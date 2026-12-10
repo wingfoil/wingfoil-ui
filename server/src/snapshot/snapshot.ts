@@ -104,6 +104,11 @@ export interface ProjectSnapshotOptions {
   fs?: ReadFs;
   /** Called when a check finds a new state, or the CLI changed (not for the first state). */
   onChange?: (state: RepoState) => void;
+  /**
+   * Called once when a check fails with a {@link GitReadError} (a repository git cannot read,
+   * task-101): the snapshot is then {@link ProjectSnapshot.unavailable} until a check succeeds.
+   */
+  onUnavailable?: () => void;
   /** The detected versions, shared by the server (default: one of its own). */
   versions?: VersionCache;
   /** Where parse warnings of the Memory events go (`{ pid, sha }` only). */
@@ -255,10 +260,21 @@ export class ProjectSnapshot {
     this.versions = options.versions ?? new VersionCache();
   }
 
-  /** The last observed state, or `undefined` before the first check. */
+  /** The last observed state, or `undefined` before the first check and while {@link unavailable}. */
   current(): RepoState | undefined {
     return this.last;
   }
+
+  /**
+   * Whether the last check failed with a {@link GitReadError} (task-101, spec-004 erratum): the
+   * cached state and its reads were dropped, so no member identity outlives it; the periodic check
+   * keeps running, and the first check that succeeds publishes its state.
+   */
+  get unavailable(): boolean {
+    return this.isUnavailable;
+  }
+
+  private isUnavailable = false;
 
   /** The last observed state; the first call checks. */
   state(): Promise<RepoState> {
@@ -588,12 +604,23 @@ export class ProjectSnapshot {
       const seq = this.checksStarted;
       const events = this.repoEvents;
       const git = this.options.git;
-      const [status, email, remotes] = await Promise.all([git.status(), git.email(), git.remotes()]);
-      // spec-010 §1: a remote upstream is one whose `branch.<b>.remote` is a listed remote.
-      const branchRemote =
-        status.upstream !== undefined && status.branch
-          ? await git.configValue(`branch.${status.branch}.remote`)
-          : undefined;
+      const read = async () => {
+        const [status, email, remotes] = await Promise.all([git.status(), git.email(), git.remotes()]);
+        // spec-010 §1: a remote upstream is one whose `branch.<b>.remote` is a listed remote.
+        const branchRemote =
+          status.upstream !== undefined && status.branch
+            ? await git.configValue(`branch.${status.branch}.remote`)
+            : undefined;
+        return { status, email, remotes, branchRemote };
+      };
+      let found: Awaited<ReturnType<typeof read>>;
+      try {
+        found = await read();
+      } catch (error) {
+        if (error instanceof GitReadError) this.markUnavailable();
+        throw error;
+      }
+      const { status, email, remotes, branchRemote } = found;
       // The content of the listed files too: a second edit of a modified or untracked file leaves
       // the porcelain status unchanged (review F1).
       // And the mark of ui.yaml whatever git says of it: an ignored file is in no status entry
@@ -617,6 +644,9 @@ export class ProjectSnapshot {
       this.marksOf.set(next, { files, ui: uiMark, seq, events });
       const previous = this.last;
       this.last = next;
+      // The first state read after the repository was unavailable is published (task-101 item 4).
+      const recovered = this.isUnavailable;
+      this.isUnavailable = false;
       const cliFound = await this.cliFoundAgain();
       // A check started after a drop publishes the state even when it did not move (D75-7).
       // At most once per key (review round 1 F-2): an outside writer firing the watcher would else
@@ -627,7 +657,7 @@ export class ProjectSnapshot {
       const forced = republish && !moved && this.republishedKey !== next.key;
       if (moved) this.republishedKey = undefined;
       if (forced) this.republishedKey = next.key;
-      if (previous && (moved || forced)) this.options.onChange?.(next);
+      if (recovered || (previous && (moved || forced))) this.options.onChange?.(next);
       return next;
     })();
     this.running = run;
@@ -636,6 +666,24 @@ export class ProjectSnapshot {
     };
     void run.then(clear, clear);
     return run;
+  }
+
+  /**
+   * A check failed with a {@link GitReadError} (task-101 item 4): drop the cached state and the
+   * reads memoised for it, and call `onUnavailable` once (not again while it stays unavailable).
+   */
+  private markUnavailable(): void {
+    this.last = undefined;
+    for (const holder of [this.memo, this.derivedMemo]) {
+      if (!holder) continue;
+      holder.dead = true;
+      holder.values.clear();
+    }
+    this.memo = undefined;
+    this.derivedMemo = undefined;
+    if (this.isUnavailable) return;
+    this.isUnavailable = true;
+    this.options.onUnavailable?.();
   }
 
   /**

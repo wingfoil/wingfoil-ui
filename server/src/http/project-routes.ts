@@ -61,12 +61,13 @@ import type {
   Progress,
   Traceability,
   TraceabilityScope,
+  UnavailableProjectHeader,
 } from '@wingfoil-ui/contracts';
-import { CliError, cliErrorEnvelope, type CliOutput } from '../cli/adapter.js';
+import { CliError, cliErrorEnvelope, type CliOutput, type WingfoilCli } from '../cli/adapter.js';
 import { evaluateCapabilities } from '../cli/capabilities.js';
 import { mergeToolLines, type WarningParts } from '../cli/commands.js';
 import { CliNotFoundError } from '../cli/discovery.js';
-import { compareSemVer, parseSemVer, supportedRange, type DetectedVersion } from '../cli/version.js';
+import { compareSemVer, parseSemVer, supportedRange, type DetectedVersion, type VersionCache } from '../cli/version.js';
 import { describeElement, heldOf, type CopyState, type DescriptorHolds } from '../descriptor/descriptor.js';
 import { today } from '../descriptor/today.js';
 import { GitReadError } from '../git/git.js';
@@ -79,7 +80,7 @@ import { ARCHIVED_STATES, LIMITS_SINCE } from '../presets/wingfoil.js';
 import { DirectReadError } from '../reads/confine.js';
 import { shortIdsOf, type ShortIds } from '../reads/short-id.js';
 import { resolveStates } from '../reads/memory-yaml.js';
-import { directivesInForce } from '../reads/project-reads.js';
+import { directivesInForce, ProjectReads } from '../reads/project-reads.js';
 import {
   documentationIndex,
   documentationScope,
@@ -90,7 +91,7 @@ import {
 } from '../reads/working-tree.js';
 import type { ElementEvents, ProjectSnapshot, SnapshotView } from '../snapshot/snapshot.js';
 import { REPO_STATE_HEADER, repoStateHeader, type RepoState } from '../snapshot/state.js';
-import type { Snapshots } from '../snapshot/snapshots.js';
+import { UNAVAILABLE_STATE, type Snapshots } from '../snapshot/snapshots.js';
 import { stripUserinfo, type StateStore } from '../state/store.js';
 import { envelope } from './app.js';
 import { resolveElementId } from './element-address.js';
@@ -554,6 +555,40 @@ async function header(read: ProjectRead): Promise<ProjectHeader> {
 }
 
 /**
+ * `GET /api/p/:pid` on a repository git cannot read (task-101, spec-004 erratum of 2026-12-10,
+ * ruling N-086): no identity is read or guessed — `no-identity`, no role view —, read-only
+ * `not-in-team` and `repository-unavailable` (and `version-unsupported` when it applies), no
+ * repository status and no condition; the name, version, capabilities and `dnaError` from the
+ * project's own CLI, which reads no git. The stored entry is not refreshed (its `origin` is git's).
+ */
+async function unavailableHeader(
+  entry: ProjectEntry,
+  root: string,
+  cli: WingfoilCli,
+  versions: VersionCache,
+  log: FastifyBaseLogger,
+): Promise<UnavailableProjectHeader> {
+  const reads = new ProjectReads({ root, cli });
+  const [detected, dna] = await Promise.all([versions.detect(cli), settle(reads.dna(), '', log)]);
+  const ids = identityView({ kind: 'no-identity' }, entry.roleView);
+  const readOnly: ReadOnlyReason[] = [{ code: 'not-in-team' }, { code: 'repository-unavailable' }];
+  if (!detected.inRange) readOnly.push({ code: 'version-unsupported', range: rangeLabel() });
+  const name = (dna.ok ? dna.value.data.project?.name : undefined) ?? entry.name;
+  return {
+    id: entry.id,
+    name: repositoryText(name),
+    wingfoil: wingfoilOf(detected),
+    capabilities: evaluateCapabilities(detected, supportedRange()),
+    ...ids,
+    identity: identityBody(ids.identity),
+    readOnly,
+    repository: null,
+    conditions: [],
+    ...(dna.ok ? {} : { dnaError: dna.refusal.error }),
+  };
+}
+
+/**
  * The header's version. Its `text` is the printed `--version` text as `detectVersion` passes it on:
  * through the adapter's sanitiser (review rounds 1 n1, 2 n7 — bounded, the project and CLI folders
  * redacted, control and bidi characters as visible escapes).
@@ -961,10 +996,15 @@ type Handler<P, Q> = (read: ProjectRead, params: P, query: Q) => Promise<unknown
 export function registerProjectRoutes(app: FastifyInstance, options: ProjectRoutesOptions): void {
   const { store, snapshots } = options;
 
+  /**
+   * A read route. `unavailable`, when given, answers instead of the 500 `internal` when git cannot
+   * read the repository (the snapshot cannot be opened or its state read; task-101): only the header.
+   */
   const route = <P extends object = object, Q extends object = object>(
     url: string,
     handler: Handler<P, Q>,
     querystring?: object,
+    unavailable?: (entry: ProjectEntry, log: FastifyBaseLogger) => Promise<unknown>,
   ): void => {
     app.get(url, {
       ...(querystring ? { schema: { querystring } } : {}),
@@ -973,8 +1013,21 @@ export function registerProjectRoutes(app: FastifyInstance, options: ProjectRout
         const entry = store.get(params.pid);
         if (entry === undefined) return reply.code(404).send(envelope('not-found', 'Not found'));
         try {
-          const snapshot = await snapshots.open(entry.id, entry.path);
-          const view = await snapshot.view();
+          let snapshot: ProjectSnapshot;
+          let view: SnapshotView;
+          try {
+            snapshot = await snapshots.open(entry.id, entry.path);
+            view = await snapshot.view();
+          } catch (error) {
+            if (!unavailable || !(error instanceof GitReadError)) throw error;
+            // The kind and the exit only: git's message may quote configuration values and paths.
+            request.log.warn(
+              { kind: 'git-read', ended: error.ended, exitCode: error.exitCode },
+              'repository unavailable: read-only header',
+            );
+            const body = await unavailable(entry, request.log);
+            return reply.header(REPO_STATE_HEADER, UNAVAILABLE_STATE).send(body);
+          }
           reply.header(REPO_STATE_HEADER, repoStateHeader(view.state));
           const read = new ProjectRead(entry, snapshot.root, view, request.log, store, snapshots.sync, snapshot);
           const body = await handler(read, params, request.query as Q);
@@ -994,7 +1047,15 @@ export function registerProjectRoutes(app: FastifyInstance, options: ProjectRout
     ...(required ? { required: ['path'] } : {}),
   });
 
-  route(PROJECT_PATH, header);
+  route(PROJECT_PATH, header, undefined, async (entry, log) =>
+    unavailableHeader(
+      entry,
+      entry.path,
+      await snapshots.cliWithoutRepository(entry.id, entry.path),
+      snapshots.versions,
+      log,
+    ),
+  );
   route(`${PROJECT_PATH}/config`, config);
   route<object, Record<string, string | undefined>>(
     `${PROJECT_PATH}/elements`,

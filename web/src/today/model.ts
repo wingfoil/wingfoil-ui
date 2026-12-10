@@ -7,7 +7,7 @@
  * v0.3 (task-061, D61-4): each card's type and state facets, its filters and its 10-row limit, over
  * the rows the server sent — grouping its data, never placing a row (no new query).
  */
-import type { ProjectHeader, TodayActionRow, TodayRow } from '@wingfoil-ui/contracts';
+import type { ProjectHeaderResponse, TodayActionRow, TodayRow } from '@wingfoil-ui/contracts';
 import { whoMustAct, type WaitingWho } from '../element/WhoMustAct.js';
 import { ageOf, type Age } from '../memory/model.js';
 
@@ -57,7 +57,7 @@ export function waitingWho(row: TodayRow): WaitingWho {
 }
 
 /** The member's name for the greeting; `undefined` for a user not identified in the team. */
-export function greetingName(header: ProjectHeader): string | undefined {
+export function greetingName(header: ProjectHeaderResponse): string | undefined {
   return header.identity.kind === 'member' ? header.identity.name : undefined;
 }
 
@@ -66,7 +66,7 @@ export function greetingName(header: ProjectHeader): string | undefined {
  * gets *How to join* (D35-8); *No identity*, *Ambiguous* (and a not-in-team user whose DNA could
  * not be read) point to the read-only notice of the header.
  */
-export function identityNote(header: ProjectHeader): IdentityNote | undefined {
+export function identityNote(header: ProjectHeaderResponse): IdentityNote | undefined {
   const { identity } = header;
   if (identity.kind === 'member') return undefined;
   return identity.kind === 'not-in-team' && !header.dnaError ? 'notInTeam' : 'unidentified';
