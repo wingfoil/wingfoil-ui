@@ -188,3 +188,53 @@ The spec-004 erratum is the contract above, items 1 to 6: `GET /api/p/:pid` answ
 on every route (a snapshot redesign) is out of this task. The design is closed: red follows the
 test plan above. The security probes run as red's committed test
 `test/server/http/unavailable-repository-probes.test.ts` (row 7), before green's code.
+
+### red (2026-12-10)
+
+Commit `f787a676` on the task branch (`test(task-101): red …`), test files only. The rows of the
+design's plan, by file:
+
+| Row | Kind | File › test | Result before green |
+|-----|------|-------------|---------------------|
+| 1 | red-first | `test/server/http/broken-config-review.test.ts` › *row 1 — cold* | fails: 500 `internal` (`{"error":{"code":"internal",…}}`) |
+| 2 | red-first | same › *row 2 — warm* | fails: `snapshot.current()` still the cached state |
+| 3 | red-first | same › *row 3 — warm, repaired* and *row 3 — the periodic check …* | fail: no `repo` event after the repair; no `repo` `unavailable` within 10 s |
+| 4 | characterization | same › *row 4 — cold GET /today*, */elements* | pass: 500 `internal`, no marker |
+| 5 | characterization | same › *row 5 — a submit is refused …* | passes: refused, 0 `wingfoil` processes, `.git` listing unchanged |
+| 6 | red-first | `test/contracts/api-project-unavailable-schema.test.ts` | 2 of 3 fail: `repository` must be object, `repository-unavailable` matches no `readOnly` item |
+| 7 | characterization (evidence) | `test/server/http/unavailable-repository-probes.test.ts` | passes: see below |
+| 8 | red-first | `test/web/project/model.test.ts` (`readOnlyNotices` → `[{kind: 'repositoryUnavailable'}]`), `test/web/repository/git-status.test.tsx` (*an unavailable repository*) | fail: `noIdentity` returned; `TypeError: Cannot read properties of null (reading 'branch')` |
+| 8 | characterization | `test/web/configuration/preset-control.test.ts` › *an unavailable repository …: hidden* | passes (see deviation) |
+| 9 | red-first | `test/web/project/project-header.test.tsx` › *shows the repository-unavailable notice …* | fails: `en.json` has no `shell.header.notice.repositoryUnavailable` |
+
+Run: `npm test -- test/server/http/broken-config-review.test.ts
+test/server/http/unavailable-repository-probes.test.ts
+test/contracts/api-project-unavailable-schema.test.ts test/web/project/model.test.ts
+test/web/project/project-header.test.tsx test/web/repository/git-status.test.tsx
+test/web/configuration/preset-control.test.ts` — 7 files, 5 failed, 2 passed; 105 tests, 9 failed,
+96 passed (exit 1). `npm run typecheck`, `npm run lint`, `npm run format:check`: pass.
+
+**Choices left to green by the tests.** The notice kind is `repositoryUnavailable` and its catalogue
+key `shell.header.notice.repositoryUnavailable`; the header test reads the text from `en.json` (the
+wording stays green's), checks it renders in the strip, and that it quotes no `fatal:` and no home
+path. The git status renders no *Git status* region and no Fetch, Update or Push. The warm check
+keeps rejecting with `GitReadError` (task-094 AC-2); two failing checks publish one `repo`
+`unavailable`. The cold header starts no `git config --get-regexp …email` process. The test helper
+`unavailable()` (`test/web/project/header-data.ts`) types the degraded header through `unknown`
+until the contract types carry it.
+
+**Security probes (row 7, results).** Through the console on a configuration holding
+`core.fsmonitor = touch EXECUTED` and a bad line — a warm header read first, then a warm repository
+check, the header, a refused submit, and a cold header from a fresh registry — the config bytes and
+the `.git` listing are unchanged, `EXECUTED` is never created, and no body holds the marker. Every
+git process the console started after the break is replayed with `GIT_TRACE=1`: each exits 128 with
+a `fatal:` line and no `trace: run_command:` or `trace: exec:` line (no hook, fsmonitor, alias or
+external command runs). The replay covers the layout (`rev-parse`) and the check's reads. The test
+passes before the fix and must after: green adds no git verb, argument or environment.
+
+**Deviation from the design (item 6).** The design asks the preset control "disabled (a
+`repository-unavailable` reason)". The degraded header always carries `identity` `no-identity`, and
+the existing rule C-02.5 (`preset-control.ts`) hides the control for any user not one member before
+it reads the repository: the control is hidden, not disabled, with no code change. Red characterizes
+that (hidden with `repository: null`) rather than a disabled reason no header of the contract can
+reach.
