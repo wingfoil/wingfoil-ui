@@ -56,10 +56,10 @@ import type {
   ProjectSummaryItem,
   ProjectsSummaryResponse,
   ReadOnlyReason,
-  SummaryCompletion,
-  SummaryRequiresYou,
   RequiredField,
   StateMachine,
+  SummaryCompletion,
+  SummaryRequiresYou,
   Today,
   TodayRow,
   MemoryEventsPage,
@@ -150,6 +150,18 @@ interface Refusal {
 type ReadBase = '' | '.wingfoil/';
 
 /**
+ * The log fields of a {@link GitReadError}: the kind and the exit only — git's message may quote
+ * configuration values and paths (review round 3 m1; task-101, task-105).
+ */
+function gitReadLog(error: GitReadError): {
+  kind: 'git-read';
+  ended: GitReadError['ended'];
+  exitCode: GitReadError['exitCode'];
+} {
+  return { kind: 'git-read', ended: error.ended, exitCode: error.exitCode };
+}
+
+/**
  * The spec-004 §5 refusal of a read error, or `undefined` for an unexpected one. A
  * {@link DirectReadError} is logged as `{ kind, file }` only (its message quotes file values),
  * `outside` at warn level.
@@ -176,9 +188,8 @@ function refusalOf(error: unknown, base: ReadBase, log: FastifyBaseLogger): Refu
     };
   }
   if (error instanceof GitReadError) {
-    // Git's message may quote configuration values and paths (review round 3 m1): the kind and the
-    // exit only, as the repository check logs them (snapshots.ts); the body is the plain 500.
-    log.error({ kind: 'git-read', ended: error.ended, exitCode: error.exitCode }, 'git read failed');
+    // Logged as the repository check logs it (snapshots.ts); the body is the plain 500.
+    log.error(gitReadLog(error), 'git read failed');
     return { status: 500, error: { code: 'internal', message: 'Internal error' } };
   }
   if (error instanceof WorkingTreeError) {
@@ -1092,11 +1103,7 @@ export function registerProjectRoutes(app: FastifyInstance, options: ProjectRout
             read = await openRead(entry, request.log);
           } catch (error) {
             if (!unavailable || !(error instanceof GitReadError)) throw error;
-            // The kind and the exit only: git's message may quote configuration values and paths.
-            request.log.warn(
-              { kind: 'git-read', ended: error.ended, exitCode: error.exitCode },
-              'repository unavailable: read-only header',
-            );
+            request.log.warn(gitReadLog(error), 'repository unavailable: read-only header');
             const body = await unavailable(entry, request.log);
             return reply.header(REPO_STATE_HEADER, UNAVAILABLE_STATE).send(body);
           }
@@ -1188,11 +1195,7 @@ export function registerProjectRoutes(app: FastifyInstance, options: ProjectRout
       read = await openRead(entry, log);
     } catch (error) {
       if (error instanceof GitReadError) {
-        // The kind and the exit only: git's message may quote configuration values and paths.
-        log.warn(
-          { kind: 'git-read', ended: error.ended, exitCode: error.exitCode },
-          'projects summary: repository unavailable',
-        );
+        log.warn(gitReadLog(error), 'projects summary: repository unavailable');
         return { id, state: 'unavailable', reason: { code: 'repository-unavailable' } };
       }
       // Any other failure stays this project's (US-S-27): both figures unread.
