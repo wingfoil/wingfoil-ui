@@ -4,6 +4,8 @@
 // the custom fixture's index pass (both scopes, no current element, no ui.yaml, Q2's null percent),
 // an unknown key, a bad status, a percent above 100, a bad `applied` fail, and the element item names
 // every row key but `missingCategories`, so a key added to the row fails here until it is named.
+// task-104 AC-2 (D104-2): `references[].withoutBugs`, `figures.withoutBugs` and `elements[].bug`,
+// every one required, no unknown key in them; a body with a linked bug passes.
 import { Ajv } from 'ajv';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -50,11 +52,13 @@ async function body(rows = CUSTOM, text?: string | null, asked: 'current' | 'pro
   });
   return {
     ...parts.body,
-    elements: parts.elements.map(({ id, finished, inScope }) => ({
-      ...matches.get(id)!,
+    elements: parts.elements.map((e) => ({
+      ...matches.get(e.id)!,
       localChanges: false,
-      done: finished,
-      inScope,
+      done: e.finished,
+      inScope: e.inScope,
+      // task-104 D104-2: the element's bug mark, as the module names it.
+      bug: (e as { bug?: unknown }).bug,
     })),
   };
 }
@@ -75,6 +79,13 @@ describe('contracts/api/traceability.schema.json', () => {
       await body(CUSTOM, 'version: 1\ntaxonomy: { categories: { adr: requirement } }\n', 'project'),
       await body(CUSTOM, 'version: 1\ntaxonomy: { requires: { tech-spec: [requirement] } }\n'),
       await body(withRow(CUSTOM, 'task-004-themes', { unreadable: true, capped: true })),
+      // task-104: a linked bug (US-M-01's figures differ with and without it), both scopes.
+      await body(withRow(CUSTOM, 'bug-001-toast-overlap', { values: ['medium', '', 'v0.1', 'US-M-01'] })),
+      await body(
+        withRow(CUSTOM, 'bug-001-toast-overlap', { values: ['medium', '', 'v0.1', 'US-B-01'] }),
+        undefined,
+        'project',
+      ),
     ]) {
       expect(traceability(b), JSON.stringify(traceability.errors)).toBe(true);
     }
@@ -99,6 +110,19 @@ describe('contracts/api/traceability.schema.json', () => {
       (b) => (b.elements[0].extra = 1),
       (b) => delete b.elements[0].inScope,
       (b) => delete b.figures.coverage,
+      // task-104 D104-2: every new field required, no unknown key in them.
+      (b) => delete b.references[0].withoutBugs,
+      (b) => (b.references[0].withoutBugs.extra = 1),
+      (b) => delete b.references[0].withoutBugs.percent,
+      (b) => (b.references[0].withoutBugs.percent = 101),
+      (b) => (b.references[0].withoutBugs.status = 'done'),
+      (b) => delete b.figures.withoutBugs,
+      (b) => (b.figures.withoutBugs.extra = 1),
+      (b) => delete b.figures.withoutBugs.completion,
+      (b) => delete b.figures.withoutBugs.referencesWithoutElements,
+      (b) => (b.figures.withoutBugs.completion = { state: 'unavailable', reason: { code: 'bogus' } }),
+      (b) => delete b.elements[0].bug,
+      (b) => (b.elements[0].bug = 'yes'),
     ];
     for (const mutate of cases) {
       const b = clone(ok);
@@ -107,12 +131,20 @@ describe('contracts/api/traceability.schema.json', () => {
     }
   });
 
-  it('the element item names every /elements row key but missingCategories, plus done and inScope', () => {
+  it('the element item names every /elements row key but missingCategories, plus done, inScope and bug', () => {
     const row = read('elements.schema.json').definitions.row;
     const item = read('traceability.schema.json').properties.elements.items;
     const keys = Object.keys(row.properties).filter((k) => k !== 'missingCategories');
-    expect(Object.keys(item.properties)).toEqual([...keys, 'done', 'inScope']);
-    expect(item.required).toEqual([...row.required, 'done', 'inScope']);
+    expect(Object.keys(item.properties)).toEqual([...keys, 'done', 'inScope', 'bug']);
+    expect(item.required).toEqual([...row.required, 'done', 'inScope', 'bug']);
+  });
+
+  it('task-104 D104-2: figures.withoutBugs.completion is the shared completion definition', () => {
+    const figures = read('traceability.schema.json').properties.figures;
+    expect(figures.required).toContain('withoutBugs');
+    expect(figures.properties.withoutBugs.properties.completion).toEqual({
+      $ref: 'progress.schema.json#/definitions/completion',
+    });
   });
 });
 

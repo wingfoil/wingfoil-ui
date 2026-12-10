@@ -11,8 +11,24 @@ the npm version `wingfoil-ui@0.3.1`.
 
 ## [0.3.2] - unreleased
 
+### Added
+
+- **Traceability figures with and without bugs in the API** (task-104): `GET
+  /api/p/:pid/traceability` marks each named element with `bug` (of the project's effective
+  `progress.defects` type, none when there is no such type) and gives each reference row a
+  `withoutBugs` figure (`done`, `total`, `percent`, `status`) and the project a
+  `figures.withoutBugs` (`completion`, `referencesWithoutElements`), the bugs left out of the linked
+  elements. The figures with bugs are unchanged; both come from the same read, with no new CLI call
+  (spec-012 *Process Notes*, 2026-12-10). One additive contract change:
+  `contracts/api/traceability.schema.json` requires the new fields. The page shows them from
+  task-108.
+
 ### Fixed
 
+- **A click inside a linked element chip's tooltip leaves the reference row closed** (task-103,
+  bug-059): on *Traceability* the row toggles only on a click inside the row on screen; a click in
+  the chip's tooltip (rendered in a portal) no longer opens or closes its inline detail. A click
+  elsewhere on the row and the keyboard paths are unchanged.
 - Scenario M-02.2 of the Memory list e2e spec (bug-054) no longer misses its bucket click on
   Firefox (task-100). The cause: when the configuration read answers after the element list, the
   page intro appears above the filters and moves the bucket link down by one line, so a click
@@ -26,6 +42,14 @@ the npm version `wingfoil-ui@0.3.1`.
   and the repaired state again by the periodic check). The header shows *Read-only: git cannot read
   this repository's configuration…* and the sidebar no git status; the other project routes keep
   the 500 `internal` (spec-004 *Process Notes*, 2026-12-10, ruling N-086).
+- **A Markdown body within the render budget keeps the page responsive** (task-102, bug-058): the
+  Documentation view, a directive's page and an element's summary and document parse the body with
+  markdown-it in a Web Worker served from the console's own `assets/` (the Content Security Policy
+  unchanged), and sanitise its output on the page with DOMPurify as before. While it parses, the
+  view reads *Rendering the document…* (the summary *Loading the summary…*). A body not answered
+  within 3 seconds, or whose rendered form holds more than 5 000 elements — one line of unmatched
+  emphasis delimiters at 128 KiB holds 32 769 — is shown as source under a notice naming that
+  limit, as a body above the budget of 2 000 lines or 128 KiB already is.
 
 ### Changed
 

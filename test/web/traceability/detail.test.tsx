@@ -6,6 +6,7 @@
 // row (heading, element reference *Open*, completion, one link per linked element with who must
 // act, the texts of Today's *Waiting on others*), and the open row across a refresh, a scope change
 // and a project switch, the focus given to the table when the refresh removes it, no announcement.
+// task-103 (bug-059): a click inside a chip's portalled tooltip toggles nothing.
 import type {
   ActionDescriptor,
   ProjectHeader,
@@ -60,6 +61,7 @@ function el(
         }),
     done,
     inScope: true,
+    bug: false,
   };
 }
 
@@ -81,17 +83,20 @@ const ELEMENTS: TraceabilityElement[] = [
 ];
 
 function ref(id: string, extra: Partial<TraceabilityReference>): TraceabilityReference {
-  return {
+  const row = {
     id,
-    category: 'requirement',
+    category: 'requirement' as const,
     element: false,
     linked: [],
     done: 0,
     total: 0,
     percent: null,
-    status: 'not-started',
+    status: 'not-started' as const,
     ...extra,
   };
+  // No bug linked: the figures without bugs are the row's (task-104 D104-2).
+  const { done, total, percent, status } = row;
+  return { withoutBugs: { done, total, percent, status }, ...row };
 }
 
 const REFERENCES: TraceabilityReference[] = [
@@ -124,6 +129,10 @@ function answer(over: Partial<Traceability> = {}): Traceability {
       phaseCompletion: { state: 'read-only', reason: { code: 'not-in-release' } },
       coverage: { state: 'unavailable', reason: { code: 'no-requires' } },
       referencesWithoutElements: 0,
+      withoutBugs: {
+        completion: { state: 'unavailable', reason: { code: 'no-reference-categories' } },
+        referencesWithoutElements: 0,
+      },
     },
     references: REFERENCES,
     missing: [],
@@ -447,6 +456,28 @@ describe('Q2 (b) — the events notice', () => {
     stubApi(api({ [CURRENT]: { status: 200, body: answer({ eventsError: { code: 'git-failed', message: 'x' } }) } }));
     await opened();
     expect(screen.getByText('The repository history could not be read: who must act may be incomplete.')).toBeTruthy();
+  });
+});
+
+describe("task-103 — AC-1 — a click inside a chip's tooltip leaves the row closed (bug-059)", () => {
+  it("toggles nothing on a click inside the tooltip; a click on the row's own cell still toggles it", async () => {
+    stubApi(api());
+    const user = userEvent.setup();
+    await opened();
+    const chip = within(rowOf('US-M-01')).getByRole('link', { name: 'k-002 — Memory list — s-done' });
+    while (document.activeElement !== chip) await user.tab();
+    const tip = await screen.findByRole('tooltip');
+    expect(tip.textContent).toContain('k-002-memory-list');
+    // The tooltip is portalled: it is not inside the row on screen.
+    expect(rowOf('US-M-01').contains(tip)).toBe(false);
+    // `fireEvent.click`, not `user.click`: in jsdom the latter's pointer press blurs the chip and the
+    // tooltip leaves the DOM before its click, so the click would never reach the row (the design's
+    // red note). The click dispatched on the tooltip's node takes React's path to the row.
+    fireEvent.click(within(tip).getByText('Memory list'), { detail: 1 });
+    expect(toggle('US-M-01').getAttribute('aria-expanded')).toBe('false');
+    expect(detailRow()).toBeNull();
+    await user.click(rowOf('US-M-01').querySelector('td.trace-completion')!);
+    expect(toggle('US-M-01').getAttribute('aria-expanded')).toBe('true');
   });
 });
 

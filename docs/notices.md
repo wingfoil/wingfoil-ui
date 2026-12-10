@@ -11,10 +11,14 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-104-traceability-percentages-with-and-without-bugs-in-the-api -->
 ### N-094 · 2026-12-10 · trunk:task-104-traceability-percentages-with-and-without-bugs-in-the-api
 
-- **Status:** open
+- **Status:** closed 2026-12-10T19:52:57Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-10T17:29:54Z
 - **Line:** trunk
@@ -28,7 +32,7 @@ command it names.
 <!-- key:blocked-trunk-task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed/done/1 -->
 ### N-093 · 2026-12-10 · trunk:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed
 
-- **Status:** open
+- **Status:** closed 2026-12-10T18:10:20Z — Integrate with git merge --no-ff of the task branch into design/dev-loop_v0.3.2, as runner.yaml sets (merge: no-ff), without rebasing: a rebase drops the task's merge commit 86899aa5 and replays the CHANGELOG conflict it resolved; the --no-ff merge of the current phase branch and the task branch is clean (checked at 86899aa5 on the line's phase head)
 - **Kind:** blocked
 - **Opened:** 2026-12-10T17:02:13Z
 - **Line:** trunk
@@ -39,17 +43,13 @@ command it names.
 <!-- key:blocked-trunk-task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/done/1 -->
 ### N-092 · 2026-12-10 · trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
 
-- **Status:** open
+- **Status:** closed 2026-12-10T18:10:16Z — Phase branch merged into task-102 with --no-ff (6648ed33): CHANGELOG bug-058 entry under [0.3.2] - unreleased › Fixed, user guide 0.62 after task-101's 0.60-0.61; typecheck, lint, format:check, docs:api and 51 targeted test files (764 tests) pass; gates.yml run 48602977590 on 6648ed33 green. Integrate with git merge --no-ff of the task branch into design/dev-loop_v0.3.2, as runner.yaml sets (merge: no-ff), without rebasing: a rebase drops 6648ed33 and replays the conflicts it resolved
 - **Kind:** blocked
 - **Opened:** 2026-12-10T17:01:43Z
 - **Line:** trunk
 - **Element:** trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
 - **Reason:** blocked (run task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/done/1): rebase of task/task-102-… onto design/dev-loop_v0.3.2 conflicts at 66ab29dd in CHANGELOG.md (the bug-058 entry vs the [0.3.2] section of task-100/101) and docs/user-guide.md (version 0.60 vs 0.61); aborted per the step's instructions, task left approved, trunk clean on design/dev-loop_v0.3.2
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-092 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive -->
 ### N-089 · 2026-12-10 · trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
