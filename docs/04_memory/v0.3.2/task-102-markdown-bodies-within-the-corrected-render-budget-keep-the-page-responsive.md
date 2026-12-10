@@ -205,3 +205,45 @@ under the AC-1 bound, the repository's own documents still rendered); the reason
 `elements` shown as *Source* with their notice; DOMPurify stays on the main thread (both passes, the
 security boundary unchanged); AC-1's bound is no main-thread task over 200 ms; the CSP unchanged.
 Option (b), the split, is not taken. The design is closed: red follows the test plan above.
+
+### red (2026-12-10)
+
+Commits `b1811730` and `b44d2a6f` on `task/task-102-…` (tests only, no product code). The module API
+red fixes for green (the design's "files are proposals"):
+
+- `web/src/docs/render-work.ts`: `renderInWorker(request: RenderRequest): RenderResponse` (the
+  worker's handler, called in-process), `RENDER_ELEMENT_LIMIT`; `RenderRequest = { id, source,
+  comments: 'keep' | 'drop', summary: boolean }`; `RenderResponse = { id, status: 'rendered', html,
+  summary?, elements } | { id, status: 'source', reason: 'elements', elements }` — the HTML unsanitised,
+  the count one per opening tag (`# T\n\nText *em*.` → 3), Source above the limit and rendered at it.
+- `web/src/docs/render-client.ts`: `createRenderClient(makeWorker)` with `render(source, { comments,
+  summary })` → `{ status: 'rendered', html, summary? }` (sanitised) or `{ status: 'source', reason:
+  'lines' | 'size' | 'time' | 'elements' }`, `dispose()`; `RENDER_TIME_LIMIT_MS = 3000`; the
+  `RenderWorker` shape (`postMessage`, `terminate`, `onmessage`, `onerror`); `setRenderWorkerFactory(f
+  | undefined)` (the views' worker; `undefined` restores the default).
+- Catalogue: `docs.render.loading` (the documents and the element dialog while the worker parses;
+  the summary uses the existing `element.summary.loading`), `docs.bound.notice.time`,
+  `docs.bound.notice.elements`, `element.summary.skipped.time`, `element.summary.skipped.elements`,
+  each naming its limit (seconds; elements formatted `en`).
+
+| # | File | Run (red) |
+|---|------|-----------|
+| 1 | `test/e2e/render-responsive.spec.ts` (new, `@perf`): the five probe shapes in Documentation, the element page and the side panel (summary and *Open document*); 200 ms asserted only under `STRICT_PERF`; the emphasis shape is Source by the element limit (not `size`/`lines`) in each screen | `npm run -s test:e2e:chromium -- test/e2e/render-responsive.spec.ts`: 3 failed — the emphasis shape rendered, no `.docs-bound-notice` / no skipped summary; longest main-thread task reported 2 190 ms (Documentation), 3 377 ms (element page), 3 032 ms (side panel), load 4.1–4.4 |
+| 2, 6 | `test/web/docs/render-client.test.ts` (new) | `npm test -- …`: fails, `render-client.js` not found |
+| 3 | `test/web/docs/render-worker.test.ts` (new) | fails, `render-work.js` not found |
+| 4, 5 | `test/web/docs/render-async-views.test.tsx` (new) | fails, `render-client.js` not found |
+| 7 | `test/e2e/content-security-policy.spec.ts`, new test *task-102 — A document renders through a same-origin Worker* | `npm run -s test:e2e:chromium -- test/e2e/render-responsive.spec.ts test/e2e/content-security-policy.spec.ts`: the new test fails (no worker started: `Expected: > 0, Received: 0`); the 50 other CSP tests pass |
+
+**Deviations from the plan.** Rows #4 and #5 are one new file instead of extensions of
+`render-bound-reason.test.tsx`, `document-bound-reason.test.tsx`, `docs.test.tsx`,
+`directives.test.tsx` and `document.test.tsx`: red's files stay apart from task-088's and
+task-020's, which green may need to adapt (the existing view tests render synchronously in jsdom,
+which has no `Worker`: green gives them a worker, e.g. an in-process one in `test/web/setup.ts`).
+Row #6 is characterization of task-088's budget and needs no red of its own: it is asserted in the
+client (nothing sent above the budget) and by the existing `render-bound*` tests. Row #8 is
+characterization: the existing specs. The first e2e run hung in the spec's own `stopWatch` (a page
+function used a constant it was not given) and showed that the element shapes were one byte over the
+budget with the frontmatter's line break (so the element tests passed by task-088's `size`): both
+fixed in `b44d2a6f` before the run above. Checks: `npm run lint` and `npm run format:check` pass;
+`npm run typecheck` fails only on the two missing modules and the missing `docs.render.loading`
+key, which green adds.
