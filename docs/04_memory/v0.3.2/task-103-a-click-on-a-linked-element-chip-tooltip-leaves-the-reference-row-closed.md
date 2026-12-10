@@ -101,3 +101,26 @@ after the click), not because the tooltip is missing. In jsdom, if `user.click` 
 removes it before the `click` dispatches (the chip's blur closing it), use `fireEvent.click` on a
 node inside the tooltip — the same React propagation path — and record that choice. The e2e test
 needs `npm run build` before it runs (bug-059 *Evidence*).
+
+### red (2026-12-10)
+
+Commit `f7b0c6da` on the task branch, test files only (no product code):
+
+- **AC-1, web** — `test/web/traceability/detail.test.tsx`, `describe("task-103 — AC-1 …")`: tab to
+  chip `k-002` of `US-M-01`, the tooltip opens (and is asserted not inside the row in the DOM), a
+  click on its title node; the toggle must read `aria-expanded="false"` and no detail row exist,
+  then a click on `td.trace-completion` must give `true`. `npm test -- test/web/traceability/detail.test.tsx`:
+  1 failed, 19 passed — `expected 'true' to be 'false'` at the first `aria-expanded` assertion,
+  the bug's reason. **Deviation (the design's fallback):** a first draft with `user.click` on the
+  tooltip passed before the fix (20 passed) — in jsdom its pointer press blurs the chip and the
+  tooltip leaves the DOM before the click; the test uses `fireEvent.click` on the tooltip's node,
+  React's same propagation path, as the design's red note allows.
+- **AC-1, e2e** — `test/e2e/traceability.spec.ts`, `describe('task-103 acceptance criteria')`, test
+  `AC-1 — a click inside a chip's tooltip leaves the row closed`: hover chip 1 of `US-M-01`, move
+  onto the tooltip's centre with `steps: 20`, click there; then a click on the row's third cell,
+  then `scanThemes` (AC-2 axe, both themes). After `npm run build`: `npm run -s test:e2e:chromium --
+  test/e2e/traceability.spec.ts -g "task-103"` 1 failed, and `npm run -s test:e2e -- … -g
+  "task-103" --project=firefox --project=webkit` 2 failed — each `Expected: "false"`,
+  `Received: "true"` on the toggle after the click inside the tooltip.
+- **AC-2** characterization (keyboard tests unchanged), **AC-3** docs: no red, as designed.
+- `npm run lint`, `npm run typecheck`, `npm run format:check`: clean.
