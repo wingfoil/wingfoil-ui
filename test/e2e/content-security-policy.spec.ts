@@ -112,6 +112,28 @@ test.describe('task-084 — Content-Security-Policy in force', () => {
     });
   }
 
+  // task-102 (design N-087, point 7): the Markdown parse runs in a module Worker served from the
+  // console's own `assets/`; the policy is unchanged — `worker-src` falls back to `script-src 'self'`
+  // (W3C CSP Level 3, <https://www.w3.org/TR/CSP3/#directive-worker-src>) — and no violation is
+  // reported while a document is rendered through it.
+  test('task-102 — A document renders through a same-origin Worker with no CSP violation', async ({
+    page,
+    screensConsole: c,
+  }) => {
+    const seen = await collect(page);
+    const workers: string[] = [];
+    page.on('worker', (w) => workers.push(w.url()));
+    await page.goto(`${c.origin}/#token=${c.token}`);
+    await page.getByRole('banner').waitFor();
+    await page.goto(`${c.origin}/p/${c.pids[1]}/docs/docs/01_vision/02_product-vision.md`);
+    await expect(page.locator('article h1')).toBeVisible({ timeout: 30_000 });
+    await expect.poll(() => workers.length).toBeGreaterThan(0);
+    for (const url of workers) expect(url.startsWith(`${c.origin}/assets/`)).toBe(true);
+    await flush(page);
+    expectEnforced(seen.documents);
+    expect(seen.violations).toEqual([]);
+  });
+
   test('AC-2 — The collector detects a deliberately blocked operation', async ({ page, screensConsole: c }) => {
     const seen = await collect(page);
     await page.goto(`${c.origin}/#token=${c.token}`);
