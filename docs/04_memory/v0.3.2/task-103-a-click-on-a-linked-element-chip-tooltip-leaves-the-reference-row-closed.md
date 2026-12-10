@@ -51,3 +51,53 @@ Gates: `npm run typecheck`, `npm run lint`, `npm run format:check`, the changed 
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### design (2026-12-10)
+
+Read: this task; bug-059 (its *Evidence* and suspected cause); the Execution Notes of `depends_on`
+task-098 (the phase branch `design/dev-loop_v0.3.2`, nothing that constrains this fix); task-090
+(the hoverable tooltip); `docs/00_reference/ux-reference.md` §4.8 *Inline detail* (line 425: "a
+click on a row (or Enter/Space on its toggle) opens its detail"); `web/src/traceability/ReferenceTable.tsx`,
+`web/src/tooltip/HoverableTooltip.tsx`, `test/web/traceability/detail.test.tsx`,
+`test/web/traceability/view.test.tsx`, `test/e2e/traceability.spec.ts`; the step's directives
+(`workflow next sw-life-cycle-1-plan`).
+
+**Cause, by reading.** `HoverableTooltip` renders React Aria's `Tooltip`, which mounts in a portal
+under `document.body`. React dispatches synthetic events along the component tree, not the DOM
+tree, so a click inside the tooltip bubbles to the row's `onClick` (`ReferenceTable.tsx` line 126).
+`ignoredClick` (line 93) only skips targets inside `a, button, input, [role="link"],
+[role="button"]`; the tooltip's spans are none of these, so the row toggles. This matches the bug's
+suspected cause; red's failing tests confirm it.
+
+**Fix (for green).** The row acts only on a click whose target is inside the row in the DOM:
+`ignoredClick` also returns `true` when `event.currentTarget` (the `<tr>`) does not `contains` the
+event's target. This is the row's own rule ("the tooltip is not part of the row on screen",
+bug-059 *Expected Behavior*) and covers any portalled content under the row, not just this tooltip.
+Rejected: `stopPropagation` in `HoverableTooltip`'s `Tooltip` — it would change the shared component
+(also used by `web/src/progress/Completion.tsx`) for a rule that belongs to the row. The toggle
+button, the chip link and the keyboard paths are untouched. The header comment of
+`ReferenceTable.tsx` (the list of clicks the row ignores) gains "a click in a portal, such as a
+chip's tooltip".
+
+**Specs.** None needed: no file format, schema, constant set or exported module API changes
+(`ignoredClick` is module-private). No ADR. No security probe (no change to what the console runs
+on projects or to its git reads and writes), no parser cost probe (no repository text parsed), no
+strict-identity recipe (not git-touching).
+
+**Size.** Under one active day: one condition in one function, two tests, one CHANGELOG line, the
+bug's note. No split.
+
+**Classification and test plan.**
+
+| AC | Kind | Scenario → spec file |
+|----|------|----------------------|
+| AC-1 | red-first | web: in `test/web/traceability/detail.test.tsx`, a `describe('task-103 — AC-1 …')`: tab to the chip `k-002` of `US-M-01` until its tooltip opens (`screen.findByRole('tooltip')`, as `view.test.tsx` line 244), click inside the tooltip; the toggle "Details of US-M-01" reads `aria-expanded="false"` and no `tr.trace-detail-row` exists; then a click on the row's `td.trace-completion` still opens it (`true`). |
+| AC-1 | red-first | e2e: in `test/e2e/traceability.spec.ts`, a `describe('task-103 acceptance criteria')`, test `AC-1 — a click inside a chip's tooltip leaves the row closed`: the custom fixture with the preset, `page.mouse.move(1, 1)`, hover the first chip of `US-M-01`, move the pointer onto the tooltip with `steps` (as task-090's test), click it; `toggle(page, 'US-M-01')` reads `aria-expanded="false"` and `detail(page)` has count 0; then a click on the row's third cell gives `true`. Run on Chromium, Firefox and WebKit. |
+| AC-2 | characterization | keyboard: the existing `detail.test.tsx` "opens one row at a time … Enter and Space press it", `view.test.tsx` "opens the chip tooltip on focus … closes it with Escape", e2e task-081 *AC-2 — the row toggle by keyboard* and task-067 *AC-1 — chip tooltip on hover and on focus, closed with Escape* stay green unchanged. axe: the new e2e test ends with `expect(await scanThemes(page)).toEqual([])` on *Traceability* (both themes, `test/e2e/support/axe.js`). |
+| AC-3 | docs | green: `CHANGELOG.md` *[Unreleased]* (*[0.3.2]* once the release is cut) › *Fixed* names the fix (bug-059); bug-059's *Triage & Execution Notes* points to this task. No test. |
+
+Notes for red: each new test must fail for the bug's reason (the row reads `aria-expanded="true"`
+after the click), not because the tooltip is missing. In jsdom, if `user.click` on the tooltip
+removes it before the `click` dispatches (the chip's blur closing it), use `fireEvent.click` on a
+node inside the tooltip — the same React propagation path — and record that choice. The e2e test
+needs `npm run build` before it runs (bug-059 *Evidence*).
