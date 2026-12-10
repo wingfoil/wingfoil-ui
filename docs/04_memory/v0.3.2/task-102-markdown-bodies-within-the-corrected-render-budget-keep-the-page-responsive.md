@@ -364,3 +364,52 @@ test/web/docs/classification-in-place.test.tsx`: 2 files, 5 tests passed (the re
 `1e3a5de4` now green); `npm run test -- test/web`: 114 files, 1 684 tests passed;
 `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` pass. Not run here
 (dl-016): `test:coverage`, the e2e engines on `gates.yml`; `test:timing` is the approver's slot.
+
+### review (2026-12-10, round 2)
+
+**Accept; F-1 closed, no new finding.** Reviewed task-branch head
+`179a803267730d37cf74f76ccf81d805722f8df8` for
+`trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive`
+against the current task, N-087 and the reviewer directives. Read the session resource at state
+`3a5a2b46fe0a906d1fb9209c0ebdce7fe4bcbd5d`; `npx --no-install wingfoil workflow next
+sw-life-cycle-1-plan` in `<trunk checkout>` lists this review and bug-058's synchronization.
+
+**F-1 and the class.** `git show 179a8032` and
+`rg -n 'useRenderedMarkdown|useDocumentRender' web/src/docs web/src/element web/src/directives`
+verify that the hook requires `RenderPage { pid, id }` and that Documentation, Directives and the
+element views supply both fields. Its retained outcome also includes the comment mode and summary
+flag. The cross-project regression of `1e3a5de4` and the same-document focus regressions in
+`classification-in-place.test.tsx` pass in the targeted run below: another project's same path
+shows the loading status while its worker is pending; a refetch of the same document keeps focus.
+
+**Implementation and acceptance checks.** `git diff design/dev-loop_v0.3.2...HEAD -- web/src
+web/vite.config.ts` traces the unchanged byte/line precheck, the worker's token element count,
+one-parse summary, timeout/cancellation and fresh-worker handling, main-thread DOMPurify and the
+shared asynchronous views. The parser-entry-point search
+`rg -n 'markdownToSafeHtml|summaryHtml|useRenderedMarkdown|useDocumentRender|\.parse\(|\.render\('
+web/src/docs web/src/element web/src/directives` finds no remaining synchronous view call. The
+test and document diffs map AC-1 to `render-responsive.spec.ts`, the client/worker/view suites and
+the Worker CSP scenario, retain task-088's above-budget cases (AC-2), and document the new limits
+in CHANGELOG's Unreleased section, the UX reference and user guide (AC-3). Bug-058's review pointer
+names this task; its final close remains at the approver's later gates.
+
+**Local evidence in `<worktree>`.** `npm run test -- test/web/docs test/web/element
+test/web/directives test/web/text test/web/i18n test/docs/api-docs.test.ts
+test/docs/public-text.test.ts` passed **46 files, 686 tests**. `npm run typecheck`, `npm run lint`,
+`npm run format:check` and `npm run docs:api` each exited 0. `git diff b44d2a6f..HEAD --
+test/web/docs/render-client.test.ts test/web/docs/render-worker.test.ts
+test/web/docs/render-async-views.test.tsx test/e2e/render-responsive.spec.ts
+test/e2e/content-security-policy.spec.ts` printed nothing: red's files remain untouched.
+`git diff --check design/dev-loop_v0.3.2...HEAD` passed. `git diff --name-only
+HEAD...design/dev-loop_v0.3.2` listed only this task's Memory file and runner record, meeting the
+phase-branch rule (dl-037). `git status --short` printed nothing after the checks.
+
+No browser, axe, coverage or strict timing result is claimed by this review. The strict 200 ms
+assertion remains for `npm run test:timing` through the approver's machine-free slot; heavy gates
+and the own specs on the three engines remain on `gates.yml`. The GitHub connector's
+`fetch_commit_workflow_runs` queries for the reviewed head, events `push` and `workflow_dispatch`,
+both returned empty lists. Under `wingfoil-cli` rule 12 the review does not wait for CI. Acceptance
+synchronizes bug-058 with `memory submit`; the runner submits the task after the completed answer.
+No product or test file was changed in this review.
+
+CI: pending for 179a803267730d37cf74f76ccf81d805722f8df8
