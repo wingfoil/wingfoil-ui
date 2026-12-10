@@ -223,3 +223,56 @@ CI: pending for 6319014c0dc96e244dd42f5cd9dc7da5fc904ca3
   head.
 - bug-059 stays `in-progress` (the rejected review moved no bug); `workflow next` names no
   `bug.sync_state` transition for it at this start.
+
+### review, round 2 (2026-12-10)
+
+Reviewed `trunk:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed`
+at task-branch head `86899aa55b0b693fbee386e200f8674d64c820f9`, against phase-branch head
+`4142c702b60c248a7f1484f7830d94b4830c7001` (`git rev-parse HEAD design/dev-loop_v0.3.2`
+in <worktree>). Result: accepted for submission by the runner; no remaining findings.
+
+- **F-1 resolved (class: stale phase integration / wrong review input).** The whole-path check
+  `git diff --name-only HEAD...design/dev-loop_v0.3.2` lists only this task's Memory element and
+  its `docs/runs/` record, permitted by `definition-of-done` 1.14. `git show --format=fuller
+  --stat 86899aa5` confirms the phase merge, and `git show --format= --first-parent 86899aa5 --
+  CHANGELOG.md` confirms that the conflict resolution preserves both tasks' fix entries and
+  task-100's repeat-engine entry under *[0.3.2]*. The structural correction is complete.
+- **AC-1, implementation and tests.** `git diff design/dev-loop_v0.3.2...HEAD` contains four
+  files: the row's DOM containment guard, the web and e2e regression tests, and the changelog.
+  Reading `ReferenceTable.tsx`, `HoverableTooltip.tsx` and `progress/Completion.tsx`, with
+  `rg -n 'ignoredClick|currentTarget\.contains|onClick=|<HoverableTooltip|createPortal'
+  web/src/traceability web/src/progress web/src/tooltip`, verifies that the guard belongs to the
+  row, covers any portal under it and leaves the shared tooltip unchanged. The new tests assert
+  that a click inside the tooltip leaves the row closed and a click on its own cell still opens
+  it. `git show --format=fuller --stat f7b0c6da a2ab28a9 b3d09ee6` verifies test-before-code;
+  `git diff f7b0c6da HEAD -- test/web/traceability/detail.test.tsx
+  test/e2e/traceability.spec.ts` is empty: red's files are untouched.
+- **Local evidence on the reviewed head.** `npm run test -- test/web/traceability/
+  test/package/gates-repeat-step.test.ts test/package/gates-workflow.test.ts
+  test/scripts/project-checks.test.ts test/docs/public-text.test.ts` exits 0: 8 files, 238 tests
+  passed, including AC-1, the existing keyboard tests and the integrated changes' checks.
+  `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` and
+  `git diff --check design/dev-loop_v0.3.2...HEAD` each exit 0.
+- **AC-2 and three-engine evidence.** Read the task's green/refactor results, the unchanged
+  chip-focus/Escape and row Enter/Space tests in `traceability.spec.ts`, and `support/axe.ts`:
+  `scanThemes` scans light and dark themes for serious/critical WCAG 2.1 A/AA violations. The
+  recorded refactor run is `npm run build`, then `npm run test:e2e --
+  test/e2e/traceability.spec.ts`: 60 passed across Chromium, Firefox and WebKit, including AC-1
+  and its axe scan. `git diff b3d09ee6 HEAD -- server web contracts
+  test/e2e/traceability.spec.ts test/e2e/support package.json package-lock.json` is empty.
+  E2e and axe were not independently rerun in this review; heavy gates stay on `gates.yml`.
+- **AC-3 and traceability.** Read `CHANGELOG.md` *[0.3.2]* and bug-059's *Triage & Execution
+  Notes*: the fix is named and the bug points to task-103. `patch-v0.3.2` item 13 and the task
+  link the fix to N-072; the row behaviour follows UX reference §4.8. No API, format or new
+  architectural decision is introduced by this change.
+- **Workflow and bug synchronization.** `npx --no-install wingfoil workflow next
+  sw-life-cycle-1-plan` offers this review and names bug-059 for `bug.sync_state`. After accepting
+  the review, `npx --no-install wingfoil memory submit
+  bug-059-a-click-on-a-linked-element-chip-s-tooltip-opens-the-reference-row-detail` in
+  <trunk checkout> exits 0, reporting `in-progress → in-review` (commit `fc1fe43b`, with the
+  task citation and required provenance added to its commit message). The task stays
+  `in-progress`; the runner performs its `memory submit` after this completed response.
+- **CI.** GitHub `fetch_commit_workflow_runs` for `wingfoil/wingfoil-ui` at the reviewed SHA
+  returns no runs for either `push` or `workflow_dispatch`. No push or dispatch was requested.
+
+CI: pending for 86899aa55b0b693fbee386e200f8674d64c820f9
