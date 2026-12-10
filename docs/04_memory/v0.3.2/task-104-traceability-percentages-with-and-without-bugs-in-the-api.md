@@ -58,3 +58,75 @@ Gates: `npm run typecheck`, `npm run lint`, `npm run format:check`, the changed 
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### design (2026-12-10)
+
+Read: this task; `depends_on` task-098 (its Execution Notes: the phase branch
+`design/dev-loop_v0.3.2`, nothing that constrains this design); spec-012 (§1, §3, §4, §7, §8, §9 and
+its Process Notes), spec-005 §3–§4 (`progress.defects`, inferred as the one type of category
+`defect`); `patch-v0.3.2` item 3, dl-021 Decision 4, `sprint-planning-rel-v0.3.2-plan` step 5 (no
+new spec: a dated *Process Note* of spec-012 written by this task); US-R-01's R-01.11 and R-01.12
+(`docs/02_requirements/02_bdd/features/r/traceability.feature`); task-108 (the consumer); the code
+`server/src/project-state/{traceability,figures,bodies}.ts`, `contracts/api/traceability.schema.json`,
+`contracts/src/traceability.ts`; the tests `test/server/http/traceability-routes.test.ts`,
+`test/server/project-state/traceability.test.ts`, `test/contracts/traceability-api-schema.test.ts`.
+No UX reference section applies (no screen changes here; task-108 owns `ux-reference.md` §4.8).
+
+Decisions (recorded in spec-012's Process Note of 2026-12-10, no rule of the spec changes):
+
+- **D104-1 — Which element is a bug.** An element whose `type` equals the effective
+  `progress.defects` (`server/src/ui-config/effective.ts` line 112: declared, else the one type of
+  category `defect`), compared raw as `openDefectsFigure` does (`figures.ts` line 113). It is the type
+  Today's "Open: bug 1" already counts, so the page has one meaning of "bug"; no type name is written
+  in the code (AC-2). With no such type (`progress.defects` `null`) no element is a bug and every
+  figure without bugs equals its figure with bugs.
+- **D104-2 — The shape (additive, every new field required).**
+  - `elements[].bug: boolean` — the per-element mark of AC-1 (an element is a bug or not whatever row
+    links it; the web filters a row's `linked` chips over it, which spec-012 §4's "filters over the
+    answer" allows).
+  - `references[].withoutBugs: { done, total, percent, status }` — the row's figures over its `linked`
+    minus the bugs, by the rules of §4 (`percent` `null` and `status` `no-elements` when `total` is
+    0). The row itself, its `id`, `category`, `linked` and today's figures are unchanged; a row whose
+    linked elements are all bugs stays listed.
+  - `figures.withoutBugs: { completion, referencesWithoutElements }` — `completion` the §3 figure
+    (`progress.schema.json#/definitions/completion`, the same `oneOf`) over the applied scope with the
+    bugs left out of every reference's linked elements before the unweighted mean (a reference left
+    with no linked element drops out of the mean; none left → `no-linked-elements`);
+    `referencesWithoutElements` the rows whose `withoutBugs.status` is `no-elements` — so task-108
+    shows the counts without deriving one.
+  - Not changed: `figures.completion`, `figures.coverage` (project-wide, about elements carrying
+    required references, not about linked elements — the task's description names the rows and the
+    project completion only), `GET /api/p/:pid/progress` and its schema (the shared `completion`
+    definition is reused, not amended).
+- **D104-3 — Cost (AC-3).** Both figures come from the same `traceabilityParts` call over the same
+  reference index: `traceabilityRows` counts both while walking `linked`, and `completionFigure`
+  takes an optional element filter (`(e) => !bug(e)`), called a second time over the same in-scope
+  list. No read, no git or CLI process is added; the body stays memoised per state and scope
+  (spec-012 §8).
+
+Classification of the acceptance criteria and test plan (red's session follows it; numbers on the
+custom fixture with the sw-life-cycle preset, with `bug-001-toast-overlap` given `feature: US-M-01`
+and `release: v0.1` committed outside the UI — open, so not done, and in `minor-v0.1`'s scope):
+
+| AC | Kind | Scenario → test file |
+|----|------|----------------------|
+| AC-1 | red-first | R-01.11 with a linked bug: row `US-M-01` `done 1, total 3, percent 33`, `withoutBugs {done 1, total 2, percent 50, status in-progress}`; `figures.completion.percent` 17, `figures.withoutBugs.completion.percent` 25; `elements[]` `bug-001-toast-overlap` `bug: true`, `task-002-memory-list` `bug: false` → `test/server/http/traceability-routes.test.ts` (route, schema-checked) and `test/server/project-state/traceability.test.ts` (module, both scopes) |
+| AC-1 | red-first | R-01.12 no linked bug (the preset variant as is): every row's `withoutBugs` equals its `{done, total, percent, status}`, `figures.withoutBugs` equals `{completion, referencesWithoutElements}` of the body → same two files |
+| AC-1 | red-first | a row whose only linked element is a bug: `withoutBugs {done 0, total 0, percent null, status no-elements}`, counted in `figures.withoutBugs.referencesWithoutElements` → `test/server/project-state/traceability.test.ts` |
+| AC-2 | red-first | the schema: a module body with the new fields passes; a body without `withoutBugs`, without `bug`, or with an unknown key in `withoutBugs` fails → `test/contracts/traceability-api-schema.test.ts` |
+| AC-2 | red-first | the type from the definitions: a `ui.yaml` whose `progress.defects` names another type (e.g. `adr`) marks those elements, not the `bug` ones; no defects type (`progress.defects` absent and no single `defect` category) → no `bug: true`, figures equal → `test/server/project-state/traceability.test.ts` |
+| AC-2 | characterization | `npm run test:contract` on every supported WingFoil version (`gates.yml`); spec-012 §4 and §7 Process Note (written in this design step) |
+| AC-3 | red-first | on the linked-bug variant a cold `/traceability` starts each CLI command at most once and none per element, a repeated one starts 0, and the one answer carries both figures; `traceabilityParts` computed once per state and scope → `test/server/http/traceability-routes.test.ts` (the audit of *caching and processes*) |
+
+Probes: none applies — no change to what the console runs or to its git reads and writes (no
+security probe), no new parser of repository text (the values are the index's, spec-012 §1), no
+git-touching code (no strict-identity recipe). Security: the new fields carry booleans and counts
+only; no new display string (spec-012 §9 unchanged).
+
+Size: within one active day — one module pair (`traceability.ts`, `figures.ts`), `bodies.ts`, one
+schema, one contract type. No split.
+
+Notes for green: `contracts/src/traceability.ts` gains the fields as required, so the web tests that
+build a `Traceability` body (`test/web/traceability/*.test.ts*`, `test/web/text/key-sites-screens.test.tsx`)
+need the fields to typecheck — they are not red's files; `npm run docs:api` since a contract export
+changes.
