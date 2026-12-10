@@ -202,6 +202,9 @@ const RULES: readonly Rule[] = [
   // The project list.
   { pattern: /^projects\.(?:item|list\.response) \.(?:projects\[\]\.)?(?:name|remote)$/, cls: 'b', note: BUG_035 },
   { pattern: /^projects\.(?:item|list\.response) \.(?:projects\[\]\.)?(?:id|path|command)$/, cls: 'e' },
+  // The projects summary (task-105 D105-2): the list's id, and the remembered role view (a role name).
+  { pattern: /^projects\.summary\.response \.projects\[\]\.id$/, cls: 'e' },
+  { pattern: /^projects\.summary\.response \.projects\[\]\.requiresYou\.view$/, cls: 'c' },
   // The server and the settings.
   { pattern: /^(?:server|settings) .+$/, cls: 'e' },
   // A write's answer.
@@ -392,6 +395,8 @@ const EXEMPT_ROUTES: Readonly<Record<string, string>> = {
   '/api/server': 'server-made (the version, the shell warnings): class (e)',
   '/api/settings': "the user's own settings: class (e)",
   '/api/events': 'the event stream: names of events and keys (spec-004 §6)',
+  '/api/projects/summary':
+    'ids, codes, numbers and the role view, a role name (class (c), (e)): no repository text (task-105 D105-2)',
 };
 
 /**
@@ -442,7 +447,8 @@ const TWICE = /\\\\u202e/;
  */
 const REGISTRARS: Readonly<Record<string, (a: FastifyInstance) => void>> = {
   registerServerRoute: (a) => registerServerRoute(a, { store: {} as never, version: '0.0.0' }),
-  registerProjectRoutes: (a) => registerProjectRoutes(a, { store: {} as never, snapshots: {} as never }),
+  registerProjectRoutes: (a) =>
+    registerProjectRoutes(a, { store: {} as never, snapshots: {} as never, projects: {} as never }),
   registerRoleViewRoute: (a) => registerRoleViewRoute(a, { store: {} as never, identity: {} as never }),
   registerEventStream: (a) => void registerEventStream(a, { bus: new InProcessEventBus() }),
   registerProjectListRoutes: (a) => registerProjectListRoutes(a, { projects: {} as never }),
