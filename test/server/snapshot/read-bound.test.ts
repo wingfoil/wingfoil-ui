@@ -2,8 +2,9 @@
 // is bounded: past `readBoundMs` it is logged with its memo name, kind and state key, dropped from
 // the memo, and its callers answered with a `ReadStalledError`; the next request reads again. On
 // copies of the kanban fixture with the pinned CLI, no watcher, a read port that holds one file's
-// reads until released (`StallingFs`), a bound of 500 ms. Each read is awaited under the test's
-// own bound, so a read that hangs fails the test instead of its timeout.
+// reads until released (`StallingFs`), a bound of 10 s (above every legitimate read, D117-1). Each
+// read is awaited under the test's own bound, so a read that hangs fails the test instead of its
+// timeout.
 import { readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -14,10 +15,17 @@ import { TempWorkspace } from '../../harness/temp-workspace.js';
 import { capturingLogger, outcome, StallingFs, within } from './stall.js';
 import { auditedSnapshots } from './support.js';
 
-/** The bound of the tests' snapshots (the option D117-1 adds; the launcher sets none). */
-const BOUND_MS = 500;
-/** The test's own bound on a read: far above `BOUND_MS`, far below the test's timeout. */
-const TEST_BOUND_MS = 15_000;
+/**
+ * The bound of the tests' snapshots (the option D117-1 adds; the launcher sets none). Like
+ * `READ_BOUND_MS`, it sits above every legitimate read of the fixture — a cold `memory search`, the
+ * discovery, the CLI reads behind the header take longer than 500 ms on a loaded machine — so only
+ * the read `StallingFs` holds meets it (D117-1, directive `determinism`).
+ */
+const BOUND_MS = 10_000;
+/** The test's own bound on a read: far above `BOUND_MS`, below the test's timeout. */
+const TEST_BOUND_MS = 45_000;
+/** Each test waits on at most one bound at a time, plus its cold reads. */
+const TEST_MS = 120_000;
 const STALLED = { name: 'ReadStalledError', message: 'read pending past its bound' };
 const DROPPED = 'read pending past its bound: dropped';
 
@@ -61,7 +69,7 @@ async function fresh() {
 /** The bound's log entries. */
 const dropped = (logger: ReturnType<typeof capturingLogger>) => logger.warns.filter((w) => w.message === DROPPED);
 
-describe('task-117 AC-1 — a read that stalls is bounded, logged and dropped', () => {
+describe('task-117 AC-1 — a read that stalls is bounded, logged and dropped', { timeout: TEST_MS }, () => {
   it('an element whose file read never settles rejects by the bound, logged with its memo, kind and state', async () => {
     const { pid, snapshot, staller, logger } = await fresh();
     const view = await snapshot.view();
@@ -122,12 +130,17 @@ describe('task-117 AC-1 — a read that stalls is bounded, logged and dropped', 
     const { snapshot, staller } = await fresh();
     const view = await snapshot.view();
     staller.stall(path.join('.wingfoil', 'memory.yaml'));
-    for (const [what, read] of [
-      ['memoryTypes()', () => view.memoryTypes()],
-      ['uiConfig()', () => view.uiConfig()],
-      ['eventLog()', () => view.eventLog()],
-    ] as const) {
-      await expect(within<unknown>(read(), TEST_BOUND_MS, what), what).rejects.toMatchObject(STALLED);
+    // Started together, so the test waits on one bound, not three in a row.
+    const reads = [
+      ['memoryTypes()', view.memoryTypes()],
+      ['uiConfig()', view.uiConfig()],
+      ['eventLog()', view.eventLog()],
+    ] as const;
+    const results = await Promise.all(reads.map(([what, read]) => outcome<unknown>(read, TEST_BOUND_MS, what)));
+    for (const [i, result] of results.entries()) {
+      const what = reads[i]![0];
+      expect(result, what).toHaveProperty('error');
+      expect((result as { error: unknown }).error, what).toMatchObject(STALLED);
     }
     staller.release();
     await expect(
@@ -136,7 +149,7 @@ describe('task-117 AC-1 — a read that stalls is bounded, logged and dropped', 
   });
 });
 
-describe('task-117 AC-2 — every read settles', () => {
+describe('task-117 AC-2 — every read settles', { timeout: TEST_MS }, () => {
   it('while one read stalls, the other reads of the state and of another project answer; the stalled one settles by the bound', async () => {
     const { snapshot, staller, snapshots } = await fresh();
     const view = await snapshot.view();
