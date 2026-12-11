@@ -243,3 +243,32 @@ Gates for green and refactor: `npm test -- test/server/snapshot/read-bound.test.
 test/server/http/read-bound-routes.test.ts` and the snapshot and write suites; `typecheck`,
 `lint`, `format:check`, `docs:api` (new exports: `READ_BOUND_MS`, `ReadStalledError`, the option);
 the heavy gates on `gates.yml`.
+
+### red (2026-12-11)
+
+**Followed:** the design's test plan, the red-first rows only (AC-2's characterization row and
+AC-4's docs row get no red). Commit `1f102e3e` on the task branch, test files only:
+
+- `test/server/snapshot/stall.ts` (new helper): `StallingFs`, a `ReadFs` over the local file system
+  that holds the reads of one armed file (every one, or the next `once`) until `release()`; `within`
+  and `outcome`, the test's own bound on a read; a capturing logger.
+- `test/server/snapshot/read-bound.test.ts` (6 tests): AC-1 (1)–(4) and AC-2 (5)–(6) of the plan.
+- `test/server/http/read-bound-routes.test.ts` (2 tests): AC-1's GET of a stalled element (500
+  `internal`, then 200) and AC-3 (after an approve of `task-001-login-form`, the header, the
+  element and `/progress` beside a commit and a `check()`, the stall armed `once`; a second round
+  answers 200 for all three, the element `approved`).
+
+**Choices left to green by the tests:** the tests pass `readBoundMs: 500` through
+`auditedSnapshots`'s options cast to `Partial<SnapshotsOptions>` and recognise the error by
+`name` `ReadStalledError` and `message` `read pending past its bound` rather than importing
+`ReadStalledError` or `READ_BOUND_MS`, so `typecheck` holds before green adds them (D117-1, D117-3).
+The log entry is checked for exactly the keys `boundMs`, `kind`, `memo`, `pid`, `state`, with `state`
+containing the view's `contentKey`. The test bounds (15 s per snapshot read, 20 s per request) are
+far above the 500 ms read bound and below the tests' timeouts (30 s, 90 s), so a slow machine
+does not fail them once the bound exists.
+
+**Run:** `npm test -- test/server/snapshot/read-bound.test.ts
+test/server/http/read-bound-routes.test.ts` → `Tests 8 failed (8)`; each failure is the test's
+own bound (`… not settled within 15000 ms` / `20000 ms`): the stalled read hangs, as in bug-064.
+`npm run typecheck` passes, `npm run lint` passes (one unused `eslint-disable` removed),
+`npm run format:check` passes after `npm run format`.
