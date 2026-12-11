@@ -199,6 +199,11 @@ function sameForHead(error: unknown): boolean {
   return error instanceof MemoryLogFormatError || (error instanceof GitReadError && error.ended === 'overflow');
 }
 
+/** A memo name or cache key as a stalled read's log entry shows it: `:` for its `\0` separators (D117-3). */
+function logged(key: string): string {
+  return key.replaceAll('\0', ':');
+}
+
 /**
  * How a memoised read is tied to its state (D75-4, D75-6): `direct` by the files it read, `cli` by
  * the watcher's events, `none` for what reads no working-tree file (git's log, derived values).
@@ -536,7 +541,7 @@ export class ProjectSnapshot {
             throw error;
           },
         ),
-        { memo: name.replaceAll('\0', ':'), kind, state: holder.key },
+        { memo: logged(name), kind, state: holder.key },
       );
       if (!holder.dead) {
         holder.values.set(name, value);
@@ -580,7 +585,7 @@ export class ProjectSnapshot {
       entry.value = this.bounded(this.options.git.treeBlobs(dirs, head), {
         memo: 'blobs',
         kind: 'blobs',
-        state: key.replaceAll('\0', ':'),
+        state: logged(key),
       }).catch((error: unknown) => {
         // A stalled listing is read again by the next request (D117-2); other failures stay.
         if (error instanceof ReadStalledError && this.blobs === entry) this.blobs = undefined;
@@ -639,7 +644,7 @@ export class ProjectSnapshot {
         }
         return { all: log.events, byElement: eventsByElement(log.events) };
       })(),
-      { memo: 'events', kind: 'events', state: key.replaceAll('\0', ':') },
+      { memo: 'events', kind: 'events', state: logged(key) },
     );
     const entry = { key, value };
     this.events = entry;
