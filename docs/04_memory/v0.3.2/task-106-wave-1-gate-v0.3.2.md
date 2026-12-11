@@ -145,3 +145,35 @@ branch into `main`, checked to change no file under `server/`, `web/`, `contract
    `publish.yml` dispatch (AC-6).
 
 **Size:** within one active day of agent work; the waits are the approver's. No split proposed.
+
+### green, session 1 (2026-12-11, developer)
+
+`trunk:task-106-wave-1-gate-v0.3.2`. No product code, test or configuration change.
+
+- **Phase branch into the task branch** (dl-035): `git merge --no-ff design/dev-loop_v0.3.2` in
+  `<worktree>` (the phase branch at `f2653248`, 5 commits ahead of the task branch): 2 files, the
+  task's element and its run record.
+- **Local checks on the merged head:** `npm test -- test/governance test/docs` — 9 files, 130 tests
+  passed; `npm test` — 318 files passed, 1 skipped; 5 587 tests passed, 3 skipped (636 s).
+- **AC-4:** `python3 docs/03_backlog/X_tools/check_tasks.py v0.3.2` refused by the headless launch
+  ("This command requires approval"), as task-093 saw in v0.3.1: the three tools join the request
+  to the approver.
+- **AC-5:** `trunk:sprint-003` › *Wave gates* › *Wave 1 gate — 2026-12-11* written: the wave from
+  2026-12-09 18:50 (`356abd8f`, task-099 `start`) to 2026-12-11 12:49 (`6a3587fc`, task-117
+  `done`), 3 active days, 8 tasks closed, the eight merges (`git log design/dev-loop_v0.3.2 --merges
+  --first-parent`), the review verdicts per task (`docs/runs/*.jsonl`, `"phase":"review"`: 15, 7
+  rejected, 8 accepted), the limits. The CI, timing, audit, tools and `main` rows read *pending*
+  until the approver's results.
+- **AC-7:** close notes added to bug-058 (task-102, merge `11bfc6b6`), bug-059 (task-103, merge
+  `f6115436`) and bug-064 (task-117, merge `72cc5005`); bug-054 and bug-057 already had theirs. All
+  five read `status: in-review`: the approver's `in-review → resolved` and `resolved → closed` are
+  pending.
+- **AC-6, observed without a fetch:** `git rev-list --left-right --count
+  origin/main...design/dev-loop_v0.3.2` prints `0 370`; `origin/main...main` prints `16 0`. Local
+  `main` is fast-forwarded and the merge made after the approver's results.
+- **Asked of the approver** (one `blocked decision`): the push of `design/dev-loop_v0.3.2` at its tip
+  after this step's records; `gh workflow run gates.yml --ref design/dev-loop_v0.3.2 -f scope=wave`
+  (AC-1, AC-3 smoke); on a clean checkout of the same SHA after `npm ci`, through the machine-free
+  slot: `npm run test:timing` alone (AC-2), `npm audit --omit=dev` (AC-3), and the three Python tools
+  (AC-4). The ruling names the SHA, run id, each job's result, the timing result and load, the audit
+  count and the tools' output.

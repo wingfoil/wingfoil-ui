@@ -57,3 +57,9 @@ the Traceability row detail; the behaviour was not reproduced on the `v0.3.0` ta
   `ignoredClick` (`web/src/traceability/ReferenceTable.tsx`) skips a click its `<tr>` does not
   contain in the DOM, so a click in the tooltip's portal toggles nothing. The suspected cause is
   confirmed by task-103's red tests, which failed with `aria-expanded` `true` and pass after the fix.
+- close (2026-12-11): task-103
+  (`task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed`, `done`),
+  approved at `b554e6e5` on review run 2, merged into `design/dev-loop_v0.3.2` with `--no-ff` at
+  `f6115436`. `CHANGELOG.md` *[0.3.2]* › *Fixed*, *A click inside a linked element chip's tooltip
+  leaves the reference row closed*. The approver's `in-review → resolved` and then
+  `resolved → closed` remain (task-106 AC-7).

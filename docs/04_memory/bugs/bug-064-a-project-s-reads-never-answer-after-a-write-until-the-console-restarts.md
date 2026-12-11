@@ -74,3 +74,9 @@ child process stuck, no `index.lock`, CPU idle.
   *Process Notes*, 2026-12-11). The cause stays open in
   bug-065-a-project-s-reads-stall-after-a-write-on-a-long-running-console-cause-not-located, where
   the bound's log of the next occurrence goes.
+- close (2026-12-11): task-117 (`done`), approved at `1a063c4e` (`gates.yml` run 48768628234 green
+  on task head `7ab10c5b`), merged into `design/dev-loop_v0.3.2` with `--no-ff` at `72cc5005`.
+  `CHANGELOG.md` *[0.3.2]* › *Fixed*, *A project's reads answer again after a stalled read, without
+  a console restart*. What is closed is the restart the bug describes; the stall's cause is
+  bug-065's. The approver's `in-review → resolved` and then `resolved → closed` remain (task-106
+  AC-7).
