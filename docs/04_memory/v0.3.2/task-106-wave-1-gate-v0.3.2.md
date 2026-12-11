@@ -287,3 +287,50 @@ before any review is requested. No product code, test or configuration change. P
 4. Fill the *Into main* row of `trunk:sprint-003` › *Wave gates* › *Wave 1 gate*, then submit. The
    merge of the gate's own approval and `done` records stays a later, distinct merge.
 5. AC-7 stays as N-100 left it: the approver's bug transitions pending.
+
+### review, round 2 (2026-12-12, independent reviewer) — rejected
+
+`trunk:task-106-wave-1-gate-v0.3.2`. Reviewed the current element in `<trunk checkout>` at
+`a75e8ff8`, its reviewer session resource and directives, the sprint's wave record, N-100 and
+the committed task head `22af149a632efff3bccdd2aeaaf16f3f7e7b9e0e` in `<worktree>`.
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` selects this review;
+`memory search task-106-wave-1-gate-v0.3.2` lists exactly one matching task id, still
+`in-progress`. Its `bug: []` leaves no synchronization target.
+
+**F-1 persists — class: incomplete gate execution / unexecuted rework (AC-6 and AC-5).**
+The new *rework start* note acknowledges the first rejection but records only a plan for a
+future green. `docs/runs/task-106-wave-1-gate-v0.3.2.jsonl` records `start/2` as completed at
+the same task head reviewed in round 1, `22af149a`; `git log -18 --oneline --decorate` in
+`<worktree>` confirms that unchanged head. `sprint-003` still records *Into main: pending*.
+`git show --no-patch --format=fuller main origin/main` returns `e5fc713b` and `2bab328b`;
+`git rev-list --left-right --count origin/main...405e4c14` remains `0 374`. The GitHub
+connector's `GET /repos/wingfoil/wingfoil-ui/branches/main` independently returns `2bab328b`.
+The tested wave tip is absent from both local and published `main`; the AC-6 merge, its diff,
+the approver's push and the publishing rehearsal still have no completion evidence.
+
+**Whole-class inspection and structural solution:** rechecked all seven criteria against this
+element, `sprint-003`, N-100 and the wave diff. AC-1 and AC-3's smoke have independently verified
+CI evidence; AC-2 has N-100's explicit timing deviation and tracked bug-066/bug-067; AC-3's
+audit and AC-4's tools are the approver's N-100 report, not rerun here. AC-7 expressly allows
+pending bug approvals. AC-6 and its AC-5 row remain unfinished. The next **start must execute
+the rework**, as `definition-of-done` *start* and W-58 require: design, green and refactor stay
+finalized after a park, so a completed start does not reopen green. Obtain the integration
+ruling with `RESULT: blocked decision` from start if needed, keep that step open while waiting,
+then complete the `--no-ff` merge into updated `main`, record its parents and the full
+tip-to-merge diff (naming any main-only files), obtain and record the approver's push and
+`publish.yml` rehearsal, and fill the sprint row before returning completed. Preserve the later
+approval/done-records merge as a separate operation. This remains omitted work inside this task;
+the park reason tracks it, with no external bug, ADR or red amendment needed.
+
+**Verification:** fresh `npm run typecheck`, `npm run lint`, `npm run format:check`,
+`npm run docs:api` and `npm run test -- test/governance test/docs` all exit 0; 9 files and
+130 tests pass. `git diff --check 6a3587fc HEAD` is clean; `git diff --name-only
+405e4c14 HEAD -- server web contracts test scripts package.json package-lock.json` prints
+nothing. `git diff --name-only HEAD...design/dev-loop_v0.3.2` lists only this task's element
+and run record, satisfying the phase-branch review check. The GitHub run and jobs endpoints
+confirm wave run 48784899123, attempt 1, successful on `405e4c14`: checks, coverage, contract,
+smoke, publish-smoke and all six engine/shard jobs succeed; own-specs, repeat and e2e-chromium
+are skipped. The task-head runs endpoint returns zero runs. No source, test or configuration
+change is made by this review; the rejection is the unfinished acceptance work.
+
+CI: pending for 22af149a632efff3bccdd2aeaaf16f3f7e7b9e0e
