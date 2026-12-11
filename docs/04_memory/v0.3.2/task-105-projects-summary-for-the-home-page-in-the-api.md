@@ -301,3 +301,16 @@ file in this task (its last commit here is green's `b677c5d1`). Reverting task-1
 undo the phase branch's own guard and fail its Traceability sweep. Leaving out the merge fails
 `phase-merged` again. No code or test change on this pass; the runner's `red-tests-untouched` has
 to leave out the changes a phase-branch merge brings in (or the approver waives it for this case).
+
+### refactor (2026-12-11) — resumed after red's amendment
+
+The approver closed the block (N-095) with a red amendment so that red's head records the merged
+state: red's tests are those at `41c127fa` (run `red/3`). This pass touched no code and no test
+file: the phase branch had moved on with Memory and run records only, merged again with `git merge
+--no-ff` (commit `1e297013`, no conflict). The refactor of `e4553561` (`gitReadLog`) stands; nothing
+else to simplify.
+
+Evidence (at `1e297013`): `git diff --name-only 41c127fa HEAD` lists five files, all under `docs/`
+(no test file); `git diff --name-only HEAD...design/dev-loop_v0.3.2` empty after the merge; `npm
+test` — 316 files passed, 1 skipped, 5 579 tests passed, 3 skipped, 0 failed; `npm run typecheck`,
+`npm run lint`, `npm run format:check` clean.
