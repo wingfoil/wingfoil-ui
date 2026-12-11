@@ -355,3 +355,54 @@ no conflict (it brought task-105's projects summary and this task's own Memory c
 - `test:coverage` and the other heavy gates run on `gates.yml` at the push, which belongs to
   `approve` (dl-016): not run here. No UI, packaging, launcher or publish change, so no e2e or smoke
   is due.
+
+### review (2026-12-11)
+
+Reviewed `trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart` at
+task-branch head `7ab10c5be4a6e6dd6bcb37e30e3e041c57d4ef1d`, against phase-branch head
+`53617a48361619a90d8d7c2d072b61b227392764`. Accepted for submission by the runner; no blocking
+findings. This is the amended read-bound scope (N-096 (b), N-098), not a claim that the original
+hang's cause was located.
+
+**Review inputs:** the current task in <trunk checkout>, its design/red/green/refactor notes,
+bug-064 and bug-065, task-098's Execution Notes, spec-012 §8 and its dated Process Note, spec-004
+§5, and the role's directives. `git diff design/dev-loop_v0.3.2...HEAD` in <worktree> covers the
+two snapshot modules, the three new test/helper files and `CHANGELOG.md`. The stored memo value
+bounds both the read and its tie, and the underlying events/blobs/origin/tools caches have bounds
+and identity-checked eviction; the late promise cannot replace a newer entry. The existing
+`refusalOf` and app error handler give the fixed 500 `internal` response without repository text
+in the error. No screen, process invocation, governed-write implementation or dependency changes.
+
+**Acceptance evidence** (all tests below ran in this review):
+
+| Criterion | Test/file evidence |
+|-----------|--------------------|
+| AC-1 | `test/server/snapshot/read-bound.test.ts`: the stalled element's fixed error and exact warn fields, same-state reread, derived-value retry, and stalled `memory.yaml` dependents; `test/server/http/read-bound-routes.test.ts`: stalled GET answers 500, next GET 200 |
+| AC-2 | `read-bound.test.ts`: other reads and a second project answer, and the read spanning a state change settles while the next state reads edited content; the existing snapshot suites and `element-writes.test.ts` also pass |
+| AC-3 | `read-bound-routes.test.ts`, "the header, the element and /progress read while a commit moves the repository each answer": approve succeeds, concurrent reads settle, second round returns 200 with the approved element |
+| AC-4 | `CHANGELOG.md` [0.3.2] Fixed, spec-012's 2026-12-11 Process Note, bug-064's fix note and open bug-065, read with `cat`/`sed`; the cause remains tracked by bug-065 |
+
+**Checks:**
+
+- `npm test -- test/server/snapshot test/server/http/element-writes.test.ts
+  test/server/http/read-bound-routes.test.ts test/server/http/project-routes.test.ts
+  test/server/http/progress-routes.test.ts test/server/http/projects-summary.test.ts
+  test/server/http/text-sweep.test.ts` exits 0: **19 files, 309 tests passed** (299.75 s).
+- `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run docs:api` each exit 0;
+  formatting reports all matched files use Prettier style; TypeDoc generates the HTML.
+- `git diff --check design/dev-loop_v0.3.2...HEAD` exits 0. Red's files are unchanged since the
+  approved amendment: `git diff 8b6628d9 HEAD -- test/server/snapshot/read-bound.test.ts
+  test/server/http/read-bound-routes.test.ts test/server/snapshot/stall.ts` prints nothing.
+- Before this review's bug sync, `git diff --name-only HEAD...design/dev-loop_v0.3.2` lists only
+  this task's Memory file and its `docs/runs/` record, meeting the phase integration rule (dl-037).
+- The GitHub connector's `fetch_commit_workflow_runs` for the reviewed head, for both `push` and
+  `workflow_dispatch`, returns no runs. The heavy gates belong to approval; none were run here.
+
+**Workflow action:** `npx --no-install wingfoil workflow next sw-life-cycle-1-plan` names this
+review and bug-064 as its sync target. `memory search` lists that full bug id once, at
+`in-progress`; `npx --no-install wingfoil memory submit
+bug-064-a-project-s-reads-never-answer-after-a-write-until-the-console-restarts` moves it to
+`in-review` (commit `0d791aba`; only commit-message provenance was appended after the CLI's
+transition). The task stays `in-progress` for the runner's `memory submit` after this answer.
+
+CI: pending for 7ab10c5be4a6e6dd6bcb37e30e3e041c57d4ef1d
