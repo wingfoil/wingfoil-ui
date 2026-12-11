@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart -->
+### N-099 · 2026-12-11 · trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-11T10:49:38Z
+- **Line:** trunk
+- **Element:** trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
+- **Reason:** backlog-item.approve@task:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart waits for the approver
+- **Ready:** yes
+- **Head:** da28f580
+- **Evidence:** run task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-099 --reason 'Approved backlog-item.approve@task:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart at da28f580: run task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/review/1 completed'`
+
 ## Closed
 
 <!-- runner:closed -->
