@@ -74,3 +74,12 @@ timeout, sanitisation, fallback and navigation regressions. `npm run typecheck`,
 `npm run format:check` and `npm run docs:api` passed. Heavy browser/coverage gates remain at approval;
 the strict timing run remains for the approver's machine-free slot. This review synchronizes the
 bug to `in-review` with `memory submit` (R-10, W-55); resolution and closing remain the approver's.
+
+### close note (2026-12-11)
+
+Fixed by task-102 (`docs/04_memory/v0.3.2/task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive.md`,
+`done`), approved at `ec633237` on review run 2, merged into `design/dev-loop_v0.3.2` with
+`--no-ff` at `11bfc6b6`. `CHANGELOG.md` *[0.3.2]* › *Fixed*, *A Markdown body within the render
+budget keeps the page responsive*. The strict timing run left to the machine-free slot is the Wave 1
+gate's `test:timing` (task-106 AC-2). The approver's `in-review → resolved` and then
+`resolved → closed` remain (task-106 AC-7).
