@@ -3,8 +3,9 @@
 // (no new error code), and the next request answers 200; after an approve, the header, the element
 // and `/progress` read while a commit moves the repository each answer. On copies of the kanban
 // fixture (pinned CLI, real git), the project, element-write routes and the real snapshot registry,
-// no watcher, a read port that holds one file's reads (`StallingFs`), a bound of 500 ms. Every
-// request is awaited under the test's own bound, so a hung request fails the test.
+// no watcher, a read port that holds one file's reads (`StallingFs`), a bound of 10 s (above every
+// legitimate read, D117-1). Every request is awaited under the test's own bound, so a hung request
+// fails the test.
 import type { FastifyInstance } from 'fastify';
 import { realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -31,10 +32,16 @@ const sink = new Writable({ write: (_c, _e, cb) => cb() });
 
 const LOGIN = 'task-001-login-form'; // kanban: pending (gate)
 const TIMEOUT = 'task-004-session-timeout'; // kanban: draft
-const BOUND_MS = 500;
+/**
+ * The bound of the tests' snapshots (D117-1's test option). Like `READ_BOUND_MS`, it sits above
+ * every legitimate read — the discovery, a cold `memory search` and the CLI reads behind the header
+ * take longer than 500 ms on a loaded machine — so only the read `StallingFs` holds meets it
+ * (directive `determinism`).
+ */
+const BOUND_MS = 10_000;
 /** The test's own bound on a request: far above `BOUND_MS`, below the test's timeout. */
-const TEST_BOUND_MS = 20_000;
-const TEST_MS = 90_000;
+const TEST_BOUND_MS = 45_000;
+const TEST_MS = 180_000;
 const INTERNAL = { error: { code: 'internal', message: 'Internal error' } };
 
 let ws: TempWorkspace;
