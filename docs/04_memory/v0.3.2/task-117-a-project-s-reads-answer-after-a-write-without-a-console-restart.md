@@ -167,3 +167,79 @@ name, kind and state key, and evicted from the memo so the next request reads ag
 is a `memory amend` of this task, the approver's verb (`wingfoil-cli` W-39): the task stops here
 until it is made. Classification after the amend: AC-1 (bound, log, eviction) red-first with a
 read made to stall by a stand-in; AC-2 and AC-3 red-first on it; AC-4 docs.
+
+### design (2026-12-11) — session 3, the read bound on the amended criteria
+
+**Ruling followed:** (b) (N-098): the approver's `memory amend` of this task (commit `933d4dc7`,
+`wf(task): amend … [in-progress → in-progress]`) re-scoped AC-1 to a read bound with logging and
+memo eviction, AC-2 settling by that bound, AC-4 the follow-up bug. This session designs on those
+criteria; no further decision is asked.
+
+**Read:** the amended task; sessions 1 and 2 above; `server/src/snapshot/snapshot.ts`
+(`ProjectSnapshot.view()`, its `memo`, `drop`, `settle`, the per-HEAD caches `events`, `blobs`,
+`originCache` and `tools(generation)`), `snapshots.ts` (`SnapshotsOptions`), `process/runner.ts`
+(`DEFAULT_TIMEOUT_MS = 30_000`), `cli/adapter.ts` (`CLI_TIMEOUT_MS`); `http/project-routes.ts`
+(`refusalOf`, `settle`: an unmapped error propagates) and `http/app.ts` (the error handler: 500
+`internal`, `{ err }` logged); spec-012 §8 (the caching rules of the snapshot, the spec AC-4's
+*Process Note* goes to) and spec-004 §5; `test/server/snapshot/read-tie.test.ts` (`fresh`,
+`freshWatched`), `support.ts` (`auditedSnapshots`), `test/server/http/project-routes.test.ts` and
+`progress-routes.test.ts` (a `ReadFs` stand-in passed as `SnapshotsOptions.fs`). `depends_on`
+task-098 (the phase branch) constrains nothing here.
+
+**Design** (`server/src/snapshot/`):
+
+- **D117-1 — The bound.** `READ_BOUND_MS = 120_000` exported from `snapshot.ts`: four times the
+  process timeout (`DEFAULT_TIMEOUT_MS`), so a legitimate slow read — the discovery, a CLI read
+  killed at its timeout and its grace, the tie's `git ls-tree` — never meets it. An option
+  `readBoundMs` on `ProjectSnapshotOptions` and `SnapshotsOptions` (passed through by
+  `Snapshots.open`), for the tests only; the launcher sets none.
+- **D117-2 — Where it applies.** In `view()`'s `memo`, on the value it stores (the read and its
+  `settle`, so a stalled tie is bounded too), for both holders (`reads` and `derived`, so
+  `derived` and `contentDerived` values are bounded like the reads). The value stored and returned
+  is the bounded one: every caller sharing the entry is answered at the same moment. The per-HEAD
+  caches the memo reads through — `events`, `blobs`, `originCache`, and the generation's `tools` —
+  get the same bound, so "the next request reads again" holds when the stall is below the memo
+  (else the next read would join the same pending promise). `VersionCache` (shared by the server)
+  is left as it is: its `--version` is one process, bounded by the runner's timeout, and the
+  `detected version` memo above it is bounded.
+- **D117-3 — On expiry.** The timer (`unref()`'d, cleared when the value settles) fires: the entry
+  is removed **only if it is still that entry** (`holder.values.get(name) === bounded`, as the
+  existing eviction checks), the read is logged once at warn —
+  `{ pid, memo, kind, state, boundMs }`, `'read pending past its bound: dropped'`, `memo` the memo
+  name with its `\0` separators shown as `:`, `kind` the tie kind (`direct` | `cli` | `none`; for a
+  per-HEAD cache its name: `events`, `blobs`, `origin`, `tools`), `state` the holder's key — and
+  the bounded value rejects with a new `ReadStalledError` (`name` `ReadStalledError`, message
+  `read pending past its bound`, no repository text). It is not `deterministic()`, so it is never
+  kept. The other entries of the state are not touched (no `drop()`, no check asked): a stall says
+  nothing about the state's tie.
+- **D117-4 — A late settle.** The stalled read may settle after its expiry: its value answers no
+  one (the bounded promise is already rejected) and it cannot clobber a newer entry (the identity
+  check); its `settle` still runs the tie as today (a mismatch found then still drops the state's
+  memos, D75-7 unchanged).
+- **D117-5 — The HTTP answer.** No API change: `refusalOf` does not map `ReadStalledError`, so the
+  route answers spec-004 §5's plain 500 `internal` through `app.ts`'s handler (its log carries the
+  error's name and its fixed message only). A new error code would change spec-004 and is not
+  asked by AC-1 ("an error answer is acceptable").
+- **Specs.** No new tech-spec: the bound is one constant and one test option of the snapshot whose
+  rules spec-012 §8 holds; AC-4's dated *Process Note* in spec-012 records D117-1 … D117-5 (written
+  with the code, at green or refactor). spec-004 is unchanged (D117-5).
+- **Not needed:** security probes (no new process, no change to what the console runs or its git
+  reads and writes); a parser cost probe (no parser); the strict-identity recipe (no git-touching
+  product code; the AC-3 test approves through the fixture's own identity, as
+  `element-writes.test.ts` does). **Size:** within one active day; no split proposed.
+
+**Classification and test plan** (red's session follows it):
+
+| AC | Class | Scenario → file |
+|----|-------|-----------------|
+| AC-1 | red-first | `test/server/snapshot/read-bound.test.ts` (new; kanban copy, `auditedSnapshots` with a `ReadFs` stand-in that never settles for one chosen file until released, `readBoundMs` ≈ 500, a capturing `logger`): (1) `view.element(id)` with its file stalled rejects with a `ReadStalledError` within the bound plus a slack (the test's own bound, e.g. 5 s — it times out before the fix); one warn entry with `pid`, `memo` `element:<path>`, `kind` `direct`, `state` the view's key; (2) the stand-in released, a new `view()` of the same state reads the file again and answers the element; (3) `view.derived('x', () => never)` rejects by the bound, logged with `memo` `derived:x`, `kind` `none`; (4) a stalled `memory.yaml`: `memoryTypes()` and its dependents (`uiConfig()`, `eventLog()`) reject by the bound, the next view reads again once released |
+| AC-1 | red-first | `test/server/http/read-bound-routes.test.ts` (new; the app built as `project-routes.test.ts` builds it, the stand-in and `readBoundMs` through `auditedSnapshots`): `GET /api/p/<pid>/elements/<eid>` with its file stalled answers 500 `internal` within the test's bound (hangs before the fix); released, the same `GET` answers 200 |
+| AC-2 | red-first (the bound) | `read-bound.test.ts`: (5) while the element read is stalled, the other reads of that state (`dna()`, `elements()`, `memoryTypes()`) answer, and a second project opened in the same registry answers its reads; (6) a stalled read started, then the file edited and a check run (`freshWatched`'s `fire` or `snapshot.check()`): the stalled read settles within the test's bound (by the bound), the new state's read answers the new content |
+| AC-2 | characterization | the existing suites pass unchanged: `test/server/snapshot/*.test.ts`, `test/server/http/element-writes.test.ts` (the write lock) — no red |
+| AC-3 | red-first | `read-bound-routes.test.ts`: `POST …/approve` of a pending kanban element (200), then the stand-in stalls the first read of that element's file after the write; the header, the element and `/progress` are read at once while a commit moves the repository (`snapshot.check()` after it): each answers within the test's bound (the element by 500 or 200), and a second round answers 200 for all three |
+| AC-4 | docs | `CHANGELOG.md` *[0.3.2]*; spec-012 *Process Notes* (dated, D117-1 … D117-5); the follow-up bug (`memory add --type bug`, from bug-064's *Evidence* and these notes: the cause not reproduced, the bound's log as the next occurrence's evidence) opened before review; bug-064's close note pointing here and to it |
+
+Gates for green and refactor: `npm test -- test/server/snapshot/read-bound.test.ts
+test/server/http/read-bound-routes.test.ts` and the snapshot and write suites; `typecheck`,
+`lint`, `format:check`, `docs:api` (new exports: `READ_BOUND_MS`, `ReadStalledError`, the option);
+the heavy gates on `gates.yml`.
