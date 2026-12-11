@@ -177,3 +177,29 @@ branch into `main`, checked to change no file under `server/`, `web/`, `contract
   slot: `npm run test:timing` alone (AC-2), `npm audit --omit=dev` (AC-3), and the three Python tools
   (AC-4). The ruling names the SHA, run id, each job's result, the timing result and load, the audit
   count and the tools' output.
+
+### green, session 2 (2026-12-11, developer) — the approver's ruling N-100
+
+`trunk:task-106-wave-1-gate-v0.3.2`. No product code, test or configuration change.
+
+- **Pushed tip:** `design/dev-loop_v0.3.2` at `405e4c14` (`9fa080a7..405e4c14`).
+- **AC-1:** `gates.yml` `workflow_dispatch` `scope=wave`, run 48784899123 on that SHA, success:
+  `checks`, `coverage`, `contract`, `smoke`, `publish-smoke`, `e2e-wave` chromium 1 and 2, firefox 1
+  and 2, webkit 1 and 2 success; `own-specs`, `repeat`, `e2e-chromium` skipped by the scope.
+  Dispatch 48784840192 and push run 48784866531 cancelled by the concurrency group.
+- **AC-3:** `npm ci` then `npm audit --omit=dev` on the tip: found 0 vulnerabilities; `smoke` job
+  green in run 48784899123.
+- **AC-4:** on the tip, `check_tasks.py v0.3.2` OK (21 tasks); `check_releases.py` OK (5 minor + 2
+  patch, features 44/44 MVP); `check_bdd.py` all checks passed (342 scenarios, 111 stories).
+- **AC-2 — failed, a deviation of Wave 1:** `npm run test:timing` alone through the slot failed in
+  three runs on task-102 AC-1 shape `distributed-star` (200 ms bound): 4 failed/31 passed
+  (293/300/646 ms; TT-PERF-02 G-10.1 also on `net::ERR_NETWORK_CHANGED`), 3/32 (498/368/342 ms), 3/32
+  (259/242/215 ms); loads in the sprint-003 record. The spec alone passes `distributed-star`
+  (105–154 ms). Ruling: recorded as a deviation in the sprint-003 wave record; bug-066 (the
+  distributed shapes) and bug-067 (the intermittent `net::ERR_NETWORK_CHANGED`) opened and submitted
+  (`open`); bug-058 stays `resolved`, not closed, until bug-066 is resolved.
+- **AC-5:** `trunk:sprint-003` › *Wave gates* › *Wave 1 gate* rows for CI, timing, audit and tools
+  filled; the bugs row names bug-066 and bug-067. *Into `main`* stays pending.
+- **AC-7:** unchanged: the five close notes exist; the approver's transitions are pending.
+- **Left for the next steps:** AC-6 (the merge into `main`, the push and the `publish.yml`
+  dispatch, the approver's); the `main` row of the wave record.
