@@ -187,7 +187,8 @@ export async function runLauncher(argv: readonly string[], io: LauncherIo): Prom
       // task-012: the identity of the role-view PUT and of the header is the watched one (one source).
       const identity = createSnapshotIdentitySource(snapshots);
       registerServerRoute(routes, { store: state, version: io.version });
-      registerProjectRoutes(routes, { store: state, snapshots });
+      // task-105: with the list, for the projects summary (its order and availability).
+      registerProjectRoutes(routes, { store: state, snapshots, projects });
       registerRoleViewRoute(routes, { store: state, identity });
       streams.events = registerEventStream(routes, { bus });
       registerProjectListRoutes(routes, { projects });

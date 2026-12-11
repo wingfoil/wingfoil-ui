@@ -667,3 +667,19 @@ every object `additionalProperties: false`, as the other API schemas.
   as `/today` and `/progress` — a warm summary starts 0 processes for N projects (as N warm
   `/progress` reads), a cold one per project at most the commands of a cold Today with the progress
   card, an unavailable project none. No rule of §3 or §8 changes.
+- 2026-12-11 — amended in task-117 (bug-064; design D117-1 … D117-5, AC-1 re-scoped by the
+  approver's `memory amend`, ruling N-096 (b)). §8 *Per state* gains a read bound: a memoised value
+  of a state — a read with its tie check, a derived or content-derived value — and a read of the
+  per-HEAD caches it reads through (the Memory events, the HEAD blob listing, the `origin` URL, the
+  CLI generation's discovery) that is still pending after `READ_BOUND_MS` (120 s, four times the
+  process timeout, so a legitimate read never meets it) rejects with `ReadStalledError` for every
+  caller sharing it, is logged once at warn (`pid`, `memo` — the memo name with `:` for its
+  separators, or the cache's name —, `kind` — the tie kind `direct` | `cli` | `none`, or the
+  cache's name —, `state` — the state or cache key —, `boundMs`; no repository text) and is dropped
+  from its memo or cache only if it is still that entry, so the next request reads again. The other
+  entries of the state are not dropped and no check is asked. A read settling after its bound
+  answers no one and replaces no newer entry; its tie check still runs (D75-7 unchanged). The route
+  answers spec-004 §5's 500 `internal` (no new error code; spec-004 unchanged). The process-wide
+  CLI version cache is not bounded: its one `--version` process is bounded by the runner's timeout,
+  and the memoised read above it is. The bound is a safeguard, not the fix of bug-064's cause,
+  which bug-065 keeps open.

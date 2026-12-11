@@ -60,6 +60,45 @@ export interface ProjectListResponse {
   projects: ProjectListItem[];
 }
 
+/** A figure of the projects summary the card shows, or why not (task-105 D105-2). */
+export type SummaryFigure<T extends object, C extends string> =
+  ({ state: 'shown' } & T) | { state: 'unavailable'; reason: { code: C } };
+
+/**
+ * The project completion of a summary item: `GET /api/p/:pid/progress`'s `figures.completion`
+ * percent or its code; `read-failed` where that route would refuse.
+ */
+export type SummaryCompletion = SummaryFigure<
+  { percent: number },
+  'no-reference-categories' | 'no-linked-elements' | 'read-failed'
+>;
+
+/**
+ * The Requires you count of a summary item: `GET /api/p/:pid/today`'s remembered role view and the
+ * length of its Requires you; `not-in-team` where it answers no role view, `read-failed` where it
+ * would refuse.
+ */
+export type SummaryRequiresYou = SummaryFigure<{ view: string; count: number }, 'not-in-team' | 'read-failed'>;
+
+/**
+ * Why a summary item has no figure: the list's availability, or `repository-unavailable` when git
+ * cannot read the repository (task-101).
+ */
+export type SummaryUnavailableCode = Exclude<Availability, 'ok'> | 'repository-unavailable';
+
+/** One item of `GET /api/projects/summary`. */
+export type ProjectSummaryItem =
+  | { id: string; state: 'shown'; completion: SummaryCompletion; requiresYou: SummaryRequiresYou }
+  | { id: string; state: 'unavailable'; reason: { code: SummaryUnavailableCode } };
+
+/**
+ * Body of `GET /api/projects/summary` (`contracts/api/projects.summary.response.schema.json`;
+ * task-105): one item per listed project, in the order of `GET /api/projects`.
+ */
+export interface ProjectsSummaryResponse {
+  projects: ProjectSummaryItem[];
+}
+
 /** Body of `POST /api/projects`. */
 export interface ProjectAddRequest {
   /** Absolute path of the folder holding `.wingfoil/`, or one starting with `~`. */

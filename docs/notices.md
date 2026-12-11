@@ -11,20 +11,56 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-105-projects-summary-for-the-home-page-in-the-api -->
+### N-097 · 2026-12-11 · trunk:task-105-projects-summary-for-the-home-page-in-the-api
+
+- **Status:** closed 2026-12-11T09:22:51Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-11T07:09:57Z
+- **Line:** trunk
+- **Element:** trunk:task-105-projects-summary-for-the-home-page-in-the-api
+- **Reason:** backlog-item.approve@task:task-105-projects-summary-for-the-home-page-in-the-api waits for the approver
+- **Ready:** yes
+- **Head:** 3e33705a
+- **Evidence:** run task-105-projects-summary-for-the-home-page-in-the-api/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-097 --reason 'Approved backlog-item.approve@task:task-105-projects-summary-for-the-home-page-in-the-api at 3e33705a: run task-105-projects-summary-for-the-home-page-in-the-api/review/1 completed'`
+
+<!-- key:decision-trunk-task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/design/2 -->
+### N-098 · 2026-12-11 · trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
+
+- **Status:** closed 2026-12-11T08:19:14Z — approved by the approver: Approved: ruling (b) is applied by the approver's amend of task-117 (AC-1 a read bound with logging and memo eviction, AC-2 settling by that bound, AC-4 the follow-up bug); design continues on the amended criteria.
+- **Kind:** decision
+- **Opened:** 2026-12-11T07:29:43Z
+- **Line:** trunk
+- **Element:** trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
+- **Reason:** decision (run task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/design/2): Do you approve applying ruling (b) by running `memory amend` on task-117 to re-scope AC-1 to a read bound — a read pending longer than its bound is logged with its memo name, kind and state key, and dropped from the memo so the next request reads again — with AC-2's "every read settles" holding by that bound, and the cause moved to a follow-up bug?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-098 --reason "<ruling>" [--reject]`
+
+<!-- key:decision-trunk-task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/design/1 -->
+### N-096 · 2026-12-10 · trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
+
+- **Status:** closed 2026-12-11T06:39:40Z — approved by the approver: Ruling (a): one more design session with an HTTP-level reproduction (an approve on the kanban fixture with the real watcher and auto-fetch on, the header, element and /progress reads racing it, repeated for minutes), AC-1 unchanged. If that session does not reproduce the hang either, stop again and the ruling is (b): re-scope AC-1 to a read bound with logging and memo eviction, the cause to a follow-up bug.
+- **Kind:** decision
+- **Opened:** 2026-12-10T20:44:32Z
+- **Line:** trunk
+- **Element:** trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
+- **Reason:** decision (run task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/design/1): Do you approve option (a), another design session with an HTTP-level reproduction (approve + real watcher + auto-fetch racing the reads), keeping AC-1 unchanged, or do you rule for (b) re-scoping AC-1 to logging plus a read time limit (or (c) deferring the task to v0.3.3)?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-096 --reason "<ruling>" [--reject]`
+
 <!-- key:blocked-trunk-task-105-projects-summary-for-the-home-page-in-the-api/refactor/3 -->
 ### N-095 · 2026-12-10 · trunk:task-105-projects-summary-for-the-home-page-in-the-api
 
-- **Status:** open
+- **Status:** closed 2026-12-11T06:00:08Z — red-tests-untouched flags test/server/http/text-sweep.test.ts only for task-104's 5f41dfa1, merged from the phase branch as dl-038 requires; the approver orders a red amendment so red's head records the merged state
 - **Kind:** blocked
 - **Opened:** 2026-12-10T20:40:30Z
 - **Line:** trunk
 - **Element:** trunk:task-105-projects-summary-for-the-home-page-in-the-api
 - **Reason:** blocked (run task-105-projects-summary-for-the-home-page-in-the-api/refactor/3): red-tests-untouched flags test/server/http/text-sweep.test.ts, but its only change since 41af5b3a is task-104's 5f41dfa1, brought in by the phase-branch merge that phase-merged requires; the two checks cannot both pass without the runner ignoring changes merged from the phase branch, or the approver waiving the check.
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-095 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-104-traceability-percentages-with-and-without-bugs-in-the-api -->
 ### N-094 · 2026-12-10 · trunk:task-104-traceability-percentages-with-and-without-bugs-in-the-api

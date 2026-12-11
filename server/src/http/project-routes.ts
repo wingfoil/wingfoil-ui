@@ -17,6 +17,7 @@
  * | `GET /api/p/:pid/events/memory?before=&limit=` | `memory-events.schema.json` — Memory events, newest first (v0.2, task-031) |
  * | `GET /api/p/:pid/progress` | `progress.schema.json` — the progress card's figures (v0.3, task-059: spec-012 §3) |
  * | `GET /api/p/:pid/traceability?scope=` | `traceability.schema.json` — references, completion, coverage, missing references (v0.3, task-074: spec-012 §4) |
+ * | `GET /api/projects/summary` | `projects.summary.response.schema.json` — per listed project its completion and Requires you count, from the functions of `/progress` and `/today` (v0.3.2, task-105: Process Notes of spec-004 and spec-012, 2026-12-10); registered with the `projects` option |
  *
  * Every read goes through the project's snapshot view — one CLI process per command and repository
  * state (REQ-PERF-05) — and answers `X-Repo-State`. An unknown `:pid` is 404 before anything is
@@ -51,9 +52,14 @@ import type {
   ProjectConfig,
   ProjectEntry,
   ProjectHeader,
+  ProjectListItem,
+  ProjectSummaryItem,
+  ProjectsSummaryResponse,
   ReadOnlyReason,
   RequiredField,
   StateMachine,
+  SummaryCompletion,
+  SummaryRequiresYou,
   Today,
   TodayRow,
   MemoryEventsPage,
@@ -93,6 +99,7 @@ import type { ElementEvents, ProjectSnapshot, SnapshotView } from '../snapshot/s
 import { REPO_STATE_HEADER, repoStateHeader, type RepoState } from '../snapshot/state.js';
 import { UNAVAILABLE_STATE, type Snapshots } from '../snapshot/snapshots.js';
 import { stripUserinfo, type StateStore } from '../state/store.js';
+import type { ProjectList } from '../projects/project-list.js';
 import { envelope } from './app.js';
 import { resolveElementId } from './element-address.js';
 import { uiConfigBody } from '../ui-config/body.js';
@@ -126,6 +133,11 @@ export interface ProjectRoutesOptions {
   store: StateStore;
   /** The snapshots of the open projects (the launcher's). */
   snapshots: Snapshots;
+  /**
+   * The project list, for `GET /api/projects/summary`'s order and availability (task-105 D105-3);
+   * without it the summary route is not registered.
+   */
+  projects?: ProjectList;
 }
 
 /** A read that failed in a way the API reports (spec-004 §5), with its HTTP status. */
@@ -136,6 +148,18 @@ interface Refusal {
 
 /** `file` of a direct read relative to the project: directive and `memory.yaml` paths are `.wingfoil/`'s. */
 type ReadBase = '' | '.wingfoil/';
+
+/**
+ * The log fields of a {@link GitReadError}: the kind and the exit only — git's message may quote
+ * configuration values and paths (review round 3 m1; task-101, task-105).
+ */
+function gitReadLog(error: GitReadError): {
+  kind: 'git-read';
+  ended: GitReadError['ended'];
+  exitCode: GitReadError['exitCode'];
+} {
+  return { kind: 'git-read', ended: error.ended, exitCode: error.exitCode };
+}
 
 /**
  * The spec-004 §5 refusal of a read error, or `undefined` for an unexpected one. A
@@ -164,9 +188,8 @@ function refusalOf(error: unknown, base: ReadBase, log: FastifyBaseLogger): Refu
     };
   }
   if (error instanceof GitReadError) {
-    // Git's message may quote configuration values and paths (review round 3 m1): the kind and the
-    // exit only, as the repository check logs them (snapshots.ts); the body is the plain 500.
-    log.error({ kind: 'git-read', ended: error.ended, exitCode: error.exitCode }, 'git read failed');
+    // Logged as the repository check logs it (snapshots.ts); the body is the plain 500.
+    log.error(gitReadLog(error), 'git read failed');
     return { status: 500, error: { code: 'internal', message: 'Internal error' } };
   }
   if (error instanceof WorkingTreeError) {
@@ -990,11 +1013,73 @@ async function memoryEventsOf(read: ProjectRead, query: Record<string, unknown>)
   return { ...page, events: page.events.map((e) => memoryEventBody(e, sanitise)) };
 }
 
+/** Path of the projects summary (task-105 D105-1). */
+export const PROJECTS_SUMMARY_PATH = '/api/projects/summary';
+
+/** A summary figure whose route would refuse (task-105 D105-2). */
+const READ_FAILED = { state: 'unavailable', reason: { code: 'read-failed' } } as const;
+
+/**
+ * A figure of the summary from its route's function (task-105 D105-3): what `/today` or
+ * `/progress` gives, or `read-failed` where that route would refuse — logged by kind only, its
+ * detail not echoed (D105-2; the project's own pages show it).
+ */
+async function summaryFigure<T, F>(
+  figure: string,
+  read: ProjectRead,
+  compute: (read: ProjectRead) => Promise<T>,
+  body: (value: T) => F,
+): Promise<F | typeof READ_FAILED> {
+  try {
+    return body(await compute(read));
+  } catch (error) {
+    const kind = error instanceof Refused ? error.refusal.error.code : (error as Error).name;
+    read.log.warn({ kind, figure }, 'projects summary: figure unavailable');
+    return READ_FAILED;
+  }
+}
+
+/** The completion of the summary: `/progress`'s `figures.completion` (spec-012 §3). */
+function summaryCompletion(read: ProjectRead): Promise<SummaryCompletion> {
+  return summaryFigure(
+    'completion',
+    read,
+    (r) => progressOf(r, {}),
+    ({ figures: { completion } }): SummaryCompletion =>
+      completion.state === 'shown'
+        ? { state: 'shown', percent: completion.percent }
+        : { state: 'unavailable', reason: { code: completion.reason.code } },
+  );
+}
+
+/** The Requires you count of the summary: `/today` in the remembered role view (spec-003 §5). */
+function summaryRequiresYou(read: ProjectRead): Promise<SummaryRequiresYou> {
+  return summaryFigure(
+    'requiresYou',
+    read,
+    (r) => todayOf(r, {}),
+    (today): SummaryRequiresYou =>
+      today.view === null
+        ? { state: 'unavailable', reason: { code: 'not-in-team' } }
+        : { state: 'shown', view: today.view, count: today.requiresYou?.length ?? 0 },
+  );
+}
+
 type Handler<P, Q> = (read: ProjectRead, params: P, query: Q) => Promise<unknown>;
 
 /** Register the routes of this module. */
 export function registerProjectRoutes(app: FastifyInstance, options: ProjectRoutesOptions): void {
   const { store, snapshots } = options;
+
+  /**
+   * The reads of one request on `entry`: its snapshot opened and its view of the current state. A
+   * {@link GitReadError} propagates when git cannot read the repository (task-101).
+   */
+  const openRead = async (entry: ProjectEntry, log: FastifyBaseLogger): Promise<ProjectRead> => {
+    const snapshot = await snapshots.open(entry.id, entry.path);
+    const view = await snapshot.view();
+    return new ProjectRead(entry, snapshot.root, view, log, store, snapshots.sync, snapshot);
+  };
 
   /**
    * A read route. `unavailable`, when given, answers instead of the 500 `internal` when git cannot
@@ -1013,23 +1098,16 @@ export function registerProjectRoutes(app: FastifyInstance, options: ProjectRout
         const entry = store.get(params.pid);
         if (entry === undefined) return reply.code(404).send(envelope('not-found', 'Not found'));
         try {
-          let snapshot: ProjectSnapshot;
-          let view: SnapshotView;
+          let read: ProjectRead;
           try {
-            snapshot = await snapshots.open(entry.id, entry.path);
-            view = await snapshot.view();
+            read = await openRead(entry, request.log);
           } catch (error) {
             if (!unavailable || !(error instanceof GitReadError)) throw error;
-            // The kind and the exit only: git's message may quote configuration values and paths.
-            request.log.warn(
-              { kind: 'git-read', ended: error.ended, exitCode: error.exitCode },
-              'repository unavailable: read-only header',
-            );
+            request.log.warn(gitReadLog(error), 'repository unavailable: read-only header');
             const body = await unavailable(entry, request.log);
             return reply.header(REPO_STATE_HEADER, UNAVAILABLE_STATE).send(body);
           }
-          reply.header(REPO_STATE_HEADER, repoStateHeader(view.state));
-          const read = new ProjectRead(entry, snapshot.root, view, request.log, store, snapshots.sync, snapshot);
+          reply.header(REPO_STATE_HEADER, repoStateHeader(read.view.state));
           const body = await handler(read, params, request.query as Q);
           return reply.send(body);
         } catch (error) {
@@ -1094,4 +1172,50 @@ export function registerProjectRoutes(app: FastifyInstance, options: ProjectRout
   route<object, Record<string, unknown>>(`${PROJECT_PATH}/traceability`, (read, _p, query) =>
     traceabilityOf(read, query),
   );
+
+  const { projects } = options;
+  if (projects === undefined) return;
+
+  /**
+   * One item of the summary (task-105 D105-2 … D105-4): an unavailable project with the list's
+   * availability and no read; otherwise its view opened as {@link route} opens it, and its two
+   * figures from `/progress`'s and `/today`'s functions, each settled on its own (US-S-27).
+   */
+  const summaryItem = async (
+    item: ProjectListItem,
+    log: FastifyBaseLogger,
+  ): Promise<ProjectSummaryItem | undefined> => {
+    const { id, availability } = item;
+    if (availability !== 'ok') return { id, state: 'unavailable', reason: { code: availability } };
+    // Removed by another console since the list was read: no longer listed.
+    const entry = store.get(id);
+    if (entry === undefined) return undefined;
+    let read: ProjectRead;
+    try {
+      read = await openRead(entry, log);
+    } catch (error) {
+      if (error instanceof GitReadError) {
+        log.warn(gitReadLog(error), 'projects summary: repository unavailable');
+        return { id, state: 'unavailable', reason: { code: 'repository-unavailable' } };
+      }
+      // Any other failure stays this project's (US-S-27): both figures unread.
+      log.warn({ kind: (error as Error).name }, 'projects summary: project not read');
+      return { id, state: 'shown', completion: READ_FAILED, requiresYou: READ_FAILED };
+    }
+    const [completion, requiresYou] = await Promise.all([summaryCompletion(read), summaryRequiresYou(read)]);
+    return { id, state: 'shown', completion, requiresYou };
+  };
+
+  // task-105: no query parameter (any → 400 `invalid-request`); 200 whenever the list reads.
+  app.get(PROJECTS_SUMMARY_PATH, async (request, reply): Promise<FastifyReply> => {
+    if (Object.keys(request.query as object).length > 0) {
+      return reply.code(400).send(envelope('invalid-request', 'Invalid request'));
+    }
+    const list = await projects.list();
+    const items = await Promise.all(list.map((item) => summaryItem(item, request.log)));
+    const body: ProjectsSummaryResponse = {
+      projects: items.filter((i): i is ProjectSummaryItem => i !== undefined),
+    };
+    return reply.send(body);
+  });
 }
