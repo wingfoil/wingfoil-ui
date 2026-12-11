@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-106-wave-1-gate-v0.3.2/green/1 -->
 ### N-100 · 2026-12-11 · trunk:task-106-wave-1-gate-v0.3.2
 
-- **Status:** open
+- **Status:** closed 2026-12-11T22:31:28Z — approved by the approver: Approved. Phase branch design/dev-loop_v0.3.2 pushed at 405e4c146afbb9a8cc687985362ad3db21255caa (9fa080a7..405e4c14). AC-1: gates.yml workflow_dispatch scope=wave, run 48784899123 on that SHA, conclusion success: checks, coverage, contract, smoke, publish-smoke success; e2e-wave chromium 1 and 2, firefox 1 and 2, webkit 1 and 2 success; own-specs, repeat and e2e-chromium skipped by the wave scope. Dispatch 48784840192 and push run 48784866531 were cancelled by the workflow concurrency group, not by a failure. AC-3: npm ci then npm audit --omit=dev on the tip: found 0 vulnerabilities; test:smoke green in run 48784899123. AC-4 on the tip: check_tasks.py v0.3.2 OK (21 tasks); check_releases.py OK (5 minor + 2 patch, features 44/44 MVP); check_bdd.py all checks passed (342 scenarios, 111 stories). AC-2: npm run test:timing alone through the machine-free slot on the tip FAILED on three runs, always on task-102 AC-1 shape distributed-star (bound 200 ms, longest main-thread task Documentation / element page / side panel). Run 1 (13:05, load 6.36/15.36/16.45 at start, other projects runner loops active): 4 failed, 31 passed; 293 / 300 / 646 ms; TT-PERF-02 G-10.1 also failed on page.goto net::ERR_NETWORK_CHANGED, an environment error. Run 2 (18:39, load 4.76/3.18/2.79 at start, 12.33/16.89/13.66 at end, one loop of another project active): 3 failed, 32 passed; 498 / 368 / 342 ms; TT-PERF-02 passed. Run 3 (22:55, load 2.87/2.44/1.88 at start, 5.40/5.43/4.40 at end from the suite itself, nothing else running): 3 failed, 32 passed; 259 / 242 / 215 ms. A targeted strict run of render-responsive.spec.ts alone, 3 repeats at load 2 to 3: distributed-star 105 to 154 ms, all under the bound; distributed-underscore 92 to 229 ms, once over (element page 229 ms). Ruling: the strict 200 ms bound of task-102 AC-1 has no margin under test:timing; distributed-star passes alone and fails in the full suite. Record it as a deviation of Wave 1 in the sprint-003 wave record and open a bug for it (task-102 AC-1, the distributed shapes, the values above); open a bug for the intermittent net::ERR_NETWORK_CHANGED of TT-PERF-02 G-10.1 (run 1 only). bug-058 stays resolved, not closed, until the distributed-shape bug is resolved. The gate continues with AC-5 to AC-7.
 - **Kind:** decision
 - **Opened:** 2026-12-11T12:04:36Z
 - **Line:** trunk
 - **Element:** trunk:task-106-wave-1-gate-v0.3.2
 - **Reason:** decision (run task-106-wave-1-gate-v0.3.2/green/1): Do you approve pushing `design/dev-loop_v0.3.2` and dispatching `gh workflow run gates.yml --ref design/dev-loop_v0.3.2 -f scope=wave` on its tip, and running on that same SHA through the machine-free slot, after `npm ci`, `npm run test:timing` alone, `npm audit --omit=dev` and the three Python checks (`check_tasks.py v0.3.2`, `check_releases.py`, `check_bdd.py`)? If so, please name in the ruling the SHA, the run id with each job's result, the timing result and load, the audit count and the tools' output (task-106 AC-1 to AC-4).
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-100 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart -->
 ### N-099 · 2026-12-11 · trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
