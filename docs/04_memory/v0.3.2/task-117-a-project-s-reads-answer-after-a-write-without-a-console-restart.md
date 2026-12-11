@@ -298,3 +298,24 @@ held. This contradicts D117-1 (the bound is chosen so a legitimate read never me
 own bound needs to sit above every legitimate read and below the test bound: for example
 `readBoundMs` of a few seconds with `TEST_BOUND_MS` and the test timeouts raised to match (test (4)
 waits on three stalls in a row). The product code needs no change for it.
+
+### green (2026-12-11) — session 2, on the amended red tests
+
+**Followed:** red's amendment `8b6628d9` (run `red/2`: `readBoundMs` 10 s, the tests' own bound
+45 s, the timeouts raised, AC-1 (4)'s three dependents started together); the tests untouched. The
+product code of `08089bdf` (D117-1 … D117-4) needed no change: no new commit on the task branch.
+
+**Checks** (task branch at `8b6628d9`):
+
+- `npm test -- test/server/snapshot/read-bound.test.ts test/server/http/read-bound-routes.test.ts`
+  → `2 passed (2)` files, `8 passed (8)` tests (81.7 s).
+- `npm test -- test/server/snapshot test/server/http/element-writes.test.ts
+  test/server/http/read-bound-routes.test.ts test/server/http/project-routes.test.ts
+  test/server/http/progress-routes.test.ts` → `17 passed (17)` files, `288 passed (288)` tests
+  (228 s): the red tests a second time, and AC-2's characterization row (the snapshot suites, the
+  write lock).
+- `npm run typecheck`, `npm run lint`, `npm run format:check` (`All matched files use Prettier code
+  style!`), `npm run docs:api` (html generated) pass.
+
+**Left to refactor:** AC-4's docs — `CHANGELOG.md` *[0.3.2]*, spec-012's dated *Process Note*
+(D117-1 … D117-5), the follow-up bug and bug-064's close note.
