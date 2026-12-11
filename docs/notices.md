@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/design/1 -->
 ### N-096 · 2026-12-10 · trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
 
-- **Status:** open
+- **Status:** closed 2026-12-11T06:39:40Z — approved by the approver: Ruling (a): one more design session with an HTTP-level reproduction (an approve on the kanban fixture with the real watcher and auto-fetch on, the header, element and /progress reads racing it, repeated for minutes), AC-1 unchanged. If that session does not reproduce the hang either, stop again and the ruling is (b): re-scope AC-1 to a read bound with logging and memo eviction, the cause to a follow-up bug.
 - **Kind:** decision
 - **Opened:** 2026-12-10T20:44:32Z
 - **Line:** trunk
 - **Element:** trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
 - **Reason:** decision (run task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/design/1): Do you approve option (a), another design session with an HTTP-level reproduction (approve + real watcher + auto-fetch racing the reads), keeping AC-1 unchanged, or do you rule for (b) re-scoping AC-1 to logging plus a read time limit (or (c) deferring the task to v0.3.3)?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-096 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:blocked-trunk-task-105-projects-summary-for-the-home-page-in-the-api/refactor/3 -->
 ### N-095 · 2026-12-10 · trunk:task-105-projects-summary-for-the-home-page-in-the-api
