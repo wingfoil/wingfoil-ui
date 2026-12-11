@@ -121,3 +121,47 @@ docs.
 - **(c)** Leave the task for v0.3.3 and keep bug-064 open, with this note as its evidence.
 
 Recommendation: **(a)** first, bounded to one session; if it does not reproduce either, (b).
+
+### design (2026-12-11) — session 2, the HTTP probe: AC-1 not reproduced, ruling (b) applies
+
+**Ruling followed:** the approver's (a) (N-096): one more design session with an HTTP-level
+reproduction, AC-1 unchanged; if it does not reproduce either, stop again and the ruling is (b) —
+re-scope AC-1 to a read bound with logging and memo eviction, the cause to a follow-up bug.
+
+**Probe** (scratch file `test/server/http/probe-117-http.test.ts`, run with `npm test --
+test/server/http/probe-117-http.test.ts`, then deleted — not committed). The launcher's wiring
+(`server/src/launcher/start.ts`) rebuilt over the kanban fixture with its bare `origin`:
+`Snapshots` with file watching **on** (the real `fs.watch` watcher, the default fallback and
+debounce), the project, project-list, element-write and git routes over `app.inject`, one
+`InProcessWriteLock`, `AutoPush` (auto-push on), `AutoSync` under `SyncScheduler` (auto-fetch on,
+15 s, started, plus a `tick()` every 2 s), `ProjectList.start(2 s)`; two projects in one
+repository (the checkout and a linked worktree: one lock key, one sync group). For 5 minutes, at
+once: three readers cycling the header, `/elements`, an element, its `/history`, `/progress`,
+`/directives`, `/events/memory`, `/today` of both projects and `/api/projects`; an approver that
+approves every pending task the console lists (`POST …/approve`) while the header, the element and
+`/progress` race it, then reads them again; outside activity every 0.7 s — a CLI `memory add` +
+`memory submit` in the checkout, a commit in the worktree, a commit force-pushed to the remote's
+`other` branch from another clone (the next fetch moves a ref). Every read and the approve raced
+under a 40 s bound.
+
+| Run | Reads | Approves (200) | Outside / remote commits | Fetch ticks | Hung | Slowest |
+|-----|-------|----------------|--------------------------|-------------|------|---------|
+| 1 | 2 024 | 81 | 178 / 0 (the clone had no identity) | 143 | 0 | approve 3.2 s, a read 2.3 s |
+| 2 | 2 210 | 88 | 180 / 1 (pushes not fast-forward) | 144 | 0 | approve 3.8 s, a read 2.7 s |
+| 3 | 2 053 | 82 | 259 / 86 | 142 | 0 | approve 3.3 s, a read 2.1 s |
+
+Each run `1 passed` (≈ 316 s); no 5xx; the 404s (159–173 per run) are the worktree project's
+reads of an element approved on the checkout only (its branch does not carry it). No warning in
+the log beside "web build not found".
+
+**Not covered:** a console running for hours (the bug's first hang came about an hour after the
+start), several distinct repositories in one console (nine in the bug's log), the `/api/events`
+stream and a browser client.
+
+**Outcome:** the hang is not reproduced at the HTTP level either. By the ruling, (b) applies:
+AC-1 is re-scoped to a read bound — a read pending longer than its bound logged with its memo
+name, kind and state key, and evicted from the memo so the next request reads again — AC-2's
+"every read settles" holding by that bound, and the cause going to a follow-up bug. The re-scope
+is a `memory amend` of this task, the approver's verb (`wingfoil-cli` W-39): the task stops here
+until it is made. Classification after the amend: AC-1 (bound, log, eviction) red-first with a
+read made to stall by a stand-in; AC-2 and AC-3 red-first on it; AC-4 docs.
