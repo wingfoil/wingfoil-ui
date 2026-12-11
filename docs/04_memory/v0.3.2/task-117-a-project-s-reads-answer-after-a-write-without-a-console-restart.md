@@ -272,3 +272,29 @@ test/server/http/read-bound-routes.test.ts` → `Tests 8 failed (8)`; each failu
 own bound (`… not settled within 15000 ms` / `20000 ms`): the stalled read hangs, as in bug-064.
 `npm run typecheck` passes, `npm run lint` passes (one unused `eslint-disable` removed),
 `npm run format:check` passes after `npm run format`.
+
+### green (2026-12-11) — implemented, blocked on a red amendment
+
+**Done:** D117-1 … D117-4 in `server/src/snapshot/snapshot.ts` and `snapshots.ts` (task branch, the
+commit after `1f102e3e`): `READ_BOUND_MS = 120_000`, `ReadStalledError`, the option `readBoundMs`
+passed through `Snapshots.open`; a private `bounded()` on the memo's stored value (both holders, the
+read and its `settle`) and on the per-HEAD caches `events`, `blobs`, `origin` and `tools`; on expiry
+one warn `{ pid, memo, kind, state, boundMs }`, `'read pending past its bound: dropped'`, and the
+entry dropped by the existing identity-checked `catch` (for `blobs`, a new one).
+
+**Checks:** `npm run typecheck`, `npm run lint` pass; `npm run format:check` passes after `npm run
+format`; `npm test -- test/server/snapshot test/server/http/element-writes.test.ts --exclude
+test/server/snapshot/read-bound.test.ts` → `13 passed (13)` files, `183 passed (183)` tests (AC-2's
+characterization row, the default bound).
+
+**Blocked:** the red tests set `readBoundMs: 500`, a bound **legitimate** reads meet: a cold `memory
+search`, the discovery and the CLI reads behind the header take longer than 500 ms here. Evidence:
+`npm test -- test/server/http/read-bound-routes.test.ts` → `2 failed (2)`, both at the first `GET
+/api/p/<pid>` before any stall is armed (`expected 500 to be 200`, lines 120 and 142);
+`npm test -- test/server/snapshot/read-bound.test.ts` → `2 failed | 4 passed`, and with both files
+`5 failed | 3 passed` — different tests in each run, each a `ReadStalledError` of a read no stall
+held. This contradicts D117-1 (the bound is chosen so a legitimate read never meets it) and the
+`determinism` directive (a test that passes or fails without a change is a defect). The tests'
+own bound needs to sit above every legitimate read and below the test bound: for example
+`readBoundMs` of a few seconds with `TEST_BOUND_MS` and the test timeouts raised to match (test (4)
+waits on three stalls in a row). The product code needs no change for it.
