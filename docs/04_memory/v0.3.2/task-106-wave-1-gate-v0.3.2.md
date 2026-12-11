@@ -203,3 +203,14 @@ branch into `main`, checked to change no file under `server/`, `web/`, `contract
 - **AC-7:** unchanged: the five close notes exist; the approver's transitions are pending.
 - **Left for the next steps:** AC-6 (the merge into `main`, the push and the `publish.yml`
   dispatch, the approver's); the `main` row of the wave record.
+
+### refactor (2026-12-11, developer)
+
+`trunk:task-106-wave-1-gate-v0.3.2`. No product code, test or configuration change: nothing to
+refactor in a gate task.
+
+- **Phase branch into the task branch** (dl-035): `git merge --no-ff design/dev-loop_v0.3.2` in
+  `<worktree>`, 1 file (the run record of green session 2), merge commit `22af149a`.
+- **Checks on the merged head:** `npm run typecheck`, `npm run lint` and `npm run format:check` all
+  clean. `test:coverage`, `docs:api` and the e2e runs are not re-run: no source changed since green's
+  `npm test` (5 587 passed) and run 48784899123.
