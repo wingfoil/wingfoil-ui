@@ -63,6 +63,8 @@ export interface SnapshotsOptions {
   fs?: ReadFs;
   /** The detected CLI versions, one cache for the server (default: a new one). */
   versions?: VersionCache;
+  /** The read bound of each snapshot (task-117 D117-1; default `READ_BOUND_MS`): for the tests. */
+  readBoundMs?: number;
 }
 
 interface Entry {
@@ -228,6 +230,7 @@ export class Snapshots {
       commonDir,
       gitDir: layout.gitDir,
       ...(logger ? { logger } : {}),
+      ...(this.options.readBoundMs !== undefined ? { readBoundMs: this.options.readBoundMs } : {}),
     });
     const entry: Entry = { root, snapshot, watcher: undefined, timers: new Set() };
     this.entries.set(pid, entry);
