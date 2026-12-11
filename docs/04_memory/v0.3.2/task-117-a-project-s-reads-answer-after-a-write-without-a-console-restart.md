@@ -319,3 +319,39 @@ product code of `08089bdf` (D117-1 … D117-4) needed no change: no new commit o
 
 **Left to refactor:** AC-4's docs — `CHANGELOG.md` *[0.3.2]*, spec-012's dated *Process Note*
 (D117-1 … D117-5), the follow-up bug and bug-064's close note.
+
+### refactor (2026-12-11)
+
+**Code** (task branch, `8e7e4484`): the three `replaceAll('\0', ':')` of the read bound's log labels
+in `server/src/snapshot/snapshot.ts` become one helper `logged()`; no behaviour change. The rest of
+green's `08089bdf` kept as it is. Red's test files untouched.
+
+**AC-4, docs:**
+
+- `CHANGELOG.md` *[0.3.2]* › *Fixed*: the read bound (task branch, `353b974a`).
+- spec-012 *Process Notes*, 2026-12-11: §8's read bound, D117-1 … D117-5 (trunk, `b2c9be0d`);
+  spec-004 unchanged (D117-5).
+- The follow-up bug: `memory add --type bug` →
+  bug-065-a-project-s-reads-stall-after-a-write-on-a-long-running-console-cause-not-located
+  (`2322064f`), its body from bug-064's *Evidence* and these notes (severity high, origin v0.3,
+  module server), then `memory submit` (`draft → open`, `219bed81`), so it reaches triage.
+- bug-064 *Triage & Execution Notes*: the fix note pointing to this task and to bug-065
+  (`b2c9be0d`). Its state is left to the verbs (R-10 at review, the approver's approves).
+
+**Phase branch:** `git merge --no-ff design/dev-loop_v0.3.2` into the task branch → `7ab10c5b`,
+no conflict (it brought task-105's projects summary and this task's own Memory commits).
+
+**Checks** (task branch at `7ab10c5b`, unless named):
+
+- `npm run typecheck` passes (after the merge, and before it at `353b974a`); `npm run lint`,
+  `npm run format:check` (`All matched files use Prettier code style!`) and `npm run docs:api`
+  (html generated) pass at `353b974a`.
+- `npm test -- test/server/snapshot test/server/http/element-writes.test.ts
+  test/server/http/read-bound-routes.test.ts test/server/http/project-routes.test.ts
+  test/server/http/progress-routes.test.ts test/server/http/projects-summary.test.ts
+  test/server/http/text-sweep.test.ts` → `19 passed (19)` files, `309 passed (309)` tests (201 s):
+  the red tests, AC-2's characterization row (the snapshot suites, the write lock), and the merged
+  task-105 suites that touch `project-routes.ts`.
+- `test:coverage` and the other heavy gates run on `gates.yml` at the push, which belongs to
+  `approve` (dl-016): not run here. No UI, packaging, launcher or publish change, so no e2e or smoke
+  is due.
