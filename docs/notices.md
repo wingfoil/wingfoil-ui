@@ -22,20 +22,20 @@ command it names.
 - **Reason:** decision (run task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/design/1): Do you approve option (a), another design session with an HTTP-level reproduction (approve + real watcher + auto-fetch racing the reads), keeping AC-1 unchanged, or do you rule for (b) re-scoping AC-1 to logging plus a read time limit (or (c) deferring the task to v0.3.3)?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-096 --reason "<ruling>" [--reject]`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:blocked-trunk-task-105-projects-summary-for-the-home-page-in-the-api/refactor/3 -->
 ### N-095 · 2026-12-10 · trunk:task-105-projects-summary-for-the-home-page-in-the-api
 
-- **Status:** open
+- **Status:** closed 2026-12-11T06:00:08Z — red-tests-untouched flags test/server/http/text-sweep.test.ts only for task-104's 5f41dfa1, merged from the phase branch as dl-038 requires; the approver orders a red amendment so red's head records the merged state
 - **Kind:** blocked
 - **Opened:** 2026-12-10T20:40:30Z
 - **Line:** trunk
 - **Element:** trunk:task-105-projects-summary-for-the-home-page-in-the-api
 - **Reason:** blocked (run task-105-projects-summary-for-the-home-page-in-the-api/refactor/3): red-tests-untouched flags test/server/http/text-sweep.test.ts, but its only change since 41af5b3a is task-104's 5f41dfa1, brought in by the phase-branch merge that phase-merged requires; the two checks cannot both pass without the runner ignoring changes merged from the phase branch, or the approver waiving the check.
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-095 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-104-traceability-percentages-with-and-without-bugs-in-the-api -->
 ### N-094 · 2026-12-10 · trunk:task-104-traceability-percentages-with-and-without-bugs-in-the-api
