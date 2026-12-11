@@ -33,20 +33,22 @@ triage of bug-064 (high). Wave 1: server only, no screen.
 
 ## Acceptance Criteria
 
-- **AC-1 — The cause, reproduced.** A server test reproduces the hang: a read of a project that
-  never settles after the repository changes while reads of its state run (a write's commit, an
-  outside commit, a watcher event during a read); it fails (times out) before the fix. The cause
-  and its path are in the Execution Notes. If design cannot reproduce it, the task stops with
-  `RESULT: blocked decision` and what it tried, before any fix.
+- **AC-1 — A read that stalls is bounded, logged and dropped.** A server test makes one read of a
+  project's state stall (a stand-in that never settles) while other reads of that state run; it
+  fails (times out) before the fix. After the fix, a read pending longer than its bound is logged
+  with its memo name, kind and state key, and dropped from the memo, so the request that waited on
+  it answers instead of hanging (an error answer is acceptable) and the next request reads again.
+  The hang's own cause was not reproduced (design sessions 1 and 2, Execution Notes): it goes to a
+  follow-up bug, opened from bug-064's evidence and this task's notes (amended, ruling N-096 (b)).
 - **AC-2 — Every read settles.** After the fix that test passes, and a read started at any point of a
-  state change settles — with the old state or the new one — within the test's bound; the reads of
-  the other projects and the write lock are unaffected (the existing snapshot and write suites
-  pass).
+  state change settles — with the old state, the new one, or by AC-1's bound — within the test's
+  bound; the reads of the other projects and the write lock are unaffected (the existing snapshot
+  and write suites pass).
 - **AC-3 — After an approve.** A server test approves an element and then reads the project, its
   element and `/progress` while the repository moves: each answers.
-- **AC-4 — Docs.** `CHANGELOG.md` *[0.3.2]* names the fix; bug-064's close note points here; the
-  spec of the snapshot cache gets a dated *Process Note* if its rules change (`release-planning` ›
-  *identify-specs*).
+- **AC-4 — Docs.** `CHANGELOG.md` *[0.3.2]* names the fix; bug-064's close note points here and to
+  the follow-up bug that keeps the cause open; the spec of the snapshot cache gets a dated *Process
+  Note* if its rules change (`release-planning` › *identify-specs*).
 
 Gates: `npm run typecheck`, `npm run lint`, `npm run format:check`, the changed suites by `npm test
 -- <files>`; the heavy gates on `gates.yml`; commands and results in the Execution Notes.
