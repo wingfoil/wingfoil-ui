@@ -11,10 +11,14 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-105-projects-summary-for-the-home-page-in-the-api -->
 ### N-097 · 2026-12-11 · trunk:task-105-projects-summary-for-the-home-page-in-the-api
 
-- **Status:** open
+- **Status:** closed 2026-12-11T09:22:51Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-11T07:09:57Z
 - **Line:** trunk
@@ -24,10 +28,6 @@ command it names.
 - **Head:** 3e33705a
 - **Evidence:** run task-105-projects-summary-for-the-home-page-in-the-api/review/1 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-097 --reason 'Approved backlog-item.approve@task:task-105-projects-summary-for-the-home-page-in-the-api at 3e33705a: run task-105-projects-summary-for-the-home-page-in-the-api/review/1 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/design/2 -->
 ### N-098 · 2026-12-11 · trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
