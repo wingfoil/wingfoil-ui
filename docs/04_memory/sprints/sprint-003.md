@@ -53,14 +53,28 @@ task-101, task-102, task-103, task-104, task-105, and task-117 (the read bound o
 the wave after planning), all `done`. The gate is the runner task task-106 (`flow: direct`); its
 Execution Notes hold each check's command and output. Phase branch `design/dev-loop_v0.3.2`.
 
-- **The wave scope on CI:** pending — the approver's push of the phase branch and the
-  `gates.yml` `workflow_dispatch` `scope=wave` on its tip (task-106 AC-1).
-- **Timing:** pending — `npm run test:timing` alone through the machine-free slot on the same tip
-  (task-106 AC-2).
-- **Runtime audit:** pending — `npm audit --omit=dev` after `npm ci` on the same checkout (task-106
-  AC-3).
-- **The tools:** pending — `check_tasks.py v0.3.2`, `check_releases.py`, `check_bdd.py` on the tip;
-  a headless runner launch may not call `python3` (task-106 AC-4).
+- **The wave scope on CI** (task-106 AC-1, ruling N-100): tested tip `405e4c14` (phase branch
+  `design/dev-loop_v0.3.2`), `gates.yml` `workflow_dispatch` `scope=wave`, run 48784899123,
+  conclusion success: `checks`, `coverage`, `contract`, `smoke`, `publish-smoke` success; `e2e-wave`
+  chromium 1 and 2, firefox 1 and 2, webkit 1 and 2 success; `own-specs`, `repeat` and
+  `e2e-chromium` skipped by the wave scope. Dispatch 48784840192 and push run 48784866531 were
+  cancelled by the workflow concurrency group, not by a failure.
+- **Timing — deviation** (task-106 AC-2): `npm run test:timing` alone through the machine-free slot
+  on the same tip **failed in three runs**, always on task-102 AC-1, shape `distributed-star` (bound
+  200 ms; longest main-thread task *Documentation / element page / side panel*): run 1 (13:05, load
+  6.36/15.36/16.45, other loops active) 4 failed, 31 passed, 293/300/646 ms, plus TT-PERF-02 G-10.1
+  on `page.goto` `net::ERR_NETWORK_CHANGED`; run 2 (18:39, load 4.76/3.18/2.79) 3 failed, 32 passed,
+  498/368/342 ms; run 3 (22:55, load 2.87/2.44/1.88, nothing else running) 3 failed, 32 passed,
+  259/242/215 ms. `render-responsive.spec.ts` alone, 3 repeats: `distributed-star` 105–154 ms (under
+  the bound), `distributed-underscore` 92–229 ms (once over). The strict bound has no margin under
+  `test:timing`: bug-066 (the distributed shapes) and bug-067 (the intermittent
+  `net::ERR_NETWORK_CHANGED`) opened. bug-058 stays `resolved`, not closed, until bug-066 is
+  resolved.
+- **Runtime audit** (task-106 AC-3): `npm ci` then `npm audit --omit=dev` on the tip: found 0
+  vulnerabilities; `test:smoke` is the `smoke` job of run 48784899123, success.
+- **The tools** (task-106 AC-4), on the tip: `check_tasks.py v0.3.2` OK (21 tasks);
+  `check_releases.py` OK (5 minor + 2 patch, features 44/44 MVP); `check_bdd.py` all checks passed
+  (342 scenarios, 111 stories).
 - **Into `main`:** pending (task-106 AC-6).
 - **The wave:** from 2026-12-09 18:50 (task-099 `start`, `356abd8f`) to 2026-12-11 12:49 (task-117
   `done`, `6a3587fc`), 3 active days (commits on 12-09, 12-10, 12-11); 8 tasks closed. Merges into
@@ -72,7 +86,10 @@ Execution Notes hold each check's command and output. Phase branch `design/dev-l
   (accepted), task-117 1 (accepted): 15 verdicts, 7 rejected, 8 accepted.
 - **Bugs:** bug-054 (task-100), bug-057 (task-101), bug-058 (task-102), bug-059 (task-103) and
   bug-064 (task-117) each have their close note; all five read `in-review`: the approver's
-  `in-review → resolved` and then `resolved → closed` are pending.
+  `in-review → resolved` and then `resolved → closed` are pending; bug-058's closing also waits for
+  bug-066.
+- **Raised at the gate:** bug-066 (the distributed shapes' strict 200 ms bound under `test:timing`)
+  and bug-067 (`net::ERR_NETWORK_CHANGED` of TT-PERF-02 G-10.1), both `open`.
 - **Seen in the wave, carried forward:**
   - bug-065, raised in the wave: the cause of bug-064's stall is not located (`open`, no release);
     task-117 bounds the stall by the approver's ruling N-096 (b) and logs its next occurrence.
