@@ -11,17 +11,6 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:decision-trunk-task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/design/2 -->
-### N-098 · 2026-12-11 · trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
-
-- **Status:** open
-- **Kind:** decision
-- **Opened:** 2026-12-11T07:29:43Z
-- **Line:** trunk
-- **Element:** trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
-- **Reason:** decision (run task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/design/2): Do you approve applying ruling (b) by running `memory amend` on task-117 to re-scope AC-1 to a read bound — a read pending longer than its bound is logged with its memo name, kind and state key, and dropped from the memo so the next request reads again — with AC-2's "every read settles" holding by that bound, and the cause moved to a follow-up bug?
-- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-098 --reason "<ruling>" [--reject]`
-
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-105-projects-summary-for-the-home-page-in-the-api -->
 ### N-097 · 2026-12-11 · trunk:task-105-projects-summary-for-the-home-page-in-the-api
 
@@ -39,6 +28,17 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:decision-trunk-task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/design/2 -->
+### N-098 · 2026-12-11 · trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
+
+- **Status:** closed 2026-12-11T08:19:14Z — approved by the approver: Approved: ruling (b) is applied by the approver's amend of task-117 (AC-1 a read bound with logging and memo eviction, AC-2 settling by that bound, AC-4 the follow-up bug); design continues on the amended criteria.
+- **Kind:** decision
+- **Opened:** 2026-12-11T07:29:43Z
+- **Line:** trunk
+- **Element:** trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
+- **Reason:** decision (run task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/design/2): Do you approve applying ruling (b) by running `memory amend` on task-117 to re-scope AC-1 to a read bound — a read pending longer than its bound is logged with its memo name, kind and state key, and dropped from the memo so the next request reads again — with AC-2's "every read settles" holding by that bound, and the cause moved to a follow-up bug?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-098 --reason "<ruling>" [--reject]`
 
 <!-- key:decision-trunk-task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/design/1 -->
 ### N-096 · 2026-12-10 · trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
