@@ -64,3 +64,13 @@ child process stuck, no `index.lock`, CPU idle.
        live on those tasks (docs/04_memory/{release}/{id}.md, `bug: {this id}`, their own
        Execution Notes section) — this section only needs a pointer plus anything that doesn't
        belong on a specific fix task (e.g. why 2 tasks were needed instead of 1). -->
+
+- fix (2026-12-11): task-117 (`v0.3.2`), its Execution Notes hold the work. The hang was not
+  reproduced (design sessions 1 and 2: a snapshot-level and an HTTP-level probe), so by the
+  approver's ruling N-096 (b) the fix bounds a stalled read instead of removing its cause: a read
+  pending past `READ_BOUND_MS` (120 s) is logged (`read pending past its bound: dropped`, with its
+  memo name, kind and state key), dropped from its memo, and its requests answered with a 500
+  `internal`; the next request reads again, so the project answers without a restart (spec-012
+  *Process Notes*, 2026-12-11). The cause stays open in
+  bug-065-a-project-s-reads-stall-after-a-write-on-a-long-running-console-cause-not-located, where
+  the bound's log of the next occurrence goes.
