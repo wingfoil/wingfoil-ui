@@ -314,3 +314,53 @@ Evidence (at `1e297013`): `git diff --name-only 41c127fa HEAD` lists five files,
 (no test file); `git diff --name-only HEAD...design/dev-loop_v0.3.2` empty after the merge; `npm
 test` — 316 files passed, 1 skipped, 5 579 tests passed, 3 skipped, 0 failed; `npm run typecheck`,
 `npm run lint`, `npm run format:check` clean.
+
+### review (2026-12-11)
+
+Independent review of `5962c47f8c9cadba7b66254ea25638a5387f3f9e` for
+`trunk:task-105-projects-summary-for-the-home-page-in-the-api`: PASS, no findings.
+
+- Read the current task in `<trunk checkout>`, the reviewer session resource, the reviewer
+  directives, spec-004 and spec-012 with their 2026-12-10 Process Notes, and S-16.3/S-16.4 in
+  `projects.feature`. Reviewed all nine changed files with
+  `git diff design/dev-loop_v0.3.2...HEAD`. The home page and its UI scenario closure remain
+  task-107's; this review covers the server figures and contract.
+- AC-1: `projects-summary.test.ts` checks list order, equality with each project's own Today and
+  progress routes, the preset's 25 percent completion, a non-member, changes after a commit,
+  unavailable folders, per-project read failures and a broken git configuration. The route
+  composes the existing `todayOf`, `progressOf` and shared `openRead`; figure failures are settled
+  separately, and repository error text is not returned.
+- AC-2: `projects-summary-api-schema.test.ts` compiles the new schema in strict mode and checks
+  every response variant and invalid mutations. The dated spec-004/spec-012 Process Notes define
+  the additive route, its fields and refusal codes. The exported types have doc comments, and
+  `npm run docs:api` exits 0.
+- AC-3 and security: the summary tests pin cold command counts and zero processes for repeated
+  warm summaries and summaries after warm Today/progress reads. `projects-summary-probes.test.ts`
+  verifies unchanged `.git` digests, the same spawn records as Today plus progress, allowed git
+  subcommands and no process in the deleted folder. The source diff adds no spawn site, CLI verb,
+  direct repository read or child-environment change.
+- `npm test -- test/server/http/projects-summary.test.ts
+  test/server/http/projects-summary-probes.test.ts test/contracts/projects-summary-api-schema.test.ts
+  test/server/http/text-sweep.test.ts test/server/http/today-routes.test.ts
+  test/server/http/project-state-routes.test.ts test/server/http/broken-config-review.test.ts`:
+  six matching suites, 86 tests passed. The `project-state-routes.test.ts` filter matches no file;
+  the existing progress route is checked by the next command.
+- `npm test -- test/server/http/project-routes.test.ts test/server/http/progress-routes.test.ts
+  test/server/http/traceability-routes.test.ts test/launcher/launcher.test.ts
+  test/docs/public-text.test.ts test/docs/api-docs.test.ts`: six suites, 208 tests passed, including
+  the shared route helper's consumers and launcher checks.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` and
+  `git diff --check design/dev-loop_v0.3.2...HEAD`: exit 0. No product or test file changed in this
+  review. `git diff --name-only 41c127fa HEAD -- test` is empty: the amended red files remain
+  untouched. `git diff --name-only HEAD...design/dev-loop_v0.3.2` lists only
+  `docs/runs/task-105-projects-summary-for-the-home-page-in-the-api.jsonl`, permitted by the
+  review's phase integration check.
+- `npx --no-install wingfoil workflow next sw-life-cycle-1-plan` in `<trunk checkout>` confirms
+  this review. The task has `bug: []`, so no bug transition applies. The reviewer leaves the
+  task's submission to the runner after the completed result.
+- GitHub `fetch_commit_workflow_runs` for `wingfoil/wingfoil-ui`, the reviewed SHA and both
+  `push` and `workflow_dispatch` returns no runs. The full support-matrix `test:contract`,
+  `test:coverage` and applicable heavy gates remain on `gates.yml` at approval, under
+  `definition-of-done` and `wingfoil-cli` rule 12.
+
+CI: pending for 5962c47f8c9cadba7b66254ea25638a5387f3f9e
