@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-106-wave-1-gate-v0.3.2/green/1 -->
+### N-100 · 2026-12-11 · trunk:task-106-wave-1-gate-v0.3.2
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-11T12:04:36Z
+- **Line:** trunk
+- **Element:** trunk:task-106-wave-1-gate-v0.3.2
+- **Reason:** decision (run task-106-wave-1-gate-v0.3.2/green/1): Do you approve pushing `design/dev-loop_v0.3.2` and dispatching `gh workflow run gates.yml --ref design/dev-loop_v0.3.2 -f scope=wave` on its tip, and running on that same SHA through the machine-free slot, after `npm ci`, `npm run test:timing` alone, `npm audit --omit=dev` and the three Python checks (`check_tasks.py v0.3.2`, `check_releases.py`, `check_bdd.py`)? If so, please name in the ruling the SHA, the run id with each job's result, the timing result and load, the audit count and the tools' output (task-106 AC-1 to AC-4).
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-100 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
