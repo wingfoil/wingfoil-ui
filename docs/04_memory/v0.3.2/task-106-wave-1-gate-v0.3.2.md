@@ -214,3 +214,55 @@ refactor in a gate task.
 - **Checks on the merged head:** `npm run typecheck`, `npm run lint` and `npm run format:check` all
   clean. `test:coverage`, `docs:api` and the e2e runs are not re-run: no source changed since green's
   `npm test` (5 587 passed) and run 48784899123.
+
+### review, round 1 (2026-12-12, independent reviewer) — rejected
+
+`trunk:task-106-wave-1-gate-v0.3.2`. Reviewed task head
+`22af149a632efff3bccdd2aeaaf16f3f7e7b9e0e`, the current element in `<trunk checkout>`, the
+reviewer session resource and directives, `sprint-003`, the wave's task/run records and bug close
+notes, and ruling N-100. `npx --no-install wingfoil workflow next sw-life-cycle-1-plan` selected
+this review; `bug: []` leaves its synchronization action without targets.
+
+**F-1 — class: incomplete gate execution / acceptance work deferred past review (AC-6, AC-5).**
+Green session 2 explicitly leaves AC-6 for later steps, and `sprint-003` still says
+`Into main: pending`. `git rev-parse main origin/main` returns `e5fc713b` and `2bab328b`;
+`git rev-list --left-right --count origin/main...405e4c14` returns `0 374`. The GitHub connector's
+`GET /repos/wingfoil/wingfoil-ui/branches/main` independently returns `2bab328b`: neither local
+nor published `main` contains the tested wave tip. There is no AC-6 merge SHA or tip-to-merge
+diff, and no push evidence. N-100 accepts the timing deviation and directs the gate to continue
+with AC-5 through AC-7; it does not defer AC-6 until after acceptance. The wave-gate rule in
+`definition-of-done` assigns the checks to green. The earlier task-097 also completed its initial
+`main` merge and push before review; only its final records merge remained for after `done`.
+
+**Whole-class inspection and structural solution:** compared all seven acceptance criteria with
+the task's notes, the sprint's wave record and N-100. AC-1, AC-3 and AC-4 have evidence; AC-2 has
+the approver's explicit deviation; AC-7 expressly allows the bug transitions to remain pending.
+AC-6 and its AC-5 wave-record row are the unfinished pair. Complete the gate's integration and
+approver hand-off during rework before requesting review: obtain any required ruling, make the
+`--no-ff` merge of the tested tip into updated `main`, record its parents and the full
+`git diff <tip> <merge>` (naming any main-only files), obtain and record the approver's push and
+the `publish.yml` rehearsal required by `definition-of-done`, and fill the sprint row. Keep the
+later merge of the gate's own approval/done records distinct from this initial integration.
+This is omitted work in this task's own scope: its park reason is the tracked finding; no new
+bug, ADR or red amendment is required.
+
+**Other evidence:** the GitHub connector's run 48784899123 and jobs endpoints confirm attempt 1,
+`workflow_dispatch`, `gates.yml`, success on `405e4c146afbb9a8cc687985362ad3db21255caa`: checks,
+coverage, contract, smoke, publish-smoke and all six engine/shard jobs succeeded; own-specs,
+repeat and e2e-chromium skipped. Timing, audit and Python-tool results are the approver's N-100
+report, not rerun here. bug-066 and bug-067 are `open`; the five fixed bugs have close notes and
+remain `in-review`, with their approver transitions explicitly pending. `git log --merges
+--first-parent` confirms the eight task merges; the start/done commit timestamps and the eight
+run files confirm the wave dates and review counts.
+
+**Local checks on the reviewed head:** `npm run typecheck`, `npm run lint`,
+`npm run format:check`, `npm run docs:api` and `npm run test -- test/governance test/docs` all
+exited 0; 9 files, 130 tests passed. `git diff --check 6a3587fc HEAD` is clean.
+`git diff --name-only HEAD...design/dev-loop_v0.3.2` lists only this task's element and run record,
+so the phase-branch review check passes. The diff since `6a3587fc` contains only Memory, notices
+and run records; `git diff --name-only 405e4c14 HEAD -- server web contracts test scripts
+package.json package-lock.json` prints nothing. No product, test or configuration edit is made
+by this review. The rejection does not depend on missing task-head CI: the GitHub runs query
+for this head returns zero runs.
+
+CI: pending for 22af149a632efff3bccdd2aeaaf16f3f7e7b9e0e
