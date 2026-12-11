@@ -50,6 +50,13 @@ the npm version `wingfoil-ui@0.3.1`.
   within 3 seconds, or whose rendered form holds more than 5 000 elements — one line of unmatched
   emphasis delimiters at 128 KiB holds 32 769 — is shown as source under a notice naming that
   limit, as a body above the budget of 2 000 lines or 128 KiB already is.
+- **A project's reads answer again after a stalled read, without a console restart** (task-117,
+  bug-064): a read of a project's state still pending after 120 seconds is dropped — its requests
+  answer 500 `internal` instead of hanging, and the next request reads again — and logged at warn
+  (`read pending past its bound: dropped`, with its memo name, kind and state key). Before, such a
+  read left the project's reads unanswered until a restart. The stall's cause was not reproduced
+  and stays open in bug-065, which the log's next occurrence will help locate (spec-012 *Process
+  Notes*, 2026-12-11).
 
 ### Changed
 
