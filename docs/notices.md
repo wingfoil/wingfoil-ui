@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-106-wave-1-gate-v0.3.2/start/3 -->
 ### N-102 · 2026-12-12 · trunk:task-106-wave-1-gate-v0.3.2
 
-- **Status:** open
+- **Status:** closed 2026-12-12T08:18:22Z — approved by the approver: Approved and done by a session outside the runner. Merge: git merge --no-ff of the tested wave tip 405e4c146afbb9a8cc687985362ad3db21255caa into main at 2bab328b (main equal to origin/main after git fetch origin; the line clone main e5fc713b is an ancestor of the tip). Merge commit db394b31caa24cac08c295cf5d8c0cb81814d319, parents 2bab328b36f71e789b1c043a1fed02217c3c278f and 405e4c146afbb9a8cc687985362ad3db21255caa. git diff 405e4c14 db394b31 is empty: no file differs from the tested tip, no main-only file. Push: git push origin main, 2bab328b..db394b31, with the approver OK. Rehearsal: gh workflow run publish.yml --ref main, run 48946715595 on db394b31, conclusion success: gate success, stage success, promote and release skipped as for every dispatch. Fill the sprint-003 Into main row with these values and submit.
 - **Kind:** decision
 - **Opened:** 2026-12-12T07:22:09Z
 - **Line:** trunk
 - **Element:** trunk:task-106-wave-1-gate-v0.3.2
 - **Reason:** decision (run task-106-wave-1-gate-v0.3.2/start/3): Do you approve the `--no-ff` merge of the tested wave tip `405e4c14` into `main` (after `git fetch origin main` and a fast-forward of local `main`). If so, please push `main`, run the `publish.yml` rehearsal, and give me the merge SHA and the push and rehearsal results so I can fill the sprint-003 *Into main* row and submit?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-102 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:halt-trunk-rejected-task-106-wave-1-gate-v0.3.2 -->
 ### N-101 · 2026-12-11 · trunk:task-106-wave-1-gate-v0.3.2
