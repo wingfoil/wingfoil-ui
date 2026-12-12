@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-106-wave-1-gate-v0.3.2/start/3 -->
+### N-102 · 2026-12-12 · trunk:task-106-wave-1-gate-v0.3.2
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-12T07:22:09Z
+- **Line:** trunk
+- **Element:** trunk:task-106-wave-1-gate-v0.3.2
+- **Reason:** decision (run task-106-wave-1-gate-v0.3.2/start/3): Do you approve the `--no-ff` merge of the tested wave tip `405e4c14` into `main` (after `git fetch origin main` and a fast-forward of local `main`). If so, please push `main`, run the `publish.yml` rehearsal, and give me the merge SHA and the push and rehearsal results so I can fill the sprint-003 *Into main* row and submit?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-102 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
