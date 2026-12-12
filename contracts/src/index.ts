@@ -59,7 +59,9 @@ export type {
   ListedElement,
   ProjectConfig,
   ProjectHeader,
+  ProjectHeaderResponse,
   ReadOnlyReason,
+  UnavailableProjectHeader,
   RequiredField,
   RoleViewRequest,
   ServerInfo,
@@ -72,6 +74,12 @@ export type {
   ProjectListResponse,
   ProjectRefusalBody,
   ProjectRefusalCode,
+  ProjectSummaryItem,
+  ProjectsSummaryResponse,
+  SummaryCompletion,
+  SummaryFigure,
+  SummaryRequiresYou,
+  SummaryUnavailableCode,
 } from './projects.js';
 export type { Capability, CapabilityTable, SupportMatrix } from './capabilities.js';
 export type {
@@ -151,5 +159,6 @@ export type {
   Traceability,
   TraceabilityElement,
   TraceabilityReference,
+  TraceabilityRowFigures,
   TraceabilityScope,
 } from './traceability.js';

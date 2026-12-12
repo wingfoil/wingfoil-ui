@@ -14,6 +14,12 @@ export const ARCHIVED_QUERY = 'archived';
 export const DONE_FIELD = 'done' as const;
 
 /**
+ * The mark of an element of the effective `progress.defects` type in Traceability's `elements`
+ * (spec-012 §4; task-104 D104-1, D104-2): `bug` is also a fixture type name.
+ */
+export const BUG_FIELD = 'bug' as const;
+
+/**
  * The `status` of a Traceability reference row (spec-012 §4, the four filters of R-01.3; task-074
  * D74-2): `in-progress` is also a fixture state name.
  */

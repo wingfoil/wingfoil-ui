@@ -39,6 +39,7 @@ const ELEMENT: TraceabilityElement = {
   },
   done: false,
   inScope: true,
+  bug: false,
 };
 
 const ANSWER: Traceability = {
@@ -61,6 +62,17 @@ const ANSWER: Traceability = {
     phaseCompletion: { state: 'read-only', reason: { code: 'not-in-release' } },
     coverage: { state: 'shown', carrying: 1, total: 1, percent: 100 },
     referencesWithoutElements: 0,
+    withoutBugs: {
+      completion: {
+        state: 'shown',
+        value: 0,
+        percent: 0,
+        references: [{ id: 'US-M-01', element: false, done: 0, total: 1, percent: 0 }],
+        referencesCount: 1,
+        ids: [ELEMENT.id],
+      },
+      referencesWithoutElements: 0,
+    },
   },
   references: [
     {
@@ -72,6 +84,7 @@ const ANSWER: Traceability = {
       total: 1,
       percent: 0,
       status: 'not-started',
+      withoutBugs: { done: 0, total: 1, percent: 0, status: 'not-started' },
     },
   ],
   missing: [],

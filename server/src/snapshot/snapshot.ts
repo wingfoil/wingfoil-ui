@@ -104,6 +104,11 @@ export interface ProjectSnapshotOptions {
   fs?: ReadFs;
   /** Called when a check finds a new state, or the CLI changed (not for the first state). */
   onChange?: (state: RepoState) => void;
+  /**
+   * Called once when a check fails with a {@link GitReadError} (a repository git cannot read,
+   * task-101): the snapshot is then {@link ProjectSnapshot.unavailable} until a check succeeds.
+   */
+  onUnavailable?: () => void;
   /** The detected versions, shared by the server (default: one of its own). */
   versions?: VersionCache;
   /** Where parse warnings of the Memory events go (`{ pid, sha }` only). */
@@ -115,6 +120,30 @@ export interface ProjectSnapshotOptions {
   commonDir?: string;
   /** The git directory (absolute), for the redaction of git's messages (task-033 D33-5). */
   gitDir?: string;
+  /** The read bound in milliseconds (task-117 D117-1; default {@link READ_BOUND_MS}): for the tests. */
+  readBoundMs?: number;
+}
+
+/**
+ * How long a memoised read, or a per-HEAD cache's read, may stay pending before it is logged,
+ * dropped and its callers answered with a {@link ReadStalledError} (task-117 D117-1, bug-064):
+ * four times the process timeout (`DEFAULT_TIMEOUT_MS`), so a legitimate slow read never meets it.
+ */
+export const READ_BOUND_MS = 120_000;
+
+/** A read pending past its bound (task-117 D117-3): never kept for the state; no repository text. */
+export class ReadStalledError extends Error {
+  constructor() {
+    super('read pending past its bound');
+    this.name = 'ReadStalledError';
+  }
+}
+
+/** What the log entry of a stalled read names (D117-3): no repository text beside the memo name. */
+interface StallLabel {
+  memo: string;
+  kind: string;
+  state: string;
 }
 
 /** The Memory events of each element, oldest first (spec-002 §3). */
@@ -168,6 +197,11 @@ function deterministic(error: unknown): boolean {
 /** Failures of the Memory event read that the same HEAD would give again (review round 3, M2). */
 function sameForHead(error: unknown): boolean {
   return error instanceof MemoryLogFormatError || (error instanceof GitReadError && error.ended === 'overflow');
+}
+
+/** A memo name or cache key as a stalled read's log entry shows it: `:` for its `\0` separators (D117-3). */
+function logged(key: string): string {
+  return key.replaceAll('\0', ':');
 }
 
 /**
@@ -255,10 +289,21 @@ export class ProjectSnapshot {
     this.versions = options.versions ?? new VersionCache();
   }
 
-  /** The last observed state, or `undefined` before the first check. */
+  /** The last observed state, or `undefined` before the first check and while {@link unavailable}. */
   current(): RepoState | undefined {
     return this.last;
   }
+
+  /**
+   * Whether the last check failed with a {@link GitReadError} (task-101, spec-004 erratum): the
+   * cached state and its reads were dropped, so no member identity outlives it; the periodic check
+   * keeps running, and the first check that succeeds publishes its state.
+   */
+  get unavailable(): boolean {
+    return this.isUnavailable;
+  }
+
+  private isUnavailable = false;
 
   /** The last observed state; the first call checks. */
   state(): Promise<RepoState> {
@@ -483,15 +528,20 @@ export class ProjectSnapshot {
           );
         if (!(await tied(kind, files, uiMarks, dirs)) && !holder.dead) drop();
       };
-      const value = run.then(
-        async (result) => {
-          await settle(result);
-          return result;
-        },
-        async (error: unknown) => {
-          await settle();
-          throw error;
-        },
+      // The value stored is the bounded one (D117-2): every caller of the entry is answered at once;
+      // on expiry the `catch` below drops the entry only if it is still this one (D117-3, D117-4).
+      const value = this.bounded(
+        run.then(
+          async (result) => {
+            await settle(result);
+            return result;
+          },
+          async (error: unknown) => {
+            await settle();
+            throw error;
+          },
+        ),
+        { memo: logged(name), kind, state: holder.key },
       );
       if (!holder.dead) {
         holder.values.set(name, value);
@@ -527,18 +577,50 @@ export class ProjectSnapshot {
   private headBlobs(head: string, dirs: readonly string[]): Promise<ReadonlyMap<string, string> | undefined> {
     const key = `${head}\0${dirs.join('\0')}`;
     if (this.blobs?.key === key) return this.blobs.value;
-    const value =
-      head === UNBORN_HEAD
-        ? Promise.resolve(undefined)
-        : this.options.git.treeBlobs(dirs, head).catch((error: unknown) => {
-            this.options.logger?.warn(
-              { pid: this.pid, kind: (error as Error).name },
-              'memory blobs unreadable: no reuse',
-            );
-            return undefined;
-          });
-    this.blobs = { key, value };
-    return value;
+    const entry: { key: string; value: Promise<ReadonlyMap<string, string> | undefined> } = {
+      key,
+      value: Promise.resolve(undefined),
+    };
+    if (head !== UNBORN_HEAD) {
+      entry.value = this.bounded(this.options.git.treeBlobs(dirs, head), {
+        memo: 'blobs',
+        kind: 'blobs',
+        state: logged(key),
+      }).catch((error: unknown) => {
+        // A stalled listing is read again by the next request (D117-2); other failures stay.
+        if (error instanceof ReadStalledError && this.blobs === entry) this.blobs = undefined;
+        this.options.logger?.warn({ pid: this.pid, kind: (error as Error).name }, 'memory blobs unreadable: no reuse');
+        return undefined;
+      });
+    }
+    this.blobs = entry;
+    return entry.value;
+  }
+
+  /**
+   * `promise`, or a {@link ReadStalledError} once it has been pending past the read bound (task-117
+   * D117-1 … D117-3): then logged once at warn with `label`. The timer does not hold the process
+   * and is cleared when `promise` settles; a late settle answers no one.
+   */
+  private bounded<T>(promise: Promise<T>, label: StallLabel): Promise<T> {
+    const boundMs = this.options.readBoundMs ?? READ_BOUND_MS;
+    return new Promise<T>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.options.logger?.warn({ pid: this.pid, ...label, boundMs }, 'read pending past its bound: dropped');
+        reject(new ReadStalledError());
+      }, boundMs);
+      timer.unref();
+      promise.then(
+        (value) => {
+          clearTimeout(timer);
+          resolve(value);
+        },
+        (error: unknown) => {
+          clearTimeout(timer);
+          reject(error);
+        },
+      );
+    });
   }
 
   /**
@@ -549,18 +631,21 @@ export class ProjectSnapshot {
   private memoryEvents(head: string, dirs: readonly string[]): Promise<MemoryEvents> {
     const key = `${head}\0${dirs.join('\0')}`;
     if (this.events?.key === key) return this.events.value;
-    const value = (async (): Promise<MemoryEvents> => {
-      if (head === UNBORN_HEAD) return { all: [], byElement: new Map() };
-      const [stdout, shas] = await Promise.all([
-        this.options.git.memoryLog(dirs, head),
-        this.options.git.memoryLogShas(dirs, head),
-      ]);
-      const log = parseMemoryLog(stdout, shas);
-      for (const sha of log.warnings) {
-        this.options.logger?.warn({ pid: this.pid, sha }, 'memory event skipped or without a status line');
-      }
-      return { all: log.events, byElement: eventsByElement(log.events) };
-    })();
+    const value = this.bounded(
+      (async (): Promise<MemoryEvents> => {
+        if (head === UNBORN_HEAD) return { all: [], byElement: new Map() };
+        const [stdout, shas] = await Promise.all([
+          this.options.git.memoryLog(dirs, head),
+          this.options.git.memoryLogShas(dirs, head),
+        ]);
+        const log = parseMemoryLog(stdout, shas);
+        for (const sha of log.warnings) {
+          this.options.logger?.warn({ pid: this.pid, sha }, 'memory event skipped or without a status line');
+        }
+        return { all: log.events, byElement: eventsByElement(log.events) };
+      })(),
+      { memo: 'events', kind: 'events', state: logged(key) },
+    );
     const entry = { key, value };
     this.events = entry;
     // A refused shape or an oversized log answers the same for this HEAD: kept, like the
@@ -574,7 +659,10 @@ export class ProjectSnapshot {
   /** The URL of `origin`, read once per state (a failed read is not kept). */
   private origin(key: string): Promise<string> {
     if (this.originCache?.key === key) return this.originCache.value;
-    const entry = { key, value: this.options.git.origin() };
+    const entry = {
+      key,
+      value: this.bounded(this.options.git.origin(), { memo: 'origin', kind: 'origin', state: key }),
+    };
     this.originCache = entry;
     entry.value.catch(() => {
       if (this.originCache === entry) this.originCache = undefined;
@@ -588,12 +676,23 @@ export class ProjectSnapshot {
       const seq = this.checksStarted;
       const events = this.repoEvents;
       const git = this.options.git;
-      const [status, email, remotes] = await Promise.all([git.status(), git.email(), git.remotes()]);
-      // spec-010 §1: a remote upstream is one whose `branch.<b>.remote` is a listed remote.
-      const branchRemote =
-        status.upstream !== undefined && status.branch
-          ? await git.configValue(`branch.${status.branch}.remote`)
-          : undefined;
+      const read = async () => {
+        const [status, email, remotes] = await Promise.all([git.status(), git.email(), git.remotes()]);
+        // spec-010 §1: a remote upstream is one whose `branch.<b>.remote` is a listed remote.
+        const branchRemote =
+          status.upstream !== undefined && status.branch
+            ? await git.configValue(`branch.${status.branch}.remote`)
+            : undefined;
+        return { status, email, remotes, branchRemote };
+      };
+      let found: Awaited<ReturnType<typeof read>>;
+      try {
+        found = await read();
+      } catch (error) {
+        if (error instanceof GitReadError) this.markUnavailable();
+        throw error;
+      }
+      const { status, email, remotes, branchRemote } = found;
       // The content of the listed files too: a second edit of a modified or untracked file leaves
       // the porcelain status unchanged (review F1).
       // And the mark of ui.yaml whatever git says of it: an ignored file is in no status entry
@@ -617,6 +716,9 @@ export class ProjectSnapshot {
       this.marksOf.set(next, { files, ui: uiMark, seq, events });
       const previous = this.last;
       this.last = next;
+      // The first state read after the repository was unavailable is published (task-101 item 4).
+      const recovered = this.isUnavailable;
+      this.isUnavailable = false;
       const cliFound = await this.cliFoundAgain();
       // A check started after a drop publishes the state even when it did not move (D75-7).
       // At most once per key (review round 1 F-2): an outside writer firing the watcher would else
@@ -627,7 +729,7 @@ export class ProjectSnapshot {
       const forced = republish && !moved && this.republishedKey !== next.key;
       if (moved) this.republishedKey = undefined;
       if (forced) this.republishedKey = next.key;
-      if (previous && (moved || forced)) this.options.onChange?.(next);
+      if (recovered || (previous && (moved || forced))) this.options.onChange?.(next);
       return next;
     })();
     this.running = run;
@@ -636,6 +738,24 @@ export class ProjectSnapshot {
     };
     void run.then(clear, clear);
     return run;
+  }
+
+  /**
+   * A check failed with a {@link GitReadError} (task-101 item 4): drop the cached state and the
+   * reads memoised for it, and call `onUnavailable` once (not again while it stays unavailable).
+   */
+  private markUnavailable(): void {
+    this.last = undefined;
+    for (const holder of [this.memo, this.derivedMemo]) {
+      if (!holder) continue;
+      holder.dead = true;
+      holder.values.clear();
+    }
+    this.memo = undefined;
+    this.derivedMemo = undefined;
+    if (this.isUnavailable) return;
+    this.isUnavailable = true;
+    this.options.onUnavailable?.();
   }
 
   /**
@@ -661,15 +781,19 @@ export class ProjectSnapshot {
 
   private tools(id: number): Generation['tools'] {
     if (this.generation?.id !== id) {
-      const tools = this.options.discover().then((resolved) => {
-        const cli = this.options.cli(resolved);
-        const reads = new ProjectReads({
-          root: this.options.root,
-          cli,
-          ...(this.options.fs ? { fs: this.options.fs } : {}),
-        });
-        return { cli, reads };
-      });
+      // Bounded (D117-2): a stalled discovery is dropped by the `catch` below and resolved again.
+      const tools = this.bounded(
+        this.options.discover().then((resolved) => {
+          const cli = this.options.cli(resolved);
+          const reads = new ProjectReads({
+            root: this.options.root,
+            cli,
+            ...(this.options.fs ? { fs: this.options.fs } : {}),
+          });
+          return { cli, reads };
+        }),
+        { memo: 'tools', kind: 'tools', state: String(id) },
+      );
       const generation: Generation = { id, tools };
       this.generation = generation;
       // A discovery that failed for another reason than "no CLI" is retried by the next read.

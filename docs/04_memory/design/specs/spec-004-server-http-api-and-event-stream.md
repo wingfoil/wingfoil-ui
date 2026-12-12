@@ -634,3 +634,49 @@ goes away by itself when the stream reconnects. A network failure is not rendere
   change (`repository` of `project.schema.json`) and, by the approver's ruling (N-040), moves to
   a later release with its own spec (its tests are skipped in the same file). The `repo` check of
   §6 is unchanged.
+- 2026-12-10 — v0.3.2, task-101 (bug-057; erratum of §3, §5 and §6, ruling N-086): a repository
+  whose state git cannot read (a `GitReadError` from the layout of a cold snapshot or from the
+  repository check, whatever its end; git's stderr is never parsed).
+  1. `GET /api/p/:pid` answers **200**: `identity` `{kind: "no-identity"}`, `roleViews: []`,
+     `roleView: null` — the email is not read and no identity is guessed —; `readOnly`
+     `[{code: "not-in-team"}, {code: "repository-unavailable"}]` (and `version-unsupported` when it
+     applies); `repository: null`; `conditions: []`; `name`, `wingfoil`, `capabilities` and
+     `dnaError` from the project's own CLI (DNA and `--version`, no git process). The stored project
+     entry is not refreshed (its `origin` is git's).
+  2. `X-Repo-State: unavailable` on that answer.
+  3. Every other project read route keeps 500 `internal` (§5, logged `{kind: 'git-read', ended,
+     exitCode}`), each view showing its failed read (US-S-27); a write keeps its refusal and touches
+     nothing.
+  4. §6: a repository check that fails with a `GitReadError` drops the snapshot's cached state and the
+     reads memoised for it, and publishes `repo {pid, state: "unavailable"}` once; the periodic check
+     keeps running while it is unavailable, and the first check that succeeds publishes its state, so
+     an open page refetches by itself. A cold failure registers no snapshot: the next request opens
+     again.
+  5. `contracts/api/project.schema.json`: `repository` is `repository.schema.json` or `null`; the
+     `readOnly` item `{code: "repository-unavailable"}`. `contracts/src/api.ts`: the body is
+     `ProjectHeaderResponse` = `ProjectHeader | UnavailableProjectHeader`.
+  6. The page shows the notice `shell.header.notice.repositoryUnavailable` instead of the no-identity
+     one (spec-008), no git status and no sync action; *Use preset* is hidden (C-02.5: no identity).
+  Proved by `test/server/http/broken-config-review.test.ts`,
+  `test/server/http/unavailable-repository-probes.test.ts`,
+  `test/contracts/api-project-unavailable-schema.test.ts`, `test/web/project/model.test.ts`,
+  `test/web/project/project-header.test.tsx`, `test/web/repository/git-status.test.tsx` and
+  `test/web/configuration/preset-control.test.ts`.
+- 2026-12-10 — v0.3.2, task-105 (design D105-1 … D105-4; `patch-v0.3.2` item 1, decision N-072,
+  `dl-021-scope-and-order-of-the-releases-from-v0.3.1-to-v0.4.1` Decision 4; US-S-16 S-16.3,
+  S-16.4): an erratum of §3 and §5, additive. §3 gains `GET /api/projects/summary` — the home page's
+  figures per listed project (v0.3.2), no query parameter (any → 400 `invalid-request`), 200
+  `projects.summary.response.schema.json` (new): `{ projects: [{ id, state: "shown", completion,
+  requiresYou } | { id, state: "unavailable", reason: { code } }] }`, one item per project of
+  `GET /api/projects`, in its order. `completion` is the project's `/progress`
+  `figures.completion` (`{state: "shown", percent}` or `unavailable` with its code, spec-012 §3);
+  `requiresYou` is `/today` without `view` — `{state: "shown", view, count}`, the remembered role
+  view and the length of its Requires you, or `unavailable` `not-in-team` where `/today` answers
+  `view: null`. An item is `unavailable` with the list's `availability` code when that is not `ok`
+  (no read, no process), and `repository-unavailable` when git cannot read the repository (as the
+  header, task-101). A figure whose route would refuse is `unavailable` `read-failed` (§5: the
+  detail is not echoed; the project's own pages show it); one project's or one figure's failure
+  never fails the route or another project (US-S-27). The body carries ids, codes and numbers only
+  (no repository text, §5 *Repository texts* unchanged) and no `X-Repo-State`; no event is added —
+  the page refetches it on `projects` and on any `repo` (§6). Cost and equality: spec-012's
+  Process Note of the same day.

@@ -29,17 +29,9 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useLinkLookup } from '../docs/link-lookup.js';
 import { classifyLink, resolveLink, type LinkLookup } from '../docs/links.js';
 import { RenderedArticle, useRenderTexts } from '../docs/RenderedArticle.js';
-import { BoundedSource } from '../docs/BoundedSource.js';
-import {
-  documentHref,
-  finishDocument,
-  markdownToSafeHtml,
-  RENDER_BYTE_LIMIT,
-  RENDER_LINE_LIMIT,
-  renderBound,
-  type FinishOptions,
-} from '../docs/render.js';
-import { summaryHtml } from './summary.js';
+import { BoundedSource, RenderLoading, SkippedSummary } from '../docs/BoundedSource.js';
+import { documentHref, finishDocument, type FinishOptions } from '../docs/render.js';
+import { renderedHtml, useRenderedMarkdown } from '../docs/useRenderedMarkdown.js';
 import '../docs/docs.css';
 
 /** The heading ids of an element's document (D78-5). */
@@ -68,13 +60,20 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
   /** The heading the dialog opens on (an anchor of the summary), else `''`. */
   const [target, setTarget] = useState('');
   const empty = body.trim() === '';
-  const bound = useMemo(() => renderBound(body), [body]);
-  const outOfBound = !bound.within;
-  // Out of the bound the document is Source and Rendered is unavailable, whatever mode was chosen.
+  // One parse by the render Worker gives the document and the summary (task-102), comments left out.
+  const rendered = useRenderedMarkdown(empty ? undefined : body, {
+    comments: 'drop',
+    summary: true,
+    page: { pid, id: detail.element.id },
+  });
+  const loading = rendered?.status === 'loading';
+  const sourceReason = rendered?.status === 'source' ? rendered.reason : undefined;
+  const outOfBound = sourceReason !== undefined;
+  // Not rendered, the document is Source and Rendered is unavailable, whatever mode was chosen.
   const effectiveMode = outOfBound ? SOURCE : mode;
 
-  const documentHtml = useMemo(() => (empty ? '' : markdownToSafeHtml(body, { comments: 'drop' })), [body, empty]);
-  const summary = useMemo(() => summaryHtml(body) ?? '', [body]);
+  const documentHtml = renderedHtml(rendered);
+  const summary = (rendered?.status === 'rendered' && rendered.summary) || '';
   // One lookup for the whole body (the summary's links are some of them): nothing is read when no
   // link names a repository path (D78-6).
   const lookup = useLinkLookup(pid, path, documentHtml, { onlyWithRepositoryLinks: true });
@@ -115,17 +114,18 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
 
   return (
     <>
-      {finishedSummary === '' ? (
-        // A summary skipped by the render budget is not an absent one (task-088, N-050): the body
-        // may well begin with a paragraph, which *Open document* shows as Source.
+      {loading ? (
+        // The Worker is parsing the body (task-102).
+        <p className="element-summary muted" role="status">
+          <FormattedMessage id="element.summary.loading" />
+        </p>
+      ) : finishedSummary === '' ? (
+        // A summary not rendered (the render budget, task-088 N-050; the Worker's limits, task-102)
+        // is not an absent one: the body may well begin with a paragraph, which *Open document*
+        // shows as Source.
         <p className="element-summary">
-          {!bound.within && !empty ? (
-            // One catalogue string for each limit crossed (N-052); literal ids, for the key check.
-            bound.reason === 'lines' ? (
-              <FormattedMessage id="element.summary.skipped.lines" values={{ limit: RENDER_LINE_LIMIT }} />
-            ) : (
-              <FormattedMessage id="element.summary.skipped.size" values={{ limit: RENDER_BYTE_LIMIT / 1024 }} />
-            )
+          {sourceReason !== undefined ? (
+            <SkippedSummary reason={sourceReason} />
           ) : (
             <FormattedMessage id="element.summary.none" />
           )}
@@ -189,10 +189,10 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
                     <p className="muted">
                       <FormattedMessage id="element.document.empty" />
                     </p>
-                  ) : outOfBound ? (
+                  ) : sourceReason !== undefined ? (
                     <BoundedSource
                       source={body}
-                      reason={bound.reason}
+                      reason={sourceReason}
                       label={intl.formatMessage({ id: 'element.document.source' })}
                     />
                   ) : effectiveMode === SOURCE ? (
@@ -205,6 +205,8 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
                     >
                       {body}
                     </pre>
+                  ) : loading ? (
+                    <RenderLoading />
                   ) : (
                     <RenderedArticle
                       className="element-document-body"

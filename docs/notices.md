@@ -11,20 +11,267 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:decision-trunk-task-098-phase-branch-v0.3.2/green/1 -->
-### N-080 · 2026-12-09 · trunk:task-098-phase-branch-v0.3.2
+<!-- key:decision-trunk-task-106-wave-1-gate-v0.3.2/green/1 -->
+### N-100 · 2026-12-11 · trunk:task-106-wave-1-gate-v0.3.2
 
 - **Status:** open
 - **Kind:** decision
-- **Opened:** 2026-12-09T12:47:22Z
+- **Opened:** 2026-12-11T12:04:36Z
 - **Line:** trunk
-- **Element:** trunk:task-098-phase-branch-v0.3.2
-- **Reason:** decision (run task-098-phase-branch-v0.3.2/green/1): Approve pushing `design/dev-loop_v0.3.2` (tip `819c1416`) to origin so `gates.yml` can run on it (AC-3), and then switching the runner's line `trunk` to it (AC-4)?
-- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-080 --reason "<ruling>" [--reject]`
+- **Element:** trunk:task-106-wave-1-gate-v0.3.2
+- **Reason:** decision (run task-106-wave-1-gate-v0.3.2/green/1): Do you approve pushing `design/dev-loop_v0.3.2` and dispatching `gh workflow run gates.yml --ref design/dev-loop_v0.3.2 -f scope=wave` on its tip, and running on that same SHA through the machine-free slot, after `npm ci`, `npm run test:timing` alone, `npm audit --omit=dev` and the three Python checks (`check_tasks.py v0.3.2`, `check_releases.py`, `check_bdd.py`)? If so, please name in the ruling the SHA, the run id with each job's result, the timing result and load, the audit count and the tools' output (task-106 AC-1 to AC-4).
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-100 --reason "<ruling>" [--reject]`
 
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart -->
+### N-099 · 2026-12-11 · trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
+
+- **Status:** closed 2026-12-11T11:35:47Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-11T10:49:38Z
+- **Line:** trunk
+- **Element:** trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
+- **Reason:** backlog-item.approve@task:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart waits for the approver
+- **Ready:** yes
+- **Head:** da28f580
+- **Evidence:** run task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-099 --reason 'Approved backlog-item.approve@task:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart at da28f580: run task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/review/1 completed'`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-105-projects-summary-for-the-home-page-in-the-api -->
+### N-097 · 2026-12-11 · trunk:task-105-projects-summary-for-the-home-page-in-the-api
+
+- **Status:** closed 2026-12-11T09:22:51Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-11T07:09:57Z
+- **Line:** trunk
+- **Element:** trunk:task-105-projects-summary-for-the-home-page-in-the-api
+- **Reason:** backlog-item.approve@task:task-105-projects-summary-for-the-home-page-in-the-api waits for the approver
+- **Ready:** yes
+- **Head:** 3e33705a
+- **Evidence:** run task-105-projects-summary-for-the-home-page-in-the-api/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-097 --reason 'Approved backlog-item.approve@task:task-105-projects-summary-for-the-home-page-in-the-api at 3e33705a: run task-105-projects-summary-for-the-home-page-in-the-api/review/1 completed'`
+
+<!-- key:decision-trunk-task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/design/2 -->
+### N-098 · 2026-12-11 · trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
+
+- **Status:** closed 2026-12-11T08:19:14Z — approved by the approver: Approved: ruling (b) is applied by the approver's amend of task-117 (AC-1 a read bound with logging and memo eviction, AC-2 settling by that bound, AC-4 the follow-up bug); design continues on the amended criteria.
+- **Kind:** decision
+- **Opened:** 2026-12-11T07:29:43Z
+- **Line:** trunk
+- **Element:** trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
+- **Reason:** decision (run task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/design/2): Do you approve applying ruling (b) by running `memory amend` on task-117 to re-scope AC-1 to a read bound — a read pending longer than its bound is logged with its memo name, kind and state key, and dropped from the memo so the next request reads again — with AC-2's "every read settles" holding by that bound, and the cause moved to a follow-up bug?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-098 --reason "<ruling>" [--reject]`
+
+<!-- key:decision-trunk-task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/design/1 -->
+### N-096 · 2026-12-10 · trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
+
+- **Status:** closed 2026-12-11T06:39:40Z — approved by the approver: Ruling (a): one more design session with an HTTP-level reproduction (an approve on the kanban fixture with the real watcher and auto-fetch on, the header, element and /progress reads racing it, repeated for minutes), AC-1 unchanged. If that session does not reproduce the hang either, stop again and the ruling is (b): re-scope AC-1 to a read bound with logging and memo eviction, the cause to a follow-up bug.
+- **Kind:** decision
+- **Opened:** 2026-12-10T20:44:32Z
+- **Line:** trunk
+- **Element:** trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart
+- **Reason:** decision (run task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart/design/1): Do you approve option (a), another design session with an HTTP-level reproduction (approve + real watcher + auto-fetch racing the reads), keeping AC-1 unchanged, or do you rule for (b) re-scoping AC-1 to logging plus a read time limit (or (c) deferring the task to v0.3.3)?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-096 --reason "<ruling>" [--reject]`
+
+<!-- key:blocked-trunk-task-105-projects-summary-for-the-home-page-in-the-api/refactor/3 -->
+### N-095 · 2026-12-10 · trunk:task-105-projects-summary-for-the-home-page-in-the-api
+
+- **Status:** closed 2026-12-11T06:00:08Z — red-tests-untouched flags test/server/http/text-sweep.test.ts only for task-104's 5f41dfa1, merged from the phase branch as dl-038 requires; the approver orders a red amendment so red's head records the merged state
+- **Kind:** blocked
+- **Opened:** 2026-12-10T20:40:30Z
+- **Line:** trunk
+- **Element:** trunk:task-105-projects-summary-for-the-home-page-in-the-api
+- **Reason:** blocked (run task-105-projects-summary-for-the-home-page-in-the-api/refactor/3): red-tests-untouched flags test/server/http/text-sweep.test.ts, but its only change since 41af5b3a is task-104's 5f41dfa1, brought in by the phase-branch merge that phase-merged requires; the two checks cannot both pass without the runner ignoring changes merged from the phase branch, or the approver waiving the check.
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-095 --how "<what solved it>"`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-104-traceability-percentages-with-and-without-bugs-in-the-api -->
+### N-094 · 2026-12-10 · trunk:task-104-traceability-percentages-with-and-without-bugs-in-the-api
+
+- **Status:** closed 2026-12-10T19:52:57Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-10T17:29:54Z
+- **Line:** trunk
+- **Element:** trunk:task-104-traceability-percentages-with-and-without-bugs-in-the-api
+- **Reason:** backlog-item.approve@task:task-104-traceability-percentages-with-and-without-bugs-in-the-api waits for the approver
+- **Ready:** yes
+- **Head:** ca97bbab
+- **Evidence:** run task-104-traceability-percentages-with-and-without-bugs-in-the-api/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-094 --reason 'Approved backlog-item.approve@task:task-104-traceability-percentages-with-and-without-bugs-in-the-api at ca97bbab: run task-104-traceability-percentages-with-and-without-bugs-in-the-api/review/1 completed'`
+
+<!-- key:blocked-trunk-task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed/done/1 -->
+### N-093 · 2026-12-10 · trunk:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed
+
+- **Status:** closed 2026-12-10T18:10:20Z — Integrate with git merge --no-ff of the task branch into design/dev-loop_v0.3.2, as runner.yaml sets (merge: no-ff), without rebasing: a rebase drops the task's merge commit 86899aa5 and replays the CHANGELOG conflict it resolved; the --no-ff merge of the current phase branch and the task branch is clean (checked at 86899aa5 on the line's phase head)
+- **Kind:** blocked
+- **Opened:** 2026-12-10T17:02:13Z
+- **Line:** trunk
+- **Element:** trunk:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed
+- **Reason:** blocked (run task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed/done/1): rebase of task/task-103-… onto design/dev-loop_v0.3.2 conflicts in CHANGELOG.md at a2ab28a9: the rebase drops merge commit 86899aa5, which held the already-resolved [0.3.2] conflict; the integration needs a --no-ff merge of the task branch or a conflict resolution the step's instructions do not allow
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-093 --how "<what solved it>"`
+
+<!-- key:blocked-trunk-task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/done/1 -->
+### N-092 · 2026-12-10 · trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
+
+- **Status:** closed 2026-12-10T18:10:16Z — Phase branch merged into task-102 with --no-ff (6648ed33): CHANGELOG bug-058 entry under [0.3.2] - unreleased › Fixed, user guide 0.62 after task-101's 0.60-0.61; typecheck, lint, format:check, docs:api and 51 targeted test files (764 tests) pass; gates.yml run 48602977590 on 6648ed33 green. Integrate with git merge --no-ff of the task branch into design/dev-loop_v0.3.2, as runner.yaml sets (merge: no-ff), without rebasing: a rebase drops 6648ed33 and replays the conflicts it resolved
+- **Kind:** blocked
+- **Opened:** 2026-12-10T17:01:43Z
+- **Line:** trunk
+- **Element:** trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
+- **Reason:** blocked (run task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/done/1): rebase of task/task-102-… onto design/dev-loop_v0.3.2 conflicts at 66ab29dd in CHANGELOG.md (the bug-058 entry vs the [0.3.2] section of task-100/101) and docs/user-guide.md (version 0.60 vs 0.61); aborted per the step's instructions, task left approved, trunk clean on design/dev-loop_v0.3.2
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-092 --how "<what solved it>"`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive -->
+### N-089 · 2026-12-10 · trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
+
+- **Status:** closed 2026-12-10T16:49:40Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-10T11:26:57Z
+- **Line:** trunk
+- **Element:** trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
+- **Reason:** backlog-item.approve@task:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive waits for the approver
+- **Ready:** yes
+- **Head:** 9cd9cbc8
+- **Evidence:** run task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/review/2 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-089 --reason 'Approved backlog-item.approve@task:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive at 9cd9cbc8: run task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/review/2 completed'`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed -->
+### N-091 · 2026-12-10 · trunk:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed
+
+- **Status:** closed 2026-12-10T16:49:40Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-10T14:39:30Z
+- **Line:** trunk
+- **Element:** trunk:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed
+- **Reason:** backlog-item.approve@task:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed waits for the approver
+- **Ready:** yes
+- **Head:** 867c9cf8
+- **Evidence:** run task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed/review/2 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-091 --reason 'Approved backlog-item.approve@task:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed at 867c9cf8: run task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed/review/2 completed'`
+
+<!-- key:blocked-trunk-task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity/done/1 -->
+### N-090 · 2026-12-10 · trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity
+
+- **Status:** closed 2026-12-10T16:48:59Z — Phase branch merged into task-101 with --no-ff (d2aaceda); the CHANGELOG conflict resolved by moving the bug-057 entry under [0.3.2] - unreleased › Fixed; typecheck, lint, format:check and 13 targeted test files (315 tests) pass locally; gates.yml run 48578313257 on d2aaceda green
+- **Kind:** blocked
+- **Opened:** 2026-12-10T14:23:23Z
+- **Line:** trunk
+- **Element:** trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity
+- **Reason:** blocked (run task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity/done/1): rebase of task/task-101 onto design/dev-loop_v0.3.2 conflicts in CHANGELOG.md (commit 4831f67b vs task-100's new [0.3.2] section); needs the phase branch merged into the task branch with the bug-057 entry moved under [0.3.2] › Fixed, gates re-run and the reviewer's re-check before done
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-090 --how "<what solved it>"`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only -->
+### N-085 · 2026-12-10 · trunk:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only
+
+- **Status:** closed 2026-12-10T14:09:36Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-10T07:55:41Z
+- **Line:** trunk
+- **Element:** trunk:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only
+- **Reason:** backlog-item.approve@task:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only waits for the approver
+- **Ready:** yes
+- **Head:** 487700b3
+- **Evidence:** run task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-085 --reason 'Approved backlog-item.approve@task:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only at 487700b3: run task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only/review/3 completed'`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity -->
+### N-088 · 2026-12-10 · trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity
+
+- **Status:** closed 2026-12-10T14:09:36Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-10T09:28:23Z
+- **Line:** trunk
+- **Element:** trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity
+- **Reason:** backlog-item.approve@task:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity waits for the approver
+- **Ready:** yes
+- **Head:** 18c57de7
+- **Evidence:** run task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity/review/2 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-088 --reason 'Approved backlog-item.approve@task:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity at 18c57de7: run task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity/review/2 completed'`
+
+<!-- key:decision-trunk-task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/design/1 -->
+### N-087 · 2026-12-10 · trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
+
+- **Status:** closed 2026-12-10T08:16:35Z — approved by the approver: Approved option (a): the parse in a module Worker with a 3 s time limit; a rendered-element limit (proposed 5 000, the value fixed by green's measurement, the repository's own documents still rendered), reasons time and elements shown as Source with the notice; DOMPurify stays on the main thread; AC-1 bound no main-thread task over 200 ms; CSP unchanged; one task of about 1.5 active days.
+- **Kind:** decision
+- **Opened:** 2026-12-10T08:08:49Z
+- **Line:** trunk
+- **Element:** trunk:task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive
+- **Reason:** decision (run task-102-markdown-bodies-within-the-corrected-render-budget-keep-the-page-responsive/design/1): Approve task-102's design as recorded in its Execution Notes: the parse in a module Worker with a 3 s time limit, a new limit on rendered elements (proposed 5 000, value fixed by green's measurement; reasons `time` and `elements` shown as *Source* with their notice), the AC-1 bound of no main-thread task over 200 ms, the CSP unchanged, kept as one task of about 1.5 active days (option a)? Reject to take option (b), which splits off the element limit and amends AC-1, or to rule otherwise on the element limit.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-087 --reason "<ruling>" [--reject]`
+
+<!-- key:decision-trunk-task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity/design/1 -->
+### N-086 · 2026-12-10 · trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity
+
+- **Status:** closed 2026-12-10T08:16:23Z — approved by the approver: Approved: AC-1 reads as the header route that opens the project. The spec-004 erratum as designed: GET /api/p/:pid answers 200 with no-identity, readOnly not-in-team and repository-unavailable, repository null, X-Repo-State unavailable; the other project read routes keep 500 internal, shown per view (US-S-27); warm failure drops the cached state and publishes repo state unavailable. A 200 on every route (snapshot redesign) is out of this task.
+- **Kind:** decision
+- **Opened:** 2026-12-10T08:03:33Z
+- **Line:** trunk
+- **Element:** trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity
+- **Reason:** decision (run task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity/design/1): Do you approve the spec-004 erratum in the task's design — the header alone answers 200 on a repository git cannot read (no identity, read-only reasons `not-in-team` and `repository-unavailable`, `repository: null`, `X-Repo-State: unavailable`, a `repo` event with state `unavailable` on a warm failure) while the other project read routes keep 500 `internal` — as the meaning of AC-1? Reject if every project route must answer 200, which needs a snapshot redesign beyond this task and new planning.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-086 --reason "<ruling>" [--reject]`
+
+<!-- key:halt-trunk-rejected-task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only -->
+### N-084 · 2026-12-09 · trunk:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only
+
+- **Status:** closed 2026-12-10T07:31:13Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-09T20:37:32Z
+- **Line:** trunk
+- **Element:** trunk:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only
+- **Reason:** trunk:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only rejected 2 times in review: rule it first (npx wingfoil memory history task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features -->
+### N-083 · 2026-12-09 · trunk:task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features
+
+- **Status:** closed 2026-12-09T19:19:30Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-09T19:18:22Z
+- **Line:** trunk
+- **Element:** trunk:task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features
+- **Reason:** backlog-item.approve@task:task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features waits for the approver
+- **Ready:** yes
+- **Head:** f0189edf
+- **Evidence:** run task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features/review/3 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a governance task on the repository's own tools and documents: no red-first criterion of the product: no red-first criterion, red is skipped
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-083 --reason 'Approved backlog-item.approve@task:task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features at f0189edf: run task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features/review/3 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a governance task on the repository'\''s own tools and documents: no red-first criterion of the product: no red-first criterion, red is skipped'`
+
+<!-- key:halt-trunk-rejected-task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features -->
+### N-082 · 2026-12-09 · trunk:task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features
+
+- **Status:** closed 2026-12-09T19:12:51Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-09T18:24:11Z
+- **Line:** trunk
+- **Element:** trunk:task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features
+- **Reason:** trunk:task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features rejected 2 times in review: rule it first (npx wingfoil memory history task-099-backlog-and-requirement-tools-read-v0.3.2-and-the-product-documents-take-its-features)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-098-phase-branch-v0.3.2 -->
+### N-081 · 2026-12-09 · trunk:task-098-phase-branch-v0.3.2
+
+- **Status:** closed 2026-12-09T17:40:32Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-09T14:23:47Z
+- **Line:** trunk
+- **Element:** trunk:task-098-phase-branch-v0.3.2
+- **Reason:** backlog-item.approve@task:task-098-phase-branch-v0.3.2 waits for the approver
+- **Ready:** yes
+- **Head:** c6db2cf2
+- **Evidence:** run task-098-phase-branch-v0.3.2/review/2 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — the phase-branch task: no red-first criterion, its checks run in green: no red-first criterion, red is skipped
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-081 --reason 'Approved backlog-item.approve@task:task-098-phase-branch-v0.3.2 at c6db2cf2: run task-098-phase-branch-v0.3.2/review/2 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — the phase-branch task: no red-first criterion, its checks run in green: no red-first criterion, red is skipped'`
+
+<!-- key:decision-trunk-task-098-phase-branch-v0.3.2/green/1 -->
+### N-080 · 2026-12-09 · trunk:task-098-phase-branch-v0.3.2
+
+- **Status:** closed 2026-12-09T13:29:59Z — approved by the approver: Approved. gates.yml run 48305775506 (push on design/dev-loop_v0.3.2, head 819c14163292cb45e14fd7dfb04e8581b3874c26) success: checks, coverage, contract, e2e-chromium (1) and (2), own-specs firefox and webkit, smoke, publish-smoke; e2e-wave and repeat skipped (task scope). Line trunk switched to design/dev-loop_v0.3.2: lines.trunk.branch committed on main in e5fc713b and pushed, the runner home fast-forwarded to it; the phase branch on origin at feca3db7 (main merged in ad33dae8, the line's green merged in feca3db7).
+- **Kind:** decision
+- **Opened:** 2026-12-09T13:23:26Z
+- **Line:** trunk
+- **Element:** trunk:task-098-phase-branch-v0.3.2
+- **Reason:** decision (run task-098-phase-branch-v0.3.2/green/1): Is the `gates.yml` run on origin/design/dev-loop_v0.3.2 at 819c1416 green? Please give its run id and each job's result for AC-3, then switch the runner's line `trunk` to the phase branch for AC-4 (wingfoil-cli rule 13).
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-080 --reason "<ruling>" [--reject]`
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning -->
 ### N-079 · 2026-12-08 · trunk:task-116-lockfile-at-the-fixed-versions-npm-audit-names-and-backlog-tools-that-read-the-v0.3.2-planning

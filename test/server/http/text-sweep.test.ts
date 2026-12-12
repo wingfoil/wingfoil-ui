@@ -202,6 +202,9 @@ const RULES: readonly Rule[] = [
   // The project list.
   { pattern: /^projects\.(?:item|list\.response) \.(?:projects\[\]\.)?(?:name|remote)$/, cls: 'b', note: BUG_035 },
   { pattern: /^projects\.(?:item|list\.response) \.(?:projects\[\]\.)?(?:id|path|command)$/, cls: 'e' },
+  // The projects summary (task-105 D105-2): the list's id, and the remembered role view (a role name).
+  { pattern: /^projects\.summary\.response \.projects\[\]\.id$/, cls: 'e' },
+  { pattern: /^projects\.summary\.response \.projects\[\]\.requiresYou\.view$/, cls: 'c' },
   // The server and the settings.
   { pattern: /^(?:server|settings) .+$/, cls: 'e' },
   // A write's answer.
@@ -260,13 +263,14 @@ const RULES: readonly Rule[] = [
     note: 'a title escaped; the scope type echoed from ui.yaml, escaped as /config ui echoes it',
   },
   {
-    pattern: /^traceability \.(?:references\[\]\.id|figures\.completion\.references\[\]\.id)$/,
+    // task-104: figures.withoutBugs.completion is the same figure over fewer elements (D104-2).
+    pattern: /^traceability \.(?:references\[\]\.id|figures\.(?:withoutBugs\.)?completion\.references\[\]\.id)$/,
     cls: 'b',
     note: 'a pattern reference escaped (§9); an element reference the target id of memory search',
   },
   {
     pattern:
-      /^traceability \.(?:scope\.current\.(?:id|shortId|type|status)|references\[\]\.linked\[\]|figures\.completion\.ids\[\]|missing\[\]\.id|elements\[\]\.(?:path|id|shortId|type|status|tags\[\])|unreadable\[\]|capped\[\])$/,
+      /^traceability \.(?:scope\.current\.(?:id|shortId|type|status)|references\[\]\.linked\[\]|figures\.(?:withoutBugs\.)?completion\.ids\[\]|missing\[\]\.id|elements\[\]\.(?:path|id|shortId|type|status|tags\[\])|unreadable\[\]|capped\[\])$/,
     cls: 'c',
   },
   { pattern: /^traceability \.(?:figures\.phaseCompletion\.reason\..+|eventsError\.code)$/, cls: 'e' },
@@ -392,6 +396,8 @@ const EXEMPT_ROUTES: Readonly<Record<string, string>> = {
   '/api/server': 'server-made (the version, the shell warnings): class (e)',
   '/api/settings': "the user's own settings: class (e)",
   '/api/events': 'the event stream: names of events and keys (spec-004 §6)',
+  '/api/projects/summary':
+    'ids, codes, numbers and the role view, a role name (class (c), (e)): no repository text (task-105 D105-2)',
 };
 
 /**
@@ -425,6 +431,12 @@ const REACHED_ELSEWHERE: Readonly<Record<string, string>> = {
   // (review round 1 F-3).
   'traceability .elements[].descriptor.actor.member.name': `this sweep › elements .elements[].descriptor.actor.member.name; ${TODAY_ACTOR}`,
   'traceability .elements[].descriptor.actor.member.email': `this sweep › elements .elements[].descriptor.actor.member.email; ${TODAY_ACTOR}`,
+  // task-104 D104-2, D104-3: the hostile fixture's `progress.defects` is the type of the element
+  // carrying the hostile reference, so that element is a bug and left out of the figure without
+  // bugs. The figure is the same `completionFigure` (figures.ts, `referenceKey`'s escape) over fewer
+  // elements, reached by this sweep as `traceability .figures.completion.references[].id`.
+  'traceability .figures.withoutBugs.completion.references[].id':
+    'this sweep › traceability .figures.completion.references[].id (the same completionFigure)',
 };
 
 /** `.a.<key>[]` → a pattern matching `.a.<any key>[]` of a body. */
@@ -442,7 +454,8 @@ const TWICE = /\\\\u202e/;
  */
 const REGISTRARS: Readonly<Record<string, (a: FastifyInstance) => void>> = {
   registerServerRoute: (a) => registerServerRoute(a, { store: {} as never, version: '0.0.0' }),
-  registerProjectRoutes: (a) => registerProjectRoutes(a, { store: {} as never, snapshots: {} as never }),
+  registerProjectRoutes: (a) =>
+    registerProjectRoutes(a, { store: {} as never, snapshots: {} as never, projects: {} as never }),
   registerRoleViewRoute: (a) => registerRoleViewRoute(a, { store: {} as never, identity: {} as never }),
   registerEventStream: (a) => void registerEventStream(a, { bus: new InProcessEventBus() }),
   registerProjectListRoutes: (a) => registerProjectListRoutes(a, { projects: {} as never }),

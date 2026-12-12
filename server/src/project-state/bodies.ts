@@ -11,6 +11,7 @@ import type {
   MemoryMatch,
   Progress,
   Traceability,
+  TraceabilityReference,
   TraceabilityScope,
 } from '@wingfoil-ui/contracts';
 import { toneOf } from '../descriptor/descriptor.js';
@@ -19,8 +20,9 @@ import type { ShortIds } from '../reads/short-id.js';
 import type { IndexedElement, ReferenceIndex } from '../references/index.js';
 import type { EffectiveUiConfig, UiCategory } from '../ui-config/types.js';
 import { scopeType } from './current.js';
-import { REFERENCE_STATUS } from '../presets/api.js';
+import { BUG_FIELD, REFERENCE_STATUS } from '../presets/api.js';
 import {
+  bugOf,
   completionFigure,
   coverageFigure,
   iteratedFigure,
@@ -107,6 +109,8 @@ export interface NamedElement {
   /** Descriptor kind `last` (the API's `done`, `DONE_FIELD`). */
   finished: boolean;
   inScope: boolean;
+  /** Of the effective `progress.defects` type (task-104 D104-1; the API's `bug`, `BUG_FIELD`). */
+  [BUG_FIELD]: boolean;
 }
 
 /** The body of `/traceability` but its element rows, and the elements those rows are for. */
@@ -127,6 +131,9 @@ export function traceabilityParts(inputs: TraceabilityInputs): TraceabilityParts
   ]);
   // Q1 (a): the current element's scope whenever one exists, whatever was asked.
   const inScope = current ? new Set(index.inScope(current).map((e) => e.id)) : undefined;
+  // task-104 D104-3: the figures without bugs over the same index and rows, no other read.
+  const bug = bugOf(ui);
+  const noElements = (status: TraceabilityReference['status']): boolean => status === REFERENCE_STATUS.noElements;
   return {
     body: {
       ui: ui.status,
@@ -140,17 +147,25 @@ export function traceabilityParts(inputs: TraceabilityInputs): TraceabilityParts
         completion: completionFigure({ index, ui, current: scoped }),
         phaseCompletion: { state: 'read-only', reason: inputs.phaseReason },
         coverage: coverageFigure(index, ui.requires.value, missing),
-        referencesWithoutElements: references.filter((r) => r.status === REFERENCE_STATUS.noElements).length,
+        referencesWithoutElements: references.filter((r) => noElements(r.status)).length,
+        withoutBugs: {
+          completion: completionFigure({ index, ui, current: scoped }, (e) => !bug(e)),
+          referencesWithoutElements: references.filter((r) => noElements(r.withoutBugs.status)).length,
+        },
       },
       references,
       missing: naturalOrder(missing.keys()).map((id) => ({ id, categories: [...missing.get(id)!] })),
       unreadable: naturalOrder(index.unreadable),
       capped: naturalOrder(index.capped),
     },
-    elements: named.map((id) => ({
-      id,
-      finished: index.get(id)?.finished ?? false,
-      inScope: inScope ? inScope.has(id) : true,
-    })),
+    elements: named.map((id) => {
+      const element = index.get(id);
+      return {
+        id,
+        finished: element?.finished ?? false,
+        inScope: inScope ? inScope.has(id) : true,
+        [BUG_FIELD]: element !== undefined && bug(element),
+      };
+    }),
   };
 }

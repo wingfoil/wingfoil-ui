@@ -642,3 +642,44 @@ every object `additionalProperties: false`, as the other API schemas.
   Round 3 (R3-F1): the completion aggregation is unchanged — one reference per id (task-074 Q3 (a),
   the 2026-11-12 note), so no percentage changes; `element` is `true` when any element reference of
   that id contributes.
+- 2026-12-10 — amended in task-104 (design D104-1 … D104-3; `patch-v0.3.2` item 3, decision N-072,
+  `dl-021-scope-and-order-of-the-releases-from-v0.3.1-to-v0.4.1` Decision 4; US-R-01 R-01.11,
+  R-01.12). §4 `/traceability` returns each percentage with and without the linked bugs, additive
+  and required: `elements[].bug: boolean` — the element's type is the effective `progress.defects`
+  (spec-005 §3, declared or inferred; the type §3's `openDefects` counts), compared raw, never a
+  hard-coded name; with no such type no element is a bug; `references[].withoutBugs: { done, total,
+  percent, status }` — the row's figures over `linked` minus the bugs, by §4's rules (`percent`
+  `null`, `status` `no-elements` at `total` 0; the row stays listed); `figures.withoutBugs:
+  { completion, referencesWithoutElements }` — §3's completion over the applied scope with the bugs
+  left out of every reference's linked elements before the unweighted mean (`progress.schema.json`
+  `definitions.completion`, a reference with no element left drops out, none left →
+  `no-linked-elements`), and the rows whose `withoutBugs.status` is `no-elements`. Unchanged:
+  `figures.completion`, `figures.coverage`, `/progress`. §7 `traceability.schema.json` takes the three
+  fields (`withoutBugs` objects `additionalProperties: false`). §8: computed in the same pass over the
+  same index, no read or process added.
+- 2026-12-10 — amended in task-105 (design D105-1 … D105-4; `patch-v0.3.2` item 1, decision N-072;
+  US-S-16 S-16.3, S-16.4). §3's completion is also served, per listed project, by
+  `GET /api/projects/summary` (spec-004's Process Note of the same day): its `completion` is the
+  `percent` or the `unavailable` code of that project's `/progress` `figures.completion`, computed by
+  the same function on the same memoised `progress body` — no second computation, so the home page
+  and the progress card never differ. §7 adds `projects.summary.response.schema.json` (new). §8:
+  the summary reads each available project through the same snapshot registry and memoised values
+  as `/today` and `/progress` — a warm summary starts 0 processes for N projects (as N warm
+  `/progress` reads), a cold one per project at most the commands of a cold Today with the progress
+  card, an unavailable project none. No rule of §3 or §8 changes.
+- 2026-12-11 — amended in task-117 (bug-064; design D117-1 … D117-5, AC-1 re-scoped by the
+  approver's `memory amend`, ruling N-096 (b)). §8 *Per state* gains a read bound: a memoised value
+  of a state — a read with its tie check, a derived or content-derived value — and a read of the
+  per-HEAD caches it reads through (the Memory events, the HEAD blob listing, the `origin` URL, the
+  CLI generation's discovery) that is still pending after `READ_BOUND_MS` (120 s, four times the
+  process timeout, so a legitimate read never meets it) rejects with `ReadStalledError` for every
+  caller sharing it, is logged once at warn (`pid`, `memo` — the memo name with `:` for its
+  separators, or the cache's name —, `kind` — the tie kind `direct` | `cli` | `none`, or the
+  cache's name —, `state` — the state or cache key —, `boundMs`; no repository text) and is dropped
+  from its memo or cache only if it is still that entry, so the next request reads again. The other
+  entries of the state are not dropped and no check is asked. A read settling after its bound
+  answers no one and replaces no newer entry; its tie check still runs (D75-7 unchanged). The route
+  answers spec-004 §5's 500 `internal` (no new error code; spec-004 unchanged). The process-wide
+  CLI version cache is not bounded: its one `--version` process is bounded by the runner's timeout,
+  and the memoised read above it is. The bound is a safeguard, not the fix of bug-064's cause,
+  which bug-065 keeps open.

@@ -28,7 +28,10 @@ What the WingFoil 0.3 workflow engine and agent execution make possible: next wo
 
 **Scope change decided, not yet applied to the fields above** (`dl-021-scope-and-order-of-the-releases-from-v0.3.1-to-v0.4.1`): this release supports WingFoil v0.4;
 R6, R7, R8, S6 and the git worktrees of dl-013 move to v0.3.3, and the current workflow and phase on the home page's
-project card, the context crumb in the header and the pack's name in the directive badge join this release. `features`
+project card, the context crumb in the header and the pack's name in the directive badge join this release. These three
+additions need WingFoil 0.4, above `wingfoil_min` 0.3 (which stays): an explicit exception to the floor rule of
+`docs/01_vision/07_sequencer.md` (dl-021 Decision 6). On a project whose WingFoil lacks what one of them needs, the
+addition is shown read-only with the reason, as feature S3 of `docs/01_vision/06_features.md` says. `features`
 and the backlog change at the release-planning of v0.3.3.
 
 ## Pillar Focus

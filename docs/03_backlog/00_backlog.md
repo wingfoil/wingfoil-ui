@@ -1,7 +1,7 @@
 # Backlog — WingFoil UI
 
-**Version:** 0.5
-**Date:** 2026-11-03 (0.2: rebuilt after the coherence audit — session 6; 0.3: US-X-10 page title — initial-design session 2; 0.4: TT-ARC-07 v0.1 → v0.3 (SARD v0.6), Input versions refreshed — release-planning v0.1 session 2; 0.5: `check_tasks.py` and the earlier-release stories a task may list — release-planning v0.3 build-backlog, B2 (c), decided by the approver)
+**Version:** 0.7
+**Date:** 2026-12-09 (0.7: partition rows v0.3 and v0.4 reconciled with `check_backlog.py` and `by-release/` — task-099 review F-2; 0.2: rebuilt after the coherence audit — session 6; 0.3: US-X-10 page title — initial-design session 2; 0.4: TT-ARC-07 v0.1 → v0.3 (SARD v0.6), Input versions refreshed — release-planning v0.1 session 2; 0.5: `check_tasks.py` and the earlier-release stories a task may list — release-planning v0.3 build-backlog, B2 (c), decided by the approver; 0.6: partition rows v0.3.1 and v0.3.2, `wingfoil_min` through v0.3.2 — task-099)
 **Status:** Draft — specification-downcast session 5 (`backlog-export`)
 **Input:** `docs/02_requirements/01_user_story_map/02_story-map.md` (v0.5) ·
 `docs/02_requirements/02_bdd/` (v0.5) · `docs/02_requirements/03_sard/` (v0.6)
@@ -42,7 +42,7 @@ of the requirement), `acceptance_criteria` = the scenarios the requirement trace
 `dependencies` = the technical tasks it builds on (table `TT_DEPS` of the generator: e.g.
 `TT-INT-02` version range → `TT-INT-01` CLI contract → `TT-ARC-02` own CLI → `TT-ARC-01` server).
 
-`wingfoil_min` follows the release: v0.1–v0.3 → 0.2.2, v0.4 → 0.3, v1.0 → 1.0.
+`wingfoil_min` follows the release: v0.1–v0.3.2 → 0.2.2, v0.4 → 0.3, v1.0 → 1.0.
 
 ## Partition
 
@@ -50,8 +50,10 @@ of the requirement), `acceptance_criteria` = the scenarios the requirement trace
 |---------|--------------|-----------------|-------|
 | v0.1 | 39 | 33 | 72 |
 | v0.2 | 34 | 12 | 46 |
-| v0.3 | 25 | 3 | 28 |
-| v0.4 | 11 | 2 | 13 |
+| v0.3 | 14 | 2 | 16 |
+| v0.3.1 | 0 | 0 | 0 |
+| v0.3.2 | 0 | 0 | 0 |
+| v0.4 | 22 | 3 | 25 |
 | v1.0 | 2 | 0 | 2 |
 | **Total** | **111** | **50** | **161** |
 
@@ -59,6 +61,10 @@ Most technical tasks land in v0.1: the architecture, the security of the local s
 contract and the snapshot rules apply before the first write exists (sequencer rule 7). 10 user
 stories depend on no technical task (pure screen behaviour, e.g. US-R-02 time axis); they still
 depend on the release's foundation through its order.
+
+v0.3.1 and v0.3.2 are patch releases with no backlog items of their own: `by-release/v0.3.1.json` and
+`v0.3.2.json` hold `"items": []`, because their scenarios sit on stories of earlier releases (see
+*From backlog to Memory*).
 
 ## From backlog to Memory
 
