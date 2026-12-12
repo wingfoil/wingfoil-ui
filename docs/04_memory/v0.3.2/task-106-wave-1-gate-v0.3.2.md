@@ -434,3 +434,51 @@ rehearsal 48946715595) is not repeated.
   task, notices and run records).
 - **Checks on the merged head:** `npm run typecheck`, `npm run lint`, `npm run format:check`,
   `npm run docs:api` exit 0; `npm run test -- test/governance test/docs` 9 files, 130 tests passed.
+
+### review, round 4 (2026-12-12, independent reviewer) — accepted
+
+`trunk:task-106-wave-1-gate-v0.3.2`. Reviewed task head
+`485c26b6065a0a4f62924983c5a912036b7339a8`, the current element in `<trunk checkout>` at
+`97911bc3`, the reviewer session resource and directives, the wave records and rulings N-100
+and N-102. `npx --no-install wingfoil workflow next sw-life-cycle-1-plan` selects this review;
+`memory search task-106-wave-1-gate-v0.3.2` lists exactly one matching task id, `in-progress`.
+Its `bug: []` leaves no synchronization targets. No remaining findings.
+
+**Prior findings addressed:** F-1's integration is executed: `git log -1 --format='%H %P'
+db394b31` confirms parents `2bab328b36f71e789b1c043a1fed02217c3c278f` and
+`405e4c146afbb9a8cc687985362ad3db21255caa`; `git diff 405e4c14 db394b31` is empty.
+`git rev-parse origin/main` and the GitHub connector's `GET
+/repos/wingfoil/wingfoil-ui/branches/main` both return
+`db394b31caa24cac08c295cf5d8c0cb81814d319`. N-102 records the approver's OK and push.
+The connector's run/jobs endpoints independently confirm `publish.yml` dispatch 48946715595,
+attempt 1, success on that merge: `gate` and `stage` succeed, `promote` and `release` are skipped.
+F-2's phase integration is also executed: `git show --format=fuller --stat 485c26b6` confirms
+the merge with phase parent `b24cfab8`; the task head now carries the completed *Into main*
+row in `sprint-003`. `git diff --name-only HEAD...design/dev-loop_v0.3.2` lists only this task's
+element and run record, satisfying the review ancestry check.
+
+**All seven criteria checked:** the connector's run/jobs endpoints confirm wave run 48784899123,
+attempt 1, `gates.yml` dispatch, success on tested tip `405e4c14`: checks, coverage, contract,
+smoke, publish-smoke and all six engine/shard jobs succeed; own-specs, repeat and e2e-chromium
+are skipped, matching the wave scope in `gates.yml` (AC-1, AC-3 smoke). Timing, runtime audit
+and the three Python-tool outputs are the approver's N-100 report, not rerun here (AC-2 to AC-4).
+The timing failures remain an explicitly accepted deviation, with load/results in `sprint-003`
+and open bug-066 and bug-067; this review does not claim a green timing run. The sprint record
+contains the dates, three active days, eight closed tasks, review counts, audit and limits (AC-5).
+`git log --first-parent --merges 356abd8f^..6a3587fc`, the start/done commit timestamps, the eight
+tasks' frontmatter and their `docs/runs/` review records confirm those dates, task merges and
+15 verdicts (7 rejected, 8 accepted). AC-6 is verified above. Reading bug-054, bug-057, bug-058,
+bug-059 and bug-064 confirms each close note and its `in-review` state; the approver's resolution
+and closing remain explicitly pending, with bug-058's closing held for bug-066 (AC-7).
+
+**Fresh local verification on the reviewed head:** `npm run typecheck`, `npm run lint`,
+`npm run format:check`, `npm run docs:api` and
+`npm run test -- test/governance test/docs` all exit 0; 9 files, 130 tests pass.
+`git diff --check 6a3587fc HEAD` is clean. `git diff --name-only 405e4c14 HEAD -- server web
+contracts test scripts package.json package-lock.json .github .wingfoil` prints nothing:
+the changes since the tested tip are Memory, notices and run records. No product, test or
+configuration edit is made by this review. The GitHub task-head runs endpoint returns zero runs;
+the task-head CI remains for the approver under `wingfoil-cli` rule 12. Acceptance is handed to
+the runner, which submits the task; this reviewer runs no task transition.
+
+CI: pending for 485c26b6065a0a4f62924983c5a912036b7339a8
