@@ -75,7 +75,14 @@ Execution Notes hold each check's command and output. Phase branch `design/dev-l
 - **The tools** (task-106 AC-4), on the tip: `check_tasks.py v0.3.2` OK (21 tasks);
   `check_releases.py` OK (5 minor + 2 patch, features 44/44 MVP); `check_bdd.py` all checks passed
   (342 scenarios, 111 stories).
-- **Into `main`:** pending (task-106 AC-6).
+- **Into `main`** (task-106 AC-6, ruling N-102): `git merge --no-ff` of the tested tip `405e4c14`
+  into `main` at `2bab328b` (`main` equal to `origin/main` after `git fetch origin`): merge commit
+  `db394b31`, parents `2bab328b` and `405e4c14`. `git diff 405e4c14 db394b31` is empty: no file
+  differs from the tested tip and no file is carried only by `main`. Push: `git push origin main`,
+  `2bab328b..db394b31`, with the approver's OK. `publish.yml` rehearsal: `gh workflow run
+  publish.yml --ref main`, run 48946715595 on `db394b31`, success (`gate` and `stage` success,
+  `promote` and `release` skipped, as for every dispatch). The merge of the gate's own approval and
+  `done` records is a later, distinct merge.
 - **The wave:** from 2026-12-09 18:50 (task-099 `start`, `356abd8f`) to 2026-12-11 12:49 (task-117
   `done`, `6a3587fc`), 3 active days (commits on 12-09, 12-10, 12-11); 8 tasks closed. Merges into
   the phase branch: task-099 `a8014466`, task-100 `2aeb4f9b`, task-101 `4dde4b49`, task-102
