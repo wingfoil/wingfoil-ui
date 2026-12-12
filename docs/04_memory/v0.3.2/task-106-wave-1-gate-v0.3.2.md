@@ -355,3 +355,67 @@ are skipped. The task-head runs endpoint returns zero runs. No source, test or c
 change is made by this review; the rejection is the unfinished acceptance work.
 
 CI: pending for 22af149a632efff3bccdd2aeaaf16f3f7e7b9e0e
+
+### review, round 3 (2026-12-12, independent reviewer) — rejected
+
+`trunk:task-106-wave-1-gate-v0.3.2`. Reviewed the current element and sprint record in
+`<trunk checkout>` at `eadba403`, the reviewer session resource and directives, rulings N-100
+and N-102, and task head `22af149a632efff3bccdd2aeaaf16f3f7e7b9e0e` in `<worktree>`.
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` selects this review;
+`memory search task-106-wave-1-gate-v0.3.2` returns one matching task id, `in-progress`.
+Its `bug: []` leaves no synchronization targets.
+
+**F-1 addressed:** the integration work is now executed. `git log -1 --format='%H %P'
+db394b31` confirms the merge's parents `2bab328b36f71e789b1c043a1fed02217c3c278f` and
+`405e4c146afbb9a8cc687985362ad3db21255caa`; `git diff 405e4c14 db394b31` is empty.
+`git rev-parse origin/main` and the GitHub connector's `GET
+/repos/wingfoil/wingfoil-ui/branches/main` both return
+`db394b31caa24cac08c295cf5d8c0cb81814d319`. The connector's run and jobs endpoints confirm
+`publish.yml` dispatch 48946715595, attempt 1, success on that merge: `gate` and `stage`
+success, `promote` and `release` skipped. N-102 records the approver's OK and push. The phase
+branch's `sprint-003` now records these results.
+
+**F-2 — class: stale task branch after rework / missing phase integration.**
+`git diff --name-only HEAD...design/dev-loop_v0.3.2` lists
+`docs/04_memory/sprints/sprint-003.md`, this task's element, `docs/notices.md` and this task's
+run record. The sprint file is outside the review check's allowed paths in
+`definition-of-done` (*review*: any other path rejects). Its full diff shows that task head
+`22af149a` still has `Into main: pending`, while phase commit `26f4c3ad` records N-102's
+completed merge, push and rehearsal. `git log --oneline HEAD..design/dev-loop_v0.3.2` and
+`docs/runs/task-106-wave-1-gate-v0.3.2.jsonl` confirm start/4 finished without updating the
+task head. Accepting this head would omit the completed AC-5 integration record from what
+the approver reviews and pushes.
+
+**Whole-class inspection and structural solution:** inspected all four divergent paths, the
+full sprint diff, the phase commits since task head and all seven acceptance criteria.
+The sprint record is the only divergent path outside the allowed task/notices/run records.
+In the next start, merge `design/dev-loop_v0.3.2` into `task/task-106-wave-1-gate-v0.3.2`
+with `git merge --no-ff`, resolve any conflicts on the task branch while retaining the
+current Memory records, then run `npm run typecheck`, `npm run lint`,
+`npm run format:check`, `npm run docs:api` and
+`npm run test -- test/governance test/docs` on the merged head. Verify the review ancestry
+diff contains only the permitted paths before requesting review. This completes the
+rework on the head that will be approved and integrated; N-102's successful main merge and
+rehearsal need no repetition. This finding is inside this task's own change and is tracked
+by its park reason; no external bug, ADR or red amendment is required.
+
+**Other acceptance evidence:** the GitHub run/jobs endpoints independently confirm wave run
+48784899123, attempt 1, `gates.yml` dispatch, success on `405e4c14`: checks, coverage,
+contract, smoke, publish-smoke and all six engine/shard jobs succeed; own-specs, repeat and
+e2e-chromium are skipped. Timing, audit and Python-tool results are the approver's N-100
+report, not rerun here. The timing deviation remains explicitly accepted and tracked by
+open bug-066 and bug-067. Reading the five fixed bugs confirms their close notes and
+`in-review` states, with the approver's transitions explicitly pending as AC-7 permits.
+`git log --first-parent --merges 356abd8f^..6a3587fc`, the start/done commit timestamps,
+the eight tasks' frontmatter and their run records confirm the wave's eight task merges,
+dates, closed tasks and review counts.
+
+**Local checks on the reviewed task head:** `npm run typecheck`, `npm run lint`,
+`npm run format:check`, `npm run docs:api` and
+`npm run test -- test/governance test/docs` all exit 0; 9 files, 130 tests pass.
+`git diff --check 6a3587fc HEAD` is clean; `git diff --name-only 405e4c14 HEAD -- server
+web contracts test scripts package.json package-lock.json` prints nothing. The GitHub
+task-head runs endpoint returns zero runs. No product, test or configuration edit is made
+by this review. The rejection is the failed phase-integration check, not missing CI.
+
+CI: pending for 22af149a632efff3bccdd2aeaaf16f3f7e7b9e0e
