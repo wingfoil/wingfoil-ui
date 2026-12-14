@@ -4,11 +4,12 @@
 // Today since task-036), filters as links kept in the URL, buckets from the descriptor, rows opening the panel and
 // the focus back on the row (W3-23), the archived read on the first type selection (W3-24),
 // undeclared states and types (W3-25), the age from `since` (W3-26), notices, the refresh
-// announcement and the catalogue (every text a key).
-import type { Bucket, ElementList, ListedElement, ProjectConfig } from '@wingfoil-ui/contracts';
+// announcement and the catalogue (every text a key). task-109 — the text filter (US-M-01, AC-2,
+// AC-3): the labelled search field, the counts, the address, the empty messages and the polite count.
+import type { Bucket, ElementList, ListedElement, ProjectConfig, UiConfig } from '@wingfoil-ui/contracts';
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { keyCatalogue } from '../../../web/scripts/catalogue.mjs';
 import { stopEventStream } from '../../../web/src/api/events.js';
 import { queryKeys } from '../../../web/src/api/query-keys.js';
@@ -511,4 +512,261 @@ it('shows only catalogue keys with the key catalogue (spec-008 §6)', async () =
   expect(screen.getByText('memory.bucket.toApprove')).toBeTruthy();
   expect(screen.getByText('memory.filter.allTypes')).toBeTruthy();
   expect(screen.getByText('memory.localChanges')).toBeTruthy();
+});
+
+// task-109 — the text filter. `001` is in the id of one element of each type that has elements.
+const FIELD = 'Filter by title or id';
+
+/** Longer than the announcement's pause (500 ms, task-109 design). */
+const PAST_PAUSE_MS = 700;
+
+const pause = (): Promise<void> => act(() => new Promise<void>((r) => setTimeout(r, PAST_PAUSE_MS)));
+
+function field(): HTMLInputElement {
+  return screen.getByRole('searchbox', { name: FIELD });
+}
+
+function updates(): HTMLElement {
+  return screen.getByRole('status', { name: 'Memory list updates' });
+}
+
+/** Every filter link of the list `name`, as "<label><count>". */
+function filtersOf(name: string): string[] {
+  return within(screen.getByRole('list', { name })).getAllByRole('link').map(labelAndCount);
+}
+
+/** Open the list at `path` and wait for the field and the type definitions. */
+async function openAt(path = `/p/${PID}/memory`): Promise<ReturnType<typeof renderApp>> {
+  const app = renderApp(path);
+  await screen.findByRole('searchbox', { name: FIELD });
+  await screen.findByText('3 types defined in .wingfoil/memory.yaml, each with its own life cycle.');
+  return app;
+}
+
+describe('task-109 — the text filter', () => {
+  it('US-M-01 — a labelled search field, with no keystroke lost, narrows the rows', async () => {
+    stubApi(api());
+    const user = userEvent.setup({ delay: null });
+    const { router } = await openAt();
+    expect(field().getAttribute('placeholder')).toBe(FIELD);
+    await user.type(field(), 'Title of M-001');
+    expect(field().value).toBe('Title of M-001');
+    await waitFor(() => expect(rows()).toEqual(['m-001-delta']));
+    expect(router.state.location.search).toEqual({ q: 'Title of M-001' });
+  });
+
+  it('US-M-01 — the counts of the types and the buckets follow the text, and clearing restores them', async () => {
+    stubApi(api());
+    const user = userEvent.setup();
+    const { router } = await openAt();
+    const types = typeFilters();
+    const states = stateFilters();
+    await user.type(field(), '001');
+    await waitFor(() => expect(rows()).toEqual(['k-001-alpha', 'm-001-delta', 'z-001-stray']));
+    // Every filter stays, a count of 0 included.
+    expect(typeFilters()).toEqual(['All types3', 'kind-a1', 'kind-m1', 'kind-e0', 'kind-z1']);
+    expect(stateFilters()).toEqual(['All states3', 'To approve2', 'In progress1', 'Waiting/drafts/closed0', 'Done0']);
+    await user.clear(field());
+    await waitFor(() => expect(rows()).toHaveLength(5));
+    expect(typeFilters()).toEqual(types);
+    expect(stateFilters()).toEqual(states);
+    expect(router.state.location.search).toEqual({});
+  });
+
+  it('US-M-01 — the counts of a type and its states follow the text, archived elements included', async () => {
+    stubApi(api());
+    const user = userEvent.setup();
+    await openAt(`/p/${PID}/memory?type=kind-a`);
+    await screen.findByText('Title of k-009-gone');
+    await user.type(field(), 'k-009');
+    await waitFor(() => expect(rows()).toEqual(['k-009-gone']));
+    expect(stateFilters()).toEqual(['All states1', 's10', 's20', 's31', 'odd0']);
+    for (const link of within(screen.getByRole('list', { name: 'States' })).getAllByRole('link')) {
+      expect(link.getAttribute('href')).toContain('q=k-009');
+    }
+    // The type counts stay on the non-archived elements.
+    expect(typeFilters()).toEqual(['All types0', 'kind-a0', 'kind-m0', 'kind-e0', 'kind-z0']);
+  });
+
+  it('US-M-01 — the states of a bucket and the missing-references count follow the text', async () => {
+    const valued = <T,>(value: T) => ({ value, origin: 'declared' as const });
+    const ui: UiConfig = {
+      status: { source: 'file' },
+      taxonomy: {
+        categories: [],
+        patterns: valued([]),
+        requires: valued([{ type: 'kind-a', categories: ['requirement' as const] }]),
+      },
+      progress: {
+        mode: valued('sequence' as const),
+        scope: { ...valued(null), current: null },
+        phases: valued([]),
+        iterates: valued(null),
+        defects: valued(null),
+      },
+      holds: valued([]),
+      artifacts: valued([]),
+    };
+    const flagged = ELEMENTS.elements.map((e) =>
+      e.id.endsWith('alpha') || e.id.endsWith('beta') ? { ...e, missingCategories: ['requirement' as const] } : e,
+    );
+    stubApi(
+      api({
+        [CONFIG]: { status: 200, body: { ...CONFIG_BODY, ui } },
+        [LIST]: {
+          status: 200,
+          body: { ...ELEMENTS, elements: flagged, missingReferences: { shown: true, unreadable: [], capped: [] } },
+        },
+      }),
+    );
+    await openAt(`/p/${PID}/memory?bucket=toApprove&q=alpha`);
+    expect(rows()).toEqual(['k-001-alpha']);
+    expect(filtersOf('In To approve')).toEqual(['s21', 'm20']);
+    expect(filtersOf('Reference filters')).toEqual(['Missing required references1']);
+    // The links of these two rows keep the text too.
+    for (const name of ['In To approve', 'Reference filters']) {
+      for (const link of within(screen.getByRole('list', { name })).getAllByRole('link')) {
+        expect(link.getAttribute('href')).toContain('q=alpha');
+      }
+    }
+  });
+
+  it('AC-2 — every filter link and Clear filter keep the text; the sidebar link carries none', async () => {
+    stubApi(api());
+    const user = userEvent.setup();
+    const { router } = await openAt(`/p/${PID}/memory?q=alpha`);
+    const links = [
+      ...within(screen.getByRole('list', { name: 'Element types' })).getAllByRole('link'),
+      ...within(screen.getByRole('list', { name: 'States' })).getAllByRole('link'),
+    ];
+    for (const link of links) expect(link.getAttribute('href')).toContain('q=alpha');
+    await user.click(screen.getByRole('link', { name: /^To approve / }));
+    await waitFor(() => expect(router.state.location.search).toEqual({ q: 'alpha', bucket: 'toApprove' }));
+    expect(screen.getByRole('link', { name: /^To approve / }).getAttribute('aria-current')).toBe('page');
+    // The Active filter line names the other filter only: the field shows the text.
+    const active = screen.getByRole('group', { name: 'Active filter' });
+    expect(active.querySelector('.memory-active-name')?.textContent).toBe('To approve');
+    await user.click(screen.getByRole('link', { name: 'Clear filter' }));
+    await waitFor(() => expect(router.state.location.search).toEqual({ q: 'alpha' }));
+    expect(field().value).toBe('alpha');
+    expect(rows()).toEqual(['k-001-alpha']);
+    const nav = screen.getByRole('navigation', { name: 'Project views' });
+    await user.click(within(nav).getByRole('link', { name: 'Memory' }));
+    await waitFor(() => expect(router.state.location.search).toEqual({}));
+    await waitFor(() => expect(field().value).toBe(''));
+    expect(rows()).toHaveLength(5);
+  });
+
+  it('AC-2 — a text replaces the history entry, and the field follows the address', async () => {
+    stubApi(api());
+    const user = userEvent.setup();
+    const { router } = await openAt();
+    await user.click(screen.getByRole('link', { name: /^kind-a / }));
+    await waitFor(() => expect(router.state.location.search).toEqual({ type: 'kind-a' }));
+    await user.type(field(), 'beta');
+    await waitFor(() => expect(router.state.location.search).toEqual({ type: 'kind-a', q: 'beta' }));
+    act(() => router.history.back());
+    await waitFor(() => expect(router.state.location.search).toEqual({}));
+    await waitFor(() => expect(field().value).toBe(''));
+    act(() => router.history.forward());
+    await waitFor(() => expect(field().value).toBe('beta'));
+    expect(rows()).toEqual(['k-002-beta']);
+  });
+
+  it('AC-2 — a digits-only text survives the address', async () => {
+    stubApi(api());
+    const user = userEvent.setup();
+    const { router } = await openAt();
+    await user.type(field(), '1');
+    await waitFor(() => expect(router.state.location.search).toEqual({ q: '1' }));
+    const href = router.state.location.href;
+    cleanup();
+    stopEventStream();
+    const reloaded = await openAt(href);
+    expect(field().value).toBe('1');
+    expect(reloaded.router.state.location.search).toEqual({ q: '1' });
+  });
+
+  it('AC-2 — typing reads no API route again', async () => {
+    const fetch = stubApi(api());
+    const user = userEvent.setup();
+    await openAt();
+    const before = paths(fetch);
+    await user.type(field(), 'alpha');
+    await waitFor(() => expect(rows()).toEqual(['k-001-alpha']));
+    expect(paths(fetch)).toEqual(before);
+  });
+
+  it('M-01.7 — says no element matches the text, with the text shown as written', async () => {
+    stubApi(api());
+    const user = userEvent.setup({ delay: null });
+    await openAt();
+    await user.type(field(), 'zzz-no-such-element');
+    expect(await screen.findByText('No element matches “zzz-no-such-element”')).toBeTruthy();
+    expect(rows()).toEqual([]);
+    expect(screen.queryByText('No element matches these filters.')).toBeNull();
+  });
+
+  it('M-01.7 — shows a hidden character of the text as a visible escape', async () => {
+    stubApi(api());
+    await openAt(`/p/${PID}/memory?q=${encodeURIComponent('zz‮zz')}`);
+    expect(screen.getByText('No element matches “zz\\u202ezz”')).toBeTruthy();
+  });
+
+  it('M-01.7 — keeps the existing messages when the other filters alone list nothing', async () => {
+    stubApi(api());
+    const app = await openAt(`/p/${PID}/memory?type=kind-e&q=alpha`);
+    expect(await screen.findByText('No kind-e yet')).toBeTruthy();
+    expect(screen.queryByText('No element matches “alpha”')).toBeNull();
+    await act(() =>
+      app.router.navigate({ to: '/p/$pid/memory', params: { pid: PID }, search: { bucket: 'done', q: 'alpha' } }),
+    );
+    expect(await screen.findByText('No element matches these filters.')).toBeTruthy();
+    expect(screen.queryByText('No element matches “alpha”')).toBeNull();
+  });
+
+  it('AC-3 — announces the result count once, after a pause in the typing, and when the text is cleared', async () => {
+    stubApi(api());
+    const user = userEvent.setup({ delay: null });
+    await openAt();
+    const status = updates();
+    const seen: string[] = [];
+    const observer = new MutationObserver(() => {
+      if (status.textContent) seen.push(status.textContent);
+    });
+    observer.observe(status, { childList: true, subtree: true, characterData: true });
+    await user.type(field(), '001');
+    await waitFor(() => expect(status.textContent).toBe('3 elements'));
+    expect(seen).toEqual(['3 elements']);
+    await user.type(field(), '-a');
+    await waitFor(() => expect(status.textContent).toBe('1 element'));
+    await user.type(field(), 'zz');
+    await waitFor(() => expect(status.textContent).toBe('No element'));
+    await user.clear(field());
+    await waitFor(() => expect(status.textContent).toBe('5 elements'));
+    observer.disconnect();
+  });
+
+  it('AC-3 — announces nothing on a deep link, nor on another filter', async () => {
+    stubApi(api());
+    const user = userEvent.setup();
+    await openAt(`/p/${PID}/memory?q=001`);
+    expect(field().value).toBe('001');
+    await pause();
+    expect(updates().textContent).toBe('');
+    await user.click(screen.getByRole('link', { name: /^kind-a / }));
+    await screen.findByRole('link', { name: /^All states 1 element$/ });
+    await pause();
+    expect(updates().textContent).toBe('');
+  });
+
+  it('AC-3 — the field, the empty message and the count are catalogue keys', async () => {
+    stubApi(api());
+    const user = userEvent.setup({ delay: null });
+    renderApp(`/p/${PID}/memory`, keyCatalogue(en));
+    const box = await screen.findByRole('searchbox', { name: 'memory.filter.text' });
+    await user.type(box, 'zzz');
+    expect(await screen.findByText('memory.empty.text')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('memory.count')).toBeTruthy());
+  });
 });
