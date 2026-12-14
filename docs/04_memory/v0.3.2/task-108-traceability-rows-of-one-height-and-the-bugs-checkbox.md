@@ -59,3 +59,84 @@ Gates: `npm run typecheck`, `npm run lint`, `npm run format:check`, the changed 
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### design (2026-12-14, developer as architect)
+
+`trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox`. No code, test or
+configuration change. One question waits for the approver (D108-7).
+
+**Read:** this task; the Execution Notes of `depends_on` task-106, task-104 and task-103;
+`definition-of-done` 1.15, `accessibility`, `testing`, `determinism`; `ux-reference.md` §4.8;
+spec-012 §4 and its 2026-12-10 Process Note; dl-021 *Rationale*; `traceability.feature`;
+`web/src/traceability/`, `web/src/routes/traceability.tsx`, `web/src/tooltip/HoverableTooltip.tsx`,
+`web/src/progress/Completion.tsx`, `contracts/src/traceability.ts`,
+`test/e2e/traceability.spec.ts`, `test/harness/fixtures/{builder,progress}.ts`.
+
+**Specs.** No new tech-spec and no ADR: the API fields are spec-012 §4's (task-104), the address
+parameter is recorded in `ux-reference.md` §4.8 as the other filters are, the string goes in the
+catalogue (spec-008). No security probe (web only, no git, nothing new run on a project). No parser
+cost probe (no new parsing of repository text; truncation is CSS). No strict-identity recipe.
+
+**Design — the rows** (`ReferenceTable.tsx`, `traceability.css`):
+
+- **D108-1 — One line per cell.** Fixed table layout with column widths and a minimum table width
+  (the wrapper still scrolls sideways at a narrow window, D67-7); each cell of a `.trace-row` is one
+  line. *Reference*: toggle, category tag, short id, title, state pill; the title (or a long pattern
+  id) is what shrinks, with `text-overflow: ellipsis`. *Completion*: the bar beside its text, not
+  above it, so a row with "—" is as high as one with a bar. The last row keeps a transparent bottom
+  border rather than none, so it is not 1 px lower. The detail row still wraps.
+- **D108-2 — Chips on one line.** The chips stay in one non-wrapping box, clipped with an ellipsis;
+  those that do not fit are reached through the inline detail (dl-021 *Rationale*). Every chip stays
+  in the DOM and the tab order (a focused clipped chip is scrolled into view), and the box has room
+  for the focus ring. Accessible names are unchanged: truncation is visual only (AC-2). This
+  replaces §4.8 v0.3's "every chip shown (wrapping)".
+
+**Design — the checkbox** (`model.ts`, `TraceabilityView.tsx`, `routes/traceability.tsx`):
+
+- **D108-3 — Control and state.** A native labelled checkbox "Show bugs", checked by default, above
+  the figures beside the scope control (it changes figures and rows), shown whenever an answer is
+  shown, also without a scope control. Its state is in the address, `bugs=hide` (absent = shown),
+  as the other filters: it survives the refresh of task-081, *back* restores it, and a scope change
+  and *Clear filters* keep it. Not a UI setting.
+- **D108-4 — One pure projection.** With `bugs=hide`, `model.ts` maps the answer before anything
+  reads it: each reference's `linked` without the `elements[].bug` ones and its `done`, `total`,
+  `percent`, `status` from `withoutBugs`; `figures.completion` and
+  `figures.referencesWithoutElements` from `figures.withoutBugs`. The web computes no figure. So
+  chips, row completion, inline detail, status filter and counts, and the completion explanation
+  follow with no other change. Coverage, phase completion and *Elements missing required
+  references* are unchanged. A row whose linked elements are all bugs stays listed with "—"
+  (D104-2). A reference that is itself a bug stays: the checkbox hides *linked* bugs.
+- **D108-5 — The completion link.** With the bugs hidden the completion figure is not a link
+  (`linkToFilter={false}`): the Memory list's `figure=completion` filter shows `/progress`'s figure,
+  which counts the bugs (the rule of task-067 review F-1).
+- **D108-6 — Literals.** `bug` is a fixture type name (REQ-ARC-05, `lint/methodology-literals.js`):
+  `web/` reads the property `element.bug` and writes no `'bug'` literal or key; `bugs`/`hide` are
+  not fixture names.
+
+**D108-7 — R-01.10 as written cannot be observed (the approver's ruling).** The scenario makes the
+title of `task-002` 300 characters long and expects "the long title is cut with an ellipsis on one
+line". In the custom fixture `task-002` (`ref: US-M-01`) is only a linked element: no element
+references it (`test/harness/fixtures/builder.ts`, custom builder), a chip shows the short id only
+(§4.8), so no row shows that title. Proposal: the scenario's Given gains one line — ``And `related:
+task-002-memory-list` is added to "task-001-cli-adapter" and committed outside the UI`` (as R-01.7
+adds `related`; `task-001` is in the current release) — so `task-002` has its own element-reference
+row, where the title is cut; the chips of `task-002` and the inline details still give it in full.
+Chips keep their §4.8 label. Alternative, if rejected: every chip shows "short id title", the title
+cut, and the scenario stays as written. Red applies the chosen text to `traceability.feature`,
+`backlog.json` and `by-release/v0.3.json`.
+
+**Classification and test plan** (e2e in `test/e2e/traceability.spec.ts`, titled with the scenario
+id, on the custom fixture with the sw-life-cycle preset):
+
+| AC | Kind | Scenario → spec file |
+|----|------|----------------------|
+| US-R-01 R-01.10 | red-first | e2e: D108-7's Given plus the 300-character `title` of `task-002`; every `tr[data-ref]` has the same height (none open, 1 px tolerance at most); `.trace-ref-title` of the `task-002` row has `scrollWidth > clientWidth`, `text-overflow: ellipsis`, `white-space: nowrap`; the full title is in the tooltip of the `task-002` chip and in the inline detail of `US-M-01` |
+| US-R-01 R-01.11 | red-first | e2e: `bug-001-toast-overlap` given `feature: US-M-01` and `release: v0.1` (task-104's variant); "Show bugs" checked, row `US-M-01` lists `bug-001` with "33 % · 1/3", project 17 %; unchecked, no `bug-001` chip, "50 % · 1/2", project 25 % |
+| US-R-01 R-01.12 | red-first | e2e: the preset variant as is; unchecking leaves every row's completion cell and the figures' texts unchanged |
+| US-R-01 web tests | red-first | `test/web/traceability/view.test.tsx`: checked by default; unchecked writes `bugs=hide`, hides bug chips (row and detail), shows the served figures, completion not a link; the state stays through a refetch and *Clear filters*; a full accessible name on a truncated title. `test/web/traceability/model.test.ts`: `bugs` read from the search (`hide` only) and the projection of D108-4, including a row of bugs only and the status counts |
+| AC-2 R-01.1 … R-01.9 | characterization | the existing e2e and web tests of *Traceability*, unchanged |
+| AC-3 keyboard and axe | red-first (checkbox), characterization (the rest) | `view.test.tsx`: Tab reaches the checkbox by its name and Space toggles it; `scanThemes` at the end of R-01.10 and R-01.11; the keyboard tests of task-067, task-081, task-103 unchanged; the catalogue by `lint` |
+| AC-4 docs | docs | green/refactor: `ux-reference.md` §4.8 (a v0.3.2 block with D108-1 … D108-5), `user-guide.md`, `CHANGELOG.md` *[0.3.2]* |
+
+**Size:** within one active day (CSS and one markup box for the rows; one checkbox and one pure
+function). No split.
