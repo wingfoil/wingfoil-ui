@@ -160,3 +160,21 @@ Open for refactor: `npm run format:check` fails on one file, red's `test/e2e/pro
 (the line `28f489c2` added with `toHaveAttribute('aria-label', …)`). Green does not edit red's tests
 (`red-tests-untouched`), so it needs a red amendment that only reformats that file. The e2e specs
 were not run on Firefox or WebKit here.
+
+### refactor (2026-12-14)
+
+Code: `6ceb9b64` removes the second import of `home.css` (`ProjectCard.tsx`; `HomePage.tsx` keeps
+it). No other code or test change; the docs of D107-7 are green's. Then the phase branch was merged
+into the task branch (`7e9bca65`, no conflict; `git diff --name-only HEAD...design/dev-loop_v0.3.2`
+lists nothing).
+
+Evidence, on the task branch: `npm run typecheck`, `npm run lint` and `npm run docs:api` clean;
+`npm run test:coverage` 319 files passed, 1 skipped (5602 tests passed, 3 skipped), statements
+96.79 %; `npm run test:e2e:chromium -- test/e2e/accessibility.spec.ts test/e2e/projects.spec.ts`
+120 passed. Not run here: the task's specs on Firefox and WebKit and the whole Chromium suite, left
+to the `gates.yml` run on the pushed head (at *approve*). No smoke: packaging, launcher, bin and
+publish workflow are unchanged.
+
+Blocked: `npm run format:check` fails on `test/e2e/projects.spec.ts` alone, red's file (the line
+added by `28f489c2`). Prettier is the formatter of `adr-002-technology-stack`, and refactor does not
+edit red's tests, so a red amendment that only reformats that file is needed.
