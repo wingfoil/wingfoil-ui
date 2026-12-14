@@ -63,6 +63,11 @@ phases:
 integration:
   mode: agent
   merge: no-ff
+  # dl-039: done merges the task branch (keeps its conflict-resolving merges); the
+  # runner merges the line's branch into the task branch before every review.
+  update: merge
+  refresh_before:
+  - backlog-item.review
   task_branch: task/{id}
 roles:
   product-owner: high
@@ -108,5 +113,14 @@ role_scope:
     - package.json
     - package-lock.json
     mode: report
+# dl-039 item 8 (b): the Co-Authored-By trailer names the vendor; the author stays
+# the project's agent identity.
+co_author:
+  mode: self
+  emails:
+    claude-opus: noreply@anthropic.com
+    claude-sonnet: noreply@anthropic.com
+    codex-sol: noreply@openai.com
+    codex-terra: noreply@openai.com
 notices:
   paths: relative
