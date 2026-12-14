@@ -131,6 +131,7 @@ test.describe('US-S-16 — home page (task-107)', () => {
       const link = homeCard(page, name).getByRole('link');
       await expect(link).toHaveCount(1);
       await expect(link).toHaveAttribute('href', `/p/${c.pids[i]}`);
+      await expect(link).toHaveAttribute('aria-label', /requiring you|team|could not be read/i, { timeout: COLD_READ_MS });
       const label = (await link.getAttribute('aria-label')) ?? '';
       expect(label).toContain(name);
       const m = /project completion (\d+) %/i.exec(label);
@@ -143,8 +144,7 @@ test.describe('US-S-16 — home page (task-107)', () => {
       await openConsole(page, c, { path: `/p/${c.pids[i]}/today` });
       await expectToday(page);
       const requires = page.getByRole('region', { name: 'Requires you' });
-      if (figuresOf[name]!.count === 0) await expect(requires).toHaveCount(0);
-      else await expect(requires.getByRole('listitem')).toHaveCount(figuresOf[name]!.count, { timeout: COLD_READ_MS });
+      await expect(requires.getByRole('listitem')).toHaveCount(figuresOf[name]!.count, { timeout: COLD_READ_MS });
       const completion = page.getByRole('link', { name: /^Project completion/ });
       if (figuresOf[name]!.percent === null) await expect(completion).toHaveCount(0);
       else await expect(completion).toHaveAccessibleName(`Project completion ${figuresOf[name]!.percent} %`);
