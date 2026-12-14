@@ -159,3 +159,39 @@ probes do not apply.
 **Gates:** as *Acceptance Criteria*, plus `npm run docs:api` (new exports).
 
 **Size:** under one active day. No split proposed.
+
+### red (2026-12-14, qa)
+
+`trunk:task-109-text-filter-on-the-memory-list`, commit `374edcfc` on the task branch: tests only, no
+product code.
+
+**Tests** (the design's plan):
+
+- `test/e2e/memory-list.spec.ts`: M-01.6, M-01.7, "AC-2 — the text is kept in the address".
+- `test/web/memory/model.test.ts`: `matchText`, `filterRows` with `q`, the `counted` argument,
+  `memorySearch` with `q`.
+- `test/web/memory/list.test.tsx` › "task-109 — the text filter".
+- `test/web/memory/figure-filter.test.tsx` › "task-109 — the text field and the figure filter": the
+  two figure cases of the plan, placed there beside the `/progress` fixtures instead of in
+  `list.test.tsx`.
+
+**Red evidence.**
+
+- `npm run test -- test/web/memory test/docs/public-text.test.ts --reporter=json`, before the commit:
+  174 tests, 144 passed, 30 failed. The 30 names, read from the report of
+  `npm run test -- test/web/memory -t task-109`, are all new tests: the model ones fail on the
+  missing `matchText`, `q` and `counted`, the component ones on the missing field.
+- Two new tests pass on the current code, as guards: `memorySearch` "drops an empty text and one
+  that is not a string" and "clears the text for a known figure" (today it drops every `q`).
+- `npm run -s test:e2e:chromium -- test/e2e/memory-list.spec.ts -g "M-01\.6|M-01\.7|AC-2 — the
+  text"`: 3 failed, each on `searchbox` "Filter by title or id" not found.
+- `npm run format:check` and `npm run lint`: clean. `npm run typecheck`: fails only in
+  `list.test.tsx` and `model.test.ts`, on `q`, `matchText` and the `counted` argument, which green
+  adds.
+- The component tests stop at the missing field, so their later assertions have not run against any
+  implementation.
+
+**For green.** The tests fix `matchText(elements, q)` returning the elements; `counted` as the last
+argument of `typeFilters`, `stateFilters` and `bucketStateFilters`; the catalogue ids
+`memory.filter.text`, `memory.empty.text`, `memory.count`. No test covers the design's
+`overflow-wrap: anywhere` on the empty message (point 6).
