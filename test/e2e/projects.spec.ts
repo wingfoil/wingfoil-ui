@@ -115,6 +115,64 @@ test.describe('US-S-16 — switch project', () => {
   });
 });
 
+/** The home page's cards (task-107, D107-4): one list item per listed project. */
+const homeCards = (page: Page): Locator => page.getByRole('main').getByRole('listitem');
+
+/** The card of project `name` on the home page. */
+const homeCard = (page: Page, name: string): Locator => homeCards(page).filter({ hasText: name });
+
+test.describe('US-S-16 — home page (task-107)', () => {
+  test('S-16.3 — Choose a project from its card on the home page', async ({ page, fixtures, consoles }) => {
+    const c = await consoles.start({ projects: [await fixtures.get('kanban'), await fixtures.get('custom')] });
+    await openConsole(page, c);
+    await expect(homeCards(page)).toHaveCount(2, { timeout: COLD_READ_MS });
+    const figuresOf: Record<string, { percent: string | null; count: number }> = {};
+    for (const [i, name] of ['kanban', 'custom'].entries()) {
+      const link = homeCard(page, name).getByRole('link');
+      await expect(link).toHaveCount(1);
+      await expect(link).toHaveAttribute('href', `/p/${c.pids[i]}`);
+      const label = (await link.getAttribute('aria-label')) ?? '';
+      expect(label).toContain(name);
+      const m = /project completion (\d+) %/i.exec(label);
+      const n = /(\d+) requiring you/i.exec(label);
+      expect(n, `count in "${label}"`).not.toBeNull();
+      figuresOf[name] = { percent: m ? m[1]! : null, count: Number(n![1]) };
+    }
+    // Each figure equals the one the project's own Today shows.
+    for (const [i, name] of ['kanban', 'custom'].entries()) {
+      await openConsole(page, c, { path: `/p/${c.pids[i]}/today` });
+      await expectToday(page);
+      const requires = page.getByRole('region', { name: 'Requires you' });
+      if (figuresOf[name]!.count === 0) await expect(requires).toHaveCount(0);
+      else await expect(requires.getByRole('listitem')).toHaveCount(figuresOf[name]!.count, { timeout: COLD_READ_MS });
+      const completion = page.getByRole('link', { name: /^Project completion/ });
+      if (figuresOf[name]!.percent === null) await expect(completion).toHaveCount(0);
+      else await expect(completion).toHaveAccessibleName(`Project completion ${figuresOf[name]!.percent} %`);
+    }
+    // Selecting the custom card opens it on Today.
+    await openConsole(page, c);
+    await homeCard(page, 'custom').getByRole('link').click();
+    await expect(page).toHaveURL(new RegExp(`/p/${c.pids[1]}(/today)?$`));
+    await expectToday(page);
+  });
+
+  test("S-16.4 — Show an unavailable project's card without its figures", async ({ page, fixtures, consoles }) => {
+    const kanban = await fixtures.get('kanban');
+    const gone = await fixtures.copy('kanban');
+    const c = await consoles.start({ projects: [kanban, gone] });
+    await rm(gone.dir, { recursive: true, force: true });
+    await openConsole(page, c);
+    await expect(homeCards(page)).toHaveCount(2, { timeout: COLD_READ_MS });
+    const deleted = homeCards(page).nth(1);
+    await expect(deleted).toContainText('Unavailable', { timeout: COLD_READ_MS });
+    await expect(deleted).not.toContainText(/completion/i);
+    await expect(deleted).not.toContainText(/requiring you/i);
+    await expect(deleted.getByRole('link')).toHaveCount(0);
+    const first = homeCards(page).first().getByRole('link');
+    await expect(first).toHaveAccessibleName(/requiring you/i, { timeout: COLD_READ_MS });
+  });
+});
+
 test.describe('US-S-17 — list kept across restarts', () => {
   test('S-17.1 — Keep the project list after a restart', async ({ page, fixtures, consoles }) => {
     const stateDir = await mkdtemp(path.join(tmpdir(), 'wfui-e2e-state-'));
