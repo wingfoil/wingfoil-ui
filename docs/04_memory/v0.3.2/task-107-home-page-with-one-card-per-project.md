@@ -57,3 +57,88 @@ Gates: `npm run typecheck`, `npm run lint`, `npm run format:check`, the changed 
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### design (2026-12-14)
+
+Read: this task; `depends_on` task-106 (the wave gate, no constraint) and task-105 (its Execution
+Notes: D105-1 … D105-4, the route `GET /api/projects/summary`, its shape, `X-Repo-State` absent,
+invalidation left to the web: refetch on `projects` and on any `repo {pid}`); US-S-16 S-16.3 and
+S-16.4 (`docs/02_requirements/02_bdd/features/s/projects.feature` lines 119–132);
+`docs/00_reference/ux-reference.md` §2 and §3 (the *Start page* row, *Project switcher* row); the
+code `web/src/routes/{start,tree,root,nav}.ts(x)`, `web/src/shell/{ProjectSwitcher,availability,page-title,RemoveProjectDialog}`,
+`web/src/api/{projects,queries,query-keys,events}.ts`, `web/src/progress/Completion.tsx`;
+the tests `test/e2e/{projects,accessibility}.spec.ts` (X-10.3 reads the start page's heading
+*Projects*), `test/web/shell/*`. The worktree does not hold task-105's route yet (the phase branch
+is merged at refactor): the web test and the e2e read it through `contracts/api/projects.summary.response.schema.json`
+once merged — red starts by merging `design/dev-loop_v0.3.2` into the task branch, so that the
+types `ProjectsSummaryResponse` exist.
+
+Decisions:
+
+- **D107-1 — The address is `/`.** The start page `/` (`routes/start.tsx`, decision W3-1) already
+  is "the project list page when no project is open"; the home page replaces its body — no new
+  route, no redirect, no change to `routeTree`; the logo's link, the removal of the open project
+  and the lost-session return keep landing there (US-S-17 … US-S-19 untouched). Heading *Projects*
+  and the tab title *Projects — WingFoil UI* stay (X-10.3 keeps passing).
+- **D107-2 — Relation to the list and the switcher.** The switcher stays the quick switch inside a
+  project and the place of *Remove*; the home page is the overview: one card per listed project, in
+  the list's order, from `GET /api/projects` (name) joined by id with `GET /api/projects/summary`
+  (figures). No remove button on a card (one control per card, AC-3); *Add project…* stays on the
+  page, after the cards. Selecting a card navigates to `/p/$pid` (Today, `projectIndexRoute`).
+- **D107-3 — Data.** `projectsSummaryQuery()` in `api/queries.ts`, key
+  `queryKeys.projectsSummary()` = `['projects','summary']` (so the `projects` event, which
+  invalidates `['projects']`, refetches it). `api/events.ts` also invalidates it on any `repo
+  {pid}` event (task-105 D105-2: no `X-Repo-State`, the web invalidates) — the only event-rule
+  change. The cards render the figures as served; the web computes nothing (spec-003 §8,
+  spec-012 *Consequences*). Until the summary arrives a card shows its name and a polite
+  "Reading figures…"; a failed summary request shows one alert line above the cards (the names and
+  links still work).
+- **D107-4 — The card.** A list (`<ul>`, one `<li>` per project) of cards (`web/src/home/ProjectCard.tsx`,
+  `HomePage.tsx`, `home.css`). An available card is **one `<Link to="/p/$pid">`** whose content is
+  the name (project data, untranslated, as `useProjectName`), the line "Project completion
+  {percent} %" (`state: shown`) or the completion's reason in text (`no-reference-categories`,
+  `no-linked-elements`, `read-failed`), and the line "{count} requiring you · {view}" or the reason
+  (`not-in-team`, `read-failed`). No nested link or tooltip (the explanation tooltip of
+  `ProgressCompletion` stays on Today: nested interactives would break AC-3's single control). An
+  `unavailable` card is not a link: name and the text of `projects.switcher.unavailable` for the
+  list's `availability` (reusing `AVAILABILITY_REASONS`), or a new text for `repository-unavailable`;
+  no completion and no count (S-16.4). The accessible name of an available card is one catalogue
+  message `home.card.name` (`{name}, project completion {percent} %, {count} requiring you`, plural
+  and `select` on the figure states), set as `aria-label` of the link so that the name carries the
+  project and its figures; the visible text is the same words (label-in-name, WCAG 2.5.3).
+  Focus order is the list order; Tab reaches each available card once, then *Add project…*.
+- **D107-5 — Empty state.** No project listed: today's heading, sentence and *Add project…*
+  (`projects.start.*` keep their ids; the sentence stays valid); no cards, no summary request is
+  needed (`projects` empty → the query is `enabled: false` until the list has projects).
+- **D107-6 — Strings.** New ids in `web/src/i18n/en.json` (`home.card.*`, `home.summary.*`), all
+  through `FormattedMessage`/`formatMessage` (spec-008); `projects.start.intro` reworded only if the
+  catalogue check requires it.
+- **D107-7 — Docs.** `ux-reference.md` §2 (the information architecture gains the home page
+  above the header line) and §3 (the *Start page* row becomes the *Home page* row, its empty
+  state kept; the *Project switcher* row notes the page) take a v0.3.2 line dated 2026-12-14
+  with their `Version`/`Date` bumped (`doc-versioning`); `docs/user-guide.md` and
+  `CHANGELOG.md` *[0.3.2]* in green. The current workflow and phase on the card wait for v0.4
+  (dl-021 Decision 6): not shown.
+
+Classification of the acceptance criteria and test plan:
+
+| AC | Kind | Test → file |
+|----|------|-------------|
+| US-S-16 S-16.3 | red-first | e2e "S-16.3 — Choose a project from its card on the home page": kanban and custom fixtures (sw-life-cycle preset), open `/`; one card per project with name, completion and count, each figure equal to the one on the project's own Today (read after opening it, same role view); selecting the custom card opens `/p/<pid>` on Today → `test/e2e/projects.spec.ts` |
+| US-S-16 S-16.4 | red-first | e2e "S-16.4 — Show an unavailable project's card without its figures": kanban plus a copy whose folder is deleted; the deleted card reads "Unavailable", no completion, no count, not a link; the kanban card still shows its figures → same file |
+| web test per figure | red-first | completion shown (25 %), completion unavailable (each code's text), count shown (with the view), count 0, `not-in-team`, unavailable item with no figure text, the summary refetched on `projects` and on `repo {pid}`, the summary request failing → `test/web/home/home-page.test.tsx` (new) |
+| AC-2 (where it sits) | red-first | `/` renders the cards and still the heading *Projects*; the empty state (no project) shows the sentence and *Add project…* and no card; the switcher on `/` unchanged → `test/web/home/home-page.test.tsx`; `test/web/shell/project-switcher.test.tsx`, `test/e2e/projects.spec.ts` S-16.1, S-16.2, S-17.x, S-18.x, S-19.x and `accessibility.spec.ts` X-10.3 are **characterization** (they pass before and after) |
+| AC-2 (docs) | characterization | `ux-reference.md` §2, §3 edited in green; `npm test -- test/docs` for the public-text and version checks |
+| AC-3 | red-first | accessible name of an available card = project name and both figures; one link per available card, none for an unavailable; Tab order = list order → `test/web/home/home-page.test.tsx`; the axe scan of `/` in both themes (X-06.4 / X-08.1 style, the home page added to `test/e2e/support/screens.ts`' list) → `test/e2e/accessibility.spec.ts`; strings from the catalogue (X-09.1 on the new screen, `test/web/i18n/key-rendering.test.tsx`) |
+| AC-4 | characterization | `docs/user-guide.md` and `CHANGELOG.md` *[0.3.2]* in green; `test/docs` checks |
+
+Security: none new (Implementation Notes): the page renders ids, codes and numbers the server sends
+plus the project name already shown by the switcher, as React text (no `dangerouslySetInnerHTML`);
+no new request but `GET /api/projects/summary`; no probe needed beyond task-105's.
+
+Size: within one active day — one route body, three small components, one query and one event
+rule, one catalogue block, two doc edits, one web test file and two e2e tests. No split.
+
+Notes for red: merge `design/dev-loop_v0.3.2` first (task-105's contract types); the e2e starts the
+console with the two projects and deletes one folder after adding it (as `projects.spec.ts` S-19.x
+does); fixtures from `test/harness/fixtures`.
