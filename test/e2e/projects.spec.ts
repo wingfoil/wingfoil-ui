@@ -131,7 +131,9 @@ test.describe('US-S-16 — home page (task-107)', () => {
       const link = homeCard(page, name).getByRole('link');
       await expect(link).toHaveCount(1);
       await expect(link).toHaveAttribute('href', `/p/${c.pids[i]}`);
-      await expect(link).toHaveAttribute('aria-label', /requiring you|team|could not be read/i, { timeout: COLD_READ_MS });
+      await expect(link).toHaveAttribute('aria-label', /requiring you|team|could not be read/i, {
+        timeout: COLD_READ_MS,
+      });
       const label = (await link.getAttribute('aria-label')) ?? '';
       expect(label).toContain(name);
       const m = /project completion (\d+) %/i.exec(label);
