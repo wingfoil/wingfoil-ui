@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-108-traceability-rows-of-one-height-and-the-bugs-checkbox/design/1 -->
 ### N-107 · 2026-12-14 · trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
 
-- **Status:** open
+- **Status:** closed 2026-12-14T19:02:17Z — approved by the approver: Approved D108-7: R-01.10's Given gains the line that adds related: task-002-memory-list to task-001-cli-adapter (as R-01.7 adds related), so task-002 has its own reference row where its long title is cut; chips keep their short-id label (ux-reference 4.8). Red applies the text to traceability.feature, backlog.json and by-release/v0.3.json.
 - **Kind:** decision
 - **Opened:** 2026-12-14T17:18:48Z
 - **Line:** trunk
 - **Element:** trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
 - **Reason:** decision (run task-108-traceability-rows-of-one-height-and-the-bugs-checkbox/design/1): Approve D108-7: R-01.10's Given gains "And `related: task-002-memory-list` is added to "task-001-cli-adapter" and committed outside the UI", so the long title is cut in `task-002`'s own reference row and chips keep their short-id label (reject = every chip shows "short id title", cut on one line, and the scenario stays as written)?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-107 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:halt-trunk-errors -->
 ### N-106 · 2026-12-14 · trunk:task-107-home-page-with-one-card-per-project

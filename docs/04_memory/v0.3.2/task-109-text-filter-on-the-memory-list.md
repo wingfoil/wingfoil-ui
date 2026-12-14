@@ -243,3 +243,20 @@ no code, test or document change in this run, and the block above is closed.
 - `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`: all passed.
 - Not run here: Firefox and WebKit, `test:coverage`, `gates.yml`. The phase branch is not merged in
   this step (not a `direct` task): *refactor* does it.
+
+### green (2026-12-14, developer, after the failed `tests-green` check)
+
+`trunk:task-109-text-filter-on-the-memory-list`. The record
+`task-109-text-filter-on-the-memory-list/green/2` (`docs/runs/`) is `check-failed`: `tests-green`
+failed on `test/web/element/document.test.tsx` › "opens from the side panel too, and Escape closes
+the dialog only (R2)". That is the unstable test of
+`trunk:bug-062-the-nested-document-dialog-does-not-restore-focus-to-its-opener-in-the-default-suite`,
+planned as task-118; the file is not among those this task changed
+(`git diff --stat 374edcfc f814c9db`). No code, test or document change in this run, and the bug is
+not fixed here, so the check can fail on it again.
+
+**Evidence** (in `<worktree>`, at `f814c9db`):
+
+- `npm test -- --silent --reporter=dot`: 318 test files passed, 1 skipped; 5619 tests passed,
+  3 skipped, 0 failed.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`: all passed.
