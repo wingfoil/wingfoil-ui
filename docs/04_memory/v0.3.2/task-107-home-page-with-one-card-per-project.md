@@ -178,3 +178,13 @@ publish workflow are unchanged.
 Blocked: `npm run format:check` fails on `test/e2e/projects.spec.ts` alone, red's file (the line
 added by `28f489c2`). Prettier is the formatter of `adr-002-technology-stack`, and refactor does not
 edit red's tests, so a red amendment that only reformats that file is needed.
+
+After that amendment (`d385794c`, Prettier on `test/e2e/projects.spec.ts`): the phase branch merged
+into the task branch again (head `8c1091fc`, no conflict; it brought the element file and the run
+record only). No product code, test or doc change in this pass. Evidence, on the task branch at
+`8c1091fc`: `npm run typecheck`, `npm run lint`, `npm run format:check` (the block above is
+cleared) and `npm run docs:api` clean; `npm run test:coverage` 319 files passed, 1 skipped (5602
+tests passed, 3 skipped), statements 96.78 %; `npm run test:e2e:chromium --
+test/e2e/accessibility.spec.ts test/e2e/projects.spec.ts` 120 passed. Still not run here: the
+task's specs on Firefox and WebKit and the whole Chromium suite, left to the `gates.yml` run (at
+*approve*).
