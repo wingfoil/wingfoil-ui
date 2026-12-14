@@ -227,3 +227,19 @@ placeholders (`keyCatalogue`, `web/scripts/catalogue.mjs`), and both messages ta
 (`{text}`, `{count}`), as the design's points 6 and 7 require. The run shows the page rendering
 `memory.empty.text zzz`. So line 769 should expect `memory.empty.text zzz` and line 770
 `memory.count 0`; the second is read from `keyCatalogue`, not run, since the test stops at line 769.
+
+### green (2026-12-14, developer, after the red amendment)
+
+`trunk:task-109-text-filter-on-the-memory-list`. Red's amendment `f814c9db` changes the two expected
+texts in `test/web/memory/list.test.tsx` as asked above. The product code of `15176784` passes it:
+no code, test or document change in this run, and the block above is closed.
+
+**Evidence** (in `<worktree>`, at `f814c9db`):
+
+- `npm test -- --silent --reporter=dot`: 318 test files passed, 1 skipped; 5619 tests passed,
+  3 skipped, 0 failed.
+- `npm run -s test:e2e:chromium -- test/e2e/memory-list.spec.ts test/e2e/traceability.spec.ts`:
+  44 passed, M-01.6, M-01.7 and "AC-2 — the text is kept in the address" included.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`: all passed.
+- Not run here: Firefox and WebKit, `test:coverage`, `gates.yml`. The phase branch is not merged in
+  this step (not a `direct` task): *refactor* does it.
