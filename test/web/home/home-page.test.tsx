@@ -9,7 +9,7 @@ import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { stopEventStream } from '../../../web/src/api/events.js';
-import { resetSession } from '../../../web/src/session/session.js';
+import { bootstrapSession, resetSession } from '../../../web/src/session/session.js';
 import { renderApp, serverInfo } from '../shell/render.js';
 
 const item = (id: string, name: string, availability: ProjectListItem['availability'] = 'ok'): ProjectListItem => ({
@@ -219,6 +219,7 @@ it('shows one alert line above the cards when the summary fails, the names and l
 
 it('reads the summary again on the projects event and on a repo event of any project', async () => {
   const api = fakeApi([ALPHA], { projects: [shown('p_alpha', 25, 2)] });
+  await bootstrapSession();
   renderApp('/');
   await screen.findByRole('link', { name: /alpha, project completion 25 %/i });
   await waitFor(() => expect(FakeEventSource.instances.length).toBeGreaterThan(0));
