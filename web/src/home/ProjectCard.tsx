@@ -43,35 +43,51 @@ export function ProjectCard({ project, summary, reading }: ProjectCardProps): Re
   }
   const completion = summary?.state === 'shown' ? summary.completion : undefined;
   const requiresYou = summary?.state === 'shown' ? summary.requiresYou : undefined;
-  const label = intl.formatMessage(
-    { id: 'home.card.name' },
-    {
-      name: project.name,
-      hasCompletion: completion?.state === 'shown' ? 'yes' : 'no',
-      percent: completion?.state === 'shown' ? completion.percent : 0,
-      hasCount: requiresYou?.state === 'shown' ? 'yes' : 'no',
-      count: requiresYou?.state === 'shown' ? requiresYou.count : 0,
-    },
-  );
+  // The two figure lines, as shown; the accessible name is the name and these same words
+  // (label-in-name, WCAG 2.5.3, D107-4). Without figures the name comes from the content.
+  const lines =
+    completion === undefined || requiresYou === undefined
+      ? null
+      : {
+          completion:
+            completion.state === 'shown'
+              ? intl.formatMessage({ id: 'home.card.completion' }, { percent: completion.percent })
+              : intl.formatMessage({ id: 'home.card.completionReason' }, { code: camel(completion.reason.code) }),
+          count:
+            requiresYou.state === 'shown'
+              ? intl.formatMessage({ id: 'home.card.count' }, { count: requiresYou.count, view: requiresYou.view })
+              : intl.formatMessage({ id: 'home.card.countReason' }, { code: camel(requiresYou.reason.code) }),
+        };
+  // One message, so that the key build names every select option it renders (X-09.1).
+  const label =
+    lines && completion && requiresYou
+      ? intl.formatMessage(
+          { id: 'home.card.name' },
+          {
+            name: project.name,
+            completion: completion.state === 'shown' ? 'shown' : camel(completion.reason.code),
+            percent: completion.state === 'shown' ? completion.percent : 0,
+            requires: requiresYou.state === 'shown' ? 'shown' : camel(requiresYou.reason.code),
+            count: requiresYou.state === 'shown' ? requiresYou.count : 0,
+            view: requiresYou.state === 'shown' ? requiresYou.view : 0,
+          },
+        )
+      : undefined;
   return (
     <Link to="/p/$pid" params={{ pid: project.id }} className="home-card home-card-link" aria-label={label}>
       <span className="home-card-name">{project.name}</span>
-      {completion === undefined || requiresYou === undefined ? (
+      {lines === null ? (
         reading ? (
-          <span className="home-card-line">{intl.formatMessage({ id: 'home.card.reading' })}</span>
+          <>
+            {' '}
+            <span className="home-card-line">{intl.formatMessage({ id: 'home.card.reading' })}</span>
+          </>
         ) : null
       ) : (
         <>
-          <span className="home-card-line">
-            {completion.state === 'shown'
-              ? intl.formatMessage({ id: 'home.card.completion' }, { percent: completion.percent })
-              : intl.formatMessage({ id: 'home.card.completionReason' }, { code: camel(completion.reason.code) })}
-          </span>
-          <span className="home-card-line">
-            {requiresYou.state === 'shown'
-              ? intl.formatMessage({ id: 'home.card.count' }, { count: requiresYou.count, view: requiresYou.view })
-              : intl.formatMessage({ id: 'home.card.countReason' }, { code: camel(requiresYou.reason.code) })}
-          </span>
+          {' '}
+          <span className="home-card-line">{lines.completion}</span>{' '}
+          <span className="home-card-line">{lines.count}</span>
         </>
       )}
     </Link>

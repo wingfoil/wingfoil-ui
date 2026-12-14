@@ -176,7 +176,7 @@
   "home.card.completionReason": "{code, select, noReferenceCategories {Completion needs references in the taxonomy} noLinkedElements {No linked elements to measure completion} other {Completion could not be read}}",
   "home.card.count": "{count} requiring you · {view}",
   "home.card.countReason": "{code, select, notInTeam {You are not in this project's team} other {What requires you could not be read}}",
-  "home.card.name": "{name}{hasCompletion, select, yes {, project completion {percent} %} other {}}{hasCount, select, yes {, {count} requiring you} other {}}",
+  "home.card.name": "{name}, {completion, select, shown {Project completion {percent} %} noReferenceCategories {Completion needs references in the taxonomy} noLinkedElements {No linked elements to measure completion} other {Completion could not be read}}, {requires, select, shown {{count} requiring you · {view}} notInTeam {You are not in this project's team} other {What requires you could not be read}}",
   "home.card.reading": "Reading figures…",
   "home.card.unavailable": "{reason, select, folderNotFound {Unavailable — folder not found} notWingfoil {Unavailable — no .wingfoil/ folder} cliNotFound {Unavailable — WingFoil CLI not found} repositoryUnavailable {Unavailable — repository cannot be read} other {Unavailable}}",
   "home.summary.failed": "The figures of the projects could not be read; the projects still open.",
