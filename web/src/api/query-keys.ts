@@ -22,6 +22,8 @@ export const queryKeys = {
   server: () => ['server'] as const,
   /** `GET /api/projects`, refetched on the `projects` event. */
   projects: () => ['projects'] as const,
+  /** `GET /api/projects/summary`, refetched on `projects` and on any `repo` event (task-107). */
+  projectsSummary: () => ['projects', 'summary'] as const,
   /** Every query of project `pid`; `rest` names the resource under it. */
   project: <R extends readonly unknown[]>(pid: string, ...rest: R): readonly ['p', string, ...R] =>
     ['p', pid, ...rest] as const,

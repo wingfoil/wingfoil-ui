@@ -144,6 +144,8 @@ export function startEventStream(queryClient: QueryClient, options: EventStreamO
     if (name === 'repo') {
       const pid = (data as { pid?: unknown }).pid;
       if (typeof pid === 'string') void queryClient.invalidateQueries({ queryKey: queryKeys.project(pid) });
+      // task-107 (D107-3): the home page's summary carries no `X-Repo-State`; any project's change refreshes it.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.projectsSummary() });
     } else if (name === 'projects') {
       void queryClient.invalidateQueries({ queryKey: queryKeys.projects() });
     } else if (name === 'settings') {
