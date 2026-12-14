@@ -13,8 +13,8 @@ phases:
     role: facilitator
     actions:
       - agent.execute
-    produces:
-      - "docs/05_plans/"
+    # R-12 (dl-039): no `produces`; the pack's `docs/05_plans/` always exists, so the phase was
+    # complete as soon as reached and never launched. Its evidence is the run's record.
   - name: additional-points
     description: "The approver reviews the inventory and adds the points to analyse: a checkpoint."
     role: approver

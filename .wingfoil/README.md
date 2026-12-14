@@ -1,12 +1,12 @@
 # `.wingfoil/` — WingFoil configuration of WingFoil UI
 
-**Version:** 0.17 · **Date:** 2026-12-09 (0.1: release v0.1, `user-docs` `align-agent-docs`; 0.2:
+**Version:** 0.18 · **Date:** 2026-12-14 (0.1: release v0.1, `user-docs` `align-agent-docs`; 0.2:
 W-25, W-26 — dl-007; 0.3: `release-submit`, `release-publishing`, `retrospective` tailored — dl-008;
 0.4: the packs `base@2.0.1`, `software@1.0.0`, `methodology/scrum@1.0.0` adopted —
 governance-alignment-rel-v0.3-plan step 3; 0.5: the deviations from the packs — GA3-11; 0.6: their residuals, the accepted limits, `traceability-chain`, `release-conventions` on facilitator — the adoption's review round 1; 0.7: the deprecate rule for every role — round 2; 0.8: R-3 cites the `wingfoil-cli` deprecate rule
 — review round 3 nit; 0.9: the accepted limits cite `wingfoil-cli` 1.15 (W-34, W-40) —
 governance-alignment-rel-v0.3-plan step 4; 0.10: the five procedures folded into directives, the
-directive `release-planning` — task-049; 0.11: a closed bug's `release` — task-051; 0.12: the `ui.yaml` row of *Files* — dl-019; 0.13: the phases `next-sprint` and `confirm-end-of-life`, deviations R-8 and R-9 — dl-022; 0.14: the runner's agents, `agents/custom/`, the pin `wingfoil@0.3.2` — `governance-evolution-8-plan`; 0.15: deviation R-10, a task's bugs moved at `start` and `review` — `governance-evolution-10-plan`, dl-025; 0.16: deviation R-11, `backlog-item` version 2, `workflows/bindings.yaml` — `governance-evolution-13-plan`, dl-028; 0.17: the qa row and the `backlog-item` phases aligned with `roles.yaml` and `workflows/built-in/backlog-item.yaml` — release-submit-rel-v0.3.1-plan step 3) ·
+directive `release-planning` — task-049; 0.11: a closed bug's `release` — task-051; 0.12: the `ui.yaml` row of *Files* — dl-019; 0.13: the phases `next-sprint` and `confirm-end-of-life`, deviations R-8 and R-9 — dl-022; 0.14: the runner's agents, `agents/custom/`, the pin `wingfoil@0.3.2` — `governance-evolution-8-plan`; 0.15: deviation R-10, a task's bugs moved at `start` and `review` — `governance-evolution-10-plan`, dl-025; 0.16: deviation R-11, `backlog-item` version 2, `workflows/bindings.yaml` — `governance-evolution-13-plan`, dl-028; 0.17: the qa row and the `backlog-item` phases aligned with `roles.yaml` and `workflows/built-in/backlog-item.yaml` — release-submit-rel-v0.3.1-plan step 3; 0.18: deviation R-12, `retrospective` › `explore` without `produces` — `governance-evolution-22-plan`, dl-039) ·
 **Checked against:** `wingfoil@0.3.2` (the devDependency pin)
 
 This folder makes the WingFoil UI repository a project **governed by WingFoil**: its DNA, its Memory
@@ -61,6 +61,12 @@ checks:
 |---|----------|--------|------|-----|
 | R-11 | `backlog-item` (version 2) | `start · build · review · approve · done`: design, red, green and refactor inside one `build` run | `start · design · red · green · refactor · review · approve · done`, the same agent in distinct fresh sessions; red as `qa`, `optional: true` with the pre check `flow-tdd`; `distinct_from` on green and review; the checks bound in `workflows/bindings.yaml`; a reject goes back to `green` | in one run one context wrote the tests and the code that passes them (Wave 1 of v0.3.1). WingFoil 0.3.2 runs no check and has no per-element phase condition: the script runner (1.2.6) enforces `distinct_from`, runs the bound checks and skips red for a task with `flow: direct` — WingFoil v1.0's `optional` semantics (P4.12), a gap noted in `docs/wingfoil-feedback/`. A custom workflow cannot take the pack's name (`E_WORKFLOW_DUPLICATE_NAME`): the change is in place |
 
+Decided by the approver on 2026-12-14 (dl-039), with the script runner 1.2.24:
+
+| # | Workflow | Pack's | Here | Why |
+|---|----------|--------|------|-----|
+| R-12 | `retrospective` | `explore` produces `docs/05_plans/` | `explore` produces nothing: its evidence is the run's record | the folder always exists, so WingFoil counts the phase complete as soon as it is reached and the runner never launches it (runner `--check-config`, 1.2.21) |
+
 **Accepted limits** (not deviations; the adoption design §11, the review round 1):
 
 - `memory deprecate` needs no approval: any git identity, team member or not, deprecates any element
@@ -90,7 +96,7 @@ Also this repository's own, not a pack's change: its templates, the custom `defi
 | `memory.yaml` | the Memory element types: path, id pattern, template, required fields, state machine |
 | `memory/templates/` | this repository's templates (`adr`, `bug`, `decision-log`, `plan`, `release-line`, `release`, `service`, `task`, `tech-spec`); `built-in/` the packs' (only `sprint` is in use) |
 | `workflows.yaml` | the main workflow configuration: the `include` list of the workflow files |
-| `workflows/built-in/` | the 16 workflows of the packs, unchanged but for `delivery`, `sprint`, `sw-life-cycle` (R-8, R-9) and `backlog-item` (R-10, R-11) |
+| `workflows/built-in/` | the 16 workflows of the packs, unchanged but for `delivery`, `sprint`, `sw-life-cycle` (R-8, R-9), `backlog-item` (R-10, R-11) and `retrospective` (R-12) |
 | `workflows/bindings.yaml` | the check tokens of `backlog-item` bound to scripts (`flow-tdd`, `tests-red`, `tests-green`, `red-tests-untouched`, `commit-trailers`); validated by WingFoil 0.3.2, run only by the script runner from its home's copy (dl-028) |
 | `workflows/custom/` | this repository's one workflow, `service-ingest` |
 | `roles.yaml` | role → directive bindings and the global directives |
@@ -156,7 +162,7 @@ it; the plan-version and release-`sprint` checks are in directive `release-conve
 |----------|--------|------|---------|--------|
 | `decision-log-ingest` | base | main | — | capture · approve |
 | `governance-evolution` | base | main | — | assess · propose · approve · apply |
-| `retrospective` | base | sub | — | explore · additional-points · capture · approve |
+| `retrospective` | base | sub | — | explore · additional-points · capture · approve (`explore` without `produces`, R-12) |
 | `retrospective-periodic` | base | main | — | retrospective |
 | `sw-life-cycle` | software | main | — | inception · specification · delivery · confirm-end-of-life · end-of-life |
 | `inception` | software (slot default) | sub | — | frame · approve |
