@@ -142,3 +142,43 @@ id, on the custom fixture with the sw-life-cycle preset):
 
 **Size:** within one active day (CSS and one markup box for the rows; one checkbox and one pure
 function). No split.
+
+### red (2026-12-14, qa)
+
+`trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox`. Branch
+`task/task-108-traceability-rows-of-one-height-and-the-bugs-checkbox`: `17fe0be1` (the D108-7 line
+in `traceability.feature`, `backlog.json`, `by-release/v0.3.json`), `c1dae25a` (tests). No product
+code.
+
+**Tests written:**
+
+- `test/e2e/traceability.spec.ts`: R-01.10, R-01.11, R-01.12, and one beyond the design's plan, for
+  D108-1 / D108-2: *AC-2 — at 400 px the rows keep one height, the chips on one line and reachable by
+  keyboard* (`US-M-01` with 5 chips, whole project).
+- `test/web/traceability/view.test.tsx`: 6 tests of *Show bugs* (D108-3 … D108-5) and one
+  characterization test, the full accessible name of a 300-character title (jsdom lays nothing out,
+  so no web test of the cut can be red first; the cut is R-01.10's).
+- `test/web/traceability/model.test.ts`: 4 tests of `bugs=hide` and of the D108-4 projection.
+
+**API red fixes for green:** `model.ts` exports `answerFor(answer, filters)`, the D108-4 projection
+(the answer as served unless `filters.bugs === 'hide'`; the served one not changed);
+`traceabilitySearch` keeps `bugs=hide` only. The checkbox is found by role `checkbox`, name
+"Show bugs". The e2e toggles it with `click()`, then asserts its state and the address.
+
+**Evidence:**
+
+- `npm run test -- test/web/traceability/view.test.tsx test/web/traceability/model.test.ts`: 10
+  failed (4 of 14 in `model.test.ts`, 6 of 47 in `view.test.tsx`), all of them new.
+- `npm run test -- test/docs/public-text.test.ts test/governance/backlog-tools.test.ts
+  test/governance/check-releases.test.ts test/web/traceability/detail.test.tsx
+  test/web/traceability/chip-tooltip.test.tsx`: 121 passed.
+- `npm run lint`, `npm run format:check`: clean. `npm run typecheck`: one error, the missing export
+  `answerFor` (red's).
+
+**Not verified — the e2e specs never ran.** `npm run -s test:e2e:chromium --
+test/e2e/traceability.spec.ts` failed all 24 tests at `browserType.launch`: the executable
+`chrome-headless-shell` of `chromium_headless_shell-1243` does not exist on this machine
+(`@playwright/test` 1.63.0). Installing it needs `npx playwright install chromium`, which a runner
+step may not run. So a failing `tests-red` on the spec is no evidence that R-01.10 … R-01.12 are red
+for the right reason, their Given steps and selectors are unrun, and green's `tests-green` cannot
+pass until the browser is installed.
