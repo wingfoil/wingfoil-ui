@@ -15,6 +15,17 @@ command it names.
 
 <!-- runner:closed -->
 
+<!-- key:halt-trunk-errors -->
+### N-106 · 2026-12-14 · trunk:task-107-home-page-with-one-card-per-project
+
+- **Status:** closed 2026-12-14T15:51:17Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-14T11:40:14Z
+- **Line:** trunk
+- **Element:** trunk:task-107-home-page-with-one-card-per-project
+- **Reason:** 3 errors in a row, the last: tests-green: reject: red's specs fail on Chromium (exit 1): test/e2e/accessibility.spec.ts, test/e2e/projects.spec.ts; fix the cause first (npx wingfoil agent list)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 <!-- key:lock-trunk-2026-12-14T09:21:39.982Z -->
 ### N-105 · 2026-12-14 · trunk:runner
 

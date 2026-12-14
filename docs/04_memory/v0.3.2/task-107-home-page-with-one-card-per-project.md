@@ -142,3 +142,21 @@ rule, one catalogue block, two doc edits, one web test file and two e2e tests. N
 Notes for red: merge `design/dev-loop_v0.3.2` first (task-105's contract types); the e2e starts the
 console with the two projects and deletes one folder after adding it (as `projects.spec.ts` S-19.x
 does); fixtures from `test/harness/fixtures`.
+
+### green (2026-12-14)
+
+Code: `a980b921` (page, query, event rule, catalogue) and `2f334a31` (the card's accessible name in
+the visible words). Red amendments: `ad94d4a1` (session bootstrap in the events test) and `28f489c2`
+(e2e waits for the figures). This pass changed no product code and no test: it adds the docs of
+D107-7 (`CHANGELOG.md` *[0.3.2]*, `docs/user-guide.md` 0.63, `docs/00_reference/ux-reference.md`
+1.39 §2, §3).
+
+Evidence, on the task branch after `28f489c2`: `npm run test:e2e:chromium --
+test/e2e/accessibility.spec.ts test/e2e/projects.spec.ts` 120 passed; `npm test` 319 files passed,
+1 skipped (5602 tests passed, 3 skipped), `npm test -- test/docs` 71 passed after the doc edits;
+`npm run typecheck` and `npm run lint` clean.
+
+Open for refactor: `npm run format:check` fails on one file, red's `test/e2e/projects.spec.ts`
+(the line `28f489c2` added with `toHaveAttribute('aria-label', …)`). Green does not edit red's tests
+(`red-tests-untouched`), so it needs a red amendment that only reformats that file. The e2e specs
+were not run on Firefox or WebKit here.
