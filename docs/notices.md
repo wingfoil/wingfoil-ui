@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:lock-trunk-2026-12-14T09:21:39.982Z -->
+### N-105 · 2026-12-14 · trunk:runner
+
+- **Status:** open
+- **Kind:** lock
+- **Opened:** 2026-12-14T09:21:54Z
+- **Line:** trunk
+- **Element:** trunk:runner
+- **Reason:** stale lock (pid 1777718, since 2026-12-14T09:21:39.982Z)
+- **Unblock:** `check that no runner runs (pgrep -af scripts/runner/run.mjs), then rm <trunk checkout>/.git/wingfoil-runner.lock`
+
 ## Closed
 
 <!-- runner:closed -->
