@@ -56,3 +56,106 @@ Gates: `npm run typecheck`, `npm run lint`, `npm run format:check`, the changed 
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### design (2026-12-14, developer as architect)
+
+`trunk:task-109-text-filter-on-the-memory-list`. No code, test or configuration change in this phase.
+
+**Read:** this task; the Execution Notes of task-106 (`depends_on`: a gate task, no constraint on the
+Memory list's code; its bug-054 history is the `/config` layout shift of point 8);
+`definition-of-done` 1.15; `ux-reference.md` §4.4 and §4.8 (*Filters*, the Traceability search);
+`memory-list.feature`; spec-012 (§3 and the 2026-11-14 *Process Note* on the Memory list's
+address); `web/src/memory/` (`MemoryList.tsx`, `model.ts`, `memory.css`), `web/src/routes/memory.tsx`,
+`web/src/traceability/` (`model.ts`, `TraceabilityView.tsx`), `web/src/text/key-text.ts`,
+`contracts/api/elements.schema.json`, `test/e2e/memory-list.spec.ts`,
+`test/web/memory/list.test.tsx`, `node_modules/@tanstack/router-core/src/searchParams.ts`.
+
+**Specs:** none missing. No API change: `elements.schema.json` requires `id` and `title` on every row
+of `GET /api/p/:pid/elements`, so the list is filtered on the client and spec-004 needs no *Process
+Note*. No file format, schema, constant set or server module API is added, and no ADR is needed. No
+git read, verb or repository-text parser changes: the security, strict-identity and parser-cost
+probes do not apply.
+
+**Design.**
+
+1. **Address:** `?q=<text>` (as Traceability's). `memorySearch` keeps a non-empty `q` with `type`,
+   `state`, `bucket` and `missing`. A known `figure` still clears every other parameter, `q` included
+   (spec-012 *Process Notes* 2026-11-14), and **the field is not shown while a figure filters the
+   list**; *Clear filter* brings it back. AC-2 names the type, bucket, state and missing-reference
+   filters only. A figure that `/progress` does not show, or a failed read, filters nothing: the
+   field is shown, and typing drops the ignored `figure` from the address. An ignored `missing` stays
+   in the address, as today. The router writes a text that parses as JSON quoted (`q=%221%22`) and
+   reads it back as a string (`searchParams.ts`, read, not run); a hand-typed `?q=1` is read as a
+   number and ignored.
+2. **Match:** `matchText(elements, q)` in `memory/model.ts`: a substring of the raw `title` or the
+   raw full `id`, both sides `toLowerCase()` (locale-independent), with `String.prototype.includes`,
+   never a regular expression. No trim, no normalisation; no `q` keeps every element. The short id is
+   a prefix of the full id. `ListFilters` gains `q`, and `filterRows` applies it with the others.
+3. **Counts:** every filter count follows the text: *All types*, the types, *All states*, the
+   buckets, the states of a type or a bucket, *Missing required references*. Which filters are shown,
+   their order and tone still come from the unfiltered elements, so none disappears under a text (a
+   count may read 0). `typeFilters`, `stateFilters` and `bucketStateFilters` take an optional last
+   argument `counted` (default: the elements); `bucketFilters` and `missingCount` take the matched
+   elements. With a type, archived elements match as they list today (W3-24); *All types* matches the
+   non-archived ones.
+4. **Links:** every filter link and *Clear filter* keeps `q`; only the field changes or clears it.
+   The sidebar's *Memory* link carries none. The text is not named on the *Active filter* line: the
+   field shows it.
+5. **Field:** above the type filters, `<input type="search">` with the existing `.field-input`,
+   `aria-label` and placeholder `memory.filter.text` = "Filter by title or id", as the Traceability
+   search. It types locally and follows the address (back, reload, a link), and each change replaces
+   the history entry, so the element page's back returns to the filtered list. Traceability already
+   holds this local-text/address pattern: move it into one hook under `web/src/shell/` used by both
+   (its own tests are the characterization), not a second copy.
+6. **Empty list:** when a text is set, no row is left and the same filters without it would list
+   rows: `memory.empty.text` = "No element matches “{text}”", the text through `keyText`,
+   `overflow-wrap: anywhere` so a long text adds no sideways scroll; shown once the rows are complete
+   (archived read included). Otherwise the existing messages ("No adr yet", "No element matches these
+   filters.").
+7. **Announcement:** in the existing *Memory list updates* status region, after a change of the text
+   (clearing included), and a 500 ms pause as Traceability's, so typing announces once:
+   `memory.count` = "{count, plural, =0 {No element} one {# element} other {# elements}}". Nothing on
+   the first load of an address with `q`, nor on the other filters (as today); a refresh still says
+   "The list was updated.".
+8. **Tests' timing:** the e2e tests wait for the page intro (`/config` answered) before asserting the
+   declared types' counts or clicking a filter (bug-054).
+
+**Classification.**
+
+| Criterion | Kind | Proof |
+|-----------|------|-------|
+| US-M-01: M-01.6, M-01.7 | red-first | e2e in `test/e2e/memory-list.spec.ts`, titled with the scenario id |
+| US-M-01: match and counts | red-first | `test/web/memory/model.test.ts`, `list.test.tsx` |
+| AC-2: combined, kept in the address | red-first | web tests; one e2e reload |
+| AC-2: M-01.1 … M-03 keep passing | characterization | the existing memory specs and web tests, unchanged |
+| AC-3: labelled field, polite count, axe | red-first | web tests; `scanThemes` inside M-01.6 and M-01.7 |
+| AC-3: strings in the catalogue | characterization | the existing catalogue check |
+| AC-4: docs | no test | the three documents |
+
+`flow` is unset and there are red-first criteria: the task runs red.
+
+**Test plan (red).**
+
+- `test/e2e/memory-list.spec.ts`, fixture `kanban`:
+  - "M-01.6 — Filter the list by a text in the title or the id": type `LOGIN`; rows exactly
+    `task-001-login-form`; *All types* 1, `task` 1, `bug` 0; `scanThemes` empty; emptying the field
+    lists the whole list again.
+  - "M-01.7 — Say when no element matches the text filter": the message of the scenario, no row,
+    `scanThemes` empty.
+  - "AC-2 — the text is kept in the address": type, reload; the field and the rows are the same.
+- `test/web/memory/model.test.ts`: `matchText` (title only; full id only, short id included;
+  case-insensitive both ways; `.*` and `(` literal; empty text); `filterRows` with `q` and each of
+  type + state, bucket + state, missing; the `counted` argument (names kept, counts from the matched,
+  0 included).
+- `test/web/memory/list.test.tsx`: the field by its accessible name; keystrokes none lost
+  (`userEvent.type`); counts of each filter row follow; clearing restores; links and *Clear filter*
+  keep `q`; a deep link `?q=` fills the field and announces nothing; a digits-only text survives the
+  address; no field under a shown figure, a field under one not shown; the two empty messages; the
+  count announced once after the pause; typing reads no API route again.
+
+**Docs (green or refactor):** `ux-reference.md` §4.4 (a v0.3.2 bullet: points 1, 3, 6, 7),
+`docs/user-guide.md` *Memory*, `CHANGELOG.md` *[0.3.2]* *Added*.
+
+**Gates:** as *Acceptance Criteria*, plus `npm run docs:api` (new exports).
+
+**Size:** under one active day. No split proposed.
