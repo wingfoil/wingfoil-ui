@@ -8,7 +8,6 @@ import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useIntl } from 'react-intl';
 import { AVAILABILITY_REASONS } from '../shell/availability.js';
-import './home.css';
 
 /** A reason code as the select argument of the catalogue (`no-linked-elements` → `noLinkedElements`). */
 const camel = (code: string): string => code.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
