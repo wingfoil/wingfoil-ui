@@ -205,3 +205,8 @@ home's `runner.local.yaml`; `retrospective.explore`'s evidence). `node --test sc
   the push of `main` and of the phase branch, the home's fast-forward, `--doctor`, the loop restarted
   (stopped from now on with the state folder's `stop-trunk`); then the check that Wave 2's first
   review starts on a refreshed task branch.
+- After the restart on 1.2.24, R-12 put `retrospective.explore` back on the frontier of the closed
+  Sprints: the runner launched `sprint-001/explore/1` (`5d34a1d8`, record `005b81cb`; read-only, 46 s)
+  and proposed sprint-002's next. With the loop stopped by the approver, sprint-002's was finalized
+  with the approver's OK (`4a783f69`); the next step is task-107's start again. Recorded as
+  `wingfoil-cli` W-60 (F-045's gap).
