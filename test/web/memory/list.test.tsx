@@ -766,7 +766,8 @@ describe('task-109 — the text filter', () => {
     renderApp(`/p/${PID}/memory`, keyCatalogue(en));
     const box = await screen.findByRole('searchbox', { name: 'memory.filter.text' });
     await user.type(box, 'zzz');
-    expect(await screen.findByText('memory.empty.text')).toBeTruthy();
-    await waitFor(() => expect(screen.getByText('memory.count')).toBeTruthy());
+    // The key build renders each key followed by its argument values (spec-008 §6).
+    expect(await screen.findByText('memory.empty.text zzz')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('memory.count 0')).toBeTruthy());
   });
 });
