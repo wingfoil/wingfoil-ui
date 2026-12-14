@@ -15,6 +15,7 @@ import type { ProjectHeaderResponse, Traceability, UiCategory } from '@wingfoil-
 import { useEffect, useId, useMemo, useRef, useState, type FocusEvent, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { QueryError } from '../docs/QueryError.js';
+import { useAddressText } from '../shell/address-text.js';
 import { UiYamlWarning } from '../shell/UiYamlWarning.js';
 import { keyText } from '../text/key-text.js';
 import { Figures } from './Figures.js';
@@ -128,14 +129,7 @@ export function TraceabilityView({ pid, filters, answer, header }: TraceabilityV
     return Object.fromEntries(Object.entries(merged).filter(([, v]) => v !== undefined)) as TraceabilityFilters;
   };
 
-  // The search field types locally, so no keystroke is lost, and follows the address when it changes
-  // otherwise (back, Clear filters; D67-2) — state adjusted while rendering, not in an effect.
-  const [q, setQ] = useState(filters.q ?? '');
-  const [addressQ, setAddressQ] = useState(filters.q);
-  if (addressQ !== filters.q) {
-    setAddressQ(filters.q);
-    setQ(filters.q ?? '');
-  }
+  const [q, setQ] = useAddressText(filters.q);
 
   const elements = useMemo(() => new Map((data?.elements ?? []).map((e) => [e.id, e])), [data]);
   const rows = useMemo(() => (data ? visibleReferences(data, filters) : []), [data, filters]);

@@ -13,6 +13,10 @@ the npm version `wingfoil-ui@0.3.1`.
 
 ### Added
 
+- **Text filter on the Memory list** (task-109, US-M-01): a search field narrows the list to the
+  elements whose title or full id contains the text, ignoring case, together with the type, state,
+  bucket and missing-reference filters; the filter counts follow it, the address keeps it (`?q=`)
+  and the number of elements is announced to screen readers.
 - **Traceability figures with and without bugs in the API** (task-104): `GET
   /api/p/:pid/traceability` marks each named element with `bug` (of the project's effective
   `progress.defects` type, none when there is no such type) and gives each reference row a

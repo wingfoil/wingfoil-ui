@@ -201,6 +201,12 @@
   border-radius: var(--radius-lg);
   color: var(--color-text-2);
   text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* task-109 — the text filter. */
+.memory-search {
+  max-width: 360px;
 }
 
 .memory-error {
