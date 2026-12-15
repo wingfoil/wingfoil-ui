@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:refresh-trunk-task-109-text-filter-on-the-memory-list -->
+### N-113 · 2026-12-15 · trunk:task-109-text-filter-on-the-memory-list
+
+- **Status:** open
+- **Kind:** refresh
+- **Opened:** 2026-12-15T15:58:29Z
+- **Line:** trunk
+- **Element:** trunk:task-109-text-filter-on-the-memory-list
+- **Reason:** task/task-109-text-filter-on-the-memory-list not updated with design/dev-loop_v0.3.2 before backlog-item.review@task:task-109-text-filter-on-the-memory-list: merging design/dev-loop_v0.3.2 into it conflicts (Auto-merging CHANGELOG.md), and backlog-item.review@task:task-109-text-filter-on-the-memory-list would see a stale branch; the step waits
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --check-git && cd <trunk worktrees>/task-109-text-filter-on-the-memory-list && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.ext.allow=never -c protocol.fd.allow=never merge refs/heads/design/dev-loop_v0.3.2 (solve the conflict and commit in the task's worktree; the next run brings it level and launches backlog-item.review@task:task-109-text-filter-on-the-memory-list)`
+
 ## Closed
 
 <!-- runner:closed -->
