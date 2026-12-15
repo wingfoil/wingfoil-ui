@@ -38,10 +38,15 @@ export function HomePage(): ReactNode {
           </p>
         ) : null}
         {projects.length > 0 ? (
+          <p className="home-reading" role="status">
+            {summary.isFetching ? <FormattedMessage id="home.card.reading" /> : null}
+          </p>
+        ) : null}
+        {projects.length > 0 ? (
           <ul className="home-cards">
             {projects.map((project) => (
               <li key={project.id}>
-                <ProjectCard project={project} summary={byId.get(project.id)} reading={summary.isPending} />
+                <ProjectCard project={project} summary={byId.get(project.id)} />
               </li>
             ))}
           </ul>

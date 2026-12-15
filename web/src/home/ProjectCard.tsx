@@ -8,6 +8,7 @@ import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useIntl } from 'react-intl';
 import { AVAILABILITY_REASONS } from '../shell/availability.js';
+import { keyText } from '../text/key-text.js';
 
 /** A reason code as the select argument of the catalogue (`no-linked-elements` → `noLinkedElements`). */
 const camel = (code: string): string => code.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
@@ -17,12 +18,10 @@ export interface ProjectCardProps {
   project: ProjectListItem;
   /** The project's summary item; `undefined` until the summary is read, or when it failed. */
   summary: ProjectSummaryItem | undefined;
-  /** Whether the summary request is still running. */
-  reading: boolean;
 }
 
 /** The card of `project`. */
-export function ProjectCard({ project, summary, reading }: ProjectCardProps): ReactNode {
+export function ProjectCard({ project, summary }: ProjectCardProps): ReactNode {
   const intl = useIntl();
   const unavailableReason =
     project.availability !== 'ok'
@@ -42,6 +41,8 @@ export function ProjectCard({ project, summary, reading }: ProjectCardProps): Re
   }
   const completion = summary?.state === 'shown' ? summary.completion : undefined;
   const requiresYou = summary?.state === 'shown' ? summary.requiresYou : undefined;
+  // The role key is a repository key: escaped once here, for the line and the accessible name alike.
+  const view = requiresYou?.state === 'shown' ? keyText(requiresYou.view) : '';
   // The two figure lines, as shown; the accessible name is the name and these same words
   // (label-in-name, WCAG 2.5.3, D107-4). Without figures the name comes from the content.
   const lines =
@@ -54,7 +55,7 @@ export function ProjectCard({ project, summary, reading }: ProjectCardProps): Re
               : intl.formatMessage({ id: 'home.card.completionReason' }, { code: camel(completion.reason.code) }),
           count:
             requiresYou.state === 'shown'
-              ? intl.formatMessage({ id: 'home.card.count' }, { count: requiresYou.count, view: requiresYou.view })
+              ? intl.formatMessage({ id: 'home.card.count' }, { count: requiresYou.count, view })
               : intl.formatMessage({ id: 'home.card.countReason' }, { code: camel(requiresYou.reason.code) }),
         };
   // One message, so that the key build names every select option it renders (X-09.1).
@@ -68,21 +69,14 @@ export function ProjectCard({ project, summary, reading }: ProjectCardProps): Re
             percent: completion.state === 'shown' ? completion.percent : 0,
             requires: requiresYou.state === 'shown' ? 'shown' : camel(requiresYou.reason.code),
             count: requiresYou.state === 'shown' ? requiresYou.count : 0,
-            view: requiresYou.state === 'shown' ? requiresYou.view : 0,
+            view,
           },
         )
       : undefined;
   return (
     <Link to="/p/$pid" params={{ pid: project.id }} className="home-card home-card-link" aria-label={label}>
       <span className="home-card-name">{project.name}</span>
-      {lines === null ? (
-        reading ? (
-          <>
-            {' '}
-            <span className="home-card-line">{intl.formatMessage({ id: 'home.card.reading' })}</span>
-          </>
-        ) : null
-      ) : (
+      {lines === null ? null : (
         <>
           {' '}
           <span className="home-card-line">{lines.completion}</span>{' '}
