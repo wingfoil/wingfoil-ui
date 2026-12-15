@@ -22,6 +22,12 @@ the npm version `wingfoil-ui@0.3.1`.
   (spec-012 *Process Notes*, 2026-12-10). One additive contract change:
   `contracts/api/traceability.schema.json` requires the new fields. The page shows them from
   task-108.
+- **Traceability rows of one height and a *Show bugs* checkbox** (task-108, US-R-01, R-01.10 …
+  R-01.12): every row is one line high, a long title cut with an ellipsis and the chips clipped on one
+  line, the full text kept in the chip's tooltip, the inline detail and the accessible name. A
+  labelled checkbox *Show bugs*, checked by default, hides the linked bugs and shows the figures
+  without them that task-104 serves; its state is in the address (`bugs=hide`). The project
+  completion is not a link to the Memory list while the bugs are hidden.
 
 ### Fixed
 
