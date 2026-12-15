@@ -184,6 +184,29 @@ test.describe('US-T-02 — Requires you', () => {
   });
 });
 
+test.describe('US-T-02 — the count on the sidebar entry', () => {
+  test("T-02.8 — Count the items requiring me on Today's sidebar entry", async ({ page, fixtures, consoles }) => {
+    const c = await consoles.start({ projects: [await copyAs(fixtures, 'kanban', 'Alex')] });
+    await openConsole(page, c, { path: `/p/${c.pids[0]}/memory` });
+    const nav = page.getByRole('navigation', { name: 'Project views' });
+    const chooseRoleView = async (role: string): Promise<void> => {
+      await roleView(page).click();
+      await page.getByRole('listbox').getByRole('option', { name: role, exact: true }).click();
+    };
+    // The badge: the number of rows Requires you lists for "approver", named for assistive technology.
+    await chooseRoleView('approver');
+    const entry = nav.getByRole('link', { name: 'Today, 2 items require you', exact: true });
+    await expect(entry).toBeVisible({ timeout: COLD_READ_MS });
+    await expect(entry.locator('.nav-count')).toHaveText('2');
+    expect(await scanThemes(page)).toEqual([]);
+    // A role view that nothing requires: no badge, the plain name.
+    await chooseRoleView('product-owner');
+    const plain = nav.getByRole('link', { name: 'Today', exact: true });
+    await expect(plain).toBeVisible({ timeout: COLD_READ_MS });
+    await expect(plain.locator('.nav-count')).toHaveCount(0);
+  });
+});
+
 test.describe('US-T-03 — rejected work first', () => {
   test('T-03.1 — List my rejected work first, with the reason', async ({ page, fixtures, consoles }) => {
     const c = await consoles.start({ projects: [await copyAs(fixtures, 'kanban', 'Jordan')] });
