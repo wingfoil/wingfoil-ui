@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:halt-trunk-rejected-task-108-traceability-rows-of-one-height-and-the-bugs-checkbox -->
+### N-111 · 2026-12-15 · trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+
+- **Status:** open
+- **Kind:** halt
+- **Opened:** 2026-12-15T14:17:21Z
+- **Line:** trunk
+- **Element:** trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+- **Reason:** trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox rejected 2 times in review: rule it first (npx wingfoil memory history task-108-traceability-rows-of-one-height-and-the-bugs-checkbox)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 ## Closed
 
 <!-- runner:closed -->
