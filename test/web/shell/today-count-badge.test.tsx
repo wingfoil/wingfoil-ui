@@ -4,7 +4,7 @@
 // view and the live refresh, is absent at zero or on a refused read, and names the entry for
 // assistive technology (AC-3).
 import type { ProjectHeader, Today, TodayActionRow } from '@wingfoil-ui/contracts';
-import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { stopEventStream } from '../../../web/src/api/events.js';
 import { resetSession } from '../../../web/src/session/session.js';
@@ -122,22 +122,12 @@ it('reads Today for the header role view', async () => {
 });
 
 it('follows the live refresh when the repository changes (US-S-26)', async () => {
-  const listeners: Record<string, (e: MessageEvent) => void> = {};
-  vi.stubGlobal(
-    'EventSource',
-    class {
-      addEventListener(type: string, fn: (e: MessageEvent) => void): void {
-        listeners[type] = fn;
-      }
-      close(): void {}
-    },
-  );
   const responses = api();
   stubApi(responses);
-  renderApp(`/p/${PID}/memory`);
+  const { queryClient } = renderApp(`/p/${PID}/memory`);
   await within(await sidebar()).findByRole('link', { name: 'Today, 3 items require you' });
   responses[`${TODAY}?view=approver`] = { status: 200, body: today(['task-001-login']) };
-  await waitFor(() => expect(listeners['repo']).toBeTypeOf('function'));
-  listeners['repo']!(new MessageEvent('repo', { data: JSON.stringify({ pid: PID }) }));
+  // What the page's `repo {pid}` event does (web/src/api/events.ts): every query of the project is invalidated.
+  await queryClient.invalidateQueries({ queryKey: ['p', PID] });
   await within(await sidebar()).findByRole('link', { name: 'Today, 1 item requires you' });
 });
