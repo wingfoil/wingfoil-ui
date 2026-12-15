@@ -269,19 +269,19 @@
   overflow-wrap: anywhere;
 }
 
-/* D108-2: one non-wrapping line, clipped; room around it for the focus ring of a chip. */
+/* D108-2: one non-wrapping line, clipped with an ellipsis (a block line of inline chips, so
+   text-overflow marks the chip that does not fit); room around it for the focus ring of a chip. */
 .trace-chips {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 4px;
+  display: block;
   padding: 3px;
   margin: -3px;
   overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .trace-chips > * {
-  flex: none;
+  margin-right: 4px;
 }
 
 .trace-chip {
