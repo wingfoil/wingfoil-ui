@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:halt-trunk-errors -->
+### N-109 · 2026-12-15 · trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+
+- **Status:** open
+- **Kind:** halt
+- **Opened:** 2026-12-15T11:23:26Z
+- **Line:** trunk
+- **Element:** trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+- **Reason:** 3 errors in a row, the last: phase-merged: reject: the head lacks the phase branch design/dev-loop v0.3.2: git diff --name-only HEAD...design/dev-loop v0.3.2 lists CHANGELOG.md, docs/00 reference/ux-reference.md, docs/04 memory/v0.3.2/task-107-home-page-with-one-card-per-project.md, docs/04 memory/v0.3.2/task-109-text-filter-on-the-memory-l…; fix the cause first (npx wingfoil agent list)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 ## Closed
 
 <!-- runner:closed -->
