@@ -11,9 +11,45 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:halt-trunk-errors -->
+### N-109 · 2026-12-15 · trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+
+- **Status:** open
+- **Kind:** halt
+- **Opened:** 2026-12-15T11:23:26Z
+- **Line:** trunk
+- **Element:** trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+- **Reason:** 3 errors in a row, the last: phase-merged: reject: the head lacks the phase branch design/dev-loop v0.3.2: git diff --name-only HEAD...design/dev-loop v0.3.2 lists CHANGELOG.md, docs/00 reference/ux-reference.md, docs/04 memory/v0.3.2/task-107-home-page-with-one-card-per-project.md, docs/04 memory/v0.3.2/task-109-text-filter-on-the-memory-l…; fix the cause first (npx wingfoil agent list)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-107-home-page-with-one-card-per-project -->
+### N-108 · 2026-12-15 · trunk:task-107-home-page-with-one-card-per-project
+
+- **Status:** closed 2026-12-15T09:56:22Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-15T09:03:47Z
+- **Line:** trunk
+- **Element:** trunk:task-107-home-page-with-one-card-per-project
+- **Reason:** backlog-item.approve@task:task-107-home-page-with-one-card-per-project waits for the approver
+- **Ready:** yes
+- **Head:** 212d84da
+- **Evidence:** run task-107-home-page-with-one-card-per-project/review/7 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-108 --reason 'Approved backlog-item.approve@task:task-107-home-page-with-one-card-per-project at 212d84da: run task-107-home-page-with-one-card-per-project/review/7 completed'`
+
+<!-- key:decision-trunk-task-108-traceability-rows-of-one-height-and-the-bugs-checkbox/design/1 -->
+### N-107 · 2026-12-14 · trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+
+- **Status:** closed 2026-12-14T19:02:17Z — approved by the approver: Approved D108-7: R-01.10's Given gains the line that adds related: task-002-memory-list to task-001-cli-adapter (as R-01.7 adds related), so task-002 has its own reference row where its long title is cut; chips keep their short-id label (ux-reference 4.8). Red applies the text to traceability.feature, backlog.json and by-release/v0.3.json.
+- **Kind:** decision
+- **Opened:** 2026-12-14T17:18:48Z
+- **Line:** trunk
+- **Element:** trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+- **Reason:** decision (run task-108-traceability-rows-of-one-height-and-the-bugs-checkbox/design/1): Approve D108-7: R-01.10's Given gains "And `related: task-002-memory-list` is added to "task-001-cli-adapter" and committed outside the UI", so the long title is cut in `task-002`'s own reference row and chips keep their short-id label (reject = every chip shows "short id title", cut on one line, and the scenario stays as written)?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-107 --reason "<ruling>" [--reject]`
 
 <!-- key:halt-trunk-errors -->
 ### N-106 · 2026-12-14 · trunk:task-107-home-page-with-one-card-per-project

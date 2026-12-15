@@ -272,3 +272,13 @@ test.describe('US-X-10 — page title', () => {
     await expect(page).toHaveTitle('Projects — WingFoil UI', { timeout: COLD_READ_MS });
   });
 });
+
+test.describe('task-107 — home page', () => {
+  test('X-06.4 — Scan the home page in both themes', async ({ page, fixtures, consoles }) => {
+    const c = await consoles.start({ projects: [await fixtures.get('kanban'), await fixtures.get('custom')] });
+    await openConsole(page, c);
+    await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(2, { timeout: COLD_READ_MS });
+    await expect(page.getByRole('main').getByRole('link')).toHaveCount(2);
+    expect(await scanThemes(page)).toEqual([]);
+  });
+});
