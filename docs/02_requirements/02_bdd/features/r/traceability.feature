@@ -72,6 +72,7 @@ Feature: Traceability
   @US-R-01 @v0.3.2 @edge @fx-custom
   Scenario: R-01.10 — Keep the rows at one height and truncate long text
     Given the title of "task-002" is made 300 characters long and committed outside the UI
+    And `related: task-002-memory-list` is added to "task-001-cli-adapter" and committed outside the UI
     And the custom fixture with the sw-life-cycle preset is open
     When I open Traceability
     Then every row of the table has the same height

@@ -6,9 +6,10 @@
 // filters as `aria-pressed` groups kept in the URL, the search, the polite row count after a filter
 // change, the empty states and *Clear filters*, a failed read as an error, the ui.yaml warning and
 // note with *Use preset* (Q3 (a)), the missing-references section and the notices. The inline detail
-// and the refresh are task-081's (W3-3): `detail.test.tsx`.
+// and the refresh are task-081's (W3-3): `detail.test.tsx`. task-108 (US-R-01 R-01.11, D108-3 …
+// D108-5): the checkbox *Show bugs*, and the full accessible name of a long title.
 import type { ProjectHeader, Traceability, TraceabilityElement, TraceabilityReference } from '@wingfoil-ui/contracts';
-import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stopEventStream } from '../../../web/src/api/events.js';
@@ -764,5 +765,175 @@ describe('review round 2', () => {
     );
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(container.querySelector('.ui-yaml-warning')?.textContent).toBe('ui.yaml ignored: bad file');
+  });
+});
+
+const BUG = 'bug-005-crash-on-save';
+
+/** The answer with a linked bug: US-M-01 1/3 (1/2 without), US-B-01 linked to the bug only. */
+function bugAnswer(applied: 'current' | 'project' = 'current'): Traceability {
+  const base = answer();
+  const shown = base.figures.completion as Extract<Traceability['figures']['completion'], { state: 'shown' }>;
+  return answer({
+    scope: { ...base.scope, applied },
+    elements: [{ ...el(BUG, 'bug-005', 'Crash on save', 's-open', 'human'), bug: true }, ...ELEMENTS],
+    references: [
+      ref('US-B-01', {
+        linked: [BUG],
+        total: 1,
+        percent: 0,
+        withoutBugs: { done: 0, total: 0, percent: null, status: 'no-elements' },
+      }),
+      ref('US-M-01', {
+        linked: [BUG, 'k-002-memory-list', 'k-003-element-panel'],
+        done: 1,
+        total: 3,
+        percent: 33,
+        status: 'in-progress',
+        withoutBugs: { done: 1, total: 2, percent: 50, status: 'in-progress' },
+      }),
+      ref('US-S-01', { linked: ['k-004-themes'], total: 1, percent: 0 }),
+    ],
+    figures: {
+      ...base.figures,
+      completion: { ...shown, value: 0.11, percent: 11 },
+      referencesWithoutElements: 0,
+      withoutBugs: { completion: shown, referencesWithoutElements: 1 },
+    },
+  });
+}
+
+function bugApi(over: FakeApi = {}): FakeApi {
+  return api({
+    [CURRENT]: { status: 200, body: bugAnswer() },
+    [PROJECT]: { status: 200, body: bugAnswer('project') },
+    ...over,
+  });
+}
+
+function showBugs(): HTMLInputElement {
+  return screen.getByRole('checkbox', { name: 'Show bugs' });
+}
+
+function figuresRegion(): HTMLElement {
+  return screen.getByRole('region', { name: 'Figures' });
+}
+
+/** The cell `index` of the row `id`. */
+function cellOf(id: string, index: number): HTMLElement {
+  return table().querySelector(`tr[data-ref="${id}"]`)?.querySelectorAll('td')[index] as HTMLElement;
+}
+
+/** The chip texts of the row `id`. */
+function chipsOf(id: string): (string | null)[] {
+  return within(cellOf(id, 1))
+    .queryAllByRole('link')
+    .map((c) => c.textContent);
+}
+
+describe('task-108 — the checkbox Show bugs (R-01.11, D108-3 … D108-5)', () => {
+  it('is checked by default, above the figures, with the figures and rows that count the bugs', async () => {
+    stubApi(bugApi());
+    const { router } = await opened();
+    expect(showBugs().checked).toBe(true);
+    expect(showBugs().compareDocumentPosition(figuresRegion()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(router.state.location.search).toEqual({});
+    expect(chipsOf('US-M-01')).toEqual(['bug-005', 'k-002', 'k-003']);
+    expect(cellOf('US-M-01', 2).textContent).toBe('33 % · 1/3');
+    expect(figuresRegion().textContent).toContain('Project completion 11 %');
+  });
+
+  it('unchecked writes bugs=hide, hides the bug chips and detail items and shows the served figures', async () => {
+    stubApi(bugApi());
+    const user = userEvent.setup();
+    const { router } = await opened();
+    await user.click(within(table()).getByRole('button', { name: 'Details of US-M-01' }));
+    const detailItems = (): number => table().querySelectorAll('.trace-detail-list li').length;
+    expect(detailItems()).toBe(3);
+    await user.click(showBugs());
+    await waitFor(() => expect(showBugs().checked).toBe(false));
+    expect(router.state.location.search).toEqual({ bugs: 'hide' });
+    expect(chipsOf('US-M-01')).toEqual(['k-002', 'k-003']);
+    expect(detailItems()).toBe(2);
+    expect(table().textContent).not.toContain('bug-005');
+    expect(cellOf('US-M-01', 2).textContent).toBe('50 % · 1/2');
+    // A row whose linked elements are all bugs stays listed (D104-2).
+    expect(chipsOf('US-B-01')).toEqual([]);
+    expect(cellOf('US-B-01', 2).textContent).toBe('—');
+    expect(figuresRegion().textContent).toContain('Project completion 25 %');
+    // D108-5: the Memory list's figure filter counts the bugs, so no link to it.
+    expect(within(figuresRegion()).queryByRole('link', { name: /^Project completion/ })).toBeNull();
+    expect(
+      within(screen.getByRole('group', { name: 'Status' })).getByRole('button', { name: 'In progress 1 reference' }),
+    ).toBeTruthy();
+
+    await user.click(showBugs());
+    await waitFor(() => expect(showBugs().checked).toBe(true));
+    expect(router.state.location.search).toEqual({});
+    expect(chipsOf('US-M-01')).toEqual(['bug-005', 'k-002', 'k-003']);
+    expect(within(figuresRegion()).getByRole('link', { name: 'Project completion 11 %' })).toBeTruthy();
+  });
+
+  it('is read from the address, and counts the references without elements without the bugs', async () => {
+    stubApi(bugApi());
+    await opened(`${PAGE}?scope=project&bugs=hide`);
+    expect(showBugs().checked).toBe(false);
+    expect(figuresRegion().textContent).toContain('1 reference without elements');
+    expect(
+      within(screen.getByRole('group', { name: 'Status' })).getByRole('button', { name: 'No elements 1 reference' }),
+    ).toBeTruthy();
+  });
+
+  it('keeps its state through Clear filters, a refetch and a scope change', async () => {
+    stubApi(bugApi());
+    const user = userEvent.setup();
+    const { router, queryClient } = renderApp(`${PAGE}?bugs=hide&status=completed`);
+    await user.click(await screen.findByRole('button', { name: 'Clear filters' }));
+    await waitFor(() => expect(router.state.location.search).toEqual({ bugs: 'hide' }));
+    await act(() => queryClient.invalidateQueries({ queryKey: ['p', PID] }));
+    expect(showBugs().checked).toBe(false);
+    expect(chipsOf('US-M-01')).toEqual(['k-002', 'k-003']);
+    await user.click(
+      within(screen.getByRole('group', { name: 'Scope' })).getByRole('button', { name: 'Whole project' }),
+    );
+    await waitFor(() => expect(router.state.location.search).toEqual({ scope: 'project', bugs: 'hide' }));
+    await waitFor(() => expect(figuresRegion().textContent).toContain('1 reference without elements'));
+    expect(showBugs().checked).toBe(false);
+  });
+
+  it('is reached by Tab under its name and toggled with Space', async () => {
+    stubApi(bugApi());
+    const user = userEvent.setup();
+    await opened();
+    const box = showBugs();
+    for (let i = 0; i < 40 && document.activeElement !== box; i++) await user.tab();
+    expect(document.activeElement).toBe(box);
+    await user.keyboard(' ');
+    await waitFor(() => expect(showBugs().checked).toBe(false));
+    expect(document.activeElement).toBe(showBugs());
+  });
+
+  it('is shown without a scope control too', async () => {
+    const none = { ...bugAnswer(), scope: { type: null, current: null, applied: 'project' as const } };
+    stubApi(bugApi({ [CURRENT]: { status: 200, body: none } }));
+    await opened();
+    expect(screen.queryByRole('group', { name: 'Scope' })).toBeNull();
+    expect(showBugs().checked).toBe(true);
+  });
+});
+
+describe('task-108 — long text keeps its full accessible name (AC-2)', () => {
+  // Characterization: truncation is CSS only (D108-2); jsdom lays nothing out, the cut is the e2e's.
+  it('gives the chip of a long title the whole title as its name and keeps the title text', async () => {
+    const long = 'Memory list '.padEnd(300, 'abcdefghi ');
+    const elements = ELEMENTS.map((e) => (e.id === 'k-002-memory-list' ? { ...e, title: long } : e));
+    const references = [
+      ref('k-002-memory-list', { element: true, linked: ['k-004-themes'], total: 1, percent: 0 }),
+      ref('US-M-01', { linked: ['k-002-memory-list'], done: 1, total: 1, percent: 100, status: 'completed' }),
+    ];
+    stubApi(api({ [CURRENT]: { status: 200, body: answer({ elements, references }) } }));
+    await opened();
+    expect(within(cellOf('US-M-01', 1)).getByRole('link', { name: `k-002 — ${long} — s-done` })).toBeTruthy();
+    expect(cellOf('k-002-memory-list', 0).querySelector('.trace-ref-title')?.textContent).toBe(long);
   });
 });

@@ -52,6 +52,8 @@ export function byCategoryOrder(a: UiCategory, b: UiCategory): number {
 /** The page's search parameters (D67-2); absent keys are *All* / the current scope. */
 export interface TraceabilityFilters {
   scope?: 'project';
+  /** `hide` leaves the linked bugs out (task-108, D108-3); absent shows them. */
+  bugs?: 'hide';
   category?: string;
   status?: StatusFilter;
   q?: string;
@@ -69,9 +71,29 @@ export function traceabilitySearch(search: Record<string, unknown>): Traceabilit
   const q = text(search['q']);
   return {
     ...(search['scope'] === 'project' ? { scope: 'project' as const } : {}),
+    ...(search['bugs'] === 'hide' ? { bugs: 'hide' as const } : {}),
     ...(category !== undefined ? { category } : {}),
     ...(status !== undefined ? { status } : {}),
     ...(q !== undefined ? { q } : {}),
+  };
+}
+
+/**
+ * The answer `filters` ask for (task-108, D108-4): as served, or with `bugs=hide` each row's linked
+ * bugs taken out and its figures, and the page's, replaced by the served `withoutBugs` ones. A pure
+ * projection: no figure is computed here, and the served answer is not changed.
+ */
+export function answerFor(answer: Traceability, filters: Pick<TraceabilityFilters, 'bugs'>): Traceability {
+  if (filters.bugs !== 'hide') return answer;
+  const hidden = new Set(answer.elements.filter((e) => e.bug).map((e) => e.id));
+  return {
+    ...answer,
+    figures: { ...answer.figures, ...answer.figures.withoutBugs },
+    references: answer.references.map((r) => ({
+      ...r,
+      ...r.withoutBugs,
+      linked: r.linked.filter((id) => !hidden.has(id)),
+    })),
   };
 }
 
