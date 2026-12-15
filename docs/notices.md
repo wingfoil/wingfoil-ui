@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:uncommitted-trunk-task-108-traceability-rows-of-one-height-and-the-bugs-checkbox/review/1 -->
+### N-110 · 2026-12-15 · trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+
+- **Status:** open
+- **Kind:** uncommitted
+- **Opened:** 2026-12-15T13:20:08Z
+- **Line:** trunk
+- **Element:** trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+- **Reason:** backlog-item.review@task:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox left uncommitted files (it answered error): checkout:docs/04_memory/v0.3.2/task-108-traceability-rows-of-one-height-and-the-bugs-checkbox.md
+- **Unblock:** `look at the file (cd <runner home> && node scripts/runner/run.mjs --line trunk --check-git && cd <trunk checkout> && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.ext.allow=never -c protocol.fd.allow=never status --short); commit what belongs to task:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox (a Memory body edit included) or discard it, then run the line again: the step runs again and this notice closes when nothing is left uncommitted`
+
 ## Closed
 
 <!-- runner:closed -->
