@@ -55,3 +55,49 @@ Gates: `npm run typecheck`, `npm run lint`, `npm run format:check`, the changed 
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### Design (developer as architect)
+
+Read: `requires-you.feature` T-02.8; `web/src/routes/project.tsx` (`ProjectNav`, the sidebar),
+`web/src/routes/nav.ts` (`NavEntry`, `NavItem`), `web/src/shell/notifications.ts` (`bellCount`),
+`web/src/shell/NotificationBell.tsx` (reads `todayQuery(pid, header.roleView ?? null)`),
+`web/src/api/queries.ts`, `web/src/routes/today.tsx`, `ux-reference.md` §3.
+
+**D110-1 — One source (AC-2).** A new `TodayCountBadge` (in `web/src/shell/`) reads
+`useQuery(projectHeaderQuery(pid))` for the role view, then `useQuery(todayQuery(pid, roleView ?? null))`
+— the bell's own key, so one cache entry (D31-6) and the `repo` event refreshes both (US-S-26). The
+figure is `bellCount(today.data)` (the length of `requiresYou`), with the bell's rule for a refused
+refetch (`today.error` gives no figure). The bell shows the same figure, so the badge and the bell
+never disagree by construction; no second computation.
+
+**D110-2 — Where.** The sidebar entry is generic (`navGroups` from `staticData.nav`, REQ-ARC-05).
+`NavEntry` gains an optional `badge?: ComponentType<{ pid: string }>`, carried to `NavItem`; the
+Today route declares `TodayCountBadge`; `ProjectNav` renders it inside the link, after the label. The
+badge component returns `null` at 0, `undefined` or while loading (no badge at zero, T-02.8).
+
+**D110-3 — Accessible name (AC-3).** The badge component renders a visible `<span aria-hidden>` with
+the number, and exposes the full name through a hook-free pair: the link's `aria-label` is
+`shell.nav.today.count` ("Today, {count, plural, one {# item requires you} other {# items require you}}"),
+set by `ProjectNav` from a `label` the badge component provides — so `ProjectNav` calls a small
+`useNavBadge(item, pid)` per item (a hook map keyed by route id) returning `{ count, node }`; with no
+count the link keeps its plain text name. Strings only in `en.json`; the badge colours reuse the bell's
+tokens (`--color-danger`, `--color-on-danger`; `notification-bell.css` `.bell-count`) in a
+`.nav-count` rule, both themes, contrast checked by axe.
+
+**D110-4 — Consequence for existing specs.** Five e2e specs find the entry with `{ name: 'Today',
+exact: true }` (`add-project`, `projects`, `git-status`, `today`, plus `submit-footer`); with the count
+the name is longer on fixtures that have items. They switch to `/^Today/` in the task's red/green
+commit (not a behaviour change).
+
+**Classification of the acceptance criteria**
+
+| AC | Class | Test |
+|----|-------|------|
+| T-02.8 count, name, none at zero | red-first | e2e `T-02.8 — …` in `test/e2e/today.spec.ts` (kanban, `actAs` Morgan, approver; open the Memory list; zero case by a role view with nothing), on the three engines |
+| badge equals Requires you, follows role view and refresh | red-first | `test/web/shell/today-count-badge.test.tsx`: same `todayQuery` data as the bell; role view change; refetch with fewer rows; error gives none |
+| AC-2 one source | red-first | the web test asserts the bell's and the badge's figures from one mocked read; `bellCount` unit unchanged (`notifications.test.ts`: characterization) |
+| AC-3 name, axe, catalogue | red-first (name); characterization (axe: the existing `scanThemes` of Today/Memory) | name asserted in the web and e2e tests; `scanThemes` on the Memory list with a badge; catalogue test of `en.json` |
+| AC-4 docs | not testable | `ux-reference.md` §3 Sidebar (version bump), `docs/user-guide.md`, `CHANGELOG.md` *[0.3.2]* |
+| `navGroups` carrying `badge` | red-first | `test/web/routes/nav.test.ts` |
+
+No server or contract change (no schema, no new endpoint). Security: none.
