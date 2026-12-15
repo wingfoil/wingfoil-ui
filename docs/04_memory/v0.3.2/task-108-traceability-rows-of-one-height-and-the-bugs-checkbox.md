@@ -182,3 +182,13 @@ test/e2e/traceability.spec.ts` failed all 24 tests at `browserType.launch`: the 
 step may not run. So a failing `tests-red` on the spec is no evidence that R-01.10 … R-01.12 are red
 for the right reason, their Given steps and selectors are unrun, and green's `tests-green` cannot
 pass until the browser is installed.
+
+### refactor (2026-12-15, developer)
+
+`trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox`. No code change: the green
+code (`web/src/traceability/`) was read against `code-quality` and left as it is. The docs are in
+place (`ux-reference.md` §4.8, `user-guide.md`, `CHANGELOG.md` *[0.3.2]*).
+
+**Evidence (in `<worktree>`):** `npm run typecheck`, `npm run lint` (with the catalogue check) and
+`npm run format:check`: clean. `npm run test -- test/web/traceability`: 4 files, 84 tests passed.
+**Not run:** the e2e specs, as in red (no `chrome-headless-shell` on this machine).
