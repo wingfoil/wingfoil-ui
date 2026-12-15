@@ -241,3 +241,64 @@ entry `review/1`).
   bug to synchronize; a rejection submits neither the task nor a bug.
 
 CI: pending for 6faf5a0bb77bc0c91d97e2793fe5ed96343caddf
+
+### review, follow-up (2026-12-15, independent reviewer) — rejected
+
+`trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox`. Reviewed incoming task
+head `dbcc1d164748e9dd1f49428f96a5688e444cdcbd`, the current element in `<trunk checkout>`, the
+reviewer session resource and directives, the product/test/documentation diff against
+`design/dev-loop_v0.3.2`, spec-012 §4 and its 2026-12-10 Process Note, and R-01.1 … R-01.12.
+No product code changed in this review. The new reviewer regression is committed on the task
+branch as `560ff0577106107fa9ea68df31c983d1e79ffabf`.
+
+- **F-1 addressed.** `git show 621f0608` scopes truncation to
+  `.trace-ref-element > .trace-ref-title`, leaving the expanded heading with
+  `overflow-wrap: anywhere`. `rg trace-ref-title web test` confirms both product consumers,
+  `ReferenceTable.tsx` and `ReferenceDetail.tsx`. In `<worktree>`,
+  `npm run test:e2e:chromium -- test/e2e/traceability.spec.ts
+  test/e2e/traceability-detail-title.spec.ts --workers=1` passes all **25 tests**, including the
+  prior expanded-heading regression, R-01.1 … R-01.12, refresh, tooltips and keyboard access.
+  R-01.1, R-01.10 and R-01.11 include `scanThemes` with zero serious/critical axe violations in
+  both themes.
+- **F-2 (P2), class: silent clipping of overflowing chip lists.** The same diff changes the
+  linked-elements cell from wrapping to `.trace-chips`, a non-wrapping flex container with
+  `overflow: hidden`, but supplies no ellipsis or other rendered continuation marker. This
+  contradicts D108-2 and `ux-reference.md` §4.8, which explicitly require chips clipped with an
+  ellipsis. The existing 400 px test checks height, alignment and keyboard access, so it passes
+  without checking this cue. The new `test/e2e/traceability-chip-overflow.spec.ts` uses that
+  five-chip fixture at 400 px and whole-project scope: it first verifies actual horizontal
+  overflow, then checks for an ellipsis rendered as text, generated content or block text
+  overflow. `npm run test:e2e:chromium -- test/e2e/traceability-chip-overflow.spec.ts --workers=1`
+  fails at line 48: the continuation check expects `true`, receives **false**. The test attaches
+  the linked-cell screenshot and retains a Playwright trace on failure.
+  **Whole-class inspection:** `rg trace-chips web test` finds the one product container in
+  `ReferenceTable.tsx` and its CSS rules; `rg ellipsis web/src/traceability
+  test/e2e/traceability.spec.ts docs/00_reference/ux-reference.md` finds the two reference-text
+  ellipsis rules and the title assertion, with no chip-list marker. **Structural solution:**
+  provide a visible ellipsis when linked chips overflow, with the marker outside the clipped
+  content or a layout that actually renders inline ellipsis; preserve every chip's accessible
+  name, tab order, focus scrolling and access through inline detail. Adding `text-overflow` to
+  the existing flex container alone does not mark its overflowing flex items. Make the new
+  regression pass and keep the existing narrow-width and keyboard checks passing. This finding
+  is inside this task's change, tracked by the park reason; no external bug or red amendment is
+  needed.
+- **Other acceptance evidence.** `answerFor` uses `elements[].bug` to filter linked ids and
+  projects the served `withoutBugs` fields; coverage, phase completion and missing elements
+  remain the server's. The labelled native checkbox uses `bugs=hide`, preserving its choice
+  through refetch, scope and Clear filters; the completion figure loses its Memory link when
+  that link would count bugs. The web tests and the passing R-01.11/R-01.12 exercise these cases.
+  The UX reference, user guide and `[0.3.2]` changelog entries are present, with document version
+  and date updates.
+- **Local checks.** `npm run typecheck`, `npm run lint`, `npm run format:check`,
+  `npm run docs:api` and `git diff --check design/dev-loop_v0.3.2...HEAD` pass. `npm run test --
+  test/web/traceability test/docs/public-text.test.ts test/governance/backlog-tools.test.ts
+  test/governance/check-releases.test.ts` passes **7 files / 182 tests**. After adding the new
+  regression, `typecheck`, `lint` and `format:check` pass again. Firefox, WebKit and the broader
+  CI gates were not run by this review; the rejection is F-2, not missing CI.
+- **Integration and ownership.** `git diff --name-only HEAD...design/dev-loop_v0.3.2` prints
+  nothing at the reviewed head. `git diff c1dae25a HEAD -- test/e2e/traceability.spec.ts
+  test/web/traceability/model.test.ts test/web/traceability/view.test.tsx` is empty: red's files
+  remain untouched. This task's `bug: []` leaves no synchronization target. The review parks the
+  task and submits neither it nor a bug.
+
+CI: pending for 560ff0577106107fa9ea68df31c983d1e79ffabf
