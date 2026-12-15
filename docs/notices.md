@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-107-home-page-with-one-card-per-project -->
+### N-108 · 2026-12-15 · trunk:task-107-home-page-with-one-card-per-project
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-15T09:03:47Z
+- **Line:** trunk
+- **Element:** trunk:task-107-home-page-with-one-card-per-project
+- **Reason:** backlog-item.approve@task:task-107-home-page-with-one-card-per-project waits for the approver
+- **Ready:** yes
+- **Head:** 212d84da
+- **Evidence:** run task-107-home-page-with-one-card-per-project/review/7 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-108 --reason 'Approved backlog-item.approve@task:task-107-home-page-with-one-card-per-project at 212d84da: run task-107-home-page-with-one-card-per-project/review/7 completed'`
+
 ## Closed
 
 <!-- runner:closed -->
