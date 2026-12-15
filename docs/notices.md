@@ -15,6 +15,20 @@ command it names.
 
 <!-- runner:closed -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox -->
+### N-112 · 2026-12-15 · trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+
+- **Status:** closed 2026-12-15T15:45:05Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-15T14:53:38Z
+- **Line:** trunk
+- **Element:** trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+- **Reason:** backlog-item.approve@task:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox waits for the approver
+- **Ready:** yes
+- **Head:** 74f837c8
+- **Evidence:** run task-108-traceability-rows-of-one-height-and-the-bugs-checkbox/review/4 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-112 --reason 'Approved backlog-item.approve@task:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox at 74f837c8: run task-108-traceability-rows-of-one-height-and-the-bugs-checkbox/review/4 completed'`
+
 <!-- key:halt-trunk-rejected-task-108-traceability-rows-of-one-height-and-the-bugs-checkbox -->
 ### N-111 · 2026-12-15 · trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
 
