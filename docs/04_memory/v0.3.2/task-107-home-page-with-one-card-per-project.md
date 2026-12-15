@@ -188,3 +188,62 @@ tests passed, 3 skipped), statements 96.78 %; `npm run test:e2e:chromium --
 test/e2e/accessibility.spec.ts test/e2e/projects.spec.ts` 120 passed. Still not run here: the
 task's specs on Firefox and WebKit and the whole Chromium suite, left to the `gates.yml` run (at
 *approve*).
+
+### review (2026-12-15)
+
+Independent review of `951987ff1a974335fe39460447e397ec78a31b08` for
+`trunk:task-107-home-page-with-one-card-per-project`: REJECT, two findings in this task's change.
+The separate review regressions are committed on the task branch in `cdcf4d03`; no product code
+or original red test was changed.
+
+- **F-1 — Class: repository key rendering.** `ProjectCard.tsx` passes the raw
+  `requiresYou.view` to both `home.card.count` (line 57) and `home.card.name` (line 71).
+  The summary's role is a class (c) key (`text-sweep.test.ts`, `EXEMPT_ROUTES`); spec-004's
+  2026-11-27 Process Note requires one visible escape at every rendering site, including
+  accessible names. The review test supplies U+202E, ESC, U+200B and a backslash in that role:
+  both the visible count and the link's accessible name retain the raw characters. The
+  server-escaped project name is correctly preserved. Whole-class inspection with
+  `git grep -n requiresYou.view -- web/src/home` finds the two sites; the other new summary
+  strings are fixed codes, and the name is already a display field. Structural solution:
+  derive the displayed role once through the existing `keyText` and use it in both catalogue
+  messages, leaving the API key raw and the project name as served. Add no new sanitiser.
+- **F-2 — Class: asynchronous status accessibility.** `ProjectCard.tsx` line 82 renders
+  *Reading figures…* in an ordinary span. With the summary deliberately held pending, the
+  review test finds the text and working project link but no enclosing `role="status"` or
+  `aria-live="polite"`. This misses D107-3's polite reading status and the `accessibility`
+  directive's live-region rule. Whole-class inspection covers `HomePage.tsx` and
+  `ProjectCard.tsx`: this is the loading-message site; the summary error already has
+  `role="alert"`, while figure replacement and refresh have no status announcement path.
+  Structural solution: provide a persistent polite status path for the summary lifecycle,
+  preserving one link per available card and its figure-bearing accessible name. Extend
+  coverage in a separate test file; the existing red test titled with a polite reading line
+  asserts only the project name and link, so its passing result does not establish a status.
+
+Evidence from `<worktree>`:
+
+- `npm run test -- test/web/home/home-page.test.tsx test/web/shell test/web/api
+  test/web/i18n/key-rendering.test.tsx test/docs`: 29 files, 493 tests passed.
+- `npm run test -- test/web/home/home-review.test.tsx`: three tests failed for the findings
+  above (visible role, accessible role, pending status), with no setup or timeout failure.
+- `npm run test:e2e:chromium -- test/e2e/projects.spec.ts test/e2e/accessibility.spec.ts
+  --grep 'S-16[.][34]|Scan the home page'`: three passed, S-16.3, S-16.4 and the home page's
+  axe scan in both themes. These passing scenarios do not exercise either finding.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`: exit 0, including after the
+  review test was added. `npm run docs:api`: exit 0. `git diff --check`: exit 0.
+- `git diff --name-only HEAD...design/dev-loop_v0.3.2`: empty before the review test commit;
+  `git diff --name-only d385794c HEAD -- test/e2e/projects.spec.ts
+  test/e2e/accessibility.spec.ts test/web/home/home-page.test.tsx`: empty. The phase changes
+  are present and red's amended files remain intact.
+- Read the current element in `<trunk checkout>`, its reviewer session resource and directives,
+  S-16.3/S-16.4, spec-004's text rules, the task-105 contract and notes, the UX reference and
+  the product, test and documentation diffs from `44538037^`. The guide and UX reference have
+  their version/date bumps and the changelog has its unreleased v0.3.2 entry.
+- `npx --no-install wingfoil workflow next sw-life-cycle-1-plan` in `<trunk checkout>` confirms
+  this review. `bug: []` leaves no bug to synchronise. Both findings are inside this change:
+  `memory park --reason` is their tracked record, with no external bug, ADR or red amendment
+  required. Rework belongs to the next start step under `definition-of-done`.
+
+The full Chromium suite, Firefox/WebKit own specs and coverage were not rerun here; the rejection
+is for the reproduced product defects, not a pending CI gate.
+
+CI: pending for cdcf4d038edfba27c3721e53689102f4c55ad5ba
