@@ -175,12 +175,61 @@
   vertical-align: top;
 }
 
+/* The last row keeps a transparent border, so it is not 1 px lower than the others (D108-1). */
 .trace-table tbody tr:last-child td {
-  border-bottom: none;
+  border-bottom-color: transparent;
 }
 
-.trace-ref {
-  min-width: 160px;
+/* task-108 (D108-1): fixed layout, one line per cell; the wrapper still scrolls sideways. */
+.trace-table {
+  table-layout: fixed;
+  min-width: 720px;
+}
+
+.trace-table th:nth-child(1) {
+  width: 46%;
+}
+
+.trace-table th:nth-child(2) {
+  width: 32%;
+}
+
+.trace-table th:nth-child(3) {
+  width: 22%;
+  min-width: 150px;
+}
+
+.trace-table td {
+  vertical-align: middle;
+}
+
+.trace-ref-line {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.trace-ref-line > * {
+  flex: none;
+}
+
+.trace-ref-line > .trace-ref-element,
+.trace-ref-line > .trace-ref-id:not(a) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.trace-ref-line > .trace-ref-id:not(a) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trace-bugs {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 13px;
 }
 
 .trace-category {
@@ -193,24 +242,46 @@
 }
 
 .trace-ref-element {
-  display: inline-flex;
-  flex-wrap: wrap;
+  display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: var(--space-2);
 }
 
-.trace-ref-title {
-  color: var(--color-text-2);
-  overflow-wrap: anywhere;
+.trace-ref-element > * {
+  flex: none;
 }
 
-.trace-linked {
-  min-width: 140px;
+.trace-ref-element > .trace-ref-title {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.trace-ref-title {
+  color: var(--color-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* D108-2: one non-wrapping line, clipped; room around it for the focus ring of a chip. */
+.trace-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 3px;
+  margin: -3px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.trace-chips > * {
+  flex: none;
 }
 
 .trace-chip {
   display: inline-block;
-  margin: 0 4px 4px 0;
+  margin: 0;
   padding: 2px 8px;
   border-radius: 999px;
   font-family: var(--font-mono);
@@ -234,12 +305,15 @@
 }
 
 .trace-completion {
-  min-width: 110px;
   white-space: nowrap;
 }
 
+/* D108-1: the bar beside its text, so a row with "—" is as high as one with a bar. */
 .trace-completion .trace-bar {
-  margin-bottom: 4px;
+  display: inline-block;
+  width: 48px;
+  margin-right: var(--space-2);
+  vertical-align: middle;
 }
 
 .trace-tooltip {
