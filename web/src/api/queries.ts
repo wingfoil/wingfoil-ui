@@ -11,6 +11,7 @@ import type {
   ProjectHeaderResponse,
   ProjectListResponse,
   Progress,
+  ProjectsSummaryResponse,
   ServerInfo,
   Today,
   UiSettings,
@@ -47,6 +48,15 @@ export function projectsQuery() {
   return queryOptions({
     queryKey: queryKeys.projects(),
     queryFn: ({ signal }) => apiGet<ProjectListResponse>('/api/projects', signal),
+  });
+}
+
+/** `GET /api/projects/summary`: the figures of the home page's cards (task-105, task-107). */
+export function projectsSummaryQuery(enabled = true) {
+  return queryOptions({
+    queryKey: queryKeys.projectsSummary(),
+    queryFn: ({ signal }) => apiGet<ProjectsSummaryResponse>('/api/projects/summary', signal),
+    enabled,
   });
 }
 

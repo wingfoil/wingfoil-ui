@@ -17,6 +17,10 @@ the npm version `wingfoil-ui@0.3.1`.
   elements whose title or full id contains the text, ignoring case, together with the type, state,
   bucket and missing-reference filters; the filter counts follow it, the address keeps it (`?q=`)
   and the number of elements is announced to screen readers.
+- **Home page with one card per project** (task-107): with no project open, `/` shows a card per
+  listed project, with its completion and the number of items requiring you in your role view, as
+  `GET /api/projects/summary` serves them. A card opens the project on *Today*; an unavailable
+  project's card says why and shows no figure. The current workflow and phase are not on the card.
 - **Traceability figures with and without bugs in the API** (task-104): `GET
   /api/p/:pid/traceability` marks each named element with `bug` (of the project's effective
   `progress.defects` type, none when there is no such type) and gives each reference row a
