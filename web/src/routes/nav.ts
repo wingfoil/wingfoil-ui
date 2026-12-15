@@ -15,6 +15,7 @@
  * ```
  */
 import type { StaticDataRouteOption, ToOptions } from '@tanstack/react-router';
+import type { ComponentType } from 'react';
 import { defineMessages, type MessageDescriptor } from 'react-intl';
 
 /**
@@ -32,6 +33,8 @@ export interface NavEntry {
   order: number;
   /** The entry's text (from `defineMessages`, so that the catalogue check sees the id). */
   label: MessageDescriptor;
+  /** A badge rendered inside the entry's link, after the label (task-110, D110-2). */
+  badge?: ComponentType<{ pid: string }>;
 }
 
 declare module '@tanstack/react-router' {
@@ -85,6 +88,8 @@ export interface NavItem {
   /** The view's path (its `$pid` is filled from the current project). */
   to: ProjectViewPath;
   order: number;
+  /** The badge the route declares on its entry, if any. */
+  badge?: ComponentType<{ pid: string }>;
 }
 
 /** A group of the sidebar with its views. */
@@ -110,7 +115,13 @@ export function navGroups(routes: Iterable<NavRoute>): NavGroup[] {
     if (!nav) continue;
     const list = items.get(nav.group) ?? [];
     // The path comes from the route tree itself, so it is one of the registered paths.
-    list.push({ id: route.id, label: nav.label, to: route.fullPath as ProjectViewPath, order: nav.order });
+    list.push({
+      id: route.id,
+      label: nav.label,
+      to: route.fullPath as ProjectViewPath,
+      order: nav.order,
+      ...(nav.badge ? { badge: nav.badge } : {}),
+    });
     items.set(nav.group, list);
   }
   return NAV_GROUPS.flatMap((g) => {

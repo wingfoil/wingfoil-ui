@@ -17,6 +17,7 @@ import { useQuery } from '@tanstack/react-query';
 import { createRoute, redirect } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { defineMessages, useIntl } from 'react-intl';
+import { TodayCountBadge } from '../shell/TodayCountBadge.js';
 import { progressQuery, projectHeaderQuery, todayQuery } from '../api/queries.js';
 import { versionOf } from '../project/model.js';
 import { useProjectTitle } from '../shell/page-title.js';
@@ -56,7 +57,7 @@ export const todayRoute = createRoute({
   getParentRoute: () => projectRoute,
   path: 'today',
   component: TodayPage,
-  staticData: { nav: { group: 'start', order: NAV_ORDER.today, label: LABELS.today } },
+  staticData: { nav: { group: 'start', order: NAV_ORDER.today, label: LABELS.today, badge: TodayCountBadge } },
 });
 
 /** `/p/$pid`: the project's landing view — Today from v0.2 (D36-1). */

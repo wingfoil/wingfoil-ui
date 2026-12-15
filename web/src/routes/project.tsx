@@ -47,6 +47,7 @@ export function ProjectNav({ pid, groups }: ProjectNavProps): ReactNode {
               <li key={item.id}>
                 <Link className="nav-link" to={item.to} params={{ pid }} activeProps={{ 'aria-current': 'page' }}>
                   <FormattedMessage {...item.label} />
+                  {item.badge && <item.badge pid={pid} />}
                 </Link>
               </li>
             ))}
