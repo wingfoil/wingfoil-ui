@@ -15,6 +15,20 @@ command it names.
 
 <!-- runner:closed -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-107-home-page-with-one-card-per-project -->
+### N-108 · 2026-12-15 · trunk:task-107-home-page-with-one-card-per-project
+
+- **Status:** closed 2026-12-15T09:56:22Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-15T09:03:47Z
+- **Line:** trunk
+- **Element:** trunk:task-107-home-page-with-one-card-per-project
+- **Reason:** backlog-item.approve@task:task-107-home-page-with-one-card-per-project waits for the approver
+- **Ready:** yes
+- **Head:** 212d84da
+- **Evidence:** run task-107-home-page-with-one-card-per-project/review/7 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-108 --reason 'Approved backlog-item.approve@task:task-107-home-page-with-one-card-per-project at 212d84da: run task-107-home-page-with-one-card-per-project/review/7 completed'`
+
 <!-- key:decision-trunk-task-108-traceability-rows-of-one-height-and-the-bugs-checkbox/design/1 -->
 ### N-107 · 2026-12-14 · trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
 
