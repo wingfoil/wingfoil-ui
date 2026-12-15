@@ -192,3 +192,52 @@ place (`ux-reference.md` §4.8, `user-guide.md`, `CHANGELOG.md` *[0.3.2]*).
 **Evidence (in `<worktree>`):** `npm run typecheck`, `npm run lint` (with the catalogue check) and
 `npm run format:check`: clean. `npm run test -- test/web/traceability`: 4 files, 84 tests passed.
 **Not run:** the e2e specs, as in red (no `chrome-headless-shell` on this machine).
+
+### review (2026-12-15, reviewer)
+
+Reviewed `trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox` at task-branch
+head `6faf5a0bb77bc0c91d97e2793fe5ed96343caddf`. Result: rejected for F-1 below. No product or
+test changes in this session; the regression spec was already committed by the interrupted
+review (`6b84560d`, `docs/runs/task-108-traceability-rows-of-one-height-and-the-bugs-checkbox.jsonl`
+entry `review/1`).
+
+- **F-1 (P2), class: CSS selector scope leaks collapsed-row truncation into expanded content.**
+  `git diff design/dev-loop_v0.3.2...HEAD -- web/src` shows that `traceability.css` changes the
+  shared `.trace-ref-title` rule to `overflow: hidden`, `text-overflow: ellipsis` and
+  `white-space: nowrap`. The search `rg trace-ref-title web test` finds two product consumers:
+  `ReferenceTable.tsx` and `ReferenceDetail.tsx`. The latter uses it for the reference's title
+  inside its own expanded detail, so the detail now clips the text too. In `<worktree>`,
+  `npm run test:e2e:chromium -- test/e2e/traceability-detail-title.spec.ts` fails at line 33:
+  expected title overflow at most 0, received **955 px**. This violates R-01.10, AC-2 and
+  `ux-reference.md` §4.8 (the inline detail still wraps). **Structural solution:** scope
+  truncation to the collapsed reference cell and preserve wrapping with `overflow-wrap: anywhere`
+  in the expanded detail; make the existing regression pass before resubmission. This is inside
+  this task's change, recorded in the review's `memory park --reason`; no external bug or red
+  amendment is needed.
+- **Other reviewed changes.** Read the product and test diff, the docs diff, the current task,
+  the reviewer context and directives, the API contract, spec-012's 2026-12-10 Process Note and
+  R-01.10 … R-01.12. `answerFor` projects the served `withoutBugs` fields and filters linked ids
+  using `elements[].bug`; coverage, phase completion and missing elements remain the server's.
+  The labelled native checkbox uses `bugs=hide`; the completion link is disabled when it would
+  target a figure that counts bugs. The web tests cover these cases, persistence through refetch,
+  scope and Clear filters, keyboard operation and the full chip name.
+- **Passing checks in `<worktree>`.** `npm run typecheck`, `npm run lint`,
+  `npm run format:check`, `npm run docs:api` and
+  `git diff --check design/dev-loop_v0.3.2...HEAD` exit 0. `npm run test --
+  test/web/traceability` passes 4 files / 84 tests. `npm run test --
+  test/docs/public-text.test.ts test/governance/backlog-tools.test.ts
+  test/governance/check-releases.test.ts` passes 3 files / 98 tests.
+- **Browser evidence.** Chromium launches in this review, unlike the historical red/refactor
+  notes. `npm run test:e2e:chromium -- test/e2e/traceability.spec.ts --grep task-108 --workers=1`
+  passes all 4 tests: R-01.10 … R-01.12 and the 400 px keyboard check. R-01.10 and R-01.11 include
+  `scanThemes` with zero serious/critical axe violations in both themes. R-01.10 checks the full
+  title in a linked-element list, which is why it misses F-1 in the reference detail heading.
+  The remaining e2e scenarios and Firefox/WebKit were not rerun by this review; heavy CI gates
+  remain part of approval, not a reason to block this review.
+- **Integration and test ownership.** `git diff --name-only HEAD...design/dev-loop_v0.3.2`
+  prints nothing at the reviewed head: it contains the phase branch. `git diff c1dae25a HEAD --
+  test/e2e/traceability.spec.ts test/web/traceability/model.test.ts
+  test/web/traceability/view.test.tsx` is empty: red's files are untouched. `bug: []` leaves no
+  bug to synchronize; a rejection submits neither the task nor a bug.
+
+CI: pending for 6faf5a0bb77bc0c91d97e2793fe5ed96343caddf
