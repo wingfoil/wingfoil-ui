@@ -252,16 +252,21 @@
   flex: none;
 }
 
+.trace-ref-title {
+  color: var(--color-text-2);
+}
+
 .trace-ref-element > .trace-ref-title {
   flex: 0 1 auto;
   min-width: 0;
-}
-
-.trace-ref-title {
-  color: var(--color-text-2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.trace-detail-head > .trace-ref-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* D108-2: one non-wrapping line, clipped; room around it for the focus ring of a chip. */
