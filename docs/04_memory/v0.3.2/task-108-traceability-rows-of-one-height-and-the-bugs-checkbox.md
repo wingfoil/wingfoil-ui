@@ -63,7 +63,7 @@ Gates: `npm run typecheck`, `npm run lint`, `npm run format:check`, the changed 
 ### design (2026-12-14, developer as architect)
 
 `trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox`. No code, test or
-configuration change. One question waits for the approver (D108-7).
+configuration change. The one question it raised, D108-7, is approved (N-107).
 
 **Read:** this task; the Execution Notes of `depends_on` task-106, task-104 and task-103;
 `definition-of-done` 1.15, `accessibility`, `testing`, `determinism`; `ux-reference.md` §4.8;
@@ -113,16 +113,18 @@ cost probe (no new parsing of repository text; truncation is CSS). No strict-ide
   `web/` reads the property `element.bug` and writes no `'bug'` literal or key; `bugs`/`hide` are
   not fixture names.
 
-**D108-7 — R-01.10 as written cannot be observed (the approver's ruling).** The scenario makes the
-title of `task-002` 300 characters long and expects "the long title is cut with an ellipsis on one
-line". In the custom fixture `task-002` (`ref: US-M-01`) is only a linked element: no element
-references it (`test/harness/fixtures/builder.ts`, custom builder), a chip shows the short id only
-(§4.8), so no row shows that title. Proposal: the scenario's Given gains one line — ``And `related:
-task-002-memory-list` is added to "task-001-cli-adapter" and committed outside the UI`` (as R-01.7
-adds `related`; `task-001` is in the current release) — so `task-002` has its own element-reference
-row, where the title is cut; the chips of `task-002` and the inline details still give it in full.
-Chips keep their §4.8 label. Alternative, if rejected: every chip shows "short id title", the title
-cut, and the scenario stays as written. Red applies the chosen text to `traceability.feature`,
+**D108-7 — R-01.10's Given gains one line (approved, N-107).** As written the scenario cannot be
+observed: it makes the title of `task-002` 300 characters long and expects "the long title is cut
+with an ellipsis on one line", but in the custom fixture `task-002` (`ref: US-M-01`) is only a
+linked element (the previous design run's reading of `test/harness/fixtures/builder.ts`, custom
+builder) and a chip shows the short id only (§4.8), so no row shows that title. The Given gains:
+
+``And `related: task-002-memory-list` is added to "task-001-cli-adapter" and committed outside the UI``
+
+`task-002` then has its own element-reference row, where the long title is cut: a value equal to an
+element id is an element reference (`server/src/references/build.ts`) and the sw-life-cycle preset
+gives `task` the category `work` (`server/src/presets/ui-config.ts`). This is read from the code,
+not run. Chips keep their short-id label (§4.8). Red applies the line to `traceability.feature`,
 `backlog.json` and `by-release/v0.3.json`.
 
 **Classification and test plan** (e2e in `test/e2e/traceability.spec.ts`, titled with the scenario
@@ -130,7 +132,7 @@ id, on the custom fixture with the sw-life-cycle preset):
 
 | AC | Kind | Scenario → spec file |
 |----|------|----------------------|
-| US-R-01 R-01.10 | red-first | e2e: D108-7's Given plus the 300-character `title` of `task-002`; every `tr[data-ref]` has the same height (none open, 1 px tolerance at most); `.trace-ref-title` of the `task-002` row has `scrollWidth > clientWidth`, `text-overflow: ellipsis`, `white-space: nowrap`; the full title is in the tooltip of the `task-002` chip and in the inline detail of `US-M-01` |
+| US-R-01 R-01.10 | red-first | e2e: the approved D108-7 line plus the 300-character `title` of `task-002`; every `tr[data-ref]` has the same height (none open, 1 px tolerance at most); `.trace-ref-title` of the `task-002` row has `scrollWidth > clientWidth`, `text-overflow: ellipsis`, `white-space: nowrap`; the full title is in the tooltip of the `task-002` chip and in the inline detail of `US-M-01` |
 | US-R-01 R-01.11 | red-first | e2e: `bug-001-toast-overlap` given `feature: US-M-01` and `release: v0.1` (task-104's variant); "Show bugs" checked, row `US-M-01` lists `bug-001` with "33 % · 1/3", project 17 %; unchecked, no `bug-001` chip, "50 % · 1/2", project 25 % |
 | US-R-01 R-01.12 | red-first | e2e: the preset variant as is; unchecking leaves every row's completion cell and the figures' texts unchanged |
 | US-R-01 web tests | red-first | `test/web/traceability/view.test.tsx`: checked by default; unchecked writes `bugs=hide`, hides bug chips (row and detail), shows the served figures, completion not a link; the state stays through a refetch and *Clear filters*; a full accessible name on a truncated title. `test/web/traceability/model.test.ts`: `bugs` read from the search (`hide` only) and the projection of D108-4, including a row of bugs only and the status counts |
@@ -140,3 +142,43 @@ id, on the custom fixture with the sw-life-cycle preset):
 
 **Size:** within one active day (CSS and one markup box for the rows; one checkbox and one pure
 function). No split.
+
+### red (2026-12-14, qa)
+
+`trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox`. Branch
+`task/task-108-traceability-rows-of-one-height-and-the-bugs-checkbox`: `17fe0be1` (the D108-7 line
+in `traceability.feature`, `backlog.json`, `by-release/v0.3.json`), `c1dae25a` (tests). No product
+code.
+
+**Tests written:**
+
+- `test/e2e/traceability.spec.ts`: R-01.10, R-01.11, R-01.12, and one beyond the design's plan, for
+  D108-1 / D108-2: *AC-2 — at 400 px the rows keep one height, the chips on one line and reachable by
+  keyboard* (`US-M-01` with 5 chips, whole project).
+- `test/web/traceability/view.test.tsx`: 6 tests of *Show bugs* (D108-3 … D108-5) and one
+  characterization test, the full accessible name of a 300-character title (jsdom lays nothing out,
+  so no web test of the cut can be red first; the cut is R-01.10's).
+- `test/web/traceability/model.test.ts`: 4 tests of `bugs=hide` and of the D108-4 projection.
+
+**API red fixes for green:** `model.ts` exports `answerFor(answer, filters)`, the D108-4 projection
+(the answer as served unless `filters.bugs === 'hide'`; the served one not changed);
+`traceabilitySearch` keeps `bugs=hide` only. The checkbox is found by role `checkbox`, name
+"Show bugs". The e2e toggles it with `click()`, then asserts its state and the address.
+
+**Evidence:**
+
+- `npm run test -- test/web/traceability/view.test.tsx test/web/traceability/model.test.ts`: 10
+  failed (4 of 14 in `model.test.ts`, 6 of 47 in `view.test.tsx`), all of them new.
+- `npm run test -- test/docs/public-text.test.ts test/governance/backlog-tools.test.ts
+  test/governance/check-releases.test.ts test/web/traceability/detail.test.tsx
+  test/web/traceability/chip-tooltip.test.tsx`: 121 passed.
+- `npm run lint`, `npm run format:check`: clean. `npm run typecheck`: one error, the missing export
+  `answerFor` (red's).
+
+**Not verified — the e2e specs never ran.** `npm run -s test:e2e:chromium --
+test/e2e/traceability.spec.ts` failed all 24 tests at `browserType.launch`: the executable
+`chrome-headless-shell` of `chromium_headless_shell-1243` does not exist on this machine
+(`@playwright/test` 1.63.0). Installing it needs `npx playwright install chromium`, which a runner
+step may not run. So a failing `tests-red` on the spec is no evidence that R-01.10 … R-01.12 are red
+for the right reason, their Given steps and selectors are unrun, and green's `tests-green` cannot
+pass until the browser is installed.
