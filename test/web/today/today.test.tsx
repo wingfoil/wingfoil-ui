@@ -127,7 +127,7 @@ it('opens a project on Today and shows the sidebar entry first and current (US-T
   expect(router.state.location.pathname).toBe(`/p/${PID}/today`);
   const nav = screen.getByRole('navigation', { name: 'Project views' });
   const links = within(nav).getAllByRole('link');
-  expect(links[0]?.textContent).toBe('Today');
+  expect(links[0]?.textContent).toMatch(/^Today/); // task-110: the count badge follows the label
   expect(links[0]?.getAttribute('aria-current')).toBe('page');
   // The heading-less first group: Today's list has no label, the others keep theirs.
   expect(within(nav).getAllByRole('list')[0]?.hasAttribute('aria-labelledby')).toBe(false);
