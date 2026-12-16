@@ -191,6 +191,10 @@ before `0c99ebfe`.
 - `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`: passed (before
   `0c99ebfe`; `format:check` also passed during its preparation);
 - `npm run test:e2e:chromium -- test/e2e/gate-footer.spec.ts test/e2e/decision-log.spec.ts`: 40
-  passed (G-03.5 and the axe scan of the open box included).
+  passed (G-03.5 and the axe scan of the open box included);
+- `npm run test:e2e:chromium` on `today-progress`, `update-push`, `session-recovery`, `git-status`,
+  `header-narrow`, `history-operations`, `projects`, `commit-provenance`, `configuration-tabs`,
+  `notification-bell` and `today` specs, at `0c99ebfe`: 116 passed. The full Chromium suite was not
+  run in one go.
 
 Not run here: Firefox, WebKit, `test:coverage`, `test:contract` (refactor and `gates.yml`).
