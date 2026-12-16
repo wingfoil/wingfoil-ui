@@ -172,3 +172,25 @@ frontmatter.
 The tests of the absent box for `{}` assert the box's presence with a field first, so they fail too.
 AC-2's `npm run test:contract` is characterization (no schema change) and was not run here; AC-4
 (docs) has no test.
+
+### green (2026-12-16)
+
+On the task branch: `566b8949` (`FrontmatterBox.tsx`, `fieldValue`/`frontmatterFields` in
+`model.ts`, `displayText` in `key-text.ts`, the catalogue string, styles), `ed0592af` (AC-4:
+`ux-reference.md` §4.2, `user-guide.md`, `CHANGELOG.md`), `0c99ebfe` (below). Red's four files are
+untouched (`git diff d4cdb84a HEAD` lists none of them).
+
+**Tests changed, none of red's:** `gate-footer.test.tsx`, `panel.test.tsx` and
+`test/e2e/gate-footer.spec.ts` (S-24.1, S-24.2) list the panel's buttons, so each now accounts for
+*Fields*. The e2e one was found by running the specs that open an element: S-24.1 and S-24.2 failed
+before `0c99ebfe`.
+
+**Evidence:**
+
+- `npm test`: 321 files passed, 1 skipped; 5640 tests passed, 3 skipped;
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`: passed (before
+  `0c99ebfe`; `format:check` also passed during its preparation);
+- `npm run test:e2e:chromium -- test/e2e/gate-footer.spec.ts test/e2e/decision-log.spec.ts`: 40
+  passed (G-03.5 and the axe scan of the open box included).
+
+Not run here: Firefox, WebKit, `test:coverage`, `test:contract` (refactor and `gates.yml`).
