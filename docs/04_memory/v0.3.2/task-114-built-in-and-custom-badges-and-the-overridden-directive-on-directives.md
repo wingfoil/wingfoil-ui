@@ -63,3 +63,86 @@ specs on the three engines.
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### design (2026-12-16, developer as architect)
+
+`trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives`. No product or
+test code in this phase.
+
+**Read:** this task; the design notes of its `depends_on` task (task-106: nothing constrains this
+one); `definition-of-done` 1.15 and the step's directives; `directives.feature`; `ux-reference.md`
+§4.6; spec-004 §3 and §5, spec-001 §3 and §4.3; the server's and web's directive code and their
+tests; `directives-list.js` and `context.js` of the pinned `wingfoil@0.3.2` (precedence, W-23); the
+0.3.2 `directives-list-shadowed.json` sample. The stash entry `stash@{0}` of 2026-12-15 is
+task-109's work (`git stash show -p`), not this step's: left as it is.
+
+**Specs.** No new tech-spec: spec-001 §4.3 already covers the read (a path `directives list`
+returned); the API change is the dated Process Note of spec-004 (2026-12-16, AC-2), written in this
+step. R-06.2 of `directives.feature` amended on the task branch (R-06.5 and R-06.6 were there).
+
+**Design.**
+
+- **D114-1 — kind.** From the folder: under `directives/built-in/` → `built-in`, anything else →
+  `custom` (a file elsewhere under `directives/` is the project's own). Never `frontmatter.kind`:
+  the shadowed sample's `custom/testing.md` declares `kind: built-in`.
+- **D114-2 — overridden.** `directivesInForce` stays as it is. A new pure function beside it in
+  `server/src/reads/project-reads.ts` picks the overridden built-ins: the winner is under
+  `directives/custom/`, the candidate under `directives/built-in/` (smallest path). The list route
+  merges both sets in the CLI's order; `mine` is computed on the in-force entries only. A built-in
+  that wins over a custom file (a warning naming it) hides the custom file, as today.
+- **D114-3 — the body.** `GET /directives/:did?overridden=true`, parsed like `?archived=` of
+  `/elements`; no new route (the route sweeps are unchanged) and no path taken from the caller. Web:
+  `/p/<id>/directives/<did>?overridden=true`; the query key, the page title's view, the render
+  `page.id`, `pageKey` and in-page anchor links keep the two files of one id apart.
+- **D114-4 — the list.** Every row has a text badge "Built-in" or "Custom". An overridden row has
+  `data-overridden="true"`, the label "Overridden by the custom directive" in place of the role
+  chips (the bindings load the custom file, not this one), muted text and a subtle background, not
+  `opacity` (AA contrast), and a title link that is underlined and described by the label (two rows
+  may share a title). React key: the path. The overridden directive's page shows the badge and the
+  label in place of the chips.
+- **D114-5 — who sees it.** "Only mine" (`mine: false`) and the element panel's *Directives* leave
+  it out, outside the team too (`panelDirectives` must drop `overridden`: a global id would
+  otherwise appear twice).
+- **D114-6 — links.** A body link to the shadowed built-in file opens its overridden page; this
+  replaces D47-4's *not shown in the UI* for that file, which is now shown. Any other shadowed file
+  keeps the mark. For the reviewer and the approver: the task does not name this link.
+- **Catalogue:** `directives.kind.builtIn`, `directives.kind.custom`, `directives.overridden`.
+
+**Security.** "Reads only files the directives view already reads" is read as the same allow-list
+(spec-001 §4.3): R-06.6 needs the shadowed file's body, which the view did not open before. No
+command, git read or write changes: no git probe, no strict-identity run. **Parsers (dl-020):** no
+new parser; the body goes through the same bounded render Worker: no new cost probe.
+
+**Size:** under one active day, server and web together: no split.
+
+**Classification** (no `flow`: test-first).
+
+| Criterion | Kind |
+|-----------|------|
+| R-06.5, R-06.6 | red-first |
+| R-06.2 (amended: the overridden built-in listed) | red-first |
+| AC-2 server, schemas | red-first; `test:contract` is a gate (characterization) |
+| AC-3 text badge and label, catalogue keys | red-first, inside the component and e2e tests |
+| AC-3 contrast, axe in both themes | characterization of the new rows (`scanThemes`, in R-06.5/6) |
+| AC-4 docs | no test: green updates them (spec-004's note is done) |
+
+**Test plan** (red's session):
+
+- `test/server/reads/files.test.ts`: the overridden built-ins of both shadowed samples (0.2.2,
+  0.3.2); none when the warning names the built-in, or for two custom files; the smallest path of
+  two built-ins; warning cut.
+- `test/server/http/project-routes.test.ts`: `kind` by folder and `overridden`; the bug-025 case
+  amended (ids unique among `overridden: false`; the built-in `testing` listed, `mine: false`);
+  `?overridden=true` gives the built-in body, 404 for an id with none, 400 for another value.
+- `test/web/directives/directives.test.tsx` and `dna/data.ts` (`kind`, `overridden`): badges, the
+  dimmed labelled row, absent from "only mine", its page and query, the catalogue keys.
+- `test/web/directives/model.test.ts`: the link to a shadowed built-in (D114-6, replaces D47-4's
+  case); `panelDirectives` without overridden entries. `test/web/element/directives.test.tsx`: the
+  same for the panel outside the team.
+- `test/e2e/directives.spec.ts`: new tests titled `R-06.5 — …` and `R-06.6 — …` on the `custom`
+  fixture (its `definition-of-done` override), with `scanThemes`; R-06.2, R-06.4 and bug-025
+  amended: expected ids include the overridden built-ins in the CLI's order, the row locators tell
+  the two apart by `data-overridden`, bug-025's link now opens the built-in page.
+
+**Docs for green:** `ux-reference.md` §4.6 (and the v0.1 "one row per directive id" paragraph),
+`docs/user-guide.md` › *Directives*, `CHANGELOG.md` *[0.3.2]*.
