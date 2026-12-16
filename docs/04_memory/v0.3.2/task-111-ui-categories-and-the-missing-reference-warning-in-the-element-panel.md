@@ -168,3 +168,39 @@ element, so the new tags must not add a second one to the element view.
 The web run came before a last change to one regex of the catalogue test (it no longer matches a
 catalogue key holding "incomplete"); lint, format:check and typecheck ran after it. The growth tests
 have not yet run against an implementation.
+
+### green (2026-12-16, developer)
+
+`trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel`. Product code
+and docs committed on the task branch; red's four files untouched. **One of red's tests still fails:
+a red amendment is needed** (below). The runner's stash `stash@{0}` is on task-109's branch: left as
+it is.
+
+**Done:** D111-1 … D111-6 and the docs of AC-4. Beyond the design: a value is tagged only in a field
+that `taxonomy.references` names, so the same text in `tags` gets no tag; a failed `ui.yaml` or index
+read omits `taxonomy` and still serves the element.
+
+**Older tests updated** (not red's), both asserting what the spec-012 Process Note replaced:
+`held-gates-routes.test.ts` D55-9 (no index for `/elements` and `/today` still asserted; the element
+read now builds it) and `progress-routes.test.ts` AC-3 (the element read now carries the flag).
+
+**Red amendment.** `test/server/http/element-taxonomy.test.ts` › *reflects a committed edit* commits
+outside the UI and reads again at once. Its snapshots have no watcher and no fallback timer
+(`test/server/snapshot/support.ts`, `watch: false, fallbackMs: 0`), and a view is bound to the last
+checked state (`server/src/snapshot/snapshot.ts`, `state()`), so the second read answers the old
+state. The route suites call `check()` after an outside change. The amendment: after
+`setFrontmatterValue`, `await (await audited.snapshots.open(entry.id, fx.dir)).check()` (`start()`
+has to expose it). A throwaway copy of the file with that line passed 4 of 4; the copy was removed.
+A check inside the element read would instead add a git command per read, which the Process Note
+excludes.
+
+**Runs:**
+
+- `npm run -s test -- --silent --reporter=dot`: 5631 passed, 3 skipped, 4 failed: the test above,
+  the two older tests since updated, and `alias-bound.test.ts` (20 s bound). The last three files
+  then passed together, 48 of 48.
+- `npm run -s test:e2e:chromium -- test/e2e/element-panel.spec.ts test/e2e/element-page.spec.ts`: 14
+  passed (G-01.9 and G-01.10 among them), before the last reorder of two catalogue keys.
+- `typecheck` and `format:check` pass on the final head; `lint` passed on the product code, before
+  the two older tests were edited; `docs:api` built before the last change to `UiCategoryTag.tsx`.
+- Not run: the own specs on Firefox and WebKit (refactor's).
