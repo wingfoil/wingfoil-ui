@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-112-frontmatter-fields-box-before-the-rendered-element-document -->
+### N-121 · 2026-12-16 · trunk:task-112-frontmatter-fields-box-before-the-rendered-element-document
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-16T16:39:27Z
+- **Line:** trunk
+- **Element:** trunk:task-112-frontmatter-fields-box-before-the-rendered-element-document
+- **Reason:** backlog-item.approve@task:task-112-frontmatter-fields-box-before-the-rendered-element-document waits for the approver
+- **Ready:** yes
+- **Head:** 027a9a06
+- **Evidence:** run task-112-frontmatter-fields-box-before-the-rendered-element-document/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-121 --reason 'Approved backlog-item.approve@task:task-112-frontmatter-fields-box-before-the-rendered-element-document at 027a9a06: run task-112-frontmatter-fields-box-before-the-rendered-element-document/review/1 completed'`
+
 <!-- key:blocked-trunk-task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/1 -->
 ### N-120 · 2026-12-16 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
 
