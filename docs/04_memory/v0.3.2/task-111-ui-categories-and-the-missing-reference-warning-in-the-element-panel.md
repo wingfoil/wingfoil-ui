@@ -220,3 +220,29 @@ committed passes.
   passed.
 - `typecheck`, `lint`, `format:check` and `docs:api` pass.
 - Not run: the own specs on Firefox and WebKit (refactor's).
+
+### refactor (2026-12-16, developer)
+
+`trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel`. On the task
+branch; red's four files untouched. The runner's stash `stash@{0}` is on task-109's branch: left as
+it is.
+
+- **Cleanup:** `.type-tag` and `.category-tag` share their common CSS rule (`element.css`); no
+  behaviour change. Docs unchanged.
+- **Characterization** (AC-1, new files): `test/server/http/element-taxonomy-absent.test.ts`
+  (`ui.yaml` `none` and `ignored`: no `taxonomy`) and `test/web/element/taxonomy-absent.test.tsx`
+  (no `taxonomy`: no tag, warning or `capped` line, page and side panel): 4 passed. Guard removal:
+  without the route's `source !== 'file'` return and with the `capped` line's guard defaulted to
+  `true`, all 4 failed; both restored before the commit.
+- **Before the phase merge:** `npm run typecheck`, `lint`, `format:check` and `docs:api` pass;
+  `npm run test:coverage`: 5639 passed, 3 skipped (325 files passed, 1 skipped), statements 96.81 %;
+  `npm run test:e2e -- test/e2e/element-panel.spec.ts test/e2e/element-page.spec.ts`: 42 passed on
+  Chromium, Firefox and WebKit.
+- **Phase branch** `design/dev-loop_v0.3.2` merged into the task branch (`2f85ced6`: element files,
+  notices and run records only). On it `npm run typecheck` passes, `npm test -- test/web/element`,
+  the three `element-taxonomy*` server files, `public-text`, `api-docs` and `lint-clean` give 339
+  passed, and `git diff --name-only HEAD...design/dev-loop_v0.3.2` printed nothing.
+- `npm run test:contract` (AC-2), before the merge: 545 passed, 3 skipped (26 files passed, 1
+  skipped).
+- Not run here: the full `test:e2e:chromium` (`gates.yml`, at `approve`); the smokes (packaging,
+  launcher and publish workflow unchanged).
