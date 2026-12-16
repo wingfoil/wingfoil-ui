@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-110-count-badge-on-the-today-sidebar-entry -->
+### N-116 · 2026-12-16 · trunk:task-110-count-badge-on-the-today-sidebar-entry
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-16T10:57:37Z
+- **Line:** trunk
+- **Element:** trunk:task-110-count-badge-on-the-today-sidebar-entry
+- **Reason:** backlog-item.approve@task:task-110-count-badge-on-the-today-sidebar-entry waits for the approver
+- **Ready:** yes
+- **Head:** 73dd77a8
+- **Evidence:** run task-110-count-badge-on-the-today-sidebar-entry/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-116 --reason 'Approved backlog-item.approve@task:task-110-count-badge-on-the-today-sidebar-entry at 73dd77a8: run task-110-count-badge-on-the-today-sidebar-entry/review/1 completed'`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-109-text-filter-on-the-memory-list -->
 ### N-115 · 2026-12-16 · trunk:task-109-text-filter-on-the-memory-list
 
