@@ -1,8 +1,9 @@
 /**
  * The directive list (US-R-06; ux-reference §4.6, prototype Directives screen; W3-43): "only mine /
  * all" as a two-option toggle kept in the URL; each directive with its title (a link to its page),
- * id and bound roles, the role of the current view highlighted. Outside the team "only mine" is
- * disabled with the reason and "all" is selected (R-06.4).
+ * id, kind badge and bound roles, the role of the current view highlighted; an overridden built-in
+ * dimmed and labelled in place of the roles (task-114). Outside the team "only mine" is disabled
+ * with the reason and "all" is selected (R-06.4).
  */
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { DirectiveList as DirectiveListData, ProjectHeaderResponse } from '@wingfoil-ui/contracts';
@@ -41,23 +42,54 @@ export function DirectiveRoles({ entry, current }: { entry: ListedDirective; cur
   );
 }
 
+/** The text badge of the folder a directive is read from (task-114, R-06.5). */
+export function DirectiveKindBadge({ kind }: { kind: ListedDirective['kind'] }): ReactNode {
+  return (
+    <span className="directive-kind">
+      {kind === 'built-in' ? (
+        <FormattedMessage id="directives.kind.builtIn" />
+      ) : (
+        <FormattedMessage id="directives.kind.custom" />
+      )}
+    </span>
+  );
+}
+
 /** One directive of the list. */
 function Row({ pid, entry, current }: { pid: string; entry: ListedDirective; current: string | null }): ReactNode {
   const id = useId();
+  const labelId = useId();
+  const { overridden } = entry;
   return (
-    <li className="directive-row" data-directive={entry.frontmatter.id} aria-labelledby={id}>
+    <li
+      className="directive-row"
+      data-directive={entry.frontmatter.id}
+      {...(overridden ? { 'data-overridden': 'true' } : {})}
+      aria-labelledby={id}
+    >
       <div className="directive-head">
         <Link
           id={id}
           className="directive-title"
           to="/p/$pid/directives/$did"
           params={{ pid, did: entry.frontmatter.id }}
+          search={overridden ? { overridden: true } : {}}
+          {...(overridden ? { 'aria-describedby': labelId } : {})}
         >
           {entry.frontmatter.title}
         </Link>
         <span className="rules-path">{keyText(entry.frontmatter.id)}</span>
       </div>
-      <DirectiveRoles entry={entry} current={current} />
+      <div className="directive-marks">
+        <DirectiveKindBadge kind={entry.kind} />
+        {overridden ? (
+          <span id={labelId} className="directive-overridden">
+            <FormattedMessage id="directives.overridden" />
+          </span>
+        ) : (
+          <DirectiveRoles entry={entry} current={current} />
+        )}
+      </div>
     </li>
   );
 }
@@ -110,7 +142,7 @@ export function DirectiveList({ pid, requested, onShowAll, directives, header }:
         <>
           <ul className="directive-list" aria-label={intl.formatMessage({ id: 'directives.list.label' })}>
             {entries.map((e) => (
-              <Row key={e.frontmatter.id} pid={pid} entry={e} current={current} />
+              <Row key={e.path} pid={pid} entry={e} current={current} />
             ))}
           </ul>
           {entries.length === 0 && (

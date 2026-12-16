@@ -10,7 +10,7 @@
  * | `GET /api/p/:pid/elements[?archived=true]` | `elements.schema.json` — elements with marker and descriptor |
  * | `GET /api/p/:pid/elements/:eid` | `element.schema.json` — frontmatter, body, descriptor, required fields, type states; `:eid` a full or a short id (spec-011 §3: 404 and 409 `element.refusal.schema.json`) |
  * | `GET /api/p/:pid/elements/:eid/history` | `history.schema.json` — `memory history` |
- * | `GET /api/p/:pid/directives`, `/directives/:did` | `directives.schema.json`, `directive.schema.json` |
+ * | `GET /api/p/:pid/directives`, `/directives/:did[?overridden=true]` | `directives.schema.json`, `directive.schema.json` |
  * | `GET /api/p/:pid/docs` | `docs.schema.json` — the documentation index |
  * | `GET /api/p/:pid/files/tree?path=`, `/files/content?path=` | `file-tree.schema.json`, `file-content.schema.json` |
  * | `GET /api/p/:pid/today?view=` | `today.schema.json` — Requires you, Waiting on others, all-roles summary (v0.2, task-031) |
@@ -86,7 +86,7 @@ import { ARCHIVED_STATES, LIMITS_SINCE } from '../presets/wingfoil.js';
 import { DirectReadError } from '../reads/confine.js';
 import { shortIdsOf, type ShortIds } from '../reads/short-id.js';
 import { resolveStates } from '../reads/memory-yaml.js';
-import { directivesInForce, ProjectReads } from '../reads/project-reads.js';
+import { directiveKind, directivesInForce, overriddenBuiltIns, ProjectReads } from '../reads/project-reads.js';
 import {
   documentationIndex,
   documentationScope,
@@ -758,7 +758,8 @@ async function element(read: ProjectRead, eid: string): Promise<ElementDetail> {
 
 /**
  * `GET /api/p/:pid/directives`: one entry per directive id, the one in force (task-047 D47-1,
- * bug-025), in the CLI's order; `mine` on those entries.
+ * bug-025), and the overridden built-ins (task-114 D114-2), in the CLI's order; `mine` on the
+ * entries in force only.
  */
 async function directives(read: ProjectRead): Promise<DirectiveList> {
   const { view, entry } = read;
@@ -766,20 +767,24 @@ async function directives(read: ProjectRead): Promise<DirectiveList> {
   const { roleView } = identityView(identityOf(view, membersOf(dna)), entry.roleView);
   const inForce = directivesInForce(list.data);
   const mine = new Set(directivesForRoleView(inForce, roleView));
+  const kept = new Set(inForce);
+  const overridden = new Set(overriddenBuiltIns(list.data));
   return {
     // `mine` on the raw entries; their name and title written as class (b) (task-072 D72-5).
-    entries: inForce.map((e) => ({ ...directiveBody(e), mine: mine.has(e) })),
+    entries: list.data.entries
+      .filter((e) => kept.has(e) || overridden.has(e))
+      .map((e) => ({ ...directiveBody(e), kind: directiveKind(e), overridden: overridden.has(e), mine: mine.has(e) })),
     warnings: list.data.warnings,
   };
 }
 
-/** `GET /api/p/:pid/directives/:did`. */
-async function directive(read: ProjectRead, id: string): Promise<DirectiveDetail> {
-  const found = valueOf(await read.settle(read.view.directive(id), '.wingfoil/'));
+/** `GET /api/p/:pid/directives/:did[?overridden=true]`. */
+async function directive(read: ProjectRead, id: string, overridden: boolean): Promise<DirectiveDetail> {
+  const found = valueOf(await read.settle(read.view.directive(id, overridden), '.wingfoil/'));
   if (!found) throw notFound();
   // The name and title (the page's heading) as class (b); the rest as written (task-072 D72-5).
   return {
-    entry: directiveBody(found.entry),
+    entry: { ...directiveBody(found.entry), kind: directiveKind(found.entry), overridden },
     frontmatter: directiveFrontmatterBody(found.content.frontmatter),
     body: found.content.body,
   };
@@ -1141,7 +1146,11 @@ export function registerProjectRoutes(app: FastifyInstance, options: ProjectRout
     return historyBody((await read.view.history(params.eid)).data, await read.toolText());
   });
   route(`${PROJECT_PATH}/directives`, directives);
-  route<{ did: string }>(`${PROJECT_PATH}/directives/:did`, (read, params) => directive(read, params.did));
+  route<{ did: string }, Record<string, string | undefined>>(
+    `${PROJECT_PATH}/directives/:did`,
+    (read, params, query) => directive(read, params.did, query['overridden'] === 'true'),
+    { type: 'object', properties: { overridden: { enum: ['true', 'false'] } } },
+  );
   route(`${PROJECT_PATH}/docs`, docs);
   route<object, { path?: string }>(
     `${PROJECT_PATH}/files/tree`,

@@ -15,7 +15,7 @@ import { apiGet } from '../api/client.js';
 import { directivesQuery, projectHeaderQuery } from '../api/queries.js';
 import { queryKeys } from '../api/query-keys.js';
 import { DirectiveList } from '../directives/DirectiveList.js';
-import { directivesSearch, SHOW_ALL } from '../directives/model.js';
+import { directivePageSearch, directivesSearch, SHOW_ALL } from '../directives/model.js';
 import { useProjectTitle } from '../shell/page-title.js';
 import { NAV_ORDER } from './nav.js';
 import { projectRoute } from './project.js';
@@ -26,15 +26,20 @@ export const DIRECTIVES_LABELS = defineMessages({ nav: { id: 'shell.nav.directiv
 /** Query keys of the Directives view (on `queryKeys.project`, refreshed by `repo`). */
 export const directiveKeys = {
   list: (pid: string) => directivesQuery(pid).queryKey,
-  detail: (pid: string, did: string) => queryKeys.project(pid, 'directives', did),
+  detail: (pid: string, did: string, overridden = false) =>
+    queryKeys.project(pid, 'directives', did, ...(overridden ? ['overridden'] : [])),
 };
 
-/** `GET /api/p/:pid/directives/:did`: one directive with its body. */
-export function directiveQuery(pid: string, did: string) {
+/** `GET /api/p/:pid/directives/:did[?overridden=true]`: one directive with its body. */
+export function directiveQuery(pid: string, did: string, overridden = false) {
+  const query = overridden ? '?overridden=true' : '';
   return queryOptions({
-    queryKey: directiveKeys.detail(pid, did),
+    queryKey: directiveKeys.detail(pid, did, overridden),
     queryFn: ({ signal }) =>
-      apiGet<DirectiveDetail>(`/api/p/${encodeURIComponent(pid)}/directives/${encodeURIComponent(did)}`, signal),
+      apiGet<DirectiveDetail>(
+        `/api/p/${encodeURIComponent(pid)}/directives/${encodeURIComponent(did)}${query}`,
+        signal,
+      ),
   });
 }
 
@@ -75,6 +80,7 @@ const directiveListRoute = createRoute({
 const directiveRoute = createRoute({
   getParentRoute: () => directivesRoute,
   path: '$did',
+  validateSearch: directivePageSearch,
   component: lazyRouteComponent(() => import('../directives/pages.js'), 'DirectivePage'),
 });
 
