@@ -453,6 +453,7 @@
   "shell.nav.memory": "Memory",
   "shell.nav.team": "Team",
   "shell.nav.today": "Today",
+  "shell.nav.today.count": ", {count, plural, one {# item requires you} other {# items require you}}",
   "shell.nav.traceability": "Traceability",
   "shell.notFound.back": "Back to the projects",
   "shell.notFound.title": "Page not found",

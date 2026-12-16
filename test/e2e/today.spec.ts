@@ -98,8 +98,9 @@ test.describe('US-T-01 — open on Today', () => {
     await expect(page).toHaveURL(/\/p\/p_[0-9a-z]{12}\/today$/, { timeout: COLD_READ_MS });
     await expect(heading(page)).toHaveText('Morgan, 2 things require you', { timeout: COLD_READ_MS });
     await expect(page.locator('.today .page-intro')).toHaveText('Role view: approver');
+    // The entry's name goes on with the count of its badge (dl-021 Decision 4, T-02.8).
     await expect(
-      page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name: 'Today', exact: true }),
+      page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name: /^Today/ }),
     ).toHaveAttribute('aria-current', 'page');
     await expect(page).toHaveTitle('kanban · Today — WingFoil UI');
     expect(await scanThemes(page)).toEqual([]);
@@ -181,6 +182,29 @@ test.describe('US-T-02 — Requires you', () => {
     await expect(requiresYou(page).getByRole('listitem')).toHaveCount(0);
     await expect(requiresYou(page).getByText('Nothing requires you')).toBeVisible();
     await expect(heading(page)).toHaveText('Alex, nothing requires you');
+  });
+});
+
+test.describe('US-T-02 — the count on the sidebar entry', () => {
+  test("T-02.8 — Count the items requiring me on Today's sidebar entry", async ({ page, fixtures, consoles }) => {
+    const c = await consoles.start({ projects: [await copyAs(fixtures, 'kanban', 'Alex')] });
+    await openConsole(page, c, { path: `/p/${c.pids[0]}/memory` });
+    const nav = page.getByRole('navigation', { name: 'Project views' });
+    const chooseRoleView = async (role: string): Promise<void> => {
+      await roleView(page).click();
+      await page.getByRole('listbox').getByRole('option', { name: role, exact: true }).click();
+    };
+    // The badge: the number of rows Requires you lists for "approver", named for assistive technology.
+    await chooseRoleView('approver');
+    const entry = nav.getByRole('link', { name: 'Today, 2 items require you', exact: true });
+    await expect(entry).toBeVisible({ timeout: COLD_READ_MS });
+    await expect(entry.locator('.nav-count')).toHaveText('2');
+    expect(await scanThemes(page)).toEqual([]);
+    // A role view that nothing requires: no badge, the plain name.
+    await chooseRoleView('product-owner');
+    const plain = nav.getByRole('link', { name: 'Today', exact: true });
+    await expect(plain).toBeVisible({ timeout: COLD_READ_MS });
+    await expect(plain.locator('.nav-count')).toHaveCount(0);
   });
 });
 
