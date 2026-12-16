@@ -38,22 +38,23 @@
   gap: var(--space-2);
 }
 
-.type-tag {
-  padding: 3px 6px;
+.type-tag,
+.category-tag {
   border-radius: 4px;
-  background: var(--color-surface-2);
   color: var(--color-text-2);
   font-family: var(--font-mono);
   font-size: 11px;
 }
 
+.type-tag {
+  padding: 3px 6px;
+  background: var(--color-surface-2);
+}
+
+/* Outlined, not filled: told apart from the type tag it follows. */
 .category-tag {
   padding: 2px 6px;
   border: 1px solid var(--color-divider);
-  border-radius: 4px;
-  color: var(--color-text-2);
-  font-family: var(--font-mono);
-  font-size: 11px;
 }
 
 .element-id {
