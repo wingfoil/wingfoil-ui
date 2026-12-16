@@ -33,6 +33,7 @@ import { BoundedSource, RenderLoading, SkippedSummary } from '../docs/BoundedSou
 import { documentHref, finishDocument, type FinishOptions } from '../docs/render.js';
 import { renderedHtml, useRenderedMarkdown } from '../docs/useRenderedMarkdown.js';
 import '../docs/docs.css';
+import { FrontmatterBox } from './FrontmatterBox.js';
 
 /** The heading ids of an element's document (D78-5). */
 const PREFIX = 'eldoc-';
@@ -185,6 +186,7 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
                       <FormattedMessage id="element.document.source" />
                     </ToggleButton>
                   </ToggleButtonGroup>
+                  <FrontmatterBox frontmatter={detail.frontmatter} />
                   {empty ? (
                     <p className="muted">
                       <FormattedMessage id="element.document.empty" />

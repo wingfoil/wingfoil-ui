@@ -75,6 +75,7 @@
   "element.fields.none": "No other fields in the document.",
   "element.fields.title": "References",
   "element.final": "Final state: no action is possible",
+  "element.frontmatter.title": "Fields",
   "element.gate.engineAdvance": "Waiting for the workflow engine to advance",
   "element.gate.outcome": "{verb, select, approve {Approve} other {Reject}} → {to}",
   "element.gate.pending": "Recording the decision…",

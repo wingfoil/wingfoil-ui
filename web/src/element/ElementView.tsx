@@ -17,6 +17,7 @@ import { FormattedMessage } from 'react-intl';
 import { ApiError } from '../api/client.js';
 import { ownAddress } from '../session/session.js';
 import { ErrorText } from '../shell/ErrorText.js';
+import { FrontmatterBox } from './FrontmatterBox.js';
 import { History } from './History.js';
 import { fieldEntries } from './model.js';
 import './element.css';
@@ -121,6 +122,7 @@ export function ElementContent({
         <h3 id="element-summary" className="section-title">
           <FormattedMessage id="element.summary.title" />
         </h3>
+        <FrontmatterBox key={`fields:${pid}:${detail.element.id}`} frontmatter={detail.frontmatter} />
         <DocumentBoundary key={`${pid}:${detail.element.id}`}>
           <Suspense
             fallback={
