@@ -300,3 +300,30 @@ runner's stash `stash@{0}` is on task-109's branch: left as it is.
 - **Seen once:** a targeted run made before the fix also failed one test of
   `test/web/element/side-panel.test.tsx` (focus not back on `main` after *Close*); it passed in the
   later targeted run and in the full suite.
+
+### review, round 2 (2026-12-16, reviewer)
+
+`trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel`.
+Reviewed head `0d54b14b9a2cf81b7179b59917b4ec3d1bb81d98`; PASS, no further findings.
+F1 is resolved by `54181819`: source eligibility is retained before display conversion and
+the category lookup is per field. The regression file covers nested list items, number,
+boolean and map lookalikes, and text shared between fields, on both page and side panel.
+Inspection of the server projection, schema, shared view and docs agrees with spec-012's
+2026-12-16 Process Note and G-01.9/G-01.10. No linked bugs (`bug: []`) to sync.
+
+**Independent checks:**
+
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`: exit 0.
+- `npm test -- test/server/http/element-taxonomy.test.ts
+  test/server/http/element-taxonomy-absent.test.ts test/server/project-state/element-taxonomy.test.ts
+  test/web/element test/server/http/text-sweep.test.ts test/server/http/held-gates-routes.test.ts
+  test/server/http/progress-routes.test.ts test/docs/public-text.test.ts
+  test/docs/api-docs.test.ts test/lint/lint-clean.test.ts`: 396 passed, 28 files passed;
+  includes the six F1 regressions.
+- `git diff --name-only HEAD...design/dev-loop_v0.3.2`: empty.
+- `git diff 7d87a5fe HEAD --` with red's four test paths: empty; rework leaves red untouched.
+- `git stash show -p stash@{0}`: other tasks' work, left untouched.
+
+No browser rerun in this review; the rework's three-engine run is recorded above, and the full
+Chromium gate belongs to CI at approve. The runner performs the task's submit after this answer.
+CI: pending for 0d54b14b9a2cf81b7179b59917b4ec3d1bb81d98
