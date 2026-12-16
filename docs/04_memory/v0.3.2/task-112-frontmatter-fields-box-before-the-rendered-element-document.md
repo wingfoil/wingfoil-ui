@@ -136,3 +136,39 @@ The box's names use their own class, not `dt.field-name`: the strings check acce
 only for the *References* fields (`strings.ts`, D37-13), and no existing sweep opens the box.
 
 One active day is not exceeded; no split, no ruling asked.
+
+### red (2026-12-16)
+
+Tests only, committed on the task branch as `d4cdb84a`. A `git stash` entry dated 2026-12-15 is
+task-109's interrupted work (its branch, Traceability changes), not this step's: left as it is.
+
+**Files:** `test/web/element/frontmatter-box.test.tsx` (new, 15 tests, all through the application,
+so none imports the component); `test/web/element/model.test.ts` (3 growth tests);
+`test/web/text/key-text.test.ts` (6 `displayText` tests); `test/e2e/decision-log.spec.ts` (G-03.5,
+and *task-112 AC-3*, the axe scan of the open box in both themes). The e2e G-03.5 adds a list field
+and a text field to the file of `dl-002-use-fastify` and compares the box with the file's parsed
+frontmatter.
+
+**Names and structure the tests fix** for green, where the design left them open:
+
+- the builder is `fieldValue(value: unknown)`, exported by `web/src/element/model.ts`; only the
+  linear growth of its JSON form and of its time (N = 10 000 against 2N, `3 × t1 + 250` ms) is
+  asserted, not its shape;
+- `displayText(raw: string)`, exported by `web/src/text/key-text.ts`;
+- the button's `aria-controls` is the id of the `dl` or of an element around it; a row is `dt` + `dd`,
+  directly in the `dl` or wrapped in a `div`; a list is `dd > ul > li`, a map `dd > dl` (in a list,
+  a `dl` inside the `li`).
+
+**Evidence that they fail** (after `npm run format`):
+
+- `npm test -- test/web/element/frontmatter-box.test.tsx test/web/element/model.test.ts
+  test/web/text/key-text.test.ts test/docs/public-text.test.ts`: 24 failed (15 + 3 + 6), the others
+  passed;
+- `npm run -s test:e2e:chromium -- test/e2e/decision-log.spec.ts` (run before the reformatting,
+  which changed layout only): 9 passed, the 2 new ones failed, no button "Fields";
+- `npm run typecheck`: 2 errors, the missing exports `fieldValue` and `displayText`;
+- `npm run lint` passed (run before the reformatting and a type cast in the new web test).
+
+The tests of the absent box for `{}` assert the box's presence with a field first, so they fail too.
+AC-2's `npm run test:contract` is characterization (no schema change) and was not run here; AC-4
+(docs) has no test.
