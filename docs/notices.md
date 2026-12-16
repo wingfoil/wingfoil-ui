@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel -->
+### N-118 · 2026-12-16 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-16T13:58:11Z
+- **Line:** trunk
+- **Element:** trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+- **Reason:** backlog-item.approve@task:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel waits for the approver
+- **Ready:** yes
+- **Head:** a75d5104
+- **Evidence:** run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/review/2 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-118 --reason 'Approved backlog-item.approve@task:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel at a75d5104: run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/review/2 completed'`
+
 <!-- key:blocked-trunk-task-109-text-filter-on-the-memory-list/done/1 -->
 ### N-117 · 2026-12-16 · trunk:task-109-text-filter-on-the-memory-list
 
