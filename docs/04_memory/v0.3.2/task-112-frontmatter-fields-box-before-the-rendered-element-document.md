@@ -167,7 +167,7 @@ frontmatter.
 - `npm run -s test:e2e:chromium -- test/e2e/decision-log.spec.ts` (run before the reformatting,
   which changed layout only): 9 passed, the 2 new ones failed, no button "Fields";
 - `npm run typecheck`: 2 errors, the missing exports `fieldValue` and `displayText`;
-- `npm run lint` passed (run before the reformatting and a type cast in the new web test).
+- `npm run lint` and `npm run format:check` passed on `d4cdb84a`.
 
 The tests of the absent box for `{}` assert the box's presence with a field first, so they fail too.
 AC-2's `npm run test:contract` is characterization (no schema change) and was not run here; AC-4
