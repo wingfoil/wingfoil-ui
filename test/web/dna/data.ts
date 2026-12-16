@@ -82,6 +82,8 @@ function entry(id: string, roles: string[], mine: boolean, dir = 'custom'): Entr
     global,
     assignment: global ? 'global (all roles)' : roles.join(', '),
     mine,
+    kind: dir === 'built-in' ? 'built-in' : 'custom',
+    overridden: false,
   };
 }
 
@@ -117,6 +119,29 @@ export const D_DEV: DirectiveDetail = {
     '| one | does one |',
     '',
   ].join('\n'),
+};
+
+/**
+ * The built-in `d-dev` that the custom one overrides (task-114): the same id and title, the same
+ * bindings (WingFoil binds ids), never "mine".
+ */
+export const D_DEV_SHADOWED: Entry = { ...entry('d-dev', ['r-dev', 'r-qa'], false, 'built-in'), overridden: true };
+
+/** A global built-in overridden by the custom `d-all`. */
+export const D_ALL_SHADOWED: Entry = { ...entry('d-all', [], false, 'built-in'), overridden: true };
+
+/** {@link DIRECTIVES} with its two overridden built-ins, in the CLI's order (built-in folder first). */
+export const DIRECTIVES_OVERRIDDEN: DirectiveList = {
+  entries: [D_ALL_SHADOWED, D_DEV_SHADOWED, ...DIRECTIVES.entries],
+  warnings: [],
+};
+
+export const D_DEV_SHADOWED_DETAIL: DirectiveDetail = {
+  entry: D_DEV_SHADOWED,
+  frontmatter: D_DEV_SHADOWED.frontmatter,
+  body: ['# The built-in rules', '', 'See [below](#known-behaviours).', '', '## Known behaviours', '', 'None.'].join(
+    '\n',
+  ),
 };
 
 /** The common answers of a project page. */

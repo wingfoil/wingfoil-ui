@@ -11,7 +11,19 @@ import { stopEventStream } from '../../../web/src/api/events.js';
 import en from '../../../web/src/i18n/en.json' with { type: 'json' };
 import { resetSession } from '../../../web/src/session/session.js';
 import { renderApp, stubApi } from '../shell/render.js';
-import { BASE, BO, D_DEV, DIRECTIVES, DIRECTIVES_NONE, header, OUTSIDER, PID, projectApi } from '../dna/data.js';
+import {
+  BASE,
+  BO,
+  D_DEV,
+  D_DEV_SHADOWED_DETAIL,
+  DIRECTIVES,
+  DIRECTIVES_NONE,
+  DIRECTIVES_OVERRIDDEN,
+  header,
+  OUTSIDER,
+  PID,
+  projectApi,
+} from '../dna/data.js';
 
 beforeEach(() => {
   resetSession();
@@ -270,4 +282,118 @@ it('shows a directive body out of the render bound as source under the notice (t
   expect(await screen.findByText(/shown as source/)).toBeTruthy();
   expect(screen.getByRole('region', { name: 'Title of d-dev' }).textContent).toBe(body);
   expect(screen.queryByRole('article')).toBeNull();
+});
+
+// task-114 (R-06.5, R-06.6; AC-3; D114-3 … D114-6) — the kind badge and the overridden built-in.
+const OVERRIDDEN_LABEL = 'Overridden by the custom directive';
+
+/** A member's project whose built-in `d-dev` and `d-all` are overridden by the custom ones. */
+const SHADOWED = {
+  ...MEMBER,
+  [`${BASE}/directives`]: { status: 200, body: DIRECTIVES_OVERRIDDEN },
+  [`${BASE}/directives/d-dev?overridden=true`]: { status: 200, body: D_DEV_SHADOWED_DETAIL },
+};
+
+/** The row of the directive `id`: the one in force, or the overridden built-in. */
+function row(id: string, overridden = false): HTMLElement {
+  const rows = within(screen.getByRole('list', { name: 'Directives' }))
+    .getAllByRole('listitem')
+    .filter((li) => li.classList.contains('directive-row'))
+    .filter((li) => li.dataset['directive'] === id && (li.dataset['overridden'] === 'true') === overridden);
+  expect(rows).toHaveLength(1);
+  return rows[0]!;
+}
+
+it('marks each directive "Built-in" or "Custom" in text (R-06.5)', async () => {
+  stubApi(MEMBER);
+  renderApp(`/p/${PID}/directives?show=all`);
+  await waitFor(() => expect(listed()).toEqual(['d-dev', 'd-qa', 'd-all']));
+  for (const [id, badge] of [
+    ['d-dev', 'Custom'],
+    ['d-qa', 'Built-in'],
+    ['d-all', 'Custom'],
+  ] as const) {
+    expect(within(row(id)).getByText(/^(Built-in|Custom)$/).textContent).toBe(badge);
+  }
+});
+
+it('lists an overridden built-in with the label in place of the roles, linking its own page (R-06.6)', async () => {
+  stubApi(SHADOWED);
+  renderApp(`/p/${PID}/directives?show=all`);
+  await waitFor(() => expect(listed()).toEqual(['d-all', 'd-dev', 'd-dev', 'd-qa', 'd-all']));
+  const shadowed = within(row('d-dev', true));
+  expect(shadowed.getByText('Built-in')).toBeTruthy();
+  const label = shadowed.getByText(OVERRIDDEN_LABEL);
+  for (const chip of ['r-dev', 'r-qa', 'All roles']) expect(shadowed.queryByText(chip)).toBeNull();
+  expect(within(row('d-all', true)).queryByText('All roles')).toBeNull();
+  // Two rows share the title: the overridden one's link is described by the label.
+  const link = shadowed.getByRole('link', { name: 'Title of d-dev' });
+  const describedBy = link.getAttribute('aria-describedby') ?? '';
+  expect(describedBy.split(' ').map((id) => document.getElementById(id))).toContain(label.closest('[id]'));
+  expect(link.getAttribute('href')).toBe(`/p/${PID}/directives/d-dev?overridden=true`);
+  // The directive in force is as before.
+  const inForce = within(row('d-dev'));
+  expect(inForce.getByText('Custom')).toBeTruthy();
+  expect(inForce.getByText('r-dev')).toBeTruthy();
+  expect(inForce.queryByText(OVERRIDDEN_LABEL)).toBeNull();
+  expect(inForce.getByRole('link').getAttribute('href')).toBe(`/p/${PID}/directives/d-dev`);
+});
+
+it('leaves the overridden built-ins out of "only mine" (R-06.6)', async () => {
+  stubApi(SHADOWED);
+  renderApp(`/p/${PID}/directives`);
+  await waitFor(() => expect(listed()).toEqual(['d-dev', 'd-all']));
+  expect(row('d-dev').dataset['overridden']).toBeUndefined();
+  expect(within(row('d-dev')).getByText('Custom')).toBeTruthy();
+  expect(screen.queryByText(OVERRIDDEN_LABEL)).toBeNull();
+});
+
+it("opens the overridden built-in's page with its own body, badge and label (R-06.6)", async () => {
+  const fetch = stubApi(SHADOWED);
+  const { router } = renderApp(`/p/${PID}/directives?show=all`);
+  const user = userEvent.setup();
+  await waitFor(() => expect(listed()).toHaveLength(5));
+  await user.click(within(row('d-dev', true)).getByRole('link'));
+  const article = await screen.findByRole('article', { name: 'Title of d-dev' });
+  expect(await within(article).findByRole('heading', { level: 1, name: 'The built-in rules' })).toBeTruthy();
+  expect(router.state.location.pathname).toBe(`/p/${PID}/directives/d-dev`);
+  expect(router.state.location.search).toEqual({ overridden: true });
+  expect(fetch.mock.calls.map((c) => String(c[0]))).toContain(`${BASE}/directives/d-dev?overridden=true`);
+  expect(screen.getByText('.wingfoil/directives/built-in/d-dev.md')).toBeTruthy();
+  expect(screen.getByText('Built-in')).toBeTruthy();
+  expect(screen.getByText(OVERRIDDEN_LABEL)).toBeTruthy();
+  for (const chip of ['r-dev', 'r-qa']) expect(screen.queryByText(chip)).toBeNull();
+  // An in-page anchor stays on this file of the id.
+  expect(within(article).getByRole('link', { name: 'below' }).getAttribute('href')).toBe(
+    `/p/${PID}/directives/d-dev?overridden=true#known-behaviours`,
+  );
+});
+
+it('keeps the two files of one id apart, through a body link to the shadowed one (D114-3, D114-6)', async () => {
+  stubApi({
+    ...SHADOWED,
+    [`${BASE}/directives/d-dev`]: {
+      status: 200,
+      body: { ...D_DEV, body: 'Our rules. It replaces [the built-in one](../built-in/d-dev.md).' },
+    },
+  });
+  const { router } = renderApp(`/p/${PID}/directives/d-dev`);
+  const user = userEvent.setup();
+  expect(await screen.findByText(/Our rules/)).toBeTruthy();
+  expect(screen.getByText('Custom')).toBeTruthy();
+  expect(screen.queryByText(OVERRIDDEN_LABEL)).toBeNull();
+  const link = await screen.findByRole('link', { name: 'the built-in one' });
+  expect(link.getAttribute('href')).toBe(`/p/${PID}/directives/d-dev?overridden=true`);
+  await user.click(link);
+  expect(await screen.findByRole('heading', { level: 1, name: 'The built-in rules' })).toBeTruthy();
+  expect(router.state.location.search).toEqual({ overridden: true });
+  expect(screen.queryByText(/Our rules/)).toBeNull();
+});
+
+it('takes the badges and the overridden label from the catalogue (AC-3, key build)', async () => {
+  stubApi(SHADOWED);
+  renderApp(`/p/${PID}/directives?show=all`, keyCatalogue(en));
+  expect((await screen.findAllByText('directives.kind.builtIn')).length).toBeGreaterThan(0);
+  expect(screen.getAllByText('directives.kind.custom').length).toBeGreaterThan(0);
+  expect(screen.getAllByText('directives.overridden')).toHaveLength(2);
 });
