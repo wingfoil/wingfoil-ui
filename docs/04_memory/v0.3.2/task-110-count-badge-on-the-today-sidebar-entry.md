@@ -119,3 +119,19 @@ No server or contract change (no schema, no new endpoint). Security: none.
   pass; `npm run test:e2e -- test/e2e/today.spec.ts` gives 60 passed on Chromium, Firefox and
   WebKit. The full `test:e2e:chromium` suite was not run in this step (`gates.yml`, at `approve`).
 - `6ff70785`, from an earlier green run, has no `AI-Model` trailer; history was not rewritten.
+
+### refactor (2026-12-16)
+
+- `7b4a7562`, no behaviour change: the refused-read rule of the bell and the badge is one function,
+  `shownCount` (`web/src/shell/notifications.ts`); `NavBadgeProps` types the badge once, `part`
+  required, the unused both-halves branch removed; `.visually-hidden-inline` no longer splits
+  `.visually-hidden` from its comment (`base.css`); one import reordered. Docs unchanged.
+- On `7b4a7562`: `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run docs:api`
+  pass; `npm test` gives 5624 passed, 3 skipped (321 files passed, 1 skipped);
+  `npm run test:e2e -- test/e2e/today.spec.ts` gives 60 passed on Chromium, Firefox and WebKit.
+- Phase branch `design/dev-loop_v0.3.2` merged into the task branch (`f8626817`: element files,
+  notices and run records only). On it `npm run typecheck` passes and `npm test -- test/web/shell
+  test/web/routes/nav.test.ts test/web/today test/docs/public-text.test.ts
+  test/docs/api-docs.test.ts test/lint/lint-clean.test.ts` gives 406 passed;
+  `git diff --name-only HEAD...design/dev-loop_v0.3.2` printed nothing.
+- Not run here: `test:coverage` and the full `test:e2e:chromium` (`gates.yml`, at `approve`).
