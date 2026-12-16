@@ -2,7 +2,14 @@
 // gave way to the rendered summary (task-078, `test/web/element/summary.test.ts`).
 import { describe, expect, it } from 'vitest';
 import type { HistoryEntry } from '@wingfoil-ui/contracts';
-import { actorName, fieldEntries, historyLines, memberName, stateChips } from '../../../web/src/element/model.js';
+import {
+  actorName,
+  fieldEntries,
+  fieldValue,
+  historyLines,
+  memberName,
+  stateChips,
+} from '../../../web/src/element/model.js';
 
 describe('memberName', () => {
   it('keeps the name of "Name <email>" and "Name <email> (role)"', () => {
@@ -64,6 +71,30 @@ describe('fieldEntries', () => {
       { field: 'flag', values: ['false'] },
       { field: 'obj', values: ['{"k":1}'] },
     ]);
+  });
+});
+
+// task-112 — the value of the "Fields" box (dl-020 action 2: repository text, size N against 2N).
+describe('fieldValue growth', () => {
+  const shapes: [string, (n: number) => unknown][] = [
+    ['a list', (n) => Array.from({ length: n }, () => 'a‮b')],
+    ['a map', (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`k${100_000 + i}`, 'a‮b']))],
+    ['a nesting', (n) => Array.from({ length: n }, () => ({ k: [{ k: 'a‮b' }] }))],
+  ];
+  const run = (value: unknown): { size: number; ms: number } => {
+    const started = performance.now();
+    const built = fieldValue(value);
+    const ms = performance.now() - started;
+    return { size: JSON.stringify(built).length, ms };
+  };
+
+  it.each(shapes)('builds %s in output and time linear in its size', (_name, make) => {
+    const one = run(make(10_000));
+    const two = run(make(20_000));
+    expect(two.size).toBeGreaterThan(one.size * 1.9);
+    expect(two.size).toBeLessThan(one.size * 2.1);
+    // A loose bound, as the render-bound tests': a quadratic builder exceeds it by far.
+    expect(two.ms).toBeLessThanOrEqual(3 * one.ms + 250);
   });
 });
 
