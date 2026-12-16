@@ -198,3 +198,29 @@ before `0c99ebfe`.
   run in one go.
 
 Not run here: Firefox, WebKit, `test:coverage`, `test:contract` (refactor and `gates.yml`).
+
+### refactor (2026-12-16)
+
+**Changed:** `web/src/element/FrontmatterBox.tsx` has a doc comment on the exported component.
+`docs/user-guide.md`'s *Fields* entry held a literal U+202E (right-to-left override, which reorders
+the rest of its line) where the escape was meant; it now reads as the escape (`LC_ALL=C grep -P` on
+the bytes found it; a Grep for U+202A … U+202E matches nothing in the guide after the fix). No
+behaviour changed.
+
+**Phase branch merged** into the task branch (dl-035). Green's header entries of
+`docs/user-guide.md` and `ux-reference.md` conflicted with task-110's: they were set back to their
+base in one commit, and the merge commit adds them again, renumbered (guide 0.66, UX reference 1.42).
+
+**Evidence, on the merged task branch:**
+
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`: passed;
+- `npm test`: 322 files passed, 1 skipped; 5648 tests passed, 3 skipped;
+- `npm run test:contract` (AC-2, characterization): 26 files passed, 1 skipped; 545 tests passed,
+  3 skipped;
+- `npm run test:e2e:chromium -- test/e2e/decision-log.spec.ts test/e2e/gate-footer.spec.ts`: 40
+  passed;
+- red's four files are unchanged since `d4cdb84a` (`git diff --stat d4cdb84a HEAD` on them prints
+  nothing).
+
+Not run here, left to `gates.yml` on the approver's push (dl-016, dl-035): `test:coverage`, the full
+`test:e2e:chromium`, the task's specs on Firefox and WebKit.
