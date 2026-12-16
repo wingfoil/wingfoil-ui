@@ -26,6 +26,17 @@ command it names.
 
 <!-- runner:closed -->
 
+<!-- key:lock-trunk-2026-12-15T19:11:34.361Z -->
+### N-114 · 2026-12-16 · trunk:runner
+
+- **Status:** closed 2026-12-16T08:51:48Z — the lock is gone: this run holds the line's lock
+- **Kind:** lock
+- **Opened:** 2026-12-16T08:50:56Z
+- **Line:** trunk
+- **Element:** trunk:runner
+- **Reason:** stale lock (pid 3604487, since 2026-12-15T19:11:34.361Z)
+- **Unblock:** `check that no runner runs (pgrep -af scripts/runner/run.mjs), then rm <trunk checkout>/.git/wingfoil-runner.lock`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox -->
 ### N-112 · 2026-12-15 · trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
 
