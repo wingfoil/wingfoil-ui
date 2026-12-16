@@ -36,10 +36,14 @@ command it names.
 - **Reason:** blocked (run task-109-text-filter-on-the-memory-list/done/1): npm test failed on the integration branch (1 of 5651: test/web/element/document.test.tsx "opens from the side panel too, and Escape closes the dialog only (R2)", the unstable bug-062 test; the file passed 15/15 alone); nothing merged, task-109 not submitted and still approved
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-117 --how "<what solved it>"`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-110-count-badge-on-the-today-sidebar-entry -->
 ### N-116 · 2026-12-16 · trunk:task-110-count-badge-on-the-today-sidebar-entry
 
-- **Status:** open
+- **Status:** closed 2026-12-16T14:54:11Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-16T10:57:37Z
 - **Line:** trunk
@@ -49,10 +53,6 @@ command it names.
 - **Head:** 73dd77a8
 - **Evidence:** run task-110-count-badge-on-the-today-sidebar-entry/review/1 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-116 --reason 'Approved backlog-item.approve@task:task-110-count-badge-on-the-today-sidebar-entry at 73dd77a8: run task-110-count-badge-on-the-today-sidebar-entry/review/1 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-109-text-filter-on-the-memory-list -->
 ### N-115 · 2026-12-16 · trunk:task-109-text-filter-on-the-memory-list
