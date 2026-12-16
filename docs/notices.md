@@ -11,10 +11,53 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel -->
+### N-118 · 2026-12-16 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-16T13:58:11Z
+- **Line:** trunk
+- **Element:** trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+- **Reason:** backlog-item.approve@task:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel waits for the approver
+- **Ready:** yes
+- **Head:** a75d5104
+- **Evidence:** run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/review/2 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-118 --reason 'Approved backlog-item.approve@task:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel at a75d5104: run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/review/2 completed'`
+
+<!-- key:blocked-trunk-task-109-text-filter-on-the-memory-list/done/1 -->
+### N-117 · 2026-12-16 · trunk:task-109-text-filter-on-the-memory-list
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-16T12:26:01Z
+- **Line:** trunk
+- **Element:** trunk:task-109-text-filter-on-the-memory-list
+- **Reason:** blocked (run task-109-text-filter-on-the-memory-list/done/1): npm test failed on the integration branch (1 of 5651: test/web/element/document.test.tsx "opens from the side panel too, and Escape closes the dialog only (R2)", the unstable bug-062 test; the file passed 15/15 alone); nothing merged, task-109 not submitted and still approved
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-117 --how "<what solved it>"`
+
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-110-count-badge-on-the-today-sidebar-entry -->
+### N-116 · 2026-12-16 · trunk:task-110-count-badge-on-the-today-sidebar-entry
+
+- **Status:** closed 2026-12-16T14:54:11Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-16T10:57:37Z
+- **Line:** trunk
+- **Element:** trunk:task-110-count-badge-on-the-today-sidebar-entry
+- **Reason:** backlog-item.approve@task:task-110-count-badge-on-the-today-sidebar-entry waits for the approver
+- **Ready:** yes
+- **Head:** 73dd77a8
+- **Evidence:** run task-110-count-badge-on-the-today-sidebar-entry/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-116 --reason 'Approved backlog-item.approve@task:task-110-count-badge-on-the-today-sidebar-entry at 73dd77a8: run task-110-count-badge-on-the-today-sidebar-entry/review/1 completed'`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-109-text-filter-on-the-memory-list -->
 ### N-115 · 2026-12-16 · trunk:task-109-text-filter-on-the-memory-list
 
-- **Status:** open
+- **Status:** closed 2026-12-16T12:10:23Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-16T08:55:06Z
 - **Line:** trunk
@@ -24,10 +67,6 @@ command it names.
 - **Head:** 6b5f574a
 - **Evidence:** run task-109-text-filter-on-the-memory-list/review/1 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-115 --reason 'Approved backlog-item.approve@task:task-109-text-filter-on-the-memory-list at 6b5f574a: run task-109-text-filter-on-the-memory-list/review/1 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:refresh-trunk-task-109-text-filter-on-the-memory-list -->
 ### N-113 · 2026-12-15 · trunk:task-109-text-filter-on-the-memory-list
