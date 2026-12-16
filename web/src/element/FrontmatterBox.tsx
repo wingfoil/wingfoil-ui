@@ -45,6 +45,7 @@ function Rows({ entries, id }: { entries: NamedValue[]; id?: string }): ReactNod
   );
 }
 
+/** The disclosure for one element's `frontmatter`; key it by element so that another opens collapsed. */
 export function FrontmatterBox({ frontmatter }: { frontmatter: Readonly<Record<string, unknown>> }): ReactNode {
   const id = useId();
   const [open, setOpen] = useState(false);
