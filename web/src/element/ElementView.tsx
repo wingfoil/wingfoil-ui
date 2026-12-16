@@ -19,7 +19,7 @@ import { ownAddress } from '../session/session.js';
 import { ErrorText } from '../shell/ErrorText.js';
 import { keyText } from '../text/key-text.js';
 import { History } from './History.js';
-import { fieldEntries, referenceLookup } from './model.js';
+import { referenceLookupByField, sourcedFields } from './model.js';
 import { UiCategoryTag } from './UiCategoryTag.js';
 import './element.css';
 
@@ -88,11 +88,9 @@ export function ElementContent({
 }): ReactNode {
   const rejection = detail.descriptor?.rejection;
   const missing = (detail.required ?? []).filter((r) => r.missing);
-  const fields = fieldEntries(detail.frontmatter);
+  const fields = sourcedFields(detail.frontmatter);
   const taxonomy = detail.taxonomy;
-  const categories = referenceLookup(taxonomy?.references ?? []);
-  // Only the fields the server read a reference from: a value of another (`tags`) makes none.
-  const referencing = new Set(taxonomy?.references.map((r) => r.field));
+  const categories = referenceLookupByField(taxonomy?.references ?? []);
   return (
     <>
       {detail.element.localChanges && (
@@ -181,10 +179,10 @@ export function ElementContent({
                     <FormattedMessage id="element.fields.empty" />
                   ) : (
                     f.values.map((v, i) => {
-                      const category = referencing.has(f.field) ? categories.get(v) : undefined;
+                      const category = v.referable ? categories.get(f.field)?.get(v.text) : undefined;
                       return (
                         <Fragment key={i}>
-                          <span className="field-value">{v}</span>
+                          <span className="field-value">{v.text}</span>
                           {category && <UiCategoryTag category={category} />}
                         </Fragment>
                       );
