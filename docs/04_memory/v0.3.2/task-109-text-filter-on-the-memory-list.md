@@ -282,3 +282,36 @@ each phase-branch text kept with the task-109 version entry and §4.4 / *Memory*
   test/web/memory test/web/traceability`: 9 files, 194 tests passed. The failure is probably the
   unstable bug-062 test seen in green; not confirmed.
 - Not run: `test:coverage`, e2e after the merge, Firefox and WebKit (`gates.yml`).
+
+### review (2026-12-16, reviewer)
+
+`trunk:task-109-text-filter-on-the-memory-list`. PASS on task-branch head
+`22f0fc646dbdbe66bc9f7faf4fa3f84d9f513340`: no blocking finding in the change. Reviewed the
+diff against `design/dev-loop_v0.3.2`, the acceptance criteria, design and red amendment,
+`memory-list.feature` and the Memory section of the UX reference. Literal case-insensitive
+matching, combined filters and their counts, archived rows, address persistence, empty messages,
+catalogue strings and polite announcements have model/component coverage. M-01.6 and M-01.7 map
+to the tests of those names in `test/e2e/memory-list.spec.ts`, including `scanThemes`; the reload
+case maps to its AC-2 test. The shared address-text hook preserves Traceability's existing logic.
+The three required user-facing documents are updated. No API or governed-write change.
+
+**Evidence** (in `<worktree>`, at the reviewed head):
+
+- `npm run test -- test/web/memory test/web/traceability test/docs/public-text.test.ts
+  test/docs/api-docs.test.ts`: 10 files, 259 tests passed, exit 0.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`: each exit 0.
+- `git diff --check design/dev-loop_v0.3.2...HEAD`: clean. The reverse ancestry check,
+  `git diff --name-only HEAD...design/dev-loop_v0.3.2`, lists only `docs/notices.md`, permitted by
+  Definition of Done 1.15. `git log design/dev-loop_v0.3.2..HEAD` confirms the separate red,
+  green and amendment commits and the phase-branch merges.
+- `git stash show -p stash@{0}` inspected: its task-109 portion is the refactor notes already
+  committed in this element; the other changes belong to task-108/integration, so the stash was
+  left intact.
+- `gh run list --branch task/task-109-text-filter-on-the-memory-list --commit 22f0fc64 --limit 5
+  --json databaseId,headSha,conclusion,status,workflowName`: `[]`. Coverage and browser gates
+  (including both-theme axe and Firefox/WebKit) were not rerun locally; they remain for the
+  approver's CI run under Definition of Done 1.15. The prior refactor's unidentified full-suite
+  failure is not claimed resolved by the targeted run.
+- `bug: []`: no bug state to synchronize. The runner submits the accepted task after this answer.
+
+CI: pending for 22f0fc646dbdbe66bc9f7faf4fa3f84d9f513340
