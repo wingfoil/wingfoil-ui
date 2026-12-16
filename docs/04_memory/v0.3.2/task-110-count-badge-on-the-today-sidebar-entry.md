@@ -113,3 +113,9 @@ No server or contract change (no schema, no new endpoint). Security: none.
   (line 102) finds the sidebar link by the exact name `Today`, while T-02.8 and AC-3 require the
   name to carry the count. D110-4 had this locator switch to `/^Today/`; the file is red's, so the
   change needs a red amendment (`6ff70785` reverts the edit made in an earlier green run).
+- Unblocked (2026-12-16) by the red amendment `f451e5f1` (T-01.1 finds the link by `/^Today/`).
+  On that commit, with no further change on the task branch: `npm test` (5624 passed, 3 skipped,
+  321 files passed, 1 skipped), `npm run typecheck`, `npm run lint` and `npm run format:check`
+  pass; `npm run test:e2e -- test/e2e/today.spec.ts` gives 60 passed on Chromium, Firefox and
+  WebKit. The full `test:e2e:chromium` suite was not run in this step (`gates.yml`, at `approve`).
+- `6ff70785`, from an earlier green run, has no `AI-Model` trailer; history was not rewritten.
