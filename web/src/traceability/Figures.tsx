@@ -35,7 +35,15 @@ function taxonomyLink(pid: string) {
 }
 
 /** The completion card: task-065's shared figure over the applied scope (Q1 (a)). */
-function CompletionCard({ pid, answer }: { pid: string; answer: Traceability }): ReactNode {
+function CompletionCard({
+  pid,
+  answer,
+  bugsHidden,
+}: {
+  pid: string;
+  answer: Traceability;
+  bugsHidden: boolean;
+}): ReactNode {
   const current = answer.scope.applied === 'current' ? answer.scope.current : null;
   return (
     <div className="trace-card">
@@ -43,7 +51,8 @@ function CompletionCard({ pid, answer }: { pid: string; answer: Traceability }):
         pid={pid}
         figure={answer.figures.completion}
         scopeName={current ? (current.shortId ?? current.id) : null}
-        linkToFilter={answer.scope.applied === 'current'}
+        // D108-5: the Memory list's filter counts the bugs, so the figure without them is no link to it.
+        linkToFilter={answer.scope.applied === 'current' && !bugsHidden}
       />
     </div>
   );
@@ -106,16 +115,19 @@ export function Figures({
   pid,
   answer,
   projectVersion,
+  bugsHidden = false,
 }: {
   pid: string;
   answer: Traceability;
   /** The project's WingFoil version (the header's), `null` when unknown. */
   projectVersion: string | null;
+  /** The figures are those without the linked bugs (task-108). */
+  bugsHidden?: boolean;
 }): ReactNode {
   const intl = useIntl();
   return (
     <section className="trace-figures" aria-label={intl.formatMessage({ id: 'traceability.figures.label' })}>
-      <CompletionCard pid={pid} answer={answer} />
+      <CompletionCard pid={pid} answer={answer} bugsHidden={bugsHidden} />
       <PhaseCompletionCard answer={answer} projectVersion={projectVersion} />
       <CoverageCard pid={pid} answer={answer} />
     </section>

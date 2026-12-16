@@ -2,8 +2,9 @@
 // and refresh appended by task-081, D81-4 … D81-7; C-04.3 of US-C-04; ux-reference §4.8 v0.3; spec-012 §4; D67-1 … D67-17). Copies of the
 // custom fixture with the sw-life-cycle preset (`usePresetUiConfig`) and the Given steps of
 // task-059's harness (`setFrontmatterValue`, committed outside the UI); the unknown fixture; the
-// kanban fixture with an ignored `ui.yaml`; task-103 (bug-059): a click inside a chip's tooltip. Assertions are on what the user sees; the user is the
-// scenario's (Casey, Alex). One console per test (bug-023).
+// kanban fixture with an ignored `ui.yaml`; task-103 (bug-059): a click inside a chip's tooltip; task-108
+// (R-01.10 … R-01.12, D108-1 … D108-7): the rows at one height and the checkbox *Show bugs*. Assertions
+// are on what the user sees; the user is the scenario's (Casey, Alex). One console per test (bug-023).
 import type { Locator, Page } from '@playwright/test';
 import { setFrontmatterValue, usePrePacksStates, usePresetUiConfig, type Fixture } from '../harness/fixtures/index.js';
 import { scanThemes } from './support/axe.js';
@@ -473,5 +474,138 @@ test.describe('task-103 acceptance criteria', () => {
     await row(page, 'US-M-01').locator('td').nth(2).click();
     await expect(toggle(page, 'US-M-01')).toHaveAttribute('aria-expanded', 'true');
     expect(await scanThemes(page)).toEqual([]);
+  });
+});
+
+/** R-01.10's title of `task-002`: 300 characters, single spaces. */
+const LONG_TITLE = 'Memory list '.padEnd(300, 'abcdefghi ');
+
+/** Every reference row has the same height (1 px tolerance). */
+async function expectOneHeight(page: Page): Promise<void> {
+  const heights = await table(page)
+    .locator('tr[data-ref]')
+    .evaluateAll((rows) => rows.map((r) => r.getBoundingClientRect().height));
+  expect(heights.length).toBeGreaterThan(1);
+  expect(Math.max(...heights) - Math.min(...heights), `row heights ${heights.join(', ')}`).toBeLessThanOrEqual(1);
+}
+
+function showBugs(page: Page): Locator {
+  return page.getByRole('checkbox', { name: 'Show bugs' });
+}
+
+test.describe('US-R-01 — traceability, the rows at one height and the bugs (task-108)', () => {
+  test('R-01.10 — Keep the rows at one height and truncate long text', async ({ page, fixtures, consoles }) => {
+    expect(LONG_TITLE).toHaveLength(300);
+    const fx = await customCopy(fixtures, async (f) => {
+      await setFrontmatterValue(f, 'task-002-memory-list', 'title', LONG_TITLE);
+      // D108-7 (N-107): `task-002` gets its own element-reference row, where its title is shown.
+      await setFrontmatterValue(f, 'task-001-cli-adapter', 'related', 'task-002-memory-list');
+    });
+    const c = await consoles.start({ projects: [fx] });
+    await openPage(page, c);
+    const title = row(page, 'task-002-memory-list').locator('.trace-ref-title');
+    await expect(title).toHaveText(LONG_TITLE);
+    await expectOneHeight(page);
+    const cut = await title.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { over: el.scrollWidth - el.clientWidth, ellipsis: style.textOverflow, wrap: style.whiteSpace };
+    });
+    expect(cut.over).toBeGreaterThan(0);
+    expect(cut).toMatchObject({ ellipsis: 'ellipsis', wrap: 'nowrap' });
+
+    const chip = chips(row(page, 'US-M-01')).filter({ hasText: 'task-002' });
+    await expect(chip).toHaveAccessibleName(`task-002 — ${LONG_TITLE} — done`);
+    // A pointer user: the pointer moves on the page first (React Aria's modality).
+    await page.mouse.move(1, 1);
+    await chip.hover();
+    await expect(page.getByRole('tooltip')).toContainText(LONG_TITLE);
+    await page.mouse.move(0, 0);
+    await expect(page.getByRole('tooltip')).toHaveCount(0);
+
+    await toggle(page, 'US-M-01').click();
+    await expect(detailItems(page).filter({ hasText: 'task-002' })).toContainText(LONG_TITLE);
+    // The detail wraps: the full text is inside its cell.
+    const overflow = await detail(page)
+      .locator('td')
+      .evaluate((cell) => cell.scrollWidth - cell.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    expect(await scanThemes(page)).toEqual([]);
+  });
+
+  test('R-01.11 — Hide the linked bugs with a checkbox', async ({ page, fixtures, consoles }) => {
+    const fx = await customCopy(fixtures, async (f) => {
+      await setFrontmatterValue(f, 'bug-001-toast-overlap', 'feature', 'US-M-01');
+      await setFrontmatterValue(f, 'bug-001-toast-overlap', 'release', 'v0.1');
+    });
+    const c = await consoles.start({ projects: [fx] });
+    await openPage(page, c);
+    const figures = page.getByRole('region', { name: 'Figures' });
+    const completion = row(page, 'US-M-01').locator('td').nth(2);
+    await expect(showBugs(page)).toBeChecked();
+    await expect(chips(row(page, 'US-M-01'))).toHaveText(['bug-001', 'task-002', 'task-003']);
+    await expect(completion).toHaveText('33 % · 1/3');
+    await expect(figures).toContainText('Project completion 17 %');
+
+    await showBugs(page).click();
+    await expect(showBugs(page)).not.toBeChecked();
+    await expect(page).toHaveURL(/bugs=hide/);
+    await expect(chips(row(page, 'US-M-01'))).toHaveText(['task-002', 'task-003']);
+    await expect(table(page).getByRole('link', { name: /^bug-001/ })).toHaveCount(0);
+    await expect(completion).toHaveText('50 % · 1/2');
+    await expect(figures).toContainText('Project completion 25 %');
+    expect(await scanThemes(page)).toEqual([]);
+  });
+
+  test('R-01.12 — Show the same completion with and without bugs when no bug is linked', async ({
+    page,
+    fixtures,
+    consoles,
+  }) => {
+    const c = await consoles.start({ projects: [await customCopy(fixtures)] });
+    await openPage(page, c);
+    await expect(row(page, 'US-M-01')).toBeVisible();
+    const cells = table(page).locator('tr[data-ref] > td:nth-child(3)');
+    const cards = page.getByRole('region', { name: 'Figures' }).locator('.trace-card');
+    const before = { cells: await cells.allTextContents(), cards: await cards.allTextContents() };
+    expect(before.cells.length).toBeGreaterThan(1);
+    expect(before.cards).toHaveLength(3);
+    await showBugs(page).click();
+    await expect(showBugs(page)).not.toBeChecked();
+    await expect(page).toHaveURL(/bugs=hide/);
+    await expect(cells).toHaveText(before.cells);
+    await expect(cards).toHaveText(before.cards);
+  });
+});
+
+test.describe('task-108 acceptance criteria', () => {
+  // D108-1, D108-2: at a narrow window nothing wraps; a chip that does not fit is clipped, stays in the
+  // tab order and is scrolled into view by its focus.
+  test('AC-2 — at 400 px the rows keep one height, the chips on one line and reachable by keyboard', async ({
+    page,
+    fixtures,
+    consoles,
+  }) => {
+    const fx = await customCopy(fixtures, async (f) => {
+      for (const id of ['task-004-themes', 'adr-001-local-server', DL_001]) {
+        await setFrontmatterValue(f, id, 'ref', 'US-M-01');
+      }
+    });
+    const c = await consoles.start({ projects: [fx] });
+    await page.setViewportSize({ width: 400, height: 800 });
+    await openPage(page, c, '?scope=project');
+    const linked = chips(row(page, 'US-M-01'));
+    await expect(linked).toHaveCount(5);
+    await expectOneHeight(page);
+    const tops = await linked.evaluateAll((all) => all.map((a) => a.getBoundingClientRect().top));
+    expect(Math.max(...tops) - Math.min(...tops), `chip tops ${tops.join(', ')}`).toBeLessThanOrEqual(1);
+    await linked.nth(3).focus();
+    await page.keyboard.press('Tab');
+    await expectFocusVisible(linked.nth(4));
+    const inCell = await linked.nth(4).evaluate((el) => {
+      const chip = el.getBoundingClientRect();
+      const cell = el.closest('td')!.getBoundingClientRect();
+      return chip.left >= cell.left - 1 && chip.right <= cell.right + 1;
+    });
+    expect(inCell).toBe(true);
   });
 });

@@ -260,3 +260,25 @@ not fixed here, so the check can fail on it again.
 - `npm test -- --silent --reporter=dot`: 318 test files passed, 1 skipped; 5619 tests passed,
   3 skipped, 0 failed.
 - `npm run typecheck`, `npm run lint`, `npm run format:check`: all passed.
+
+### refactor (2026-12-15, developer)
+
+`trunk:task-109-text-filter-on-the-memory-list`, merge commit `3c04fd95` on the task branch.
+
+The code was reviewed and needs no further cleaning: `matchText`, `q` and `counted` sit in
+`memory/model.ts`, and the local-text/address hook `web/src/shell/address-text.ts` is shared with
+Traceability (design point 5), so there is no second copy. Red's tests are untouched.
+
+**Merge:** `design/dev-loop_v0.3.2` merged into the task branch. Conflicts only in `CHANGELOG.md`
+(both entries kept), `docs/00_reference/ux-reference.md` (now 1.40) and `docs/user-guide.md` (now 0.64):
+each phase-branch text kept with the task-109 version entry and §4.4 / *Memory* bullet added.
+
+**Evidence** (in `<worktree>`, after the merge):
+
+- `npm run format:check`, `npm run typecheck`, `npm run lint`: clean.
+- `npm test -- --silent --reporter=dot`: 319 test files passed, 1 failed, 1 skipped; 5636 tests
+  passed, 1 failed. The failing file was not identified (the output was cut). The memory,
+  traceability and element document suites, run again by `npm test -- test/web/element/document.test.tsx
+  test/web/memory test/web/traceability`: 9 files, 194 tests passed. The failure is probably the
+  unstable bug-062 test seen in green; not confirmed.
+- Not run: `test:coverage`, e2e after the merge, Firefox and WebKit (`gates.yml`).

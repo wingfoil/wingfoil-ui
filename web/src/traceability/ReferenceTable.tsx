@@ -73,19 +73,22 @@ function ReferenceCell({
 }): ReactNode {
   return (
     <td className="trace-ref">
-      {toggle}
-      <span className="type-tag trace-category">{keyText(reference.category)}</span>
-      {reference.element ? (
-        <span className="trace-ref-element">
-          <Link className="trace-ref-id" to="/p/$pid/e/$eid" params={{ pid, eid: reference.id }}>
-            {keyText(element?.shortId ?? reference.id)}
-          </Link>
-          {element && <span className="trace-ref-title">{element.title}</span>}
-          {element && <StatePill element={element} />}
-        </span>
-      ) : (
-        <span className="trace-ref-id">{referenceText(reference)}</span>
-      )}
+      {/* D108-1: one line; the title (or a long pattern id) is what shrinks, with an ellipsis. */}
+      <div className="trace-ref-line">
+        {toggle}
+        <span className="type-tag trace-category">{keyText(reference.category)}</span>
+        {reference.element ? (
+          <span className="trace-ref-element">
+            <Link className="trace-ref-id" to="/p/$pid/e/$eid" params={{ pid, eid: reference.id }}>
+              {keyText(element?.shortId ?? reference.id)}
+            </Link>
+            {element && <span className="trace-ref-title">{element.title}</span>}
+            {element && <StatePill element={element} />}
+          </span>
+        ) : (
+          <span className="trace-ref-id">{referenceText(reference)}</span>
+        )}
+      </div>
     </td>
   );
 }
@@ -153,9 +156,12 @@ function ReferenceRow({
           }
         />
         <td className="trace-linked">
-          {reference.linked.map((id) => (
-            <Chip key={id} pid={pid} id={id} element={elements.get(id)} />
-          ))}
+          {/* D108-2: the chips on one clipped line; the inline detail lists every one. */}
+          <div className="trace-chips">
+            {reference.linked.map((id) => (
+              <Chip key={id} pid={pid} id={id} element={elements.get(id)} />
+            ))}
+          </div>
         </td>
         <td className="trace-completion">
           {reference.total === 0 ? (

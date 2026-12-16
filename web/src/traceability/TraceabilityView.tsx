@@ -21,6 +21,7 @@ import { keyText } from '../text/key-text.js';
 import { Figures } from './Figures.js';
 import { MissingSection } from './MissingSection.js';
 import {
+  answerFor,
   categoryFacets,
   effectiveFilters,
   referenceKey,
@@ -118,7 +119,13 @@ export function TraceabilityView({ pid, filters, answer, header }: TraceabilityV
   const intl = useIntl();
   const navigate = useNavigate();
   const searchRef = useRef<HTMLInputElement>(null);
-  const data = answer.data;
+  const served = answer.data;
+  // D108-4: the answer with the linked bugs out when the address says so; every figure is the server's.
+  const bugsHidden = filters.bugs === 'hide';
+  const data = useMemo(
+    () => (served ? answerFor(served, bugsHidden ? { bugs: 'hide' } : {}) : undefined),
+    [served, bugsHidden],
+  );
 
   /** Moves to `next` filters (the scope kept unless given); the search replaces its entry. */
   const go = (next: TraceabilityFilters, replace = false): void => {
@@ -151,7 +158,10 @@ export function TraceabilityView({ pid, filters, answer, header }: TraceabilityV
   const announcement = announced.key === filterKey ? announced.count : undefined;
 
   const clear = (): void => {
-    go(filters.scope ? { scope: filters.scope } : {});
+    go({
+      ...(filters.scope ? { scope: filters.scope } : {}),
+      ...(filters.bugs ? { bugs: filters.bugs } : {}),
+    });
     searchRef.current?.focus();
   };
 
@@ -229,7 +239,7 @@ export function TraceabilityView({ pid, filters, answer, header }: TraceabilityV
       intl.formatMessage({ id: 'traceability.status.option' }, { status: STATUS_SELECT[s] });
     body = (
       <>
-        <Figures pid={pid} answer={data} projectVersion={header?.wingfoil.version ?? null} />
+        <Figures pid={pid} answer={data} projectVersion={header?.wingfoil.version ?? null} bugsHidden={bugsHidden} />
         {noFile && (
           <p className="trace-note">
             <span>
@@ -386,6 +396,17 @@ export function TraceabilityView({ pid, filters, answer, header }: TraceabilityV
             <FormattedMessage id="traceability.scope.project" />
           </Toggle>
         </Group>
+      )}
+      {shown && (
+        <label className="trace-bugs">
+          <input
+            type="checkbox"
+            checked={!bugsHidden}
+            onChange={(event) => go(withFilter({ bugs: event.target.checked ? undefined : 'hide' }))}
+          />
+          {WORD_SPACE}
+          <FormattedMessage id="traceability.bugs.show" />
+        </label>
       )}
       {body}
     </div>

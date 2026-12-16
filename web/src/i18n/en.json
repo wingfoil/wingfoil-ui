@@ -556,6 +556,7 @@
   "today.waiting.role": "Reserved to {role} — {members}",
   "today.waiting.roleNoMember": "Reserved to {role}",
   "today.waiting.title": "Waiting on others",
+  "traceability.bugs.show": "Show bugs",
   "traceability.category.all": "All",
   "traceability.category.label": "Category",
   "traceability.chip.name": "{id} — {title} — {state}",
