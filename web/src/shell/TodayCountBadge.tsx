@@ -11,31 +11,23 @@ import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { projectHeaderQuery, todayQuery } from '../api/queries.js';
-import { bellCount } from './notifications.js';
+import type { NavBadgeProps } from '../routes/nav.js';
+import { shownCount } from './notifications.js';
 
-/** The badge of project `pid`. */
-export function TodayCountBadge({ pid, part }: { pid: string; part?: 'name' | 'count' }): ReactNode {
+/** One `part` of the badge of project `pid`. */
+export function TodayCountBadge({ pid, part }: NavBadgeProps): ReactNode {
   const header = useQuery(projectHeaderQuery(pid));
   // Wait for the header: the bell reads Today for its role view, so one cache entry serves both.
   const today = useQuery({ ...todayQuery(pid, header.data?.roleView ?? null), enabled: header.data !== undefined });
-  const count = today.error ? undefined : bellCount(today.data);
+  const count = shownCount(today);
   if (!count) return null;
-  const name = (
+  return part === 'name' ? (
     <span className="visually-hidden-inline">
       <FormattedMessage id="shell.nav.today.count" values={{ count }} />
     </span>
-  );
-  const number = (
+  ) : (
     <span className="nav-count" aria-hidden="true">
       {count}
     </span>
-  );
-  if (part === 'name') return name;
-  if (part === 'count') return number;
-  return (
-    <>
-      {number}
-      {name}
-    </>
   );
 }

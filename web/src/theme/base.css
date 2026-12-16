@@ -70,10 +70,9 @@ p {
   outline: none;
 }
 
-/* Text for assistive technology only. */
 /*
- * Hidden text that stays in the inline flow (task-110): part of a name read with its neighbours, with
- * no space before it, which an out-of-flow `.visually-hidden` gets in every engine.
+ * Hidden text that stays in the inline flow (task-110): part of a name read with its neighbours,
+ * without the space before it that an out-of-flow `.visually-hidden` gets.
  */
 .visually-hidden-inline {
   font-size: 0;
@@ -81,6 +80,7 @@ p {
   white-space: nowrap;
 }
 
+/* Text for assistive technology only. */
 .visually-hidden {
   position: absolute;
   width: 1px;

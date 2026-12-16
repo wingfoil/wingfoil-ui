@@ -26,6 +26,13 @@ import { defineMessages, type MessageDescriptor } from 'react-intl';
  */
 export type NavGroupId = 'start' | 'work' | 'rules' | 'repository' | 'pinned';
 
+/** What the sidebar gives the badge of an entry (task-110, D110-2). */
+export interface NavBadgeProps {
+  pid: string;
+  /** Which half to render inside the entry's link: "name" inside the label, "count" after it. */
+  part: 'name' | 'count';
+}
+
 /** The sidebar entry a view route declares in `staticData.nav`. */
 export interface NavEntry {
   group: NavGroupId;
@@ -33,11 +40,8 @@ export interface NavEntry {
   order: number;
   /** The entry's text (from `defineMessages`, so that the catalogue check sees the id). */
   label: MessageDescriptor;
-  /**
-   * A badge rendered inside the entry's link (task-110, D110-2): with `part` "name" inside the label,
-   * with `part` "count" after it.
-   */
-  badge?: ComponentType<{ pid: string; part?: 'name' | 'count' }>;
+  /** A badge rendered inside the entry's link (task-110, D110-2). */
+  badge?: ComponentType<NavBadgeProps>;
 }
 
 declare module '@tanstack/react-router' {
@@ -92,7 +96,7 @@ export interface NavItem {
   to: ProjectViewPath;
   order: number;
   /** The badge the route declares on its entry, if any. */
-  badge?: ComponentType<{ pid: string; part?: 'name' | 'count' }>;
+  badge?: ComponentType<NavBadgeProps>;
 }
 
 /** A group of the sidebar with its views. */
