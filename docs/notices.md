@@ -11,10 +11,28 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-109-text-filter-on-the-memory-list -->
+### N-115 · 2026-12-16 · trunk:task-109-text-filter-on-the-memory-list
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-16T08:55:06Z
+- **Line:** trunk
+- **Element:** trunk:task-109-text-filter-on-the-memory-list
+- **Reason:** backlog-item.approve@task:task-109-text-filter-on-the-memory-list waits for the approver
+- **Ready:** yes
+- **Head:** 6b5f574a
+- **Evidence:** run task-109-text-filter-on-the-memory-list/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-115 --reason 'Approved backlog-item.approve@task:task-109-text-filter-on-the-memory-list at 6b5f574a: run task-109-text-filter-on-the-memory-list/review/1 completed'`
+
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:refresh-trunk-task-109-text-filter-on-the-memory-list -->
 ### N-113 · 2026-12-15 · trunk:task-109-text-filter-on-the-memory-list
 
-- **Status:** open
+- **Status:** closed 2026-12-16T08:52:04Z — task/task-109-text-filter-on-the-memory-list merged with design/dev-loop_v0.3.2
 - **Kind:** refresh
 - **Opened:** 2026-12-15T15:58:29Z
 - **Line:** trunk
@@ -22,9 +40,16 @@ command it names.
 - **Reason:** task/task-109-text-filter-on-the-memory-list not updated with design/dev-loop_v0.3.2 before backlog-item.review@task:task-109-text-filter-on-the-memory-list: merging design/dev-loop_v0.3.2 into it conflicts (Auto-merging CHANGELOG.md), and backlog-item.review@task:task-109-text-filter-on-the-memory-list would see a stale branch; the step waits
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --check-git && cd <trunk worktrees>/task-109-text-filter-on-the-memory-list && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.ext.allow=never -c protocol.fd.allow=never merge refs/heads/design/dev-loop_v0.3.2 (solve the conflict and commit in the task's worktree; the next run brings it level and launches backlog-item.review@task:task-109-text-filter-on-the-memory-list)`
 
-## Closed
+<!-- key:lock-trunk-2026-12-15T19:11:34.361Z -->
+### N-114 · 2026-12-16 · trunk:runner
 
-<!-- runner:closed -->
+- **Status:** closed 2026-12-16T08:51:48Z — the lock is gone: this run holds the line's lock
+- **Kind:** lock
+- **Opened:** 2026-12-16T08:50:56Z
+- **Line:** trunk
+- **Element:** trunk:runner
+- **Reason:** stale lock (pid 3604487, since 2026-12-15T19:11:34.361Z)
+- **Unblock:** `check that no runner runs (pgrep -af scripts/runner/run.mjs), then rm <trunk checkout>/.git/wingfoil-runner.lock`
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox -->
 ### N-112 · 2026-12-15 · trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
