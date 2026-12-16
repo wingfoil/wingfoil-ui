@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/1 -->
+### N-120 · 2026-12-16 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-16T15:07:16Z
+- **Line:** trunk
+- **Element:** trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+- **Reason:** blocked (run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/1): merge conflict between task-111 and design/dev-loop_v0.3.2 in the Version/Date header lines of docs/00_reference/ux-reference.md and docs/user-guide.md; resolve it on the task branch, re-run the gates and the review, then run done again
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-120 --how "<what solved it>"`
+
 <!-- key:blocked-trunk-task-109-text-filter-on-the-memory-list/done/2 -->
 ### N-119 · 2026-12-16 · trunk:task-109-text-filter-on-the-memory-list
 
