@@ -238,6 +238,20 @@ export interface ElementDetail {
   states?: StateMachine;
   /** Why the descriptor was computed without events (a failed `git log`). */
   eventsError?: ApiError;
+  /**
+   * The UI categories of the element (spec-012, Process Note 2026-12-16); present only with a used
+   * `ui.yaml` and a readable `memory.yaml`.
+   */
+  taxonomy?: {
+    /** The category of the element's type; absent when it has none. */
+    category?: UiCategory;
+    /** One per frontmatter place holding a referenced value, in field then item order. */
+    references: { field: string; value: string; category: UiCategory }[];
+    /** The required categories of which it carries no reference; absent when none is missing. */
+    missingCategories?: UiCategory[];
+    /** The element was indexed incompletely (spec-012 §1). */
+    capped: boolean;
+  };
 }
 
 /** One element an ambiguous short id names (spec-011 §3). */

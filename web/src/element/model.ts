@@ -3,7 +3,17 @@
  * (`GET /api/p/:pid/elements/:eid`) and of its history (`…/history`, spec-002 §2). Nothing here
  * knows a type or state name (REQ-ARC-05): states and fields are the project's data.
  */
-import type { HistoryEntry, HistoryOperation } from '@wingfoil-ui/contracts';
+import type { ElementDetail, HistoryEntry, HistoryOperation } from '@wingfoil-ui/contracts';
+
+/** The references of the element read's `taxonomy`. */
+type TaxonomyReferences = NonNullable<ElementDetail['taxonomy']>['references'];
+
+/** Value → the UI category of the reference it makes (task-111 D111-5). */
+export function referenceLookup(
+  references: TaxonomyReferences,
+): ReadonlyMap<string, TaxonomyReferences[number]['category']> {
+  return new Map(references.map((r) => [r.value, r.category]));
+}
 
 /** The member name of `Name <email>` or `Name <email> (role)` (the CLI's author and approver). */
 export function memberName(ident: string): string {

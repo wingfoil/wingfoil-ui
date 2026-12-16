@@ -47,6 +47,15 @@
   font-size: 11px;
 }
 
+.category-tag {
+  padding: 2px 6px;
+  border: 1px solid var(--color-divider);
+  border-radius: 4px;
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
 .element-id {
   flex: 1;
   min-width: 0;
@@ -237,6 +246,21 @@
   flex-direction: column;
   gap: 6px;
   margin: 0;
+}
+
+.missing-reference {
+  margin: 0;
+  padding: var(--space-2) 10px;
+  border-radius: var(--radius-md);
+  background: var(--tone-human-bg);
+  color: var(--tone-human-fg);
+  font-size: 13px;
+}
+
+/* Decorative: the paragraph's text says it. */
+.missing-reference-icon::before {
+  content: '\26A0';
+  margin-right: 6px;
 }
 
 .field-row {
