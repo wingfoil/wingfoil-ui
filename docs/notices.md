@@ -11,20 +11,84 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-task-109-text-filter-on-the-memory-list/done/2 -->
+### N-119 · 2026-12-16 · trunk:task-109-text-filter-on-the-memory-list
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-16T15:06:38Z
+- **Line:** trunk
+- **Element:** trunk:task-109-text-filter-on-the-memory-list
+- **Reason:** blocked (run task-109-text-filter-on-the-memory-list/done/2): merging design/dev-loop_v0.3.2 into task-109 conflicts in docs/00_reference/ux-reference.md and docs/user-guide.md (version headers, both took 1.41 and 0.65 with task-110); resolve on the task branch, re-run the gates and the review check, then retry done
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-119 --how "<what solved it>"`
+
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel -->
+### N-118 · 2026-12-16 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+
+- **Status:** closed 2026-12-16T15:04:54Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-16T13:58:11Z
+- **Line:** trunk
+- **Element:** trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+- **Reason:** backlog-item.approve@task:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel waits for the approver
+- **Ready:** yes
+- **Head:** a75d5104
+- **Evidence:** run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/review/2 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-118 --reason 'Approved backlog-item.approve@task:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel at a75d5104: run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/review/2 completed'`
+
+<!-- key:blocked-trunk-task-109-text-filter-on-the-memory-list/done/1 -->
+### N-117 · 2026-12-16 · trunk:task-109-text-filter-on-the-memory-list
+
+- **Status:** closed 2026-12-16T15:04:46Z — The one failure is bug-062's unstable Escape test in test/web/element/document.test.tsx, which passed 15/15 alone; task-109 does not touch it. Retry the done step.
+- **Kind:** blocked
+- **Opened:** 2026-12-16T12:26:01Z
+- **Line:** trunk
+- **Element:** trunk:task-109-text-filter-on-the-memory-list
+- **Reason:** blocked (run task-109-text-filter-on-the-memory-list/done/1): npm test failed on the integration branch (1 of 5651: test/web/element/document.test.tsx "opens from the side panel too, and Escape closes the dialog only (R2)", the unstable bug-062 test; the file passed 15/15 alone); nothing merged, task-109 not submitted and still approved
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-117 --how "<what solved it>"`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-110-count-badge-on-the-today-sidebar-entry -->
+### N-116 · 2026-12-16 · trunk:task-110-count-badge-on-the-today-sidebar-entry
+
+- **Status:** closed 2026-12-16T14:54:11Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-16T10:57:37Z
+- **Line:** trunk
+- **Element:** trunk:task-110-count-badge-on-the-today-sidebar-entry
+- **Reason:** backlog-item.approve@task:task-110-count-badge-on-the-today-sidebar-entry waits for the approver
+- **Ready:** yes
+- **Head:** 73dd77a8
+- **Evidence:** run task-110-count-badge-on-the-today-sidebar-entry/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-116 --reason 'Approved backlog-item.approve@task:task-110-count-badge-on-the-today-sidebar-entry at 73dd77a8: run task-110-count-badge-on-the-today-sidebar-entry/review/1 completed'`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-109-text-filter-on-the-memory-list -->
+### N-115 · 2026-12-16 · trunk:task-109-text-filter-on-the-memory-list
+
+- **Status:** closed 2026-12-16T12:10:23Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-16T08:55:06Z
+- **Line:** trunk
+- **Element:** trunk:task-109-text-filter-on-the-memory-list
+- **Reason:** backlog-item.approve@task:task-109-text-filter-on-the-memory-list waits for the approver
+- **Ready:** yes
+- **Head:** 6b5f574a
+- **Evidence:** run task-109-text-filter-on-the-memory-list/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-115 --reason 'Approved backlog-item.approve@task:task-109-text-filter-on-the-memory-list at 6b5f574a: run task-109-text-filter-on-the-memory-list/review/1 completed'`
+
 <!-- key:refresh-trunk-task-109-text-filter-on-the-memory-list -->
 ### N-113 · 2026-12-15 · trunk:task-109-text-filter-on-the-memory-list
 
-- **Status:** open
+- **Status:** closed 2026-12-16T08:52:04Z — task/task-109-text-filter-on-the-memory-list merged with design/dev-loop_v0.3.2
 - **Kind:** refresh
 - **Opened:** 2026-12-15T15:58:29Z
 - **Line:** trunk
 - **Element:** trunk:task-109-text-filter-on-the-memory-list
 - **Reason:** task/task-109-text-filter-on-the-memory-list not updated with design/dev-loop_v0.3.2 before backlog-item.review@task:task-109-text-filter-on-the-memory-list: merging design/dev-loop_v0.3.2 into it conflicts (Auto-merging CHANGELOG.md), and backlog-item.review@task:task-109-text-filter-on-the-memory-list would see a stale branch; the step waits
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --check-git && cd <trunk worktrees>/task-109-text-filter-on-the-memory-list && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.ext.allow=never -c protocol.fd.allow=never merge refs/heads/design/dev-loop_v0.3.2 (solve the conflict and commit in the task's worktree; the next run brings it level and launches backlog-item.review@task:task-109-text-filter-on-the-memory-list)`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:lock-trunk-2026-12-15T19:11:34.361Z -->
 ### N-114 · 2026-12-16 · trunk:runner

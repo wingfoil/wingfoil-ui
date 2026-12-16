@@ -46,7 +46,12 @@ export function ProjectNav({ pid, groups }: ProjectNavProps): ReactNode {
             {g.items.map((item) => (
               <li key={item.id}>
                 <Link className="nav-link" to={item.to} params={{ pid }} activeProps={{ 'aria-current': 'page' }}>
-                  <FormattedMessage {...item.label} />
+                  {/* The label and the badge's name suffix in one inline run, the number after it. */}
+                  <span className="nav-label">
+                    <FormattedMessage {...item.label} />
+                    {item.badge && <item.badge pid={pid} part="name" />}
+                  </span>
+                  {item.badge && <item.badge pid={pid} part="count" />}
                 </Link>
               </li>
             ))}

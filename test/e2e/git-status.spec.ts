@@ -163,7 +163,7 @@ test.describe('US-Y-01 — branch, ahead/behind and local changes', () => {
     await fetchButton(page).scrollIntoViewIfNeeded();
     await expect(fetchButton(page)).toBeInViewport();
     await expect(
-      page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name: 'Today', exact: true }),
+      page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name: /^Today/ }),
     ).toBeInViewport();
   });
 
