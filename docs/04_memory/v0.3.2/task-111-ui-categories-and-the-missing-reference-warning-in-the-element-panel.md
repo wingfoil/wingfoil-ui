@@ -246,3 +246,36 @@ it is.
   skipped).
 - Not run here: the full `test:e2e:chromium` (`gates.yml`, at `approve`); the smokes (packaging,
   launcher and publish workflow unchanged).
+
+### review (2026-12-16, reviewer)
+
+`trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel`.
+Reviewed task head `4cb656d4`. Reject for F1, within this change; the park reason is its tracked
+record. No linked bugs (`bug: []`), no red amendment needed.
+
+**F1 — reference provenance lost during presentation (correctness, AC-2/G-01.9).**
+`ElementView.tsx` assigns tags by rendered text after `fieldEntries` has recursively flattened
+lists and converted other types to strings (`model.ts`, `valuesOf`). The server and spec-012
+section 1 deliberately exclude nested list items and non-string values. A temporary copy of
+`taxonomy.test.tsx`, with one added test, supplied `ref: ['US-1', ['US-1']]` and exactly one
+`taxonomy.references` entry for the top-level string. `npm test --
+test/web/element/taxonomy-review-probe.test.tsx` failed that assertion: expected one `requirement`
+tag, received two; its other 9 tests passed. The temporary file was removed. Inspection of
+`valuesOf` also identifies number/boolean stringification and object serialization as other
+ways source values lose their identity; both page and side panel share `ElementContent`.
+Structural solution: retain source provenance while constructing displayed field values, and
+attach the server's category only to eligible top-level string occurrences in the named field,
+before flattening/stringifying for display. Add regression tests in a new file (leave red's
+files untouched), covering nested occurrences and non-string lookalikes, including the shared
+page/panel path. No change to the accepted index rules or red amendment is required.
+
+**Evidence:** `git stash show -p stash@{0}` and `git stash show --stat stash@{0}` show task-108/109
+work, left untouched. `git diff --name-only HEAD...design/dev-loop_v0.3.2` printed nothing.
+`npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` passed.
+`npm test -- test/server/http/element-taxonomy.test.ts
+test/server/http/element-taxonomy-absent.test.ts test/server/project-state/element-taxonomy.test.ts
+test/web/element test/server/http/text-sweep.test.ts test/server/http/held-gates-routes.test.ts
+test/server/http/progress-routes.test.ts test/docs/public-text.test.ts
+test/docs/api-docs.test.ts test/lint/lint-clean.test.ts`: 390 passed, 27 files passed.
+No browser rerun in this review; refactor's three-engine results remain recorded above.
+CI: pending for 4cb656d48ac9fdac685b81013c9c1e965509a421
