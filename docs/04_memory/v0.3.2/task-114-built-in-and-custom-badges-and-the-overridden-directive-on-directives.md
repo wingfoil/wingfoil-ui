@@ -146,3 +146,37 @@ new parser; the body goes through the same bounded render Worker: no new cost pr
 
 **Docs for green:** `ux-reference.md` §4.6 (and the v0.1 "one row per directive id" paragraph),
 `docs/user-guide.md` › *Directives*, `CHANGELOG.md` *[0.3.2]*.
+
+### red (2026-12-16, qa)
+
+`trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives`. Test files
+and their fake API data only; commits `7a3ac04e` (server, components) and `b7cbad28` (e2e) on the
+task branch. The stash entry `stash@{0}` is task-109's work: left as it is.
+
+**Names red's tests fix for green** (the design leaves them open):
+
+- `overriddenBuiltIns(list: DirectivesList): DirectiveEntry[]` in
+  `server/src/reads/project-reads.ts` (D114-2), returning the list's own entry objects;
+- the list and detail entries carry `kind` (`built-in` | `custom`) and `overridden` (boolean);
+- `?overridden=` takes `true` or `false`, as `?archived=` does; another value is 400; `true` for an
+  id with no overridden file is 404;
+- the web URL's search is `{ overridden: true }` (`?overridden=true`);
+- a row keeps `data-directive`; the overridden one adds `data-overridden="true"` and no other row
+  has that value; the badge is an element whose whole text is "Built-in" or "Custom".
+
+**Evidence** (all failing for the missing behaviour):
+
+- `npm test -- test/server/reads/files.test.ts test/server/http/project-routes.test.ts
+  test/web/directives test/web/element/directives.test.tsx`: `files.test.ts` 7 failed of 48 (the
+  `overriddenBuiltIns` cases), `model.test.ts` 3 of 12, `element/directives.test.tsx` 1 of 7;
+- `npm test -- test/server/http/project-routes.test.ts -t directives`: 1 failed, 3 passed (`kind`
+  undefined);
+- `npm test -- test/web/directives/directives.test.tsx --silent --reporter=dot`: the 6 new tests
+  failed;
+- `npm run -s test:e2e:chromium -- test/e2e/directives.spec.ts`: 5 failed (R-06.2, R-06.4, R-06.5,
+  R-06.6, bug-025), 3 passed (R-06.1, R-06.3, task-088);
+- `npm run format:check` and `npm run lint`: pass.
+
+`typecheck` was not run: the tests import `overriddenBuiltIns` and set `kind` and `overridden`,
+which do not exist until green. No characterization test was added beyond the `scanThemes` calls of
+R-06.5 and R-06.6 (axe, contrast in both themes).
