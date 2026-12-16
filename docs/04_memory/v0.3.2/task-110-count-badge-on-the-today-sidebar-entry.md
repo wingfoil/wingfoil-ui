@@ -135,3 +135,37 @@ No server or contract change (no schema, no new endpoint). Security: none.
   test/docs/api-docs.test.ts test/lint/lint-clean.test.ts` gives 406 passed;
   `git diff --name-only HEAD...design/dev-loop_v0.3.2` printed nothing.
 - Not run here: `test:coverage` and the full `test:e2e:chromium` (`gates.yml`, at `approve`).
+
+### review (2026-12-16, independent reviewer) — accepted
+
+`trunk:task-110-count-badge-on-the-today-sidebar-entry`. Reviewed task head
+`315019093670823e6e6763fb3cbcb8a0ca540a30`, the current element in `<trunk checkout>`,
+the role directives, T-02.8, the task's design and the changed production code, tests and docs.
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` lists this review as ready.
+The element has `bug: []`, so there are no bug synchronization targets. No blocking findings.
+
+- AC-1 and AC-3: `npm run test:e2e -- test/e2e/today.spec.ts -g T-02.8` passes all three tests
+  on Chromium, Firefox and WebKit: the Memory screen's entry has the visible count and exact
+  accessible name, a role switch removes the badge at zero, and `scanThemes` reports no
+  serious/critical axe violations in either theme. This is the scenario's closure test.
+- AC-1 and AC-2: `npm test -- test/web/shell test/web/routes/nav.test.ts test/web/today
+  test/docs/public-text.test.ts test/docs/api-docs.test.ts test/lint/lint-clean.test.ts` passes
+  406 tests in 29 files. The badge tests cover singular/plural names, zero and refused reads,
+  the header's role view, repository invalidation and agreement with the bell from one Today
+  request. Inspection of `TodayCountBadge.tsx`, `NotificationBell.tsx`, `notifications.ts` and
+  `api/queries.ts` confirms the shared query key and `shownCount`/`bellCount` computation;
+  neither the sidebar nor the bell recomputes descriptor eligibility.
+- AC-4: `git diff design/dev-loop_v0.3.2...HEAD` includes the sidebar reference, user guide
+  and unreleased changelog entry; the versioned documents carry version/date updates.
+  The catalogue contains the pluralized count suffix; the badge reuses the bell's colour tokens.
+- `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run docs:api` all exit 0.
+  `git diff --check design/dev-loop_v0.3.2...HEAD` is clean and
+  `git diff --name-only HEAD...design/dev-loop_v0.3.2` prints nothing, satisfying the phase
+  integration check. No product or test changes were needed in review.
+- `git stash show -p stash@{0}` and its stat show traceability changes and old runner records,
+  rather than unfinished badge review work; the stash is left intact.
+
+The full coverage and Chromium gates remain for `approve` under `gates.yml`; no push or task
+transition was run by this reviewer. Acceptance is handed to the runner for `memory submit`.
+
+CI: pending for 315019093670823e6e6763fb3cbcb8a0ca540a30
