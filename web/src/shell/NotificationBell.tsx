@@ -32,7 +32,7 @@ import { keyText } from '../text/key-text.js';
 import { durationOf } from '../today/model.js';
 import { ErrorText } from './ErrorText.js';
 import { Bell } from './icons.js';
-import { bellCount, updateLine, type UpdateLine } from './notifications.js';
+import { shownCount, updateLine, type UpdateLine } from './notifications.js';
 import './notification-bell.css';
 
 /** How many Memory events *Updates* lists (REQ-PERF-11). */
@@ -95,8 +95,8 @@ export function NotificationBell({ pid, header }: NotificationBellProps): ReactN
   const intl = useIntl();
   const [expanded, setExpanded] = useState(false);
   const today = useQuery(todayQuery(pid, header.roleView ?? null));
-  // A refused refetch keeps the last data: no count then, the panel shows the error (review R6).
-  const count = today.error ? undefined : bellCount(today.data);
+  // No count for a refused read: the panel shows the error.
+  const count = shownCount(today);
   const close = (): void => setExpanded(false);
   return (
     <DialogTrigger isOpen={expanded} onOpenChange={setExpanded}>

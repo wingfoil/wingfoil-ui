@@ -11,10 +11,36 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/1 -->
+### N-120 · 2026-12-16 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-16T15:07:16Z
+- **Line:** trunk
+- **Element:** trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+- **Reason:** blocked (run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/1): merge conflict between task-111 and design/dev-loop_v0.3.2 in the Version/Date header lines of docs/00_reference/ux-reference.md and docs/user-guide.md; resolve it on the task branch, re-run the gates and the review, then run done again
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-120 --how "<what solved it>"`
+
+<!-- key:blocked-trunk-task-109-text-filter-on-the-memory-list/done/2 -->
+### N-119 · 2026-12-16 · trunk:task-109-text-filter-on-the-memory-list
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-16T15:06:38Z
+- **Line:** trunk
+- **Element:** trunk:task-109-text-filter-on-the-memory-list
+- **Reason:** blocked (run task-109-text-filter-on-the-memory-list/done/2): merging design/dev-loop_v0.3.2 into task-109 conflicts in docs/00_reference/ux-reference.md and docs/user-guide.md (version headers, both took 1.41 and 0.65 with task-110); resolve on the task branch, re-run the gates and the review check, then retry done
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-119 --how "<what solved it>"`
+
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel -->
 ### N-118 · 2026-12-16 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
 
-- **Status:** open
+- **Status:** closed 2026-12-16T15:04:54Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-16T13:58:11Z
 - **Line:** trunk
@@ -28,7 +54,7 @@ command it names.
 <!-- key:blocked-trunk-task-109-text-filter-on-the-memory-list/done/1 -->
 ### N-117 · 2026-12-16 · trunk:task-109-text-filter-on-the-memory-list
 
-- **Status:** open
+- **Status:** closed 2026-12-16T15:04:46Z — The one failure is bug-062's unstable Escape test in test/web/element/document.test.tsx, which passed 15/15 alone; task-109 does not touch it. Retry the done step.
 - **Kind:** blocked
 - **Opened:** 2026-12-16T12:26:01Z
 - **Line:** trunk
@@ -39,7 +65,7 @@ command it names.
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-110-count-badge-on-the-today-sidebar-entry -->
 ### N-116 · 2026-12-16 · trunk:task-110-count-badge-on-the-today-sidebar-entry
 
-- **Status:** open
+- **Status:** closed 2026-12-16T14:54:11Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-16T10:57:37Z
 - **Line:** trunk
@@ -49,10 +75,6 @@ command it names.
 - **Head:** 73dd77a8
 - **Evidence:** run task-110-count-badge-on-the-today-sidebar-entry/review/1 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-116 --reason 'Approved backlog-item.approve@task:task-110-count-badge-on-the-today-sidebar-entry at 73dd77a8: run task-110-count-badge-on-the-today-sidebar-entry/review/1 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-109-text-filter-on-the-memory-list -->
 ### N-115 · 2026-12-16 · trunk:task-109-text-filter-on-the-memory-list

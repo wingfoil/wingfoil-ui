@@ -62,3 +62,19 @@ it('puts Configuration last, in the heading-less pinned group', () => {
     ['pinned', undefined, ['/p/$pid/configuration']],
   ]);
 });
+
+// task-110 (D110-2): a route may declare a badge component on its sidebar entry; it reaches the item.
+it('carries the badge a route declares on its entry (task-110)', () => {
+  const Badge = () => null;
+  const withBadge: NavRoute = {
+    id: '/p/$pid/today',
+    fullPath: '/p/$pid/today',
+    options: { staticData: { nav: { group: 'start', order: NAV_ORDER.today, label: { id: 'x' }, badge: Badge } } },
+  };
+  const plain = route('/p/$pid/memory', 'work', NAV_ORDER.memory);
+  const items = navGroups([withBadge, plain]).flatMap((g) => g.items);
+  expect(items.map((i) => [i.to, i.badge])).toEqual([
+    ['/p/$pid/today', Badge],
+    ['/p/$pid/memory', undefined],
+  ]);
+});

@@ -36,6 +36,9 @@ the npm version `wingfoil-ui@0.3.1`.
   labelled checkbox *Show bugs*, checked by default, hides the linked bugs and shows the figures
   without them that task-104 serves; its state is in the address (`bugs=hide`). The project
   completion is not a link to the Memory list while the bugs are hidden.
+- **A count badge on the Today sidebar entry** (task-110, US-T-02, T-02.8): the number of items
+  *Requires you* lists for the role view, the figure the bell shows, seen from every screen of the
+  project; absent at zero; the entry's accessible name carries it ("Today, 3 items require you").
 
 ### Fixed
 

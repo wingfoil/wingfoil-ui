@@ -70,6 +70,16 @@ p {
   outline: none;
 }
 
+/*
+ * Hidden text that stays in the inline flow (task-110): part of a name read with its neighbours,
+ * without the space before it that an out-of-flow `.visually-hidden` gets.
+ */
+.visually-hidden-inline {
+  font-size: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* Text for assistive technology only. */
 .visually-hidden {
   position: absolute;
@@ -715,6 +725,20 @@ p {
   border-radius: 7px;
   color: var(--color-text);
   text-decoration: none;
+}
+
+.nav-count {
+  margin-left: auto;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--color-danger);
+  color: var(--color-on-danger);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
 }
 
 .nav-link:hover {
