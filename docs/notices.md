@@ -25,20 +25,20 @@ command it names.
 - **Evidence:** run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/review/2 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-118 --reason 'Approved backlog-item.approve@task:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel at a75d5104: run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/review/2 completed'`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:blocked-trunk-task-109-text-filter-on-the-memory-list/done/1 -->
 ### N-117 · 2026-12-16 · trunk:task-109-text-filter-on-the-memory-list
 
-- **Status:** open
+- **Status:** closed 2026-12-16T15:04:46Z — The one failure is bug-062's unstable Escape test in test/web/element/document.test.tsx, which passed 15/15 alone; task-109 does not touch it. Retry the done step.
 - **Kind:** blocked
 - **Opened:** 2026-12-16T12:26:01Z
 - **Line:** trunk
 - **Element:** trunk:task-109-text-filter-on-the-memory-list
 - **Reason:** blocked (run task-109-text-filter-on-the-memory-list/done/1): npm test failed on the integration branch (1 of 5651: test/web/element/document.test.tsx "opens from the side panel too, and Escape closes the dialog only (R2)", the unstable bug-062 test; the file passed 15/15 alone); nothing merged, task-109 not submitted and still approved
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-117 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-110-count-badge-on-the-today-sidebar-entry -->
 ### N-116 · 2026-12-16 · trunk:task-110-count-badge-on-the-today-sidebar-entry
