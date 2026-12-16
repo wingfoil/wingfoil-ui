@@ -297,8 +297,12 @@ test.describe('US-R-06 — Directives view', () => {
     await expect(link).toHaveAccessibleDescription(OVERRIDDEN_LABEL);
     expect(await scanThemes(page)).toEqual([]);
 
-    // Its body is still readable, by keyboard.
+    // Its body is still readable, by keyboard. "All" was clicked, so a scripted focus alone does not
+    // match `:focus-visible`: the link is left and reached again with Tab.
     await link.focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(link).toBeFocused();
     await expectFocusVisible(link);
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(`${c.origin}/p/${c.pids[0]}/directives/definition-of-done?overridden=true`);

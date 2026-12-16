@@ -362,7 +362,8 @@ it("opens the overridden built-in's page with its own body, badge and label (R-0
   expect(screen.getByText('.wingfoil/directives/built-in/d-dev.md')).toBeTruthy();
   expect(screen.getByText('Built-in')).toBeTruthy();
   expect(screen.getByText(OVERRIDDEN_LABEL)).toBeTruthy();
-  for (const chip of ['r-dev', 'r-qa']) expect(screen.queryByText(chip)).toBeNull();
+  // No role chip on the page; the header still names a single-role member's role (task-016, W4-17).
+  expect(document.querySelectorAll('.role-chip')).toHaveLength(0);
   // An in-page anchor stays on this file of the id.
   expect(within(article).getByRole('link', { name: 'below' }).getAttribute('href')).toBe(
     `/p/${PID}/directives/d-dev?overridden=true#known-behaviours`,
