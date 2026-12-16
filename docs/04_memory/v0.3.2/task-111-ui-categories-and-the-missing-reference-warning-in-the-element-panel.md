@@ -130,3 +130,41 @@ lookup fails).
 Red-first criteria exist and the task has no `flow`: red runs.
 
 **Size:** under one active day. No split proposed.
+
+### red (2026-12-16, qa)
+
+`trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel`. Tests only,
+commit `9adc259d` on the task branch; no product code. The runner's stash `stash@{0}` is on
+task-109's branch: left as it is.
+
+**Files:** `test/e2e/element-panel.spec.ts` (G-01.9, G-01.10, added),
+`test/server/http/element-taxonomy.test.ts`, `test/server/project-state/element-taxonomy.test.ts`,
+`test/web/element/taxonomy.test.tsx` (new).
+
+**Module API the tests fix** (D111-2, D111-5 name the functions, not their parameters):
+
+- `elementTaxonomy({ frontmatter, category, entry, missing })` in
+  `server/src/project-state/element-taxonomy.ts`: `category` of the type or `undefined`, `entry`
+  the `IndexedElement` or `undefined`, `missing` the element's missing categories or `undefined`;
+  returns `ElementDetail['taxonomy']`, omitting absent `category` and `missingCategories`.
+- `referenceLookup(references)` in `web/src/element/model.ts`: a `Map` value → category.
+
+**Markup the tests expect:** each tag is one element holding a `.visually-hidden` child with exactly
+`UI category:` and the code; the header's tag is in `.drawer-topline` after `.type-tag`; the warning
+is a `p` in the References section, before the field list, with one `aria-hidden` child; the capped
+line's English text matches `incomplete`. `openElementPage` waits on `.type-tag` as a single
+element, so the new tags must not add a second one to the element view.
+
+**Runs, all failing for the missing feature:**
+
+- `npm test -- test/server/http/element-taxonomy.test.ts
+  test/server/project-state/element-taxonomy.test.ts test/web/element/taxonomy.test.tsx`: 13 of 13
+  tests fail; the unit file does not load (no `element-taxonomy.js`).
+- `npm run -s test:e2e:chromium -- test/e2e/element-panel.spec.ts`: G-01.9 and G-01.10 fail (no
+  tag, no warning), the 7 existing tests pass.
+- `npm run lint` and `npm run format:check` pass. `npm run typecheck` fails on the missing module,
+  `referenceLookup` and `ElementDetail.taxonomy` only.
+
+The web run came before a last change to one regex of the catalogue test (it no longer matches a
+catalogue key holding "incomplete"); lint, format:check and typecheck ran after it. The growth tests
+have not yet run against an implementation.
