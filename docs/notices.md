@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-task-109-text-filter-on-the-memory-list/done/2 -->
+### N-119 · 2026-12-16 · trunk:task-109-text-filter-on-the-memory-list
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-16T15:06:38Z
+- **Line:** trunk
+- **Element:** trunk:task-109-text-filter-on-the-memory-list
+- **Reason:** blocked (run task-109-text-filter-on-the-memory-list/done/2): merging design/dev-loop_v0.3.2 into task-109 conflicts in docs/00_reference/ux-reference.md and docs/user-guide.md (version headers, both took 1.41 and 0.65 with task-110); resolve on the task branch, re-run the gates and the review check, then retry done
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-119 --how "<what solved it>"`
+
 ## Closed
 
 <!-- runner:closed -->
