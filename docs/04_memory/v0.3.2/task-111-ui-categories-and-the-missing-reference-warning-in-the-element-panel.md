@@ -59,3 +59,74 @@ Gates: `npm run typecheck`, `npm run lint`, `npm run format:check`, the changed 
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### design (2026-12-16, developer as architect)
+
+`trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel`. No code,
+test or configuration change in this phase.
+
+**Read:** this task; the Execution Notes of task-106 (the only `depends_on`; nothing in them
+constrains the panel); spec-012; spec-005 §2–§4; `ux-reference.md` §4.2; `element-panel.feature`
+(G-01.9, G-01.10 already written) and `missing-references.feature` (US-M-04);
+`02_bdd/00_conventions.md` *Preset variant*; task-112 (its fields box is in the rendered document,
+not in the panel's *References* section); the element, index, traceability and `ui-config` code of
+`server/src/`, `web/src/element/`, `test/server/http/text-sweep.test.ts`. A stash entry named by
+the runner (`stash@{0}`) is on task-109's branch, not this step's work: left as it is.
+
+**Specs.** The element response lacks the three things the panel needs (`element.schema.json` has
+no category and no missing categories). AC-2 asks for a dated *Process Note* in spec-012: written
+on the task branch (2026-12-16). No new tech-spec, no ADR.
+
+**Design.**
+
+- **D111-1, shape.** `ElementDetail.taxonomy?: { category?, references: [{ field, value,
+  category }], missingCategories?, capped }` in `contracts/api/element.schema.json` (category
+  `$ref` `ui-config.schema.json#/definitions/category`) and `contracts/src/api.ts`.
+- **D111-2, server, one source.** New pure module `server/src/project-state/element-taxonomy.ts`,
+  `elementTaxonomy(...)`: from the frontmatter, the effective category of the type, the element's
+  entry of `view.referenceIndex()` and `missingOf(read).categories`. The route `element` in
+  `server/src/http/project-routes.ts` calls it when `memory.yaml` is readable and
+  `ui.status.source` is `file`. It reuses `NON_REFERENCE_FIELDS` (the same values as §1) and one
+  `Map` value → category, one pass over the frontmatter.
+- **D111-3, no `ui.yaml`.** `none` and `ignored` → no `taxonomy`, so no category and no warning
+  (AC-1). Note for the reviewer and the approver: Traceability does show the inferred categories on
+  such a project (spec-005 §3); AC-1 is read as the rule for the panel.
+- **D111-4, header.** Page and side panel: after the type tag, a tag with the category code as
+  Traceability writes it (`keyText`), with a visually hidden catalogue prefix "UI category:".
+  One component, `web/src/element/UiCategoryTag.tsx`.
+- **D111-5, References section** (`ElementView.tsx`). Each value with a reference has the same tag
+  beside it, outside `.field-value`; the lookup is a `Map` built once from `taxonomy.references`
+  (`referenceLookup` in `web/src/element/model.ts`; `fieldEntries` unchanged). Before the list, and
+  also when the element has no other field: one paragraph "Missing required references:
+  {categories}" (all categories, `requires` order), its icon `aria-hidden`, no `role="alert"`,
+  text not colour alone. When `capped`, one line saying categories and warnings may be incomplete
+  (spec-012 §1: "the page says so"). All strings in `web/src/i18n/en.json`.
+- **D111-6, tests of the sweep.** The new string leaves need rows in
+  `test/server/http/text-sweep.test.ts` (`field` a key, `value` document content): green adds them,
+  red does not touch that file.
+- **Docs (AC-4):** `ux-reference.md` §4.2, `docs/user-guide.md`, `CHANGELOG.md` *[0.3.2]*.
+
+**Security and cost.** No new process, git command or write: the element read builds the index
+`/elements` and `/traceability` already build, so no `GIT_TRACE` probe and no strict-identity run
+apply. Frontmatter is repository text: rendered as React text, no link, no regex added.
+**Hostile-input probe** (dl-020 action 2; not run in design, there is no code yet): a `ref` list of
+N and of 2N items, half of them one repeated referenced value, through `elementTaxonomy` and
+`referenceLookup`; red's unit tests assert that the growth from N to 2N stays linear (a quadratic
+lookup fails).
+
+**Classification.**
+
+| Criterion | Kind | Test (file) |
+|---|---|---|
+| US-G-01 G-01.9 | red-first | e2e titled with the id, `test/e2e/element-panel.spec.ts`: custom fixture with the preset, `task-002-memory-list`, header "work", `US-M-01` "requirement", the same on Traceability; axe both themes |
+| US-G-01 G-01.10 | red-first | e2e, same file: `task-004-themes` warns "requirement"; `task-002-memory-list` has no warning; axe both themes |
+| AC-2 server fields | red-first | `test/server/http/element-taxonomy.test.ts`: the body against the schema; category, a pattern and an element reference, excluded field (`tags`) not listed; `missingCategories` equal to `/elements`, categories equal to `/traceability`; a committed edit is reflected |
+| AC-2 growth, capped | red-first | `test/server/project-state/element-taxonomy.test.ts`: the probe above; `capped`, an element outside the index |
+| AC-1 / AC-3 web | red-first | `test/web/element/taxonomy.test.tsx`: tags in page and side panel, warning text with a hidden icon, warning with no other field, the `capped` line; `referenceLookup` growth |
+| AC-1 no `ui.yaml` (web and server) | characterization | refactor, new files (red's stay untouched): `test/web/element/taxonomy-absent.test.tsx`, `test/server/http/element-taxonomy-absent.test.ts` (`none` and `ignored`); guard-removal failure recorded |
+| AC-3 axe alone | characterization | inside the two e2e scenarios |
+| AC-4 docs | no test | refactor or green, with the change |
+
+Red-first criteria exist and the task has no `flow`: red runs.
+
+**Size:** under one active day. No split proposed.
