@@ -180,3 +180,37 @@ task branch. The stash entry `stash@{0}` is task-109's work: left as it is.
 `typecheck` was not run: the tests import `overriddenBuiltIns` and set `kind` and `overridden`,
 which do not exist until green. No characterization test was added beyond the `scanThemes` calls of
 R-06.5 and R-06.6 (axe, contrast in both themes).
+
+### green (2026-12-16, developer)
+
+`trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives`. D114-1 to
+D114-6 implemented and AC-4's docs written, committed on the task branch. Red's test files are as
+red left them. `test/web/shell/repository-text.test.tsx` (not red's) gained `kind` and `overridden`
+on its fixture, which the contract type now requires. The overridden page's browser title names the
+file's path (D114-3 keeps the two titles apart). `stash@{0}` is task-109's work: left as it is.
+
+**Blocked: two assertions of red's tests cannot pass.**
+
+- `test/web/directives/directives.test.tsx`, "opens the overridden built-in's page …":
+  `screen.queryByText('r-dev')` to be null also matches the header's current user, which shows the
+  role of a single-role member (`ux-reference.md` §3 *Current user*, task-016, W4-16). The intent is
+  "no role chip on the page" (`.role-chip`, as the e2e asserts).
+- `test/e2e/directives.spec.ts`, R-06.6: `link.focus()` follows a pointer click on *All*, so the
+  browser does not match `:focus-visible` and `expectFocusVisible` reads no outline. The link has to
+  be reached by the keyboard (for example `Shift+Tab`, `Tab` after `focus()`, or *All* chosen by
+  keyboard as R-06.2 does).
+
+**Evidence:**
+
+- `npm test -- test/server/reads/files.test.ts test/server/http/project-routes.test.ts
+  test/web/directives test/web/element test/web/shell/repository-text.test.tsx`: 387 passed, 1
+  failed (the first assertion above).
+- With that line narrowed to `.role-chip`, for one run, then restored:
+  `test/web/directives/directives.test.tsx` 19 of 19 passed.
+- `npm run -s test:e2e:chromium -- test/e2e/directives.spec.ts`: 7 passed, R-06.6 failed (the second
+  assertion above).
+- With `Shift+Tab`, `Tab` added, for one run, then restored: `npm run -s test:e2e --
+  test/e2e/directives.spec.ts` 24 of 24 passed (Chromium, Firefox, WebKit).
+- `npm run test:contract`: 545 passed, 3 skipped. `npm run typecheck`, `npm run lint`,
+  `npm run format:check`: pass.
+- Not run: the whole `npm test` and the whole `test:e2e:chromium`.
