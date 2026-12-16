@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-113-icons-beside-the-dna-card-titles/design/1 -->
+### N-122 · 2026-12-16 · trunk:task-113-icons-beside-the-dna-card-titles
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-16T16:42:27Z
+- **Line:** trunk
+- **Element:** trunk:task-113-icons-beside-the-dna-card-titles
+- **Reason:** decision (run task-113-icons-beside-the-dna-card-titles/design/1): Approve option A for task-113: six decorative icons, beside the four card titles (Modules, Stack, Team and roles, Paths) and the two Stack subtitles (Technologies, Methodologies)?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-122 --reason "<ruling>" [--reject]`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-112-frontmatter-fields-box-before-the-rendered-element-document -->
 ### N-121 · 2026-12-16 · trunk:task-112-frontmatter-fields-box-before-the-rendered-element-document
 
