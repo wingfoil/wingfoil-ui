@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-109-text-filter-on-the-memory-list -->
+### N-115 · 2026-12-16 · trunk:task-109-text-filter-on-the-memory-list
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-16T08:55:06Z
+- **Line:** trunk
+- **Element:** trunk:task-109-text-filter-on-the-memory-list
+- **Reason:** backlog-item.approve@task:task-109-text-filter-on-the-memory-list waits for the approver
+- **Ready:** yes
+- **Head:** 6b5f574a
+- **Evidence:** run task-109-text-filter-on-the-memory-list/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-115 --reason 'Approved backlog-item.approve@task:task-109-text-filter-on-the-memory-list at 6b5f574a: run task-109-text-filter-on-the-memory-list/review/1 completed'`
+
 ## Closed
 
 <!-- runner:closed -->
