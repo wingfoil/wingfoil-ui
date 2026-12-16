@@ -101,3 +101,15 @@ commit (not a behaviour change).
 | `navGroups` carrying `badge` | red-first | `test/web/routes/nav.test.ts` |
 
 No server or contract change (no schema, no new endpoint). Security: none.
+
+### Green (developer)
+
+- The production code and docs are committed on the task branch, up to `6ff70785`. On that commit
+  `npm test` (5624 passed, 3 skipped), `npm run typecheck`, `npm run lint` and
+  `npm run format:check` pass; `npm run test:e2e -- test/e2e/today.spec.ts -g "T-02.8"` passes on
+  Chromium, Firefox and WebKit; the Chromium run of the `add-project`, `projects`, `git-status` and
+  `submit-footer` specs passes (61 tests).
+- Blocked: `npm run test:e2e:chromium -- test/e2e/today.spec.ts` gives 19 passed, 1 failed. T-01.1
+  (line 102) finds the sidebar link by the exact name `Today`, while T-02.8 and AC-3 require the
+  name to carry the count. D110-4 had this locator switch to `/^Today/`; the file is red's, so the
+  change needs a red amendment (`6ff70785` reverts the edit made in an earlier green run).
