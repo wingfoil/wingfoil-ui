@@ -99,7 +99,7 @@ test.describe('US-T-01 — open on Today', () => {
     await expect(heading(page)).toHaveText('Morgan, 2 things require you', { timeout: COLD_READ_MS });
     await expect(page.locator('.today .page-intro')).toHaveText('Role view: approver');
     await expect(
-      page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name: /^Today/ }),
+      page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name: 'Today', exact: true }),
     ).toHaveAttribute('aria-current', 'page');
     await expect(page).toHaveTitle('kanban · Today — WingFoil UI');
     expect(await scanThemes(page)).toEqual([]);

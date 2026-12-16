@@ -71,6 +71,16 @@ p {
 }
 
 /* Text for assistive technology only. */
+/*
+ * Hidden text that stays in the inline flow (task-110): part of a name read with its neighbours, with
+ * no space before it, which an out-of-flow `.visually-hidden` gets in every engine.
+ */
+.visually-hidden-inline {
+  font-size: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
