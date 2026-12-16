@@ -204,3 +204,19 @@ excludes.
 - `typecheck` and `format:check` pass on the final head; `lint` passed on the product code, before
   the two older tests were edited; `docs:api` built before the last change to `UiCategoryTag.tsx`.
 - Not run: the own specs on Firefox and WebKit (refactor's).
+
+### green, after the red amendment (2026-12-16, developer)
+
+`trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel`. No code, test
+or doc change: with red's amendment `7d87a5fe` (the task branch's head) the green work already
+committed passes.
+
+- `npm run -s test -- <red's three vitest files> test/server/http/held-gates-routes.test.ts
+  test/server/http/progress-routes.test.ts test/server/http/text-sweep.test.ts`: 70 of 70 passed.
+- `npm run -s test -- --silent --reporter=dot`: exit 1, one failure mark; the output was cut before
+  the test's name, so it is not identified. The second full run (`--reporter=json`): 5635 passed,
+  0 failed, 3 skipped. A review that sees an intermittent failure has this as its first sighting.
+- `npm run -s test:e2e:chromium -- test/e2e/element-panel.spec.ts test/e2e/element-page.spec.ts`: 14
+  passed.
+- `typecheck`, `lint`, `format:check` and `docs:api` pass.
+- Not run: the own specs on Firefox and WebKit (refactor's).
