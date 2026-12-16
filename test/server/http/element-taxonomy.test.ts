@@ -109,7 +109,11 @@ async function start() {
     expectSchema('element.schema.json', body);
     return body;
   };
-  return { fx, get, element };
+  /** Observe an outside change: these snapshots have no watcher and no periodic check. */
+  const check = async (): Promise<void> => {
+    await (await audited.snapshots.open(entry.id, fx.dir)).check();
+  };
+  return { fx, get, element, check };
 }
 
 describe('GET /api/p/:pid/elements/:eid — taxonomy (task-111 AC-2)', () => {
@@ -164,6 +168,7 @@ describe('GET /api/p/:pid/elements/:eid — taxonomy (task-111 AC-2)', () => {
     const c = await start();
     expect((await c.element(TASK_004)).taxonomy.missingCategories).toEqual(['requirement']);
     await setFrontmatterValue(c.fx, TASK_004, 'ref', 'US-M-07');
+    await c.check();
     expect((await c.element(TASK_004)).taxonomy).toEqual({
       category: 'work',
       references: [{ field: 'ref', value: 'US-M-07', category: 'requirement' }],
