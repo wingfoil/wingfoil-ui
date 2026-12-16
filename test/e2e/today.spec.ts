@@ -98,8 +98,9 @@ test.describe('US-T-01 — open on Today', () => {
     await expect(page).toHaveURL(/\/p\/p_[0-9a-z]{12}\/today$/, { timeout: COLD_READ_MS });
     await expect(heading(page)).toHaveText('Morgan, 2 things require you', { timeout: COLD_READ_MS });
     await expect(page.locator('.today .page-intro')).toHaveText('Role view: approver');
+    // The entry's name goes on with the count of its badge (dl-021 Decision 4, T-02.8).
     await expect(
-      page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name: 'Today', exact: true }),
+      page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name: /^Today/ }),
     ).toHaveAttribute('aria-current', 'page');
     await expect(page).toHaveTitle('kanban · Today — WingFoil UI');
     expect(await scanThemes(page)).toEqual([]);
