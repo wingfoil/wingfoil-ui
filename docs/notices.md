@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/2 -->
+### N-127 · 2026-12-17 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-17T19:38:41Z
+- **Line:** trunk
+- **Element:** trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+- **Reason:** blocked (run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/2): `npm test` on the merged integration branch produced no result and was killed at the 10-minute limit (no pass or fail). The merge into design/dev-loop_v0.3.2 and `memory submit` were not done.
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-127 --how "<what solved it>"`
+
 ## Closed
 
 <!-- runner:closed -->
