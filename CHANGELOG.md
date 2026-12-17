@@ -13,6 +13,14 @@ the npm version `wingfoil-ui@0.3.1`.
 
 ### Added
 
+- **A *Fields* box before an element's document** (task-112, US-G-03, G-03.5): collapsed by default,
+  before the summary (element page and side panel) and in the *Open document* dialog, it lists every
+  frontmatter field with its value as text, lists and nested values included; control and bidi
+  characters are shown as visible escapes. No box for a file with no field.
+- **Text filter on the Memory list** (task-109, US-M-01): a search field narrows the list to the
+  elements whose title or full id contains the text, ignoring case, together with the type, state,
+  bucket and missing-reference filters; the filter counts follow it, the address keeps it (`?q=`)
+  and the number of elements is announced to screen readers.
 - **Built-in and custom badges on Directives** (task-114, US-R-06, R-06.5, R-06.6): every directive
   is marked *Built-in* or *Custom*, and *All* also lists a built-in directive overridden by a custom
   one of the same id, dimmed and labelled (R-06.2 amended: it was left out). The API's directive
@@ -40,6 +48,10 @@ the npm version `wingfoil-ui@0.3.1`.
 - **A count badge on the Today sidebar entry** (task-110, US-T-02, T-02.8): the number of items
   *Requires you* lists for the role view, the figure the bell shows, seen from every screen of the
   project; absent at zero; the entry's accessible name carries it ("Today, 3 items require you").
+- **An icon beside each DNA card title** (task-113, US-R-05, R-05.3): the Modules, Stack, Team and
+  roles and Paths cards and the Technologies and Methodologies subtitles of *Stack* each show a
+  decorative inline icon, sized by `--space-4` and coloured as the title in both themes; the titles
+  stay headings.
 
 ### Fixed
 

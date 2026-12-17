@@ -1,4 +1,4 @@
-// task-019 — the DNA view on the real bin (US-R-05: R-05.1, R-05.2) and a failed CLI read confined
+// task-019 — the DNA view on the real bin (US-R-05: R-05.1, R-05.2, R-05.3) and a failed CLI read confined
 // to it (US-S-27: S-27.1, S-27.2; deferred from task-004, task-005 and task-010), on the built
 // custom and kanban fixtures (copies when a test mutates one or sets the user).
 import type { Page } from '@playwright/test';
@@ -99,6 +99,52 @@ test.describe('US-R-05 — DNA view', () => {
     const modules = section(page, 'Modules');
     await expectFirstLoad(modules);
     await expect(modules.getByText('No module declared', { exact: true })).toBeVisible();
+    expect(await scanThemes(page)).toEqual([]);
+  });
+
+  test('R-05.3 — Show an icon beside each card title', async ({ page, fixtures, consoles }) => {
+    const custom = await fixtures.copy('custom');
+    const c = await consoles.start({ projects: [custom] });
+    await openDna(page, c);
+    await expectFirstLoad(section(page, 'Modules'));
+    const titles: Array<[string, number]> = [
+      ['Modules', 2],
+      ['Stack', 2],
+      ['Technologies', 3],
+      ['Methodologies', 3],
+      ['Team and roles', 2],
+      ['Paths', 2],
+    ];
+    // The theme's `--space-4`, resolved to pixels by the browser.
+    const size = await page.evaluate(() => {
+      const probe = document.createElement('div');
+      probe.style.width = 'var(--space-4)';
+      document.body.appendChild(probe);
+      const w = getComputedStyle(probe).width;
+      probe.remove();
+      return w;
+    });
+    const drawings: string[] = [];
+    for (const [name, level] of titles) {
+      const heading = page.getByRole('heading', { name, exact: true, level });
+      await expect(heading).toHaveCount(1);
+      const icons = heading.locator('svg');
+      await expect(icons).toHaveCount(1);
+      await expect(icons).toBeVisible();
+      await expect(icons).toHaveAttribute('aria-hidden', 'true');
+      const look = await icons.evaluate((el) => ({
+        width: getComputedStyle(el).width,
+        height: getComputedStyle(el).height,
+        color: getComputedStyle(el).color,
+        parent: getComputedStyle(el.parentElement as Element).color,
+        markup: el.innerHTML,
+      }));
+      expect(look.width).toBe(size);
+      expect(look.height).toBe(size);
+      expect(look.color).toBe(look.parent);
+      drawings.push(look.markup);
+    }
+    expect(new Set(drawings).size).toBe(titles.length);
     expect(await scanThemes(page)).toEqual([]);
   });
 });

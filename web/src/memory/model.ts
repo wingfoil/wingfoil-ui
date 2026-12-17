@@ -69,12 +69,17 @@ function countBy(values: readonly string[]): Map<string, number> {
 /**
  * The type filters: the types of `memory.yaml` in file order with their counts (zero included), then
  * the types found on elements that `memory.yaml` does not declare, under their own names (W3-25).
- * Without the type definitions, the types of the elements.
+ * Without the type definitions, the types of the elements. The counts are of `counted`, the elements
+ * the text filter keeps (task-109); the filters shown are those of `elements`.
  */
-export function typeFilters(types: MemoryYaml | undefined, elements: readonly ListedElement[]): TypeFilter[] {
-  const counts = countBy(elements.map((e) => e.type));
+export function typeFilters(
+  types: MemoryYaml | undefined,
+  elements: readonly ListedElement[],
+  counted: readonly ListedElement[] = elements,
+): TypeFilter[] {
+  const counts = countBy(counted.map((e) => e.type));
   const declared = Object.keys(types?.types ?? {});
-  const extra = [...counts.keys()].filter((t) => !declared.includes(t));
+  const extra = [...new Set(elements.map((e) => e.type))].filter((t) => !declared.includes(t));
   return [...declared, ...extra].map((type) => ({ type, count: counts.get(type) ?? 0 }));
 }
 
@@ -88,15 +93,16 @@ export interface StateFilter {
 /**
  * The state filters of one type: its `sequence`, then the states of its elements outside it (an
  * undeclared or archived state), under their own names (W3-25). The tone is the descriptor's of an
- * element in that state; a state with no element has none.
+ * element in that state; a state with no element has none. The counts are of `counted` (task-109).
  */
 export function stateFilters(
   sequence: readonly string[] | undefined,
   elements: readonly ListedElement[],
+  counted: readonly ListedElement[] = elements,
 ): StateFilter[] {
-  const counts = countBy(elements.map((e) => e.status));
+  const counts = countBy(counted.map((e) => e.status));
   const order = sequence ?? [];
-  const extra = [...counts.keys()].filter((s) => !order.includes(s));
+  const extra = [...new Set(elements.map((e) => e.status))].filter((s) => !order.includes(s));
   return [...order, ...extra].map((state) => {
     const tone = elements.find((e) => e.status === state && e.descriptor)?.descriptor?.tone;
     return { state, count: counts.get(state) ?? 0, ...(tone ? { tone } : {}) };
@@ -123,8 +129,10 @@ export function bucketStateFilters(
   types: MemoryYaml | undefined,
   elements: readonly ListedElement[],
   bucket: string,
+  counted: readonly ListedElement[] = elements,
 ): StateFilter[] {
   const inBucket = elements.filter((e) => bucketKeyOf(e.descriptor?.bucket) === bucket);
+  const countedInBucket = counted.filter((e) => bucketKeyOf(e.descriptor?.bucket) === bucket);
   const order: string[] = [];
   for (const { type } of typeFilters(types, inBucket)) {
     const ofType = inBucket.filter((e) => e.type === type);
@@ -134,7 +142,7 @@ export function bucketStateFilters(
   }
   return order.map((state) => {
     const tone = inBucket.find((e) => e.status === state && e.descriptor)?.descriptor?.tone;
-    return { state, count: inBucket.filter((e) => e.status === state).length, ...(tone ? { tone } : {}) };
+    return { state, count: countedInBucket.filter((e) => e.status === state).length, ...(tone ? { tone } : {}) };
   });
 }
 
@@ -157,6 +165,17 @@ export interface ListFilters {
   missing?: typeof MISSING_REFS;
   /** A figure code of the progress card (`figure.ts`), alone in the URL. */
   figure?: string;
+  /** The text filter: a part of the title or of the full id (task-109). */
+  q?: string;
+}
+
+/**
+ * The elements whose title or full id contains `q`, ignoring case (task-109): matched as text, never
+ * as a pattern. Without a text, every element.
+ */
+export function matchText(elements: readonly ListedElement[], q: string | undefined): ListedElement[] {
+  const needle = (q ?? '').toLowerCase();
+  return elements.filter((e) => e.title.toLowerCase().includes(needle) || e.id.toLowerCase().includes(needle));
 }
 
 /**
@@ -170,12 +189,13 @@ export function filterRows(
   ids?: ReadonlySet<string>,
 ): ListedElement[] {
   if (ids !== undefined) return elements.filter((e) => ids.has(e.id));
-  const { type, state, bucket, missing } = filters;
-  const ofType = type === undefined ? [...elements] : elements.filter((e) => e.type === type);
+  const { type, state, bucket, missing, q } = filters;
+  const matched = matchText(elements, q);
+  const ofType = type === undefined ? matched : matched.filter((e) => e.type === type);
   if (missing !== undefined) return ofType.filter((e) => e.missingCategories !== undefined);
   if (type !== undefined) return ofType.filter((e) => state === undefined || e.status === state);
   if (bucket !== undefined) {
-    return elements.filter(
+    return matched.filter(
       (e) => bucketKeyOf(e.descriptor?.bucket) === bucket && (state === undefined || e.status === state),
     );
   }

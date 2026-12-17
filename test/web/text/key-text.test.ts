@@ -1,8 +1,10 @@
 // task-085 AC-1 (D85-2) — `keyText`: the one escape of a repository key where the page renders it,
 // the rule of the server's `neutralise` (bug-041), so the two cannot drift.
+// task-112 AC-2 — `displayText`: the same rule for a frontmatter string value, the joiner exception
+// of task-087 included.
 import { expect, it } from 'vitest';
 import { neutralise } from '../../../server/src/git/redact.js';
-import { keyText } from '../../../web/src/text/key-text.js';
+import { displayText, keyText } from '../../../web/src/text/key-text.js';
 
 const CORPUS = [
   'task-001-plain',
@@ -44,4 +46,20 @@ it('grows linearly with the number of unsafe characters', () => {
   const one = keyText('\u202e'.repeat(1000));
   const two = keyText('\u202e'.repeat(2000));
   expect(two.length).toBe(one.length * 2);
+});
+
+const JOINERS = ['क‍ष', 'a‌b', 'é‍e', 'a‍', '‍a', 'a‍‍b', '1‍2', 'a ‌ b'];
+
+it('displayText agrees with the server rule, the zero width joiners included (parity)', () => {
+  for (const t of [...CORPUS, ...JOINERS]) expect(displayText(t), JSON.stringify(t)).toBe(neutralise(t));
+  expect(displayText('a‌b')).toBe('a‌b');
+  expect(displayText('a‍')).toBe('a\\u200d');
+});
+
+it.each(['\\', '\x1b', '‮', '\r\n', 'a‍'])('displayText grows linearly with %j', (unit) => {
+  const one = displayText(unit.repeat(1000));
+  const two = displayText(unit.repeat(2000));
+  // The last joiner of a run has no letter after it: it alone is escaped, at either size.
+  const tail = unit === 'a‍' ? displayText('a‍').length - 'a‍'.length : 0;
+  expect(two.length - tail).toBe((one.length - tail) * 2);
 });

@@ -11,21 +11,94 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:decision-trunk-task-113-icons-beside-the-dna-card-titles/design/1 -->
-### N-122 · 2026-12-16 · trunk:task-113-icons-beside-the-dna-card-titles
+<!-- key:halt-trunk-errors -->
+### N-129 · 2026-12-17 · trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
 
 - **Status:** open
-- **Kind:** decision
-- **Opened:** 2026-12-16T16:42:27Z
+- **Kind:** halt
+- **Opened:** 2026-12-17T22:29:10Z
+- **Line:** trunk
+- **Element:** trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
+- **Reason:** 3 errors in a row, the last: phase-merged: reject: the head lacks the phase branch design/dev-loop v0.3.2: git diff --name-only HEAD...design/dev-loop v0.3.2 lists CHANGELOG.md, docs/00 reference/ux-reference.md, docs/04 memory/design/specs/spec-004-server-http-api-and-event-stream.md, docs/04 memory/v0.3.2/task-109-text-filter-on-the-memor…; fix the cause first (npx wingfoil agent list)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:blocked-trunk-task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/3 -->
+### N-128 · 2026-12-17 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+
+- **Status:** closed 2026-12-17T22:29:12Z — Merged design/dev-loop_v0.3.2 into task-111 after task-113 (ef0af11d): the only conflict was the Version/Date line of ux-reference.md, task-111 renumbered to 1.45; format:check, typecheck, lint and 357 targeted tests green.
+- **Kind:** blocked
+- **Opened:** 2026-12-17T20:05:53Z
+- **Line:** trunk
+- **Element:** trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+- **Reason:** blocked (run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/3): merge conflict in docs/00_reference/ux-reference.md when merging design/dev-loop_v0.3.2 into the task-111 integration branch
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-128 --how "<what solved it>"`
+
+<!-- key:blocked-trunk-task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/2 -->
+### N-127 · 2026-12-17 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+
+- **Status:** closed 2026-12-17T20:02:08Z — npm test was killed at the 10-minute limit with no result while the machine load was about 30; no failure was reported. Retry done now that the load is lower.
+- **Kind:** blocked
+- **Opened:** 2026-12-17T19:38:41Z
+- **Line:** trunk
+- **Element:** trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+- **Reason:** blocked (run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/2): `npm test` on the merged integration branch produced no result and was killed at the 10-minute limit (no pass or fail). The merge into design/dev-loop_v0.3.2 and `memory submit` were not done.
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-127 --how "<what solved it>"`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-113-icons-beside-the-dna-card-titles -->
+### N-125 · 2026-12-17 · trunk:task-113-icons-beside-the-dna-card-titles
+
+- **Status:** closed 2026-12-17T16:30:03Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-17T14:35:48Z
 - **Line:** trunk
 - **Element:** trunk:task-113-icons-beside-the-dna-card-titles
-- **Reason:** decision (run task-113-icons-beside-the-dna-card-titles/design/1): Approve option A for task-113: six decorative icons, beside the four card titles (Modules, Stack, Team and roles, Paths) and the two Stack subtitles (Technologies, Methodologies)?
-- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-122 --reason "<ruling>" [--reject]`
+- **Reason:** backlog-item.approve@task:task-113-icons-beside-the-dna-card-titles waits for the approver
+- **Ready:** yes
+- **Head:** 27ec1318
+- **Evidence:** run task-113-icons-beside-the-dna-card-titles/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-125 --reason 'Approved backlog-item.approve@task:task-113-icons-beside-the-dna-card-titles at 27ec1318: run task-113-icons-beside-the-dna-card-titles/review/1 completed'`
+
+<!-- key:halt-trunk-errors -->
+### N-126 · 2026-12-17 · trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
+
+- **Status:** closed 2026-12-17T16:16:17Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-17T15:39:43Z
+- **Line:** trunk
+- **Element:** trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
+- **Reason:** 3 errors in a row, the last: tests-green: reject: npm test failed (exit 1); FAIL test/governance/backlog-tools.test.ts > backlog tools and patch releases > the committed generated backlog is up to date with a fresh build; fix the cause first (npx wingfoil agent list)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:blocked-trunk-task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/1 -->
+### N-120 · 2026-12-16 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+
+- **Status:** closed 2026-12-17T16:16:09Z — Merged design/dev-loop_v0.3.2 into task-111 after task-109, task-110 and task-112: import conflicts in model.ts and ElementView.tsx with both sides kept, CHANGELOG entries kept, headers renumbered to 1.44 and 0.68; checks green (905 tests, 20 e2e). Retry done.
+- **Kind:** blocked
+- **Opened:** 2026-12-16T15:07:16Z
+- **Line:** trunk
+- **Element:** trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+- **Reason:** blocked (run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/1): merge conflict between task-111 and design/dev-loop_v0.3.2 in the Version/Date header lines of docs/00_reference/ux-reference.md and docs/user-guide.md; resolve it on the task branch, re-run the gates and the review, then run done again
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-120 --how "<what solved it>"`
+
+<!-- key:blocked-trunk-task-109-text-filter-on-the-memory-list/done/3 -->
+### N-123 · 2026-12-17 · trunk:task-109-text-filter-on-the-memory-list
+
+- **Status:** closed 2026-12-17T13:09:41Z — bug-062's unstable Escape test failed under load (task-109 does not touch it; 15/15 alone); task-109 now also holds the line after task-112 (conflicts only in CHANGELOG and the two version headers). Retry done; task-118 fixes bug-062.
+- **Kind:** blocked
+- **Opened:** 2026-12-17T10:24:31Z
+- **Line:** trunk
+- **Element:** trunk:task-109-text-filter-on-the-memory-list
+- **Reason:** blocked (run task-109-text-filter-on-the-memory-list/done/3): full `npm test` on the merge of design/dev-loop_v0.3.2 into task-109 fails twice on test/web/element/document.test.tsx ("opens from the side panel too, and Escape closes the dialog only (R2)", about 10.7 s); the file passes alone (15/15) and task-109 does not touch it, so it looks like a load-induced timeout — approver to rule whether it is a flake to retry or merge anyway.
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-123 --how "<what solved it>"`
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-112-frontmatter-fields-box-before-the-rendered-element-document -->
 ### N-121 · 2026-12-16 · trunk:task-112-frontmatter-fields-box-before-the-rendered-element-document
 
-- **Status:** open
+- **Status:** closed 2026-12-17T12:17:07Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-16T16:39:27Z
 - **Line:** trunk
@@ -36,31 +109,38 @@ command it names.
 - **Evidence:** run task-112-frontmatter-fields-box-before-the-rendered-element-document/review/1 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-121 --reason 'Approved backlog-item.approve@task:task-112-frontmatter-fields-box-before-the-rendered-element-document at 027a9a06: run task-112-frontmatter-fields-box-before-the-rendered-element-document/review/1 completed'`
 
-<!-- key:blocked-trunk-task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/1 -->
-### N-120 · 2026-12-16 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+<!-- key:halt-trunk-errors -->
+### N-124 · 2026-12-17 · trunk:task-113-icons-beside-the-dna-card-titles
 
-- **Status:** open
-- **Kind:** blocked
-- **Opened:** 2026-12-16T15:07:16Z
+- **Status:** closed 2026-12-17T12:16:50Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-17T11:41:01Z
 - **Line:** trunk
-- **Element:** trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
-- **Reason:** blocked (run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/1): merge conflict between task-111 and design/dev-loop_v0.3.2 in the Version/Date header lines of docs/00_reference/ux-reference.md and docs/user-guide.md; resolve it on the task branch, re-run the gates and the review, then run done again
-- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-120 --how "<what solved it>"`
+- **Element:** trunk:task-113-icons-beside-the-dna-card-titles
+- **Reason:** 3 errors in a row, the last: tests-green: reject: npm test failed (exit 1); FAIL test/governance/workflow-diagnostics.test.ts > this repository’s `.wingfoil/` under the pinned CLI (GA3-11 R-4) > `workflow list` exits 0 with no error and exactly the baseline’s diagnostics; fix the cause first (npx wingfoil agent list)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:decision-trunk-task-113-icons-beside-the-dna-card-titles/design/1 -->
+### N-122 · 2026-12-16 · trunk:task-113-icons-beside-the-dna-card-titles
+
+- **Status:** closed 2026-12-17T09:59:46Z — approved by the approver: Option A: six decorative icons, beside the four card titles (Modules, Stack, Team and roles, Paths) and the two Stack subtitles (Technologies, Methodologies); it meets both 'each card title' and every name R-05.3 lists, with no change to the task or the scenario.
+- **Kind:** decision
+- **Opened:** 2026-12-16T16:42:27Z
+- **Line:** trunk
+- **Element:** trunk:task-113-icons-beside-the-dna-card-titles
+- **Reason:** decision (run task-113-icons-beside-the-dna-card-titles/design/1): Approve option A for task-113: six decorative icons, beside the four card titles (Modules, Stack, Team and roles, Paths) and the two Stack subtitles (Technologies, Methodologies)?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-122 --reason "<ruling>" [--reject]`
 
 <!-- key:blocked-trunk-task-109-text-filter-on-the-memory-list/done/2 -->
 ### N-119 · 2026-12-16 · trunk:task-109-text-filter-on-the-memory-list
 
-- **Status:** open
+- **Status:** closed 2026-12-17T09:59:36Z — Merged design/dev-loop_v0.3.2 into task-109; the only conflicts were the Version/Date lines of ux-reference.md and user-guide.md, task-109 renumbered to 1.42 and 0.66 above task-110; format:check, typecheck, lint exit 0, the affected suites 602 passed. Retry done.
 - **Kind:** blocked
 - **Opened:** 2026-12-16T15:06:38Z
 - **Line:** trunk
 - **Element:** trunk:task-109-text-filter-on-the-memory-list
 - **Reason:** blocked (run task-109-text-filter-on-the-memory-list/done/2): merging design/dev-loop_v0.3.2 into task-109 conflicts in docs/00_reference/ux-reference.md and docs/user-guide.md (version headers, both took 1.41 and 0.65 with task-110); resolve on the task branch, re-run the gates and the review check, then retry done
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-119 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel -->
 ### N-118 · 2026-12-16 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
