@@ -214,3 +214,22 @@ file's path (D114-3 keeps the two titles apart). `stash@{0}` is task-109's work:
 - `npm run test:contract`: 545 passed, 3 skipped. `npm run typecheck`, `npm run lint`,
   `npm run format:check`: pass.
 - Not run: the whole `npm test` and the whole `test:e2e:chromium`.
+
+### refactor (2026-12-17, developer)
+
+`trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives`. The code of
+green and its amendment was read again (server `project-reads.ts`, `project-routes.ts`,
+`snapshot.ts`; web `directives/`, `routes/directives.tsx`, `rules.css`, `en.json`): no duplication
+or dead code found, so no code change; the docs (ux-reference, user guide, changelog) were already
+updated in green.
+
+**Evidence:**
+
+- `npm run typecheck`, `npm run lint`, `npm run format:check`: pass.
+- `npm test` (whole suite): 5638 passed, 1 failed, 3 skipped, 322 files in 676 s. The failure is a
+  Testing Library `waitFor` timeout in one file that the truncated output does not name; none of the
+  task's files.
+- `npm run test -- test/server/http/project-routes.test.ts test/server/reads/files.test.ts
+  test/web/directives test/web/element/directives.test.tsx test/web/shell/repository-text.test.tsx`
+  (every unit file the task touched): 148 passed, 0 failed.
+- The stash entry `stash@{0}` is task-108's work, not this task's: left as it is.
