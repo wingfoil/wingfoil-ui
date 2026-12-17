@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-113-icons-beside-the-dna-card-titles -->
+### N-125 · 2026-12-17 · trunk:task-113-icons-beside-the-dna-card-titles
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-17T14:35:48Z
+- **Line:** trunk
+- **Element:** trunk:task-113-icons-beside-the-dna-card-titles
+- **Reason:** backlog-item.approve@task:task-113-icons-beside-the-dna-card-titles waits for the approver
+- **Ready:** yes
+- **Head:** 27ec1318
+- **Evidence:** run task-113-icons-beside-the-dna-card-titles/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-125 --reason 'Approved backlog-item.approve@task:task-113-icons-beside-the-dna-card-titles at 27ec1318: run task-113-icons-beside-the-dna-card-titles/review/1 completed'`
+
 <!-- key:blocked-trunk-task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/1 -->
 ### N-120 · 2026-12-16 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
 
