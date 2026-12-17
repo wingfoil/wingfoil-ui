@@ -47,20 +47,20 @@ command it names.
 - **Reason:** blocked (run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/1): merge conflict between task-111 and design/dev-loop_v0.3.2 in the Version/Date header lines of docs/00_reference/ux-reference.md and docs/user-guide.md; resolve it on the task branch, re-run the gates and the review, then run done again
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-120 --how "<what solved it>"`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:blocked-trunk-task-109-text-filter-on-the-memory-list/done/2 -->
 ### N-119 · 2026-12-16 · trunk:task-109-text-filter-on-the-memory-list
 
-- **Status:** open
+- **Status:** closed 2026-12-17T09:59:36Z — Merged design/dev-loop_v0.3.2 into task-109; the only conflicts were the Version/Date lines of ux-reference.md and user-guide.md, task-109 renumbered to 1.42 and 0.66 above task-110; format:check, typecheck, lint exit 0, the affected suites 602 passed. Retry done.
 - **Kind:** blocked
 - **Opened:** 2026-12-16T15:06:38Z
 - **Line:** trunk
 - **Element:** trunk:task-109-text-filter-on-the-memory-list
 - **Reason:** blocked (run task-109-text-filter-on-the-memory-list/done/2): merging design/dev-loop_v0.3.2 into task-109 conflicts in docs/00_reference/ux-reference.md and docs/user-guide.md (version headers, both took 1.41 and 0.65 with task-110); resolve on the task branch, re-run the gates and the review check, then retry done
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-119 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel -->
 ### N-118 · 2026-12-16 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
