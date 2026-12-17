@@ -12,6 +12,7 @@ import { useId, type ReactNode } from 'react';
 import { defineMessages, FormattedMessage, useIntl, type MessageDescriptor } from 'react-intl';
 import { ApiError } from '../api/client.js';
 import { ErrorText } from '../shell/ErrorText.js';
+import { FolderIcon, MethodologiesIcon, ModulesIcon, StackIcon, TeamIcon, TechnologiesIcon } from '../shell/icons.js';
 import { keyText } from '../text/key-text.js';
 import './rules.css';
 
@@ -37,11 +38,20 @@ export function RulesError({ error, frame }: { error: Error | ApiErrorBody; fram
 }
 
 /** A titled section of the view (a labelled region). */
-export function Section({ title, children }: { title: ReactNode; children: ReactNode }): ReactNode {
+export function Section({
+  title,
+  icon,
+  children,
+}: {
+  title: ReactNode;
+  icon?: ReactNode;
+  children: ReactNode;
+}): ReactNode {
   const id = useId();
   return (
     <section className="rules-section" aria-labelledby={id}>
       <h2 id={id} className="rules-section-title">
+        {icon}
         {title}
       </h2>
       {children}
@@ -108,7 +118,7 @@ function DnaSections({ dna }: { dna: DnaShow }): ReactNode {
   const paths = Object.entries(dna.paths);
   return (
     <div className="rules-grid">
-      <Section title={<FormattedMessage id="dna.modules.title" />}>
+      <Section icon={<ModulesIcon />} title={<FormattedMessage id="dna.modules.title" />}>
         {dna.modules.length === 0 ? (
           <None message={NONE.modules} />
         ) : (
@@ -126,8 +136,9 @@ function DnaSections({ dna }: { dna: DnaShow }): ReactNode {
         )}
       </Section>
 
-      <Section title={<FormattedMessage id="dna.stack.title" />}>
+      <Section icon={<StackIcon />} title={<FormattedMessage id="dna.stack.title" />}>
         <h3 className="rules-subtitle">
+          <TechnologiesIcon />
           <FormattedMessage id="dna.technologies.title" />
         </h3>
         {technologies.length === 0 ? (
@@ -152,6 +163,7 @@ function DnaSections({ dna }: { dna: DnaShow }): ReactNode {
           </ul>
         )}
         <h3 className="rules-subtitle">
+          <MethodologiesIcon />
           <FormattedMessage id="dna.methodologies.title" />
         </h3>
         {methodologies.length === 0 ? (
@@ -168,7 +180,7 @@ function DnaSections({ dna }: { dna: DnaShow }): ReactNode {
         )}
       </Section>
 
-      <Section title={<FormattedMessage id="dna.team.title" />}>
+      <Section icon={<TeamIcon />} title={<FormattedMessage id="dna.team.title" />}>
         <h3 className="rules-subtitle">
           <FormattedMessage id="dna.members.title" />
         </h3>
@@ -215,7 +227,7 @@ function DnaSections({ dna }: { dna: DnaShow }): ReactNode {
         )}
       </Section>
 
-      <Section title={<FormattedMessage id="dna.paths.title" />}>
+      <Section icon={<FolderIcon />} title={<FormattedMessage id="dna.paths.title" />}>
         {paths.length === 0 ? (
           <None message={NONE.paths} />
         ) : (
