@@ -11,20 +11,56 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/2 -->
+### N-127 · 2026-12-17 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-17T19:38:41Z
+- **Line:** trunk
+- **Element:** trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+- **Reason:** blocked (run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/2): `npm test` on the merged integration branch produced no result and was killed at the 10-minute limit (no pass or fail). The merge into design/dev-loop_v0.3.2 and `memory submit` were not done.
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-127 --how "<what solved it>"`
+
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-113-icons-beside-the-dna-card-titles -->
+### N-125 · 2026-12-17 · trunk:task-113-icons-beside-the-dna-card-titles
+
+- **Status:** closed 2026-12-17T16:30:03Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-17T14:35:48Z
+- **Line:** trunk
+- **Element:** trunk:task-113-icons-beside-the-dna-card-titles
+- **Reason:** backlog-item.approve@task:task-113-icons-beside-the-dna-card-titles waits for the approver
+- **Ready:** yes
+- **Head:** 27ec1318
+- **Evidence:** run task-113-icons-beside-the-dna-card-titles/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-125 --reason 'Approved backlog-item.approve@task:task-113-icons-beside-the-dna-card-titles at 27ec1318: run task-113-icons-beside-the-dna-card-titles/review/1 completed'`
+
+<!-- key:halt-trunk-errors -->
+### N-126 · 2026-12-17 · trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
+
+- **Status:** closed 2026-12-17T16:16:17Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-17T15:39:43Z
+- **Line:** trunk
+- **Element:** trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
+- **Reason:** 3 errors in a row, the last: tests-green: reject: npm test failed (exit 1); FAIL test/governance/backlog-tools.test.ts > backlog tools and patch releases > the committed generated backlog is up to date with a fresh build; fix the cause first (npx wingfoil agent list)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 <!-- key:blocked-trunk-task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/1 -->
 ### N-120 · 2026-12-16 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
 
-- **Status:** open
+- **Status:** closed 2026-12-17T16:16:09Z — Merged design/dev-loop_v0.3.2 into task-111 after task-109, task-110 and task-112: import conflicts in model.ts and ElementView.tsx with both sides kept, CHANGELOG entries kept, headers renumbered to 1.44 and 0.68; checks green (905 tests, 20 e2e). Retry done.
 - **Kind:** blocked
 - **Opened:** 2026-12-16T15:07:16Z
 - **Line:** trunk
 - **Element:** trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
 - **Reason:** blocked (run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/1): merge conflict between task-111 and design/dev-loop_v0.3.2 in the Version/Date header lines of docs/00_reference/ux-reference.md and docs/user-guide.md; resolve it on the task branch, re-run the gates and the review, then run done again
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-120 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:blocked-trunk-task-109-text-filter-on-the-memory-list/done/3 -->
 ### N-123 · 2026-12-17 · trunk:task-109-text-filter-on-the-memory-list
