@@ -11,17 +11,6 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:halt-trunk-errors -->
-### N-124 · 2026-12-17 · trunk:task-113-icons-beside-the-dna-card-titles
-
-- **Status:** open
-- **Kind:** halt
-- **Opened:** 2026-12-17T11:41:01Z
-- **Line:** trunk
-- **Element:** trunk:task-113-icons-beside-the-dna-card-titles
-- **Reason:** 3 errors in a row, the last: tests-green: reject: npm test failed (exit 1); FAIL test/governance/workflow-diagnostics.test.ts > this repository’s `.wingfoil/` under the pinned CLI (GA3-11 R-4) > `workflow list` exits 0 with no error and exactly the baseline’s diagnostics; fix the cause first (npx wingfoil agent list)
-- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
-
 <!-- key:blocked-trunk-task-109-text-filter-on-the-memory-list/done/3 -->
 ### N-123 · 2026-12-17 · trunk:task-109-text-filter-on-the-memory-list
 
@@ -61,6 +50,17 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:halt-trunk-errors -->
+### N-124 · 2026-12-17 · trunk:task-113-icons-beside-the-dna-card-titles
+
+- **Status:** closed 2026-12-17T12:16:50Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-17T11:41:01Z
+- **Line:** trunk
+- **Element:** trunk:task-113-icons-beside-the-dna-card-titles
+- **Reason:** 3 errors in a row, the last: tests-green: reject: npm test failed (exit 1); FAIL test/governance/workflow-diagnostics.test.ts > this repository’s `.wingfoil/` under the pinned CLI (GA3-11 R-4) > `workflow list` exits 0 with no error and exactly the baseline’s diagnostics; fix the cause first (npx wingfoil agent list)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
 
 <!-- key:decision-trunk-task-113-icons-beside-the-dna-card-titles/design/1 -->
 ### N-122 · 2026-12-16 · trunk:task-113-icons-beside-the-dna-card-titles
