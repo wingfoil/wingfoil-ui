@@ -4,6 +4,7 @@
  * knows a type or state name (REQ-ARC-05): states and fields are the project's data.
  */
 import type { HistoryEntry, HistoryOperation } from '@wingfoil-ui/contracts';
+import { displayText, keyText } from '../text/key-text.js';
 
 /** The member name of `Name <email>` or `Name <email> (role)` (the CLI's author and approver). */
 export function memberName(ident: string): string {
@@ -60,6 +61,45 @@ export function fieldEntries(frontmatter: Readonly<Record<string, unknown>>): Fi
   return Object.entries(frontmatter)
     .filter(([field]) => !CORE_FIELDS.has(field))
     .map(([field, value]) => ({ field, values: valuesOf(value) }));
+}
+
+/** A frontmatter value as the *Fields* box shows it (task-112), its texts escaped. */
+export type FieldValue =
+  | { kind: 'empty' }
+  | { kind: 'text'; text: string }
+  | { kind: 'list'; items: FieldValue[] }
+  | { kind: 'map'; entries: NamedValue[] };
+
+/** A field, or a key of a nested map, with its value. */
+export interface NamedValue {
+  name: string;
+  value: FieldValue;
+}
+
+/** `value` as lists, maps and texts; `text` is how a string leaf is shown. */
+export function fieldValue(value: unknown, text: (raw: string) => string = displayText): FieldValue {
+  if (value === null || value === undefined) return { kind: 'empty' };
+  if (typeof value === 'string') return value.trim() === '' ? { kind: 'empty' } : { kind: 'text', text: text(value) };
+  if (Array.isArray(value)) {
+    return value.length === 0 ? { kind: 'empty' } : { kind: 'list', items: value.map((v) => fieldValue(v, text)) };
+  }
+  if (typeof value !== 'object') return { kind: 'text', text: String(value) };
+  const entries = Object.entries(value).map(([key, v]) => namedValue(key, v, text));
+  return entries.length === 0 ? { kind: 'empty' } : { kind: 'map', entries };
+}
+
+function namedValue(key: string, value: unknown, text: (raw: string) => string): NamedValue {
+  return { name: keyText(key), value: fieldValue(value, text) };
+}
+
+/** The server has already escaped `rejection_reason`'s strings (`frontmatterBody`): shown as served. */
+const asServed = (raw: string): string => raw;
+
+/** Every frontmatter field, the core ones included, in the order of the response. */
+export function frontmatterFields(frontmatter: Readonly<Record<string, unknown>>): NamedValue[] {
+  return Object.entries(frontmatter).map(([key, value]) =>
+    namedValue(key, value, key === 'rejection_reason' ? asServed : displayText),
+  );
 }
 
 /** Who made a history entry: the approver of an approve, a reject or an amend, else the commit author. */

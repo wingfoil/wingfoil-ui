@@ -13,6 +13,10 @@ the npm version `wingfoil-ui@0.3.1`.
 
 ### Added
 
+- **A *Fields* box before an element's document** (task-112, US-G-03, G-03.5): collapsed by default,
+  before the summary (element page and side panel) and in the *Open document* dialog, it lists every
+  frontmatter field with its value as text, lists and nested values included; control and bidi
+  characters are shown as visible escapes. No box for a file with no field.
 - **Home page with one card per project** (task-107): with no project open, `/` shows a card per
   listed project, with its completion and the number of items requiring you in your role view, as
   `GET /api/projects/summary` serves them. A card opens the project on *Today*; an unavailable
