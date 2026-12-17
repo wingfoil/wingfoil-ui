@@ -11,20 +11,31 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:halt-trunk-errors -->
+### N-129 · 2026-12-17 · trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
+
+- **Status:** closed 2026-12-17T22:47:25Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-17T22:29:10Z
+- **Line:** trunk
+- **Element:** trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
+- **Reason:** 3 errors in a row, the last: phase-merged: reject: the head lacks the phase branch design/dev-loop v0.3.2: git diff --name-only HEAD...design/dev-loop v0.3.2 lists CHANGELOG.md, docs/00 reference/ux-reference.md, docs/04 memory/design/specs/spec-004-server-http-api-and-event-stream.md, docs/04 memory/v0.3.2/task-109-text-filter-on-the-memor…; fix the cause first (npx wingfoil agent list)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 <!-- key:blocked-trunk-task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/3 -->
 ### N-128 · 2026-12-17 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
 
-- **Status:** open
+- **Status:** closed 2026-12-17T22:29:12Z — Merged design/dev-loop_v0.3.2 into task-111 after task-113 (ef0af11d): the only conflict was the Version/Date line of ux-reference.md, task-111 renumbered to 1.45; format:check, typecheck, lint and 357 targeted tests green.
 - **Kind:** blocked
 - **Opened:** 2026-12-17T20:05:53Z
 - **Line:** trunk
 - **Element:** trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
 - **Reason:** blocked (run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/3): merge conflict in docs/00_reference/ux-reference.md when merging design/dev-loop_v0.3.2 into the task-111 integration branch
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-128 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:blocked-trunk-task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/2 -->
 ### N-127 · 2026-12-17 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
