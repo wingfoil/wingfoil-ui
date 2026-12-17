@@ -11,10 +11,14 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-113-icons-beside-the-dna-card-titles -->
 ### N-125 · 2026-12-17 · trunk:task-113-icons-beside-the-dna-card-titles
 
-- **Status:** open
+- **Status:** closed 2026-12-17T16:30:03Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-17T14:35:48Z
 - **Line:** trunk
@@ -24,10 +28,6 @@ command it names.
 - **Head:** 27ec1318
 - **Evidence:** run task-113-icons-beside-the-dna-card-titles/review/1 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-125 --reason 'Approved backlog-item.approve@task:task-113-icons-beside-the-dna-card-titles at 27ec1318: run task-113-icons-beside-the-dna-card-titles/review/1 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:halt-trunk-errors -->
 ### N-126 · 2026-12-17 · trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
