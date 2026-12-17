@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:halt-trunk-errors -->
+### N-126 · 2026-12-17 · trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
+
+- **Status:** open
+- **Kind:** halt
+- **Opened:** 2026-12-17T15:39:43Z
+- **Line:** trunk
+- **Element:** trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
+- **Reason:** 3 errors in a row, the last: tests-green: reject: npm test failed (exit 1); FAIL test/governance/backlog-tools.test.ts > backlog tools and patch releases > the committed generated backlog is up to date with a fresh build; fix the cause first (npx wingfoil agent list)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-113-icons-beside-the-dna-card-titles -->
 ### N-125 · 2026-12-17 · trunk:task-113-icons-beside-the-dna-card-titles
 
