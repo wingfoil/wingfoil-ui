@@ -4,10 +4,12 @@
 // element page in the main region, and the v0.2 gate footer deciding a decision-log for a product
 // owner holding `approver`. Each scenario runs on a custom copy of its own with scenario-local
 // commits (a body, a DNA role, an empty decision-log) made before the console starts; the user is
-// Casey. No image is ever requested (AC-3).
+// Casey. No image is ever requested (AC-3). task-112 adds G-03.5, the frontmatter "Fields" box
+// before the rendered body, and its accessibility scan.
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Locator, Page } from '@playwright/test';
+import { parse } from 'yaml';
 import type { Fixture } from '../harness/fixtures/index.js';
 import { git } from '../harness/run.js';
 import { scanThemes } from './support/axe.js';
@@ -17,7 +19,7 @@ import { documentDialog, elementView, expectNoImageRequest, openElementPage, sid
 import { cli, commitFile, lastCommitSubject } from './support/events.js';
 import { expect, test, type FixtureBuilds } from './support/fixtures.js';
 import { actAs } from './support/identity.js';
-import { expectFocusVisible } from './support/keyboard.js';
+import { expectFocusVisible, tabUntil } from './support/keyboard.js';
 
 test.use({ prebuild: ['custom'] });
 
@@ -65,6 +67,33 @@ async function caseyCopy(fixtures: FixtureBuilds, prepare: (fx: Fixture) => Prom
   await git(fx.dir, ['config', 'user.name', 'Casey'], fx.env);
   await prepare(fx);
   return fx;
+}
+
+/** Add the frontmatter lines `lines` to the element file `file` of `fx` and commit it. */
+async function addFields(fx: Fixture, file: string, lines: string): Promise<void> {
+  const text = await readFile(path.join(fx.dir, file), 'utf8');
+  const end = text.indexOf('\n---', 4);
+  if (!text.startsWith('---') || end < 0) throw new Error(`${file} has no frontmatter`);
+  const next = `${text.slice(0, end)}\n${lines}${text.slice(end)}`;
+  await commitFile(fx, file, next, `docs: fields of ${path.basename(file, '.md')}`);
+}
+
+/** The frontmatter of the element file `file` of `fx`, as written. */
+async function frontmatterOf(fx: Fixture, file: string): Promise<Record<string, unknown>> {
+  const text = await readFile(path.join(fx.dir, file), 'utf8');
+  return parse(text.slice(4, text.indexOf('\n---', 4))) as Record<string, unknown>;
+}
+
+/** The *Fields* disclosure of the element shown. */
+const fieldsButton = (page: Page): Locator => elementView(page).getByRole('button', { name: 'Fields', exact: true });
+
+/** The list the expanded disclosure `button` controls. */
+async function fieldsList(page: Page, button: Locator): Promise<Locator> {
+  const id = await button.getAttribute('aria-controls');
+  expect(id).toBeTruthy();
+  const panel = page.locator(`[id="${id}"]`);
+  await expect(panel).toBeVisible();
+  return (await panel.evaluate((el) => el.matches('dl'))) ? panel : panel.locator('dl').first();
 }
 
 /** The summary section of the element shown. */
@@ -180,6 +209,66 @@ test.describe('US-G-03 — read a decision-log as a document', () => {
       'Initialise WingFoil before inception',
       { timeout: COLD_READ_MS },
     );
+  });
+
+  test('G-03.5 — Read the frontmatter fields in a box before the rendered body', async ({
+    page,
+    fixtures,
+    consoles,
+  }) => {
+    const fx = await caseyCopy(fixtures, async (f) => {
+      await setBody(f, DL_FILE, BODY);
+      await addFields(f, DL_FILE, 'probe_list: [alpha, "<b>beta</b>"]\nprobe_text: "**not bold**"');
+    });
+    const written = await frontmatterOf(fx, DL_FILE);
+    const c = await consoles.start({ projects: [fx] });
+    await openElementPage(page, c, DL);
+    const button = fieldsButton(page);
+    await expectFirstLoad(button);
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(summary(page).locator('.element-summary em')).toHaveText('fast', { timeout: COLD_READ_MS });
+    // The rendered body comes after the box.
+    const bodyFollows = await button.evaluate(
+      (el) =>
+        el.compareDocumentPosition(el.closest('[data-element-view]')!.querySelector('.element-summary')!) ===
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(bodyFollows).toBe(true);
+
+    await tabUntil(page, button);
+    await expectFocusVisible(button);
+    await page.keyboard.press('Enter');
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    const list = await fieldsList(page, button);
+    await expect(list.locator(':scope > dt, :scope > div > dt')).toHaveText(Object.keys(written));
+    const values = list.locator(':scope > dd, :scope > div > dd');
+    for (const [i, value] of Object.values(written).entries()) {
+      const cell = values.nth(i);
+      if (value === null || value === '' || (Array.isArray(value) && value.length === 0)) {
+        await expect(cell).toHaveText('—');
+      } else if (Array.isArray(value)) {
+        await expect(cell.locator('li')).toHaveText(value.map(String));
+      } else {
+        await expect(cell).toHaveText(String(value));
+      }
+    }
+    await expect(list.locator('b, strong')).toHaveCount(0);
+
+    await page.keyboard.press('Space');
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(list).toHaveCount(0);
+  });
+
+  test('task-112 AC-3 — The open Fields box is accessible', async ({ page, fixtures, consoles }) => {
+    const fx = await caseyCopy(fixtures, (f) => setBody(f, DL_FILE, BODY));
+    const c = await consoles.start({ projects: [fx] });
+    await openElementPage(page, c, DL);
+    const button = fieldsButton(page);
+    await expectFirstLoad(button);
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await fieldsList(page, button);
+    expect(await scanThemes(page)).toEqual([]);
   });
 
   test('AC-3 — No image is requested when the document opens', async ({ page, fixtures, consoles }) => {
