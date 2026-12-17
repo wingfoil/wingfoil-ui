@@ -124,3 +124,46 @@ stay as written. The rest of this design follows A.
 - `scanThemes(page)` returns no violation.
 
 **Size:** about half a day, no split.
+
+### review (2026-12-17, independent reviewer) — accepted
+
+`trunk:task-113-icons-beside-the-dna-card-titles`, reviewed head
+`2b58f25f3a8e9cf15a5d495e97fa24f88d7f972a`. Read the current element in
+`<trunk checkout>`, the reviewer session resource, reviewer directives, `workflow next
+sw-life-cycle-1-plan`, task-106's record, spec-009, the approved N-122 design and the complete
+six-file task diff (`git diff design/dev-loop_v0.3.2...HEAD`). No findings.
+
+The four card headings and two Stack subtitles receive the six specified decorative drawings
+from the shared inline SVG module. Inspection of `DnaView.tsx`, `rules.css` and `icons.tsx`
+confirms unchanged heading text/levels, `aria-hidden`, `focusable=false`, token dimensions,
+inherited colour and no new project operations or input handling. Inspected the other consumer
+of `Section`, `TeamView.tsx`: it supplies no icon. The UX reference §4.5 names all six drawings;
+its version/date and the v0.3.2 changelog entry are updated.
+
+Scenario closure: R-05.1, R-05.2 and R-05.3 map to the identically titled tests in
+`test/e2e/dna.spec.ts`. R-05.3 checks six distinct visible icons, exact heading names/levels,
+decorative semantics, token size, inherited colour and `scanThemes` (both themes, serious/critical
+axe violations). `git diff dd1dc696 HEAD -- test/e2e/dna.spec.ts` is empty: red's tests remain
+untouched. The committed run record `docs/runs/task-113-icons-beside-the-dna-card-titles.jsonl`
+records red/1 `tests-red:pass`, green/1 `tests-green:pass` and refactor/6 `tests-green:pass`,
+`red-tests-untouched:pass`, `phase-merged:pass`. These are runner evidence, not browser tests
+rerun by this review. Browser/coverage gates remain on `gates.yml` for the approver; no claim of
+a fresh three-engine or axe result is made here.
+
+Fresh checks on the reviewed head, all exit 0:
+
+- `npm run typecheck`;
+- `npm run lint`;
+- `npm run format:check` — all matched files use Prettier code style;
+- `npm run docs:api` — HTML generated;
+- `npm run test -- test/web/dna/dna.test.tsx test/docs/public-text.test.ts test/docs/api-docs.test.ts test/lint/lint-clean.test.ts`
+  — 4 files, 75 tests passed;
+- `git diff --check design/dev-loop_v0.3.2...HEAD` — empty;
+- `git diff --name-only HEAD...design/dev-loop_v0.3.2` — empty, satisfying phase ancestry.
+
+`git stash show -p stash@{0}` and its stat identify tasks 108–110/Traceability work, unrelated to
+this review; left intact. No product or test changes. `bug: []` leaves no synchronization targets.
+Acceptance is handed to the runner for its task submit; this review runs no task transition.
+The current head's CI result was not queried in this session.
+
+CI: pending for 2b58f25f3a8e9cf15a5d495e97fa24f88d7f972a
