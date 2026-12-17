@@ -6,7 +6,9 @@
  * active filter with *Clear filter* (D66-7); the rows (type tag, title, id, *local changes*,
  * "missing refs", age in the state, state pill with the descriptor's tone), each opening the
  * element page (task-062). No "+ Ingestion" and no producer note (W3-26). Filters are links: the
- * URL holds them; a figure of the progress card filters on the ids of `/progress` (D66-9).
+ * URL holds them; a figure of the progress card filters on the ids of `/progress` (D66-9). Above
+ * them the text filter (task-109): a search field whose text, in the URL too, narrows the rows and
+ * every filter count; the result count is announced after a pause.
  *
  * Renders the server's data as is: the bucket and the tone come with each element's descriptor
  * (spec-003 §8), the missing references with each row (spec-012 §5), a figure's ids with
@@ -18,6 +20,7 @@ import { Link, useNavigate, useRouter } from '@tanstack/react-router';
 import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { ApiError } from '../api/client.js';
+import { useAddressText } from '../shell/address-text.js';
 import { ErrorText } from '../shell/ErrorText.js';
 import { keyText } from '../text/key-text.js';
 import { FIGURE_LABELS, figureCode, shownFigure } from './figure.js';
@@ -29,6 +32,7 @@ import {
   bucketStateFilters,
   filterRows,
   isListedType,
+  matchText,
   MISSING_REFS,
   missingCount,
   stateFilters,
@@ -86,18 +90,19 @@ function QueryError({ error }: { error: Error }): ReactNode {
   );
 }
 
-/** `filters` without the missing-references filter. */
-function withoutMissing(filters: ListFilters): ListFilters {
-  const { missing: _missing, ...rest } = filters;
-  void _missing;
+/** The pause after the last change of the text before the result count is announced (task-109). */
+const ANNOUNCE_PAUSE_MS = 500;
+
+/** `filters` without the filter `key`. */
+function without(filters: ListFilters, key: keyof ListFilters): ListFilters {
+  const rest = { ...filters };
+  delete rest[key];
   return rest;
 }
 
-/** `filters` without the figure filter. */
-function withoutFigure(filters: ListFilters): ListFilters {
-  const { figure: _figure, ...rest } = filters;
-  void _figure;
-  return rest;
+/** `filters` with the text `q`; an empty or absent one is no filter. */
+function withText(filters: ListFilters, q: string | undefined): ListFilters {
+  return q ? { ...filters, q } : without(filters, 'q');
 }
 
 /** Whether two filter sets are the same (every parameter the list reads). */
@@ -107,7 +112,8 @@ function sameFilters(a: ListFilters, b: ListFilters): boolean {
     a.state === b.state &&
     a.bucket === b.bucket &&
     a.missing === b.missing &&
-    a.figure === b.figure
+    a.figure === b.figure &&
+    a.q === b.q
   );
 }
 
@@ -158,7 +164,7 @@ const WORD_SPACE = ' ';
 /**
  * One filter link: its name, its count, `aria-current="page"` when it is the filter the list
  * applies (`applied`); `parent` marks a bucket `aria-current="true"` while one of its states is
- * selected (review round 1, F-5).
+ * selected (review round 1, F-5). The link keeps the applied text filter (task-109).
  */
 function FilterLink({
   pid,
@@ -177,12 +183,13 @@ function FilterLink({
   count: number;
   tone?: string | undefined;
 }): ReactNode {
-  const current = sameFilters(applied, search) ? 'page' : parent ? 'true' : undefined;
+  const target = withText(search, applied.q);
+  const current = sameFilters(applied, target) ? 'page' : parent ? 'true' : undefined;
   // No `aria-label`: the accessible name is the content, "<name> <count> <unit>", so that the
   // visible text is part of it (label in name, WCAG 2.5.3); the unit is the hidden part.
   return (
     <li>
-      <SearchLink className="filter-link" pid={pid} search={search} current={current}>
+      <SearchLink className="filter-link" pid={pid} search={target} current={current}>
         {tone !== undefined && <span className={`filter-dot tone-${tone}`} aria-hidden="true" />}
         <span>{name}</span>
         {WORD_SPACE}
@@ -254,6 +261,8 @@ export function MemoryList({
   progress,
 }: MemoryListProps): ReactNode {
   const intl = useIntl();
+  const navigate = useNavigate();
+  const [text, setText] = useAddressText(requested.q);
   const list = elements.data;
   const selected = requested.type;
   const types = typesOf(config.data);
@@ -263,7 +272,7 @@ export function MemoryList({
   const requiredTypes = config.data?.ui?.taxonomy.requires.value.map((r) => r.type) ?? [];
   const missingOffered =
     list?.missingReferences?.shown === true && (selected === undefined || requiredTypes.includes(selected));
-  const filters = requested.missing !== undefined && !missingOffered ? withoutMissing(requested) : requested;
+  const filters = requested.missing !== undefined && !missingOffered ? without(requested, 'missing') : requested;
   // A type and `missing` asked for: whether the filter is offered is known once `/config` answered,
   // so the rows wait for it (review round 2, R2-1: no unfiltered flash on a reload or a deep link).
   const configSettled = config.data !== undefined || config.error !== null;
@@ -283,16 +292,19 @@ export function MemoryList({
   const awaitingFigure =
     figure !== undefined && progress !== undefined && progress.data === undefined && progress.error === null;
   const rows = filterRows(pool, filters, shown?.ids);
+  // Every count follows the text; which filters are shown comes from the unfiltered elements.
+  const matched = matchText(base, filters.q);
+  const matchedOfType = matchText(ofType, filters.q);
   // The filters the links mark current: without a figure that `/progress` settled as not shown or
   // failed, so the unfiltered list's own links are current (review round 2, R2-2).
-  const applied = figure !== undefined && shown === undefined && !awaitingFigure ? withoutFigure(filters) : filters;
+  const applied = figure !== undefined && shown === undefined && !awaitingFigure ? without(filters, 'figure') : filters;
   const selectedBucket =
     selected === undefined && figure === undefined && filters.missing === undefined
       ? BUCKET_FILTERS.find((b) => b.key === filters.bucket)
       : undefined;
   const bucketLabel = selectedBucket?.label;
   // The states of the selected bucket (D66-3); none without descriptors (no bucket on any element).
-  const bucketStates = selectedBucket !== undefined ? bucketStateFilters(types, base, selectedBucket.key) : [];
+  const bucketStates = selectedBucket !== undefined ? bucketStateFilters(types, base, selectedBucket.key, matched) : [];
   // A type in the URL that is neither declared nor on an element (review F5), known only once the
   // configuration is settled, as the route's archived read (review N3).
   const unknownType =
@@ -331,8 +343,18 @@ export function MemoryList({
   // Every refresh that changed the list is announced (directive `accessibility`): each one renders a
   // new node in the live region (keyed by a counter), and a filter change clears it (review F3).
   // The ages are computed against the time of the last read.
-  const filterKey = JSON.stringify([filters.type, filters.state, filters.bucket, filters.missing, filters.figure]);
-  const [announcement, setAnnouncement] = useState<{ n: number; filterKey: string } | undefined>(undefined);
+  const filterKey = JSON.stringify([
+    filters.type,
+    filters.state,
+    filters.bucket,
+    filters.missing,
+    filters.figure,
+    filters.q,
+  ]);
+  // Without a `count`, the announcement of a refresh; with it, the result of a text change.
+  const [announcement, setAnnouncement] = useState<{ n: number; filterKey: string; count?: number } | undefined>(
+    undefined,
+  );
   const [now, setNow] = useState(Date.now);
   const previous = useRef<ElementList | undefined>(undefined);
   const previousFilter = useRef(filterKey);
@@ -349,6 +371,17 @@ export function MemoryList({
     }
     previous.current = list;
   }, [list, filterKey]);
+  // The result count after a change of the text, once the typing pauses (task-109); the text of the
+  // first load announces nothing.
+  const announcedText = useRef(filters.q);
+  useEffect(() => {
+    if (!ready || announcedText.current === filters.q) return;
+    const timer = window.setTimeout(() => {
+      announcedText.current = filters.q;
+      setAnnouncement((a) => ({ n: (a?.n ?? 0) + 1, filterKey, count: rows.length }));
+    }, ANNOUNCE_PAUSE_MS);
+    return () => window.clearTimeout(timer);
+  }, [ready, filters.q, filterKey, rows.length]);
   useEffect(() => {
     if (!focusHeading.current) return;
     focusHeading.current = false;
@@ -370,7 +403,18 @@ export function MemoryList({
               )
             : intl.formatMessage(bucketLabel)
           : undefined;
-  const clearSearch: ListFilters = filters.missing !== undefined && selected !== undefined ? { type: selected } : {};
+  const clearSearch = withText(
+    filters.missing !== undefined && selected !== undefined ? { type: selected } : {},
+    filters.q,
+  );
+  // "No element matches the text" only when the other filters alone would list rows.
+  const emptiedByText = filters.q !== undefined && filterRows(pool, without(filters, 'q'), shown?.ids).length > 0;
+  // Typing replaces the history entry; a figure that filters nothing leaves the address.
+  const typeText = (value: string): void => {
+    setText(value);
+    const search = withText(without(requested, 'figure'), value);
+    void navigate({ to: '/p/$pid/memory', params: { pid }, search, replace: true });
+  };
   const missingRefs = list?.missingReferences;
 
   return (
@@ -388,7 +432,11 @@ export function MemoryList({
       <div className="visually-hidden" role="status" aria-label={intl.formatMessage({ id: 'memory.updates.label' })}>
         {announcement?.filterKey === filterKey && (
           <span key={announcement.n}>
-            <FormattedMessage id="memory.updated" />
+            {announcement.count === undefined ? (
+              <FormattedMessage id="memory.updated" />
+            ) : (
+              <FormattedMessage id="memory.count" values={{ count: announcement.count }} />
+            )}
           </span>
         )}
       </div>
@@ -443,15 +491,25 @@ export function MemoryList({
               ))}
             </section>
           )}
+          {applied.figure === undefined && (
+            <input
+              type="search"
+              className="field-input memory-search"
+              aria-label={intl.formatMessage({ id: 'memory.filter.text' })}
+              placeholder={intl.formatMessage({ id: 'memory.filter.text' })}
+              value={text}
+              onChange={(event) => typeText(event.target.value)}
+            />
+          )}
           <ul className="filter-row filter-types" aria-label={intl.formatMessage({ id: 'memory.filter.types' })}>
             <FilterLink
               applied={applied}
               pid={pid}
               search={{}}
               name={intl.formatMessage({ id: 'memory.filter.allTypes' })}
-              count={base.length}
+              count={matched.length}
             />
-            {typeFilters(types, base).map((t) => (
+            {typeFilters(types, base, matched).map((t) => (
               <FilterLink
                 applied={applied}
                 key={t.type}
@@ -469,9 +527,9 @@ export function MemoryList({
                 pid={pid}
                 search={{ type: selected }}
                 name={intl.formatMessage({ id: 'memory.filter.allStates' })}
-                count={ofType.length}
+                count={matchedOfType.length}
               />
-              {stateFilters(types?.types[selected]?.states?.sequence, ofType).map((s) => (
+              {stateFilters(types?.types[selected]?.states?.sequence, ofType, matchedOfType).map((s) => (
                 <FilterLink
                   applied={applied}
                   key={s.state}
@@ -491,9 +549,9 @@ export function MemoryList({
                   pid={pid}
                   search={{}}
                   name={intl.formatMessage({ id: 'memory.filter.allStates' })}
-                  count={base.length}
+                  count={matched.length}
                 />
-                {bucketFilters(base).map((b) => (
+                {bucketFilters(matched).map((b) => (
                   <FilterLink
                     applied={applied}
                     key={b.key}
@@ -538,7 +596,7 @@ export function MemoryList({
                 pid={pid}
                 search={{ ...(selected !== undefined ? { type: selected } : {}), missing: MISSING_REFS }}
                 name={intl.formatMessage({ id: 'memory.filter.missing' })}
-                count={missingCount(base, selected)}
+                count={missingCount(matched, selected)}
                 tone="danger"
               />
             </ul>
@@ -563,9 +621,11 @@ export function MemoryList({
               <Row key={e.id} pid={pid} element={e} now={now} />
             ))}
           </ul>
-          {rows.length === 0 && (selected === undefined || configSettled) && (
+          {rows.length === 0 && (selected === undefined || configSettled) && (filters.q === undefined || ready) && (
             <p className="memory-empty">
-              {selected !== undefined && !unknownType && ofType.length === 0 ? (
+              {emptiedByText ? (
+                <FormattedMessage id="memory.empty.text" values={{ text: keyText(filters.q ?? '') }} />
+              ) : selected !== undefined && !unknownType && ofType.length === 0 ? (
                 <FormattedMessage id="memory.empty.type" values={{ type: keyText(selected) }} />
               ) : (
                 <FormattedMessage id="memory.empty.filter" />

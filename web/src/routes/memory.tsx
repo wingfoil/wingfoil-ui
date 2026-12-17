@@ -2,7 +2,7 @@
  * The Memory list `/p/$pid/memory` (US-M-01, US-M-02, US-S-25, US-S-26; ux-reference §4.4), the
  * landing view of a project in v0.1 (W3-22); from v0.2 `/p/$pid` opens Today (`routes/today.tsx`,
  * task-036 D36-1). The filters live in the URL (`?type=&state=` or `?bucket=` — from v0.3 with its
- * `&state=`; `?missing=refs`; `?figure=<code>`, task-066 D66-2), so the back navigation from the
+ * `&state=`; `?missing=refs`; `?figure=<code>`, task-066 D66-2; `?q=`, task-109), so the back navigation from the
  * element page restores them (W3-23) and a filtered list can be shared.
  *
  * Reads: `GET /config` (the types of `memory.yaml`) and `GET /elements` (non-archived) — the
@@ -33,19 +33,21 @@ function text(value: unknown): string | undefined {
  * The list's search parameters (task-066 D66-2), in this precedence: a known `figure` alone (the
  * other filters cleared; an unknown code dropped); else an optional `type` with one choice of the
  * state row — `missing=refs`, or with a type its `state`, or without a type a `bucket` and its
- * optional `state`.
+ * optional `state` — and the text `q` with any of them (task-109).
  */
 export function memorySearch(search: Record<string, unknown>): ListFilters {
   const figure = figureCode(search['figure']);
   if (figure !== undefined) return { figure };
+  const q = text(search['q']);
+  const typedText = q !== undefined ? { q } : {};
   const type = text(search['type']);
   const state = text(search['state']);
   const bucket = text(search['bucket']);
   const missing = search['missing'] === MISSING_REFS ? MISSING_REFS : undefined;
   const typed = type !== undefined ? { type } : {};
-  if (missing !== undefined) return { ...typed, missing };
-  if (type !== undefined) return { type, ...(state !== undefined ? { state } : {}) };
-  return bucket !== undefined ? { bucket, ...(state !== undefined ? { state } : {}) } : {};
+  if (missing !== undefined) return { ...typed, missing, ...typedText };
+  if (type !== undefined) return { type, ...(state !== undefined ? { state } : {}), ...typedText };
+  return { ...(bucket !== undefined ? { bucket, ...(state !== undefined ? { state } : {}) } : {}), ...typedText };
 }
 
 function MemoryPage(): ReactNode {

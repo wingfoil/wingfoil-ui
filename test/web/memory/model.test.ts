@@ -2,6 +2,8 @@
 // `memory.yaml` with counts, state filters (the type's states, or the buckets of the descriptor),
 // filtering, bucket labels from the catalogue (no bucket code written in web/). task-066 — the
 // states of a bucket (N7), the missing-references filter (M2), the figure ids and the URL's precedence.
+// task-109 — the text filter (US-M-01, AC-2): the match on title or full id, its combination with the
+// other filters, the counts taken from the matched elements and `q` in the address.
 import type { ActionDescriptor, Bucket, ListedElement, MemoryYaml } from '@wingfoil-ui/contracts';
 import { describe, expect, it } from 'vitest';
 import en from '../../../web/src/i18n/en.json' with { type: 'json' };
@@ -12,6 +14,7 @@ import {
   bucketKeyOf,
   bucketStateFilters,
   filterRows,
+  matchText,
   MISSING_REFS,
   missingCount,
   stateFilters,
@@ -230,5 +233,108 @@ describe('memorySearch (task-066 D66-2)', () => {
     expect(memorySearch({ missing: 'refs', bucket: 'waiting', state: 's1' })).toEqual({ missing: 'refs' });
     expect(memorySearch({ missing: 'refs', type: 'zeta', state: 's1' })).toEqual({ type: 'zeta', missing: 'refs' });
     expect(memorySearch({ missing: 'yes', bucket: 'done' })).toEqual({ bucket: 'done' });
+  });
+});
+
+// task-109 — the text filter. Titles and ids differ, so each side of the match is told apart.
+const titled = (e: ListedElement, title: string): ListedElement => ({ ...e, title });
+const NAMED = [
+  titled(el('task-001-login-form', 'zeta', 's1', 'waiting', 'neutral'), 'Sign-in page'),
+  titled(el('task-002-reset', 'zeta', 's2', 'to-approve', 'human'), 'Reset the LOGIN password'),
+  FLAGGED(titled(el('bug-001-crash', 'alpha', 'a1', 'to-approve', 'human'), 'Crash on save (draft) .*')),
+  titled(el('note-001-misc', 'stray', 'x1', 'done', 'done'), 'Miscellany'),
+];
+const ids = (elements: readonly ListedElement[]): string[] => elements.map((e) => e.id);
+
+describe('matchText (task-109 US-M-01)', () => {
+  it('matches a part of the title', () => {
+    expect(ids(matchText(NAMED, 'Sign-in'))).toEqual(['task-001-login-form']);
+  });
+  it('matches a part of the full id, the short id included', () => {
+    expect(ids(matchText(NAMED, 'bug-001'))).toEqual(['bug-001-crash']);
+    expect(ids(matchText(NAMED, '001-misc'))).toEqual(['note-001-misc']);
+  });
+  it('ignores case on both sides', () => {
+    expect(ids(matchText(NAMED, 'login'))).toEqual(['task-001-login-form', 'task-002-reset']);
+    expect(ids(matchText(NAMED, 'MISCELL'))).toEqual(['note-001-misc']);
+    expect(ids(matchText(NAMED, 'NOTE-001'))).toEqual(['note-001-misc']);
+  });
+  it('takes the text as text, never as a pattern', () => {
+    expect(ids(matchText(NAMED, '.*'))).toEqual(['bug-001-crash']);
+    expect(ids(matchText(NAMED, '('))).toEqual(['bug-001-crash']);
+    expect(ids(matchText(NAMED, 'lo.in'))).toEqual([]);
+  });
+  it('does not trim the text', () => {
+    expect(ids(matchText(NAMED, ' page'))).toEqual(['task-001-login-form']);
+    expect(ids(matchText(NAMED, 'page '))).toEqual([]);
+  });
+  it('keeps every element, in order, without a text', () => {
+    expect(ids(matchText(NAMED, undefined))).toEqual(ids(NAMED));
+    expect(ids(matchText(NAMED, ''))).toEqual(ids(NAMED));
+  });
+});
+
+describe('filterRows with a text (task-109 AC-2)', () => {
+  it('narrows the whole list', () => {
+    expect(ids(filterRows(NAMED, { q: 'login' }))).toEqual(['task-001-login-form', 'task-002-reset']);
+    expect(filterRows(NAMED, { q: 'nothing' })).toEqual([]);
+  });
+  it('combines with a type and its state', () => {
+    expect(ids(filterRows(NAMED, { type: 'zeta', state: 's2', q: 'login' }))).toEqual(['task-002-reset']);
+    expect(filterRows(NAMED, { type: 'alpha', q: 'login' })).toEqual([]);
+  });
+  it('combines with a bucket and its state', () => {
+    expect(ids(filterRows(NAMED, { bucket: 'toApprove', q: 'login' }))).toEqual(['task-002-reset']);
+    expect(ids(filterRows(NAMED, { bucket: 'toApprove', state: 'a1', q: 'crash' }))).toEqual(['bug-001-crash']);
+    expect(filterRows(NAMED, { bucket: 'toApprove', state: 'a1', q: 'login' })).toEqual([]);
+  });
+  it('combines with the missing-references filter', () => {
+    expect(ids(filterRows(NAMED, { missing: MISSING_REFS, q: 'crash' }))).toEqual(['bug-001-crash']);
+    expect(filterRows(NAMED, { missing: MISSING_REFS, q: 'login' })).toEqual([]);
+  });
+});
+
+describe('counts under a text (task-109 US-M-01)', () => {
+  const MATCHED = NAMED.slice(1, 2);
+  it('keeps the type filters of every element and counts the matched ones, 0 included', () => {
+    expect(typeFilters(TYPES, NAMED, MATCHED).map((t) => [t.type, t.count])).toEqual([
+      ['zeta', 1],
+      ['alpha', 0],
+      ['empty', 0],
+      ['stray', 0],
+    ]);
+  });
+  it('keeps the state filters and their tones and counts the matched ones', () => {
+    const zeta = NAMED.filter((e) => e.type === 'zeta');
+    expect(stateFilters(['s1', 's2'], zeta, MATCHED)).toEqual([
+      { state: 's1', count: 0, tone: 'neutral' },
+      { state: 's2', count: 1, tone: 'human' },
+    ]);
+  });
+  it('keeps the states of a bucket and counts the matched ones', () => {
+    expect(bucketStateFilters(TYPES, NAMED, 'toApprove', MATCHED).map((s) => [s.state, s.count, s.tone])).toEqual([
+      ['s2', 1, 'human'],
+      ['a1', 0, 'human'],
+    ]);
+  });
+});
+
+describe('memorySearch with a text (task-109 AC-2)', () => {
+  it('keeps the text with the type, state, bucket and missing-reference filters', () => {
+    expect(memorySearch({ q: 'log' })).toEqual({ q: 'log' });
+    expect(memorySearch({ q: 'log', type: 'zeta', state: 's1' })).toEqual({ q: 'log', type: 'zeta', state: 's1' });
+    expect(memorySearch({ q: 'log', bucket: 'waiting', state: 's1' })).toEqual({
+      q: 'log',
+      bucket: 'waiting',
+      state: 's1',
+    });
+    expect(memorySearch({ q: 'log', missing: 'refs' })).toEqual({ q: 'log', missing: 'refs' });
+  });
+  it('drops an empty text and one that is not a string', () => {
+    expect(memorySearch({ q: '', bucket: 'done' })).toEqual({ bucket: 'done' });
+    expect(memorySearch({ q: 1, bucket: 'done' })).toEqual({ bucket: 'done' });
+  });
+  it('clears the text for a known figure', () => {
+    expect(memorySearch({ figure: 'pending-gates', q: 'log' })).toEqual({ figure: 'pending-gates' });
   });
 });

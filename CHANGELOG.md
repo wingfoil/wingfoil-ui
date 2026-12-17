@@ -17,6 +17,10 @@ the npm version `wingfoil-ui@0.3.1`.
   before the summary (element page and side panel) and in the *Open document* dialog, it lists every
   frontmatter field with its value as text, lists and nested values included; control and bidi
   characters are shown as visible escapes. No box for a file with no field.
+- **Text filter on the Memory list** (task-109, US-M-01): a search field narrows the list to the
+  elements whose title or full id contains the text, ignoring case, together with the type, state,
+  bucket and missing-reference filters; the filter counts follow it, the address keeps it (`?q=`)
+  and the number of elements is announced to screen readers.
 - **Home page with one card per project** (task-107): with no project open, `/` shows a card per
   listed project, with its completion and the number of items requiring you in your role view, as
   `GET /api/projects/summary` serves them. A card opens the project on *Today*; an unavailable
