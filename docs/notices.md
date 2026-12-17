@@ -22,20 +22,6 @@ command it names.
 - **Reason:** blocked (run task-109-text-filter-on-the-memory-list/done/3): full `npm test` on the merge of design/dev-loop_v0.3.2 into task-109 fails twice on test/web/element/document.test.tsx ("opens from the side panel too, and Escape closes the dialog only (R2)", about 10.7 s); the file passes alone (15/15) and task-109 does not touch it, so it looks like a load-induced timeout — approver to rule whether it is a flake to retry or merge anyway.
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-123 --how "<what solved it>"`
 
-<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-112-frontmatter-fields-box-before-the-rendered-element-document -->
-### N-121 · 2026-12-16 · trunk:task-112-frontmatter-fields-box-before-the-rendered-element-document
-
-- **Status:** open
-- **Kind:** gate
-- **Opened:** 2026-12-16T16:39:27Z
-- **Line:** trunk
-- **Element:** trunk:task-112-frontmatter-fields-box-before-the-rendered-element-document
-- **Reason:** backlog-item.approve@task:task-112-frontmatter-fields-box-before-the-rendered-element-document waits for the approver
-- **Ready:** yes
-- **Head:** 027a9a06
-- **Evidence:** run task-112-frontmatter-fields-box-before-the-rendered-element-document/review/1 completed
-- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-121 --reason 'Approved backlog-item.approve@task:task-112-frontmatter-fields-box-before-the-rendered-element-document at 027a9a06: run task-112-frontmatter-fields-box-before-the-rendered-element-document/review/1 completed'`
-
 <!-- key:blocked-trunk-task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/1 -->
 ### N-120 · 2026-12-16 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
 
@@ -50,6 +36,20 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-112-frontmatter-fields-box-before-the-rendered-element-document -->
+### N-121 · 2026-12-16 · trunk:task-112-frontmatter-fields-box-before-the-rendered-element-document
+
+- **Status:** closed 2026-12-17T12:17:07Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-16T16:39:27Z
+- **Line:** trunk
+- **Element:** trunk:task-112-frontmatter-fields-box-before-the-rendered-element-document
+- **Reason:** backlog-item.approve@task:task-112-frontmatter-fields-box-before-the-rendered-element-document waits for the approver
+- **Ready:** yes
+- **Head:** 027a9a06
+- **Evidence:** run task-112-frontmatter-fields-box-before-the-rendered-element-document/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-121 --reason 'Approved backlog-item.approve@task:task-112-frontmatter-fields-box-before-the-rendered-element-document at 027a9a06: run task-112-frontmatter-fields-box-before-the-rendered-element-document/review/1 completed'`
 
 <!-- key:halt-trunk-errors -->
 ### N-124 · 2026-12-17 · trunk:task-113-icons-beside-the-dna-card-titles
