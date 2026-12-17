@@ -1,4 +1,4 @@
-/** Decorative icons of the shell: hidden from assistive technology, coloured by `currentColor`. */
+/** Decorative icons of the shell and of the DNA cards: hidden from assistive technology, coloured by `currentColor`. */
 import type { ReactNode } from 'react';
 
 /** The ▾ of a menu button. */
