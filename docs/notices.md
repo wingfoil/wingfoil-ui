@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:blocked-trunk-task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/2 -->
 ### N-127 · 2026-12-17 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
 
-- **Status:** open
+- **Status:** closed 2026-12-17T20:02:08Z — npm test was killed at the 10-minute limit with no result while the machine load was about 30; no failure was reported. Retry done now that the load is lower.
 - **Kind:** blocked
 - **Opened:** 2026-12-17T19:38:41Z
 - **Line:** trunk
 - **Element:** trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
 - **Reason:** blocked (run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/2): `npm test` on the merged integration branch produced no result and was killed at the 10-minute limit (no pass or fail). The merge into design/dev-loop_v0.3.2 and `memory submit` were not done.
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-127 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-113-icons-beside-the-dna-card-titles -->
 ### N-125 · 2026-12-17 · trunk:task-113-icons-beside-the-dna-card-titles
