@@ -11,17 +11,6 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:blocked-trunk-task-109-text-filter-on-the-memory-list/done/3 -->
-### N-123 · 2026-12-17 · trunk:task-109-text-filter-on-the-memory-list
-
-- **Status:** open
-- **Kind:** blocked
-- **Opened:** 2026-12-17T10:24:31Z
-- **Line:** trunk
-- **Element:** trunk:task-109-text-filter-on-the-memory-list
-- **Reason:** blocked (run task-109-text-filter-on-the-memory-list/done/3): full `npm test` on the merge of design/dev-loop_v0.3.2 into task-109 fails twice on test/web/element/document.test.tsx ("opens from the side panel too, and Escape closes the dialog only (R2)", about 10.7 s); the file passes alone (15/15) and task-109 does not touch it, so it looks like a load-induced timeout — approver to rule whether it is a flake to retry or merge anyway.
-- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-123 --how "<what solved it>"`
-
 <!-- key:blocked-trunk-task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/1 -->
 ### N-120 · 2026-12-16 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
 
@@ -36,6 +25,17 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:blocked-trunk-task-109-text-filter-on-the-memory-list/done/3 -->
+### N-123 · 2026-12-17 · trunk:task-109-text-filter-on-the-memory-list
+
+- **Status:** closed 2026-12-17T13:09:41Z — bug-062's unstable Escape test failed under load (task-109 does not touch it; 15/15 alone); task-109 now also holds the line after task-112 (conflicts only in CHANGELOG and the two version headers). Retry done; task-118 fixes bug-062.
+- **Kind:** blocked
+- **Opened:** 2026-12-17T10:24:31Z
+- **Line:** trunk
+- **Element:** trunk:task-109-text-filter-on-the-memory-list
+- **Reason:** blocked (run task-109-text-filter-on-the-memory-list/done/3): full `npm test` on the merge of design/dev-loop_v0.3.2 into task-109 fails twice on test/web/element/document.test.tsx ("opens from the side panel too, and Escape closes the dialog only (R2)", about 10.7 s); the file passes alone (15/15) and task-109 does not touch it, so it looks like a load-induced timeout — approver to rule whether it is a flake to retry or merge anyway.
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-123 --how "<what solved it>"`
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-112-frontmatter-fields-box-before-the-rendered-element-document -->
 ### N-121 · 2026-12-16 · trunk:task-112-frontmatter-fields-box-before-the-rendered-element-document
