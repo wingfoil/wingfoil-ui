@@ -4,7 +4,7 @@
 // is in the figure's `ids` of the `/progress` answer Today shares, the other filters cleared, the
 // active filter named by the figure with *Clear filter* (focus on the heading); an unknown code or a
 // figure not shown → the unfiltered list, no active filter; the ids never in the address. The e2e
-// from Today is task-065's (T-13.1 … T-13.4).
+// from Today is task-065's (T-13.1 … T-13.4). task-109 — the text filter's field under a figure.
 import type { ElementList, ListedElement, Progress, ProjectConfig } from '@wingfoil-ui/contracts';
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -249,6 +249,37 @@ describe('AC-3 — the figure filter', () => {
     expect(screen.queryByRole('list', { name: 'Elements' })).toBeNull();
     release();
     await waitFor(() => expect(rows()).toEqual(['d-001-defect']));
+  });
+});
+
+describe('task-109 — the text field and the figure filter', () => {
+  const FIELD = { name: 'Filter by title or id' };
+
+  it('AC-2 — no field while a figure filters the list; Clear filter brings it back', async () => {
+    stubApi(api());
+    const user = userEvent.setup();
+    renderApp(`/p/${PID}/memory?figure=pending-gates&q=alpha`);
+    await waitFor(() => expect(rows()).toEqual(['m-001-delta', 'g-001-gate']));
+    expect(screen.queryByRole('searchbox', FIELD)).toBeNull();
+    await user.click(screen.getByRole('link', { name: 'Clear filter' }));
+    expect(await screen.findByRole('searchbox', FIELD)).toHaveProperty('value', '');
+    expect(rows()).toEqual(ALL);
+  });
+
+  it('AC-2 — a field under a figure that is not shown, and typing drops the figure from the address', async () => {
+    stubApi(
+      api({
+        [PROGRESS]: {
+          status: 200,
+          body: progress({ completion: { state: 'unavailable', reason: { code: 'no-linked-elements' } } }),
+        },
+      }),
+    );
+    const user = userEvent.setup();
+    const { router } = renderApp(`/p/${PID}/memory?figure=completion`);
+    await user.type(await screen.findByRole('searchbox', FIELD), 'beta');
+    await waitFor(() => expect(rows()).toEqual(['k-002-beta']));
+    expect(router.state.location.search).toEqual({ q: 'beta' });
   });
 });
 

@@ -31,7 +31,7 @@ test.use({ prebuild: ['kanban', 'custom'] });
 async function expectToday(page: Page): Promise<void> {
   await expect(page.locator('.today').getByRole('heading', { level: 1 })).toBeVisible({ timeout: COLD_READ_MS });
   await expect(
-    page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name: 'Today', exact: true }),
+    page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name: /^Today/ }),
   ).toHaveAttribute('aria-current', 'page');
 }
 

@@ -11,6 +11,12 @@
 const UNSAFE = /(?![\n\t])[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u;
 const ESCAPED = new RegExp(`\\\\|${UNSAFE.source}`, 'gu');
 
+/** `ESCAPED` but for a zero width (non-)joiner between two letters or marks (task-087). */
+const VALUE_ESCAPED = new RegExp(
+  `\\\\|(?!(?<=[\\p{L}\\p{M}])[\\u200c\\u200d](?=[\\p{L}\\p{M}]))${UNSAFE.source}`,
+  'gu',
+);
+
 /** The visible escape of one unsafe character: `\x1b`, `‮`, `\u{e0001}`. */
 function visibleEscape(ch: string): string {
   const code = ch.codePointAt(0)!;
@@ -20,9 +26,22 @@ function visibleEscape(ch: string): string {
   return `\\u{${hex}}`;
 }
 
+/** CR LF folded to a newline and every match of `pattern` escaped. */
+function escapeAll(raw: string, pattern: RegExp): string {
+  return raw.replace(/\r\n/g, '\n').replace(pattern, (ch) => (ch === '\\' ? '\\\\' : visibleEscape(ch)));
+}
+
 /** `raw` as the page shows a key: control, bidi and format characters written as visible escapes. */
 export function keyText(raw: string): string {
-  return raw.replace(/\r\n/g, '\n').replace(ESCAPED, (ch) => (ch === '\\' ? '\\\\' : visibleEscape(ch)));
+  return escapeAll(raw, ESCAPED);
+}
+
+/**
+ * `raw` as the page shows a frontmatter string value (task-112): the server's `neutralise`, so a
+ * joiner that is part of a word's spelling stays, unlike in a key.
+ */
+export function displayText(raw: string): string {
+  return escapeAll(raw, VALUE_ESCAPED);
 }
 
 /**

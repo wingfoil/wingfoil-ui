@@ -20,6 +20,7 @@ import { defineMessages, useIntl } from 'react-intl';
 import { progressQuery, projectHeaderQuery, todayQuery } from '../api/queries.js';
 import { versionOf } from '../project/model.js';
 import { useProjectTitle } from '../shell/page-title.js';
+import { TodayCountBadge } from '../shell/TodayCountBadge.js';
 import { completionPercent } from '../today/progress.js';
 import { ProgressCard } from '../today/ProgressCard.js';
 import { RecentActivity } from '../today/RecentActivity.js';
@@ -56,7 +57,7 @@ export const todayRoute = createRoute({
   getParentRoute: () => projectRoute,
   path: 'today',
   component: TodayPage,
-  staticData: { nav: { group: 'start', order: NAV_ORDER.today, label: LABELS.today } },
+  staticData: { nav: { group: 'start', order: NAV_ORDER.today, label: LABELS.today, badge: TodayCountBadge } },
 });
 
 /** `/p/$pid`: the project's landing view — Today from v0.2 (D36-1). */

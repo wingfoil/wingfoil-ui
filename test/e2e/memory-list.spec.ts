@@ -2,7 +2,7 @@
 // US-S-26, US-S-28), on the built kanban, custom and unknown fixtures (copies when a test mutates
 // one). Assertions are on what the user sees; the CLI process counts of S-26.3 stay in the
 // server-side process audit (test/server/snapshot/process-audit.test.ts). The scenarios' "I am
-// Alex" is the fixtures' own identity.
+// Alex" is the fixtures' own identity. task-109 — the text filter (M-01.6, M-01.7, AC-2).
 import type { Locator, Page, Request } from '@playwright/test';
 import type { MemorySearch } from '@wingfoil-ui/contracts';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -122,6 +122,11 @@ async function listed(page: Page): Promise<string[]> {
   return rows(page).evaluateAll((links) => links.map((a) => (a as HTMLElement).dataset['eid'] ?? ''));
 }
 
+/** The text filter's search field (task-109). */
+function textFilter(page: Page): Locator {
+  return page.getByRole('searchbox', { name: 'Filter by title or id' });
+}
+
 /** Rewrite the title of the element file `file` in the working tree, without committing. */
 async function editTitle(fx: Fixture, file: string, title: string): Promise<void> {
   const full = path.join(fx.dir, file);
@@ -210,6 +215,45 @@ test.describe('US-M-01 — Memory list', () => {
     await adr.click();
     await expect(page.getByText('No adr yet', { exact: true })).toBeVisible();
     expect(await scanThemes(page)).toEqual([]);
+  });
+
+  test('M-01.6 — Filter the list by a text in the title or the id', async ({ page, fixtures, consoles }) => {
+    const c = await consoles.start({ projects: [await fixtures.get('kanban')] });
+    await openList(page, c);
+    // The declared types' counts wait for `GET /config` (bug-054).
+    await expect(pageIntro(page)).toBeVisible({ timeout: COLD_READ_MS });
+    const all = await listed(page);
+    await expect(textFilter(page)).toBeVisible();
+    await textFilter(page).fill('LOGIN');
+    await expect.poll(() => listed(page)).toEqual(['task-001-login-form']);
+    await expect(typeList(page).getByRole('link', { name: 'All types 1 element', exact: true })).toBeVisible();
+    await expect(typeList(page).getByRole('link', { name: 'task 1 element', exact: true })).toBeVisible();
+    await expect(typeList(page).getByRole('link', { name: 'bug 0 elements', exact: true })).toBeVisible();
+    expect(await scanThemes(page)).toEqual([]);
+    await textFilter(page).fill('');
+    await expect.poll(() => listed(page)).toEqual(all);
+  });
+
+  test('M-01.7 — Say when no element matches the text filter', async ({ page, fixtures, consoles }) => {
+    const c = await consoles.start({ projects: [await fixtures.get('kanban')] });
+    await openList(page, c);
+    await expect(textFilter(page)).toBeVisible();
+    await textFilter(page).fill('zzz-no-such-element');
+    await expect(page.getByText('No element matches “zzz-no-such-element”', { exact: true })).toBeVisible();
+    await expect(rows(page)).toHaveCount(0);
+    expect(await scanThemes(page)).toEqual([]);
+  });
+
+  test('AC-2 — the text is kept in the address', async ({ page, fixtures, consoles }) => {
+    const c = await consoles.start({ projects: [await fixtures.get('kanban')] });
+    await openList(page, c);
+    await expect(textFilter(page)).toBeVisible();
+    await textFilter(page).pressSequentially('login');
+    await expect.poll(() => listed(page)).toEqual(['task-001-login-form']);
+    await expect(page).toHaveURL(/\?q=login$/);
+    await page.reload();
+    await expect(textFilter(page)).toHaveValue('login', { timeout: COLD_READ_MS });
+    await expect.poll(() => listed(page), { timeout: COLD_READ_MS }).toEqual(['task-001-login-form']);
   });
 });
 

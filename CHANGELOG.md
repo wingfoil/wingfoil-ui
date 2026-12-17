@@ -13,6 +13,14 @@ the npm version `wingfoil-ui@0.3.1`.
 
 ### Added
 
+- **A *Fields* box before an element's document** (task-112, US-G-03, G-03.5): collapsed by default,
+  before the summary (element page and side panel) and in the *Open document* dialog, it lists every
+  frontmatter field with its value as text, lists and nested values included; control and bidi
+  characters are shown as visible escapes. No box for a file with no field.
+- **Text filter on the Memory list** (task-109, US-M-01): a search field narrows the list to the
+  elements whose title or full id contains the text, ignoring case, together with the type, state,
+  bucket and missing-reference filters; the filter counts follow it, the address keeps it (`?q=`)
+  and the number of elements is announced to screen readers.
 - **UI categories and the missing reference warning on an element** (task-111, US-G-01, G-01.9,
   G-01.10): with a used `ui.yaml`, the element page and side panel show the element's UI category,
   each reference's category as *Traceability* shows it, and a warning naming the required
@@ -37,6 +45,9 @@ the npm version `wingfoil-ui@0.3.1`.
   labelled checkbox *Show bugs*, checked by default, hides the linked bugs and shows the figures
   without them that task-104 serves; its state is in the address (`bugs=hide`). The project
   completion is not a link to the Memory list while the bugs are hidden.
+- **A count badge on the Today sidebar entry** (task-110, US-T-02, T-02.8): the number of items
+  *Requires you* lists for the role view, the figure the bell shows, seen from every screen of the
+  project; absent at zero; the entry's accessible name carries it ("Today, 3 items require you").
 
 ### Fixed
 
