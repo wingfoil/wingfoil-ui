@@ -75,7 +75,8 @@ subtitles inside *Stack*, which the list does not name.
 - B: five, the list as written (no icon on *Stack*): one card title has none.
 - C: four, the card titles only: Technologies and Methodologies, named by the scenario, have none.
 
-The rest of this design follows A.
+**Ruling (N-122): the approver approved option A**, six decorative icons; the scenario and the task
+stay as written. The rest of this design follows A.
 
 **Design.**
 
