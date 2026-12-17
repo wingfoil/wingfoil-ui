@@ -43,6 +43,10 @@ the npm version `wingfoil-ui@0.3.1`.
 - **A count badge on the Today sidebar entry** (task-110, US-T-02, T-02.8): the number of items
   *Requires you* lists for the role view, the figure the bell shows, seen from every screen of the
   project; absent at zero; the entry's accessible name carries it ("Today, 3 items require you").
+- **An icon beside each DNA card title** (task-113, US-R-05, R-05.3): the Modules, Stack, Team and
+  roles and Paths cards and the Technologies and Methodologies subtitles of *Stack* each show a
+  decorative inline icon, sized by `--space-4` and coloured as the title in both themes; the titles
+  stay headings.
 
 ### Fixed
 
