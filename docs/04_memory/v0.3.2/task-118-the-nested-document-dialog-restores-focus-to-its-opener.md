@@ -270,3 +270,82 @@ engines before this change; CI runs `gates.yml`). The failure rate before the fi
 `document.test.tsx` (the table above); after the fix 0 in the 4 element-suite and 1 full-suite runs
 counted here, which is evidence from few runs, not proof of rate zero; the deterministic test is what
 fixes the ordering.
+
+### review, third pass (2026-12-18)
+
+Independent review of `b7ef6904077d463ffee7f8c858142a8ed7c02fbb` for
+`trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener`.
+`git stash show -p stash@{0}` and its stat identify unrelated traceability work; left intact.
+`git diff --name-only HEAD...design/dev-loop_v0.3.2` is empty;
+`git diff --check design/dev-loop_v0.3.2...HEAD` exits 0.
+
+Whole-class inspection: read the page and panel Escape/Close, summary-anchor and document-link
+paths in `document.tsx` and `document.test.tsx`, the heading effect in `ElementSidePanel.tsx`,
+the held-frame regressions and `side-panel-document.spec.ts`. Reading the installed React Aria
+`useDialog.mjs` confirms the 500 ms body/dialog refocus timer; `FocusScope.mjs` confirms the
+frame-queued restoration. The new layout cleanup closes that intervening focus gap rather than
+lengthening a wait. The original heading regression and opener assertion remain present.
+The browser spec maps AC-2/AC-3 to the surviving panel/address, keyboard dismissal, opener focus
+and both-theme axe scans; `support/axe.ts` filters serious/critical WCAG A/AA violations.
+`CHANGELOG.md` and bug-062's close note satisfy AC-4; the UX reference's element-document rule
+requires return to the button. No source or test was changed by this review.
+
+Fresh checks: `npm run typecheck`, `npm run lint`, `npm run format:check` exit 0;
+`npm run test -- test/web/element` passes 21 files, 284 tests (79.44 s).
+The first `npm test` run executes 5716 passing tests, 13 skipped, with 328 files passing,
+one skipped and one failed suite (829.86 s): `test/package/pack.test.ts` fails in setup because
+`npm pack` cannot write the default npm cache (EROFS), not an assertion failure. Both focus
+regressions pass. This cache setup issue is already described in bug-062's reproduction notes.
+The full suite is being run with `npm_config_cache=/tmp/task-118-review-npm-cache npm test` to
+settle the packaging setup too. During that run, `cat /proc/loadavg` reports 39.75/40.35/33.11;
+its final result and the verdict follow below. Browser/coverage gates on the latest source remain
+for CI, under `definition-of-done` review and `wingfoil-cli` rule 12.
+
+**Final result and verdict:** the writable-cache full run exits 1 after 1214.98 s: 328 files
+passed, 1 failed, 1 skipped; 5725 tests passed, 1 failed, 3 skipped. Package setup now passes.
+The only failure is `test/server/reads/alias-bound.test.ts:72`, *a 5 MiB file of alias keys is
+answered within 20 s, in a child process*: the child receives SIGTERM at its 20 s watchdog
+(test duration 20302 ms). Both document-focus regressions pass in both review full runs.
+Together with start's one passing post-fix full run, these are three full-suite observations
+after the latest focus fix, with no focus assertion failure; the two review runs are explicitly
+not claimed as green full gates.
+
+Rejected for **class: default-suite wall-clock bound failure outside this task's change**, tracked
+in `trunk:bug-068-the-default-alias-bound-test-can-kill-its-child-at-20-seconds-under-external-load`
+(opened with the pinned CLI before parking). The focus rework addresses the prior finding; no
+remaining finding in its implementation was identified. The failing default gate still prevents
+acceptance. Whole-class inspection of `alias-bound.test.ts` includes the growth-ratio test and
+three nested-alias shapes with 5 s checks. A structural solution should separate correctness and
+work-bound assertions, with a generous termination watchdog, from strict timing measured under
+the isolated timing gate. Whether input construction, process scheduling or parsing consumed the
+20 s is unverified and needs measurement. Keep the refusal/growth checks; do not retry away the
+failure. The bug's duplicate search found no matching open defect; closed bug-004 describes
+earlier load-sensitive default tests, while open bug-066/067 concern different timing tests.
+Resolve the tracked gate failure and establish the required checks before resubmitting. This
+review requests no red amendment and changes no source or test. Rejection moves no bug-062 state.
+
+CI: pending for b7ef6904077d463ffee7f8c858142a8ed7c02fbb
+
+### start, after the third park (2026-12-18)
+
+Answer to the park (class: default-suite wall-clock bound failure, bug-068), on `<worktree>` at `7b49258b`:
+
+- **Measured before changing code** (timing suite, quiet machine, load average 3.9 on 12 cores, the same
+  child script with its input construction timed apart): input construction 127 ms, parse 3 311 ms,
+  child total 3 636 ms. So the 20 s kill at load 40 came from the parse's CPU time stretched by the
+  load (about 6×), not from process start or input construction.
+- **Structural fix (the whole class):** `test/server/reads/alias-bound.test.ts` keeps the work-bound and
+  hostile-input checks (the 4 000-key refusal, the 5 MiB child's refusal and its key count, the three
+  nested shapes refused, the few-aliases read) and ends a parse that does not terminate at a 180 s
+  watchdog; every elapsed-time assertion moved out: the 20 s budget, the three 5 s budgets and the
+  4N/N growth ratio are in the new `test/timing/alias-bound.timing.test.ts` (`npm run test:timing`), each
+  printed with the load; its worst-case child reports input and parse times apart. Quiet-machine run of
+  that file: 5/5, ratio 4.11, worst case parse 3 311 ms, shapes 225–241 ms. `test/README.md` 0.112 names
+  the rule in *Timing suite*. No other default test in the file times a parse.
+- **Checks:** `npm run typecheck`, `npm run lint`, `npm run format:check` exit 0; `npm run test --
+  test/server/reads/alias-bound.test.ts test/docs` 77/77; the full default suite `npm run test`, once,
+  default npm cache: 329 files passed, 1 skipped; 5725 tests passed, 3 skipped, 0 failed (656.6 s), the
+  alias-bound and both document-focus suites included. One full run is a single observation, not a
+  rate; the change removes the time assertion from the default suite, so the failure no longer has an
+  elapsed-time path in it. Browsers and `gates.yml` not rerun (no source or e2e file changed).
+- bug-068 moves only by the approver's gates; no state was changed here. No red amendment requested.
