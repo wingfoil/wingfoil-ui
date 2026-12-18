@@ -93,3 +93,12 @@ path are untouched.
   the task; `ux-reference.md` needs no change (§4.11 already says the sub-tabs scroll horizontally).
 
 **Specs:** no spec change needed.
+
+### refactor (2026-12-18, developer)
+
+`trunk:task-119-the-configuration-tabs-show-no-scrollbar-beside-them`. Nothing to clean: the green fix is two
+CSS declarations (`padding-bottom: 1px` on `.settings-tabs` holding the tab's `margin-bottom: -1px`), with its
+comment; D119-1's box-shadow variant was not needed. `CHANGELOG.md` *[0.3.2]* names the fix. Gates in the
+worktree: `npm run typecheck`, `npm run lint`, `npm run format:check` clean; `npm run test -- test/web` 122
+files, 1809 tests passed. The full `npm test` exceeds the 10 minute call limit here (the earlier refactor
+errors), so it was not run whole; the e2e specs run on `gates.yml`.
