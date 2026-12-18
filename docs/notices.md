@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-118-the-nested-document-dialog-restores-focus-to-its-opener -->
+### N-132 · 2026-12-18 · trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-18T10:01:25Z
+- **Line:** trunk
+- **Element:** trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener
+- **Reason:** backlog-item.approve@task:task-118-the-nested-document-dialog-restores-focus-to-its-opener waits for the approver
+- **Ready:** yes
+- **Head:** fe9e62f8
+- **Evidence:** run task-118-the-nested-document-dialog-restores-focus-to-its-opener/review/4 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-132 --reason 'Approved backlog-item.approve@task:task-118-the-nested-document-dialog-restores-focus-to-its-opener at fe9e62f8: run task-118-the-nested-document-dialog-restores-focus-to-its-opener/review/4 completed'`
+
 ## Closed
 
 <!-- runner:closed -->
