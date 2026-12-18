@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-115-wave-2-gate-v0.3.2/green/1 -->
 ### N-135 · 2026-12-18 · trunk:task-115-wave-2-gate-v0.3.2
 
-- **Status:** open
+- **Status:** closed 2026-12-18T20:13:18Z — approved by the approver: Approved at tip b1aa00b4. AC-1/AC-3 CI: gates.yml scope=wave run 50346942682 all green (checks, contract, coverage, e2e-wave chromium/firefox/webkit x2, smoke, publish-smoke). AC-3 audit: npm ci then npm audit --omit=dev: 0 vulnerabilities. AC-4 tools: check_tasks.py v0.3.2, check_releases.py, check_bdd.py, check_backlog.py all OK. AC-2 timing through the machine-free slot (granted at load 2.36, run 37 min, load rose to 24): 3 failed / 32 passed, only task-102 AC-1 distributed shapes over the 200 ms bound (Documentation distributed-star 208 ms, element page distributed-underscore 230 ms, side panel distributed-underscore 278 ms, at load 9-11); accepted as a deviation of Wave 2 as in Wave 1 (N-100), tracked by bug-066 (open). Continue the gate.
 - **Kind:** decision
 - **Opened:** 2026-12-18T16:33:25Z
 - **Line:** trunk
 - **Element:** trunk:task-115-wave-2-gate-v0.3.2
 - **Reason:** decision (run task-115-wave-2-gate-v0.3.2/green/1): Approve the push of `design/dev-loop_v0.3.2` and the `gates.yml` `scope=wave` dispatch at tip b1aa00b4, plus the machine-free-slot `npm run test:timing`, `npm ci` with `npm audit --omit=dev`, and the `scripts/checks` tools, so the gate's AC-1 to AC-4 can be recorded?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-135 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-119-the-configuration-tabs-show-no-scrollbar-beside-them -->
 ### N-134 · 2026-12-18 · trunk:task-119-the-configuration-tabs-show-no-scrollbar-beside-them
