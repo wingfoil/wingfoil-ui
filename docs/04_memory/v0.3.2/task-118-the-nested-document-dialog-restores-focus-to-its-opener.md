@@ -70,9 +70,10 @@ No spec or schema is touched: no tech-spec is missing.
 
 **AC-1 — the cause (measured so far, not yet settled).**
 - `npm run test -- test/web/element/document.test.tsx` alone: 1 run, 15/15 passed (the side-panel
-  test included). The full default suite was started once (`npm run test`) and ran past this step's
-  tool timeout in the background; its result is not in these notes. The failure was seen once on a
-  full run (bug-062), so the rate alone is not measured: red must measure it (see the plan).
+  test included). The full default suite (`npm run test`), run once in the task worktree: 328 files
+  passed, 1 skipped; 5709 tests passed, 3 skipped, 0 failed, so the side-panel test passed in that
+  full run too (1 of 1). The failure was seen once on a full run (bug-062), so with 0 failures in 2
+  runs the rate is not measured: red must measure it (see the plan).
 - Reading the code, the candidates are two, both in the component and neither in the test's timing:
   (a) the panel's effect (`ElementSidePanel.tsx`, `[pid, eid]`) refocuses the heading a frame
   after it runs, and `headingShouldTakeFocus` returns true when `document.activeElement` is the
