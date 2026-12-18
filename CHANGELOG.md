@@ -92,6 +92,11 @@ the npm version `wingfoil-ui@0.3.1`.
   read left the project's reads unanswered until a restart. The stall's cause was not reproduced
   and stays open in bug-065, which the log's next occurrence will help locate (spec-012 *Process
   Notes*, 2026-12-11).
+- **The document dialog opened from the side panel gives the focus back to *Open document*** (task-118,
+  bug-062): the panel's heading-focus frame, queued when the panel opened, no longer takes the focus
+  once it has moved to a control inside the panel, so after Escape closes the dialog (the panel and
+  its address remain) the focus is on the trigger, as on the element page. The keyboard paths of the
+  panel and the dialog are unchanged.
 
 ### Changed
 
