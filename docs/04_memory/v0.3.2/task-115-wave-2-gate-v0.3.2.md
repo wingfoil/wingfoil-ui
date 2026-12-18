@@ -217,3 +217,32 @@ evidence already prevents acceptance. Findings belong to this task and are track
 reason; no bug or red amendment is needed.
 
 CI: pending for 8a2c8a70d8dfd8e15b5d31b352c6b81ead6ca064
+
+### review round 2 (2026-12-18, reviewer) — rejected
+
+`trunk:task-115-wave-2-gate-v0.3.2`, reviewed head
+`ae5cd47fc95440091162c036ad1e33fac2fa9a23`. Read the current task in `<trunk checkout>`,
+the reviewer directives and `sprint-003`. `git stash show -p stash@{0}` contains another task's
+traceability work; left untouched. `git var GIT_AUTHOR_IDENT` shows the agent address.
+`workflow next sw-life-cycle-1-plan` selects review; `bug: []` has no synchronization targets.
+
+**F-1 remains — incomplete acceptance work deferred past review (AC-6, AC-7, AC-5).**
+The rework notes explicitly defer integration to green, but `definition-of-done` says the start
+after a park performs that rework; review is the next step. `cat` of this task and `sprint-003`
+still shows the merge, push, publication rehearsal and line switch pending. Checked all seven
+criteria for this class: AC-6 and AC-7 and their AC-5 record remain incomplete.
+`git log -1 --format='%H %P %s' main` shows `e5fc713b`, and
+`git merge-base --is-ancestor b1aa00b42674ac1901f6d5f3a597b076b84fbb6b main` exits 1:
+local `main` does not contain the tested tip. Complete the integration during start rework,
+obtaining the approver's ruling where required; record the merge parents, tip-to-merge diff,
+push, publication rehearsal and line-switch commit in this task and the sprint before review.
+Keep the later approval/done record merge distinct. This finding is tracked by the park reason;
+no external bug or red amendment is needed.
+
+`git diff 8a2c8a70 HEAD -- docs/04_memory/sprints/sprint-003.md
+docs/04_memory/v0.3.2/task-115-wave-2-gate-v0.3.2.md` confirms F-2's correction to 18 verdicts
+in both records. `git diff --name-only HEAD...design/dev-loop_v0.3.2` is empty.
+No tests rerun: the rework changes documentation and the missing integration evidence prevents
+acceptance. Previously reported CI, timing and audit results were not independently rerun.
+
+CI: pending for ae5cd47fc95440091162c036ad1e33fac2fa9a23
