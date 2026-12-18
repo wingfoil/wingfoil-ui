@@ -11,17 +11,6 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:halt-trunk-errors -->
-### N-133 · 2026-12-18 · trunk:task-119-the-configuration-tabs-show-no-scrollbar-beside-them
-
-- **Status:** open
-- **Kind:** halt
-- **Opened:** 2026-12-18T10:46:28Z
-- **Line:** trunk
-- **Element:** trunk:task-119-the-configuration-tabs-show-no-scrollbar-beside-them
-- **Reason:** 3 errors in a row, the last: phase-merged: reject: the head lacks the phase branch design/dev-loop v0.3.2: git diff --name-only HEAD...design/dev-loop v0.3.2 lists docs/04 memory/bugs/bug-063-the-configuration-tabs-show-a-vertical-scrollbar-beside-them.md; merge it last (git merge --no-ff design/dev-loop v0.3.2, definition-of-done › refacto…; fix the cause first (npx wingfoil agent list)
-- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
-
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-118-the-nested-document-dialog-restores-focus-to-its-opener -->
 ### N-132 · 2026-12-18 · trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener
 
@@ -39,6 +28,17 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:halt-trunk-errors -->
+### N-133 · 2026-12-18 · trunk:task-119-the-configuration-tabs-show-no-scrollbar-beside-them
+
+- **Status:** closed 2026-12-18T11:55:25Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-18T10:46:28Z
+- **Line:** trunk
+- **Element:** trunk:task-119-the-configuration-tabs-show-no-scrollbar-beside-them
+- **Reason:** 3 errors in a row, the last: phase-merged: reject: the head lacks the phase branch design/dev-loop v0.3.2: git diff --name-only HEAD...design/dev-loop v0.3.2 lists docs/04 memory/bugs/bug-063-the-configuration-tabs-show-a-vertical-scrollbar-beside-them.md; merge it last (git merge --no-ff design/dev-loop v0.3.2, definition-of-done › refacto…; fix the cause first (npx wingfoil agent list)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives -->
 ### N-130 · 2026-12-18 · trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
