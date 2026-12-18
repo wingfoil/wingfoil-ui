@@ -215,3 +215,23 @@ so this review requests no red amendment and does not authorize edits to red's f
 reason tracks this finding within the task's scope; rejection moves no bug.
 
 CI: pending for b9744b06
+
+### measurements after the second review (2026-12-18)
+
+Run at `b9744b06` in `<worktree>`, with no runner step open and the machine loaded by other work
+(load average 15.9 to 35.8, 12 CPUs), each run with `npm test -- <files>` or `npm test`:
+
+| Run | Times | Passed | Failed | R2 failed | Duration | Load |
+|-----|-------|--------|--------|-----------|----------|------|
+| `test/web/element/document.test.tsx` alone | 20 | 19 | 1 | 0 | 10–47 s | 17.0–35.8 |
+| `test/web/element` (282 tests) | 5 | 5 | 0 | 0 | 28–30 s | 15.9–23.5 |
+| full default suite (5 713 tests, 3 skipped) | 3 | 3 | 0 | 0 | 583–684 s | 20.6–25.7 |
+
+R2 (*opens from the side panel too, and Escape closes the dialog only*) failed in none of the 28
+runs. The one failure was the held-frame test *the panel's late heading frame does not take the
+focus from Open document (bug-062)*, alone, at load 34.9, after 10 727 ms: `expected <section …>
+to be <button …>`. Focus ended on the panel's section, not on **Open document**, so under heavy
+load the panel's heading focus can still run after the dialog's restoration. This points at an
+ordering left in the component (`ElementSidePanel.tsx`'s heading frame against React Aria's
+restoration), not only at the test's wait. AC-1's cause is therefore not settled by the fix at
+`7a1c2539`, and AC-2's repeated full-suite runs pass 3 of 3.
