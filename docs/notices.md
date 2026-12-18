@@ -15,6 +15,20 @@ command it names.
 
 <!-- runner:closed -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-119-the-configuration-tabs-show-no-scrollbar-beside-them -->
+### N-134 · 2026-12-18 · trunk:task-119-the-configuration-tabs-show-no-scrollbar-beside-them
+
+- **Status:** closed 2026-12-18T15:29:26Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-18T14:58:18Z
+- **Line:** trunk
+- **Element:** trunk:task-119-the-configuration-tabs-show-no-scrollbar-beside-them
+- **Reason:** backlog-item.approve@task:task-119-the-configuration-tabs-show-no-scrollbar-beside-them waits for the approver
+- **Ready:** yes
+- **Head:** 6d9826e9
+- **Evidence:** run task-119-the-configuration-tabs-show-no-scrollbar-beside-them/review/2 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-134 --reason 'Approved backlog-item.approve@task:task-119-the-configuration-tabs-show-no-scrollbar-beside-them at 6d9826e9: run task-119-the-configuration-tabs-show-no-scrollbar-beside-them/review/2 completed'`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-118-the-nested-document-dialog-restores-focus-to-its-opener -->
 ### N-132 · 2026-12-18 · trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener
 
