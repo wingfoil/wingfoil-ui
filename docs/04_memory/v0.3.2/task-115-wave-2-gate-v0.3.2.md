@@ -116,3 +116,17 @@ AC-2, not the later records.
 
 **Stash.** `stash@{0}` of this worktree held task-108's documents, not this step's work: left
 untouched.
+
+### green (2026-12-18, developer)
+
+`trunk:task-115-wave-2-gate-v0.3.2`. No product code, test or configuration change.
+
+- **Stash:** `stash@{0}` read with `git stash show -p`: it is task-109's work (branch
+  `task/task-109-text-filter-on-the-memory-list`), not this step's; left untouched.
+- **Tested tip:** `b1aa00b42674ac1901f6d5f3a597b076b84fbb6b` is the tip of `design/dev-loop_v0.3.2`
+  (`git log -1 --format=%H design/dev-loop_v0.3.2`).
+- **Stopped at AC-1:** the push of the phase branch and the `gates.yml` `scope=wave` dispatch are the
+  approver's, and AC-2 (`test:timing` through the machine-free slot) and AC-3's `npm ci` + `npm audit`
+  are not runnable by this headless run; the checks of the `scripts/checks` tools (`python3`) were
+  refused here too. No result is recorded for any of them: nothing is claimed as green.
+- **Asked of the approver:** one `RESULT: blocked decision`, naming the commands (below).
