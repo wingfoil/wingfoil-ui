@@ -21,6 +21,11 @@ the npm version `wingfoil-ui@0.3.1`.
   elements whose title or full id contains the text, ignoring case, together with the type, state,
   bucket and missing-reference filters; the filter counts follow it, the address keeps it (`?q=`)
   and the number of elements is announced to screen readers.
+- **Built-in and custom badges on Directives** (task-114, US-R-06, R-06.5, R-06.6): every directive
+  is marked *Built-in* or *Custom*, and *All* also lists a built-in directive overridden by a custom
+  one of the same id, dimmed and labelled (R-06.2 amended: it was left out). The API's directive
+  entries carry `kind` and `overridden`, and `GET /api/p/:pid/directives/:did?overridden=true`
+  serves the overridden file.
 - **UI categories and the missing reference warning on an element** (task-111, US-G-01, G-01.9,
   G-01.10): with a used `ui.yaml`, the element page and side panel show the element's UI category,
   each reference's category as *Traceability* shows it, and a warning naming the required

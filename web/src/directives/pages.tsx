@@ -3,6 +3,7 @@
  * Directives", the title, id, path and bound roles, and the body rendered by `docs/render.ts`
  * (markdown-it with `html: false`, DOMPurify last). Links: `http(s)` in a new tab, in-page anchors,
  * another directive on its page; any other repository path "not shown in the UI", no request.
+ * `?overridden=true`: the overridden built-in file of the id, with its label (task-114).
  */
 import { useQuery } from '@tanstack/react-query';
 import { getRouteApi, Link, useLocation, useRouter } from '@tanstack/react-router';
@@ -17,7 +18,7 @@ import { renderedHtml, useRenderedMarkdown } from '../docs/useRenderedMarkdown.j
 import { directiveQuery } from '../routes/directives.js';
 import { useProjectTitle } from '../shell/page-title.js';
 import { keyText } from '../text/key-text.js';
-import { DirectiveRoles } from './DirectiveList.js';
+import { DirectiveKindBadge, DirectiveRoles } from './DirectiveList.js';
 import { classifyDirectiveLink, directiveHref, directiveRepoPath } from './model.js';
 import '../docs/docs.css';
 import '../dna/rules.css';
@@ -26,16 +27,19 @@ const pageApi = getRouteApi('/p/$pid/directives/$did');
 
 export function DirectivePage(): ReactNode {
   const { pid, did } = pageApi.useParams();
+  const { overridden = false } = pageApi.useSearch();
+  // Two files of one id are two pages: their render and focus are kept apart.
+  const pageId = overridden ? `${did}?overridden` : did;
   const hash = useLocation({ select: (l) => l.hash });
   const router = useRouter();
-  // The directive's id is the view (project data, W5-5).
-  useProjectTitle(pid, keyText(did));
-  const detail = useQuery(directiveQuery(pid, did));
+  const detail = useQuery(directiveQuery(pid, did, overridden));
   const list = useQuery(directivesQuery(pid));
   const header = useQuery(projectHeaderQuery(pid));
   const texts = useRenderTexts();
   const entry = detail.data?.entry;
   const path = entry ? directiveRepoPath(entry) : '';
+  // The directive's id is the view (project data, W5-5); the overridden file's is its path.
+  useProjectTitle(pid, keyText(overridden && path !== '' ? path : did));
   // Other directives by repository path (the list, once read): their links open in the UI. Until
   // the list answers, the repository links wait (review F3); a failed list leaves none to open.
   const byPath = useMemo(
@@ -45,21 +49,31 @@ export function DirectivePage(): ReactNode {
         : new Map((list.data?.entries ?? []).map((e) => [directiveRepoPath(e), e.frontmatter.id])),
     [list.data, list.error],
   );
+  const overriddenPaths = useMemo(
+    () => new Set((list.data?.entries ?? []).filter((e) => e.overridden).map(directiveRepoPath)),
+    [list.data],
+  );
   // Parsed by the render Worker (task-102), comments shown as text as in the Documentation view.
-  const rendered = useRenderedMarkdown(detail.data?.body, { comments: 'keep', page: { pid, id: did } });
+  const rendered = useRenderedMarkdown(detail.data?.body, { comments: 'keep', page: { pid, id: pageId } });
   const safeHtml = renderedHtml(rendered);
   const options = useMemo<FinishOptions>(
     () => ({
       pid,
       documentPath: path,
       classify: (href) => classifyDirectiveLink(href, path, byPath),
-      hrefOf: (target, fragment) => directiveHref(pid, target === path ? did : (byPath?.get(target) ?? did), fragment),
+      hrefOf: (target, fragment) =>
+        target === path
+          ? directiveHref(pid, did, fragment, overridden)
+          : directiveHref(pid, byPath?.get(target) ?? did, fragment, overriddenPaths.has(target)),
       ...texts,
     }),
-    [pid, did, path, byPath, texts],
+    [pid, did, overridden, path, byPath, overriddenPaths, texts],
   );
   const html = useMemo(() => (safeHtml === '' ? '' : finishDocument(safeHtml, options)), [safeHtml, options]);
-  const hrefOf = useCallback((fragment: string) => directiveHref(pid, did, fragment), [pid, did]);
+  const hrefOf = useCallback(
+    (fragment: string) => directiveHref(pid, did, fragment, overridden),
+    [pid, did, overridden],
+  );
   const navigate = useCallback((href: string) => void router.navigate({ href }), [router]);
   const current = header.data?.roleView ?? header.data?.roleViews[0] ?? null;
   return (
@@ -78,7 +92,16 @@ export function DirectivePage(): ReactNode {
             {/* A body that starts with its own title keeps the page's only level-1 heading. */}
             {!/^<h1[\s>]/.test(safeHtml.trim()) && <h1 className="page-title">{detail.data.frontmatter.title}</h1>}
             <span className="rules-path">{keyText(entry.frontmatter.id)}</span>
-            <DirectiveRoles entry={{ ...entry, mine: false }} current={current} />
+            <div className="directive-marks">
+              <DirectiveKindBadge kind={entry.kind} />
+              {entry.overridden ? (
+                <span className="directive-overridden">
+                  <FormattedMessage id="directives.overridden" />
+                </span>
+              ) : (
+                <DirectiveRoles entry={{ ...entry, mine: false }} current={current} />
+              )}
+            </div>
           </div>
           {rendered?.status === 'loading' ? (
             <RenderLoading />
@@ -88,7 +111,7 @@ export function DirectivePage(): ReactNode {
             <RenderedArticle
               html={html}
               label={detail.data.frontmatter.title}
-              pageKey={did}
+              pageKey={pageId}
               hash={hash}
               hrefOf={hrefOf}
               onNavigate={navigate}

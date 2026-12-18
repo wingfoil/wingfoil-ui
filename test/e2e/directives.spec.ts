@@ -2,6 +2,7 @@
 // custom fixture with the scenario's user set by `git config user.email` (Jordan: developer; Riley:
 // not in the team). The expected lists come from the pinned CLI on the same copy, one entry per
 // directive id: the one in force (task-047, bug-025 — a custom directive overriding a built-in one).
+// task-114 (R-06.5, R-06.6, R-06.2 amended): the kind badge; "all" lists the overridden built-ins too.
 //
 // task-088 (R7-1), closure table — the render budget (128 KiB / 2 000 lines, the approver's ruling after
 // review round 7) and the e2e:
@@ -62,6 +63,32 @@ async function directives(fx: Fixture, role?: string): Promise<DirectiveEntry[]>
   return entries.filter((e) => winner.get(e.frontmatter.id) === e);
 }
 
+/** A row the view lists under "all" (task-114). */
+interface ViewRow {
+  entry: DirectiveEntry;
+  overridden: boolean;
+  badge: 'Built-in' | 'Custom';
+}
+
+/**
+ * The rows of "all" (R-06.2 as amended, R-06.6): the directives in force and the built-in files a
+ * custom one of the same id overrides, in the CLI's order; the badge from the folder (R-06.5).
+ */
+async function viewRows(fx: Fixture): Promise<ViewRow[]> {
+  const inForce = await directives(fx);
+  const { entries } = await listedByCli(fx);
+  const winner = new Map(inForce.map((e) => [e.frontmatter.id, e.path]));
+  return entries.flatMap((entry): ViewRow[] => {
+    const win = winner.get(entry.frontmatter.id);
+    const builtIn = entry.path.startsWith('directives/built-in/');
+    const overridden = builtIn && win !== undefined && win.startsWith('directives/custom/');
+    if (!overridden && win !== entry.path) return [];
+    return [{ entry, overridden, badge: builtIn ? 'Built-in' : 'Custom' }];
+  });
+}
+
+const OVERRIDDEN_LABEL = 'Overridden by the custom directive';
+
 /** The override of the built-in `testing` directive committed on `fx` (bug-025). */
 const OVERRIDE_TITLE = 'Testing (project override)';
 async function overrideTesting(fx: Fixture): Promise<void> {
@@ -82,6 +109,16 @@ async function overrideTesting(fx: Fixture): Promise<void> {
 
 /** The rows of the list. */
 const rows = (page: Page) => page.getByRole('list', { name: 'Directives', exact: true }).locator('.directive-row');
+
+/** The row of the directive `id` in force, or of its overridden built-in. */
+const rowOf = (page: Page, id: string, overridden = false) =>
+  rows(page).and(
+    page.locator(
+      overridden
+        ? `[data-directive="${id}"][data-overridden="true"]`
+        : `[data-directive="${id}"]:not([data-overridden="true"])`,
+    ),
+  );
 
 /** The ids of the listed directives, in order. */
 async function listed(page: Page): Promise<string[]> {
@@ -107,23 +144,23 @@ test.describe('US-R-06 — Directives view', () => {
     expect(await listed(page)).toEqual(expected);
     // Each directive shows the roles it is bound to (the current view's role highlighted).
     for (const e of all.filter((d) => expected.includes(d.frontmatter.id))) {
-      const row = rows(page).and(page.locator(`[data-directive="${e.frontmatter.id}"]`));
+      const row = rowOf(page, e.frontmatter.id);
       const chips = row.locator('.role-chip');
       await expect(chips).toHaveText(e.global ? ['All roles'] : e.roles);
       if (!e.global) await expect(row.locator('.role-chip[data-current="true"]')).toHaveText('developer');
     }
   }
 
-  /** R-06.2 on the open list of `custom` (Jordan): "all" by keyboard, every directive in force. */
+  /** R-06.2 on the open list of `custom` (Jordan): "all" by keyboard, every directive listed. */
   async function checkAll(page: Page, c: RunningConsole, custom: Fixture): Promise<void> {
-    const all = await directives(custom);
+    const all = (await viewRows(custom)).map((r) => r.entry);
     // "all" by keyboard: from "Only mine", the arrow key moves the selection.
     await page.getByRole('radio', { name: 'Only mine' }).focus();
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('Enter');
     await expect(page.getByRole('radio', { name: 'All', exact: true })).toBeChecked();
     await expect(page).toHaveURL(`${c.origin}/p/${c.pids[0]}/directives?show=all`);
-    // Every directive in force under `.wingfoil/directives/`: one per id.
+    // Every directive in force under `.wingfoil/directives/`, and the overridden built-ins.
     await expect.poll(() => listed(page)).toEqual(all.map((e) => e.frontmatter.id));
     expect(all.every((e) => e.path.startsWith('directives/'))).toBe(true);
   }
@@ -150,7 +187,7 @@ test.describe('US-R-06 — Directives view', () => {
     expect(await scanThemes(page)).toEqual([]);
   });
 
-  test('bug-025 — One row per directive in force, with a custom directive overriding a built-in one', async ({
+  test('bug-025 — One row in force per id, with a custom directive overriding a built-in one', async ({
     page,
     fixtures,
     consoles,
@@ -166,14 +203,17 @@ test.describe('US-R-06 — Directives view', () => {
     ]);
     const c = await consoles.start({ projects: [custom] });
     await openList(page, c);
-    // R-06.1 and R-06.2 hold on the override: one `testing` row, the custom file's.
+    // R-06.1 and R-06.2 hold on the override: in "only mine" one `testing` row, the custom file's;
+    // under "all" the overridden built-in too (R-06.6).
     await checkOnlyMine(page, custom);
-    const testing = rows(page).and(page.locator('[data-directive="testing"]'));
+    const testing = rowOf(page, 'testing');
     await expect(testing).toHaveCount(1);
+    await expect(rowOf(page, 'testing', true)).toHaveCount(0);
     await expect(testing.getByRole('link')).toHaveText(OVERRIDE_TITLE);
     await checkAll(page, c, custom);
     await expect(testing).toHaveCount(1);
     await expect(testing.getByRole('link')).toHaveText(OVERRIDE_TITLE);
+    await expect(rowOf(page, 'testing', true).getByRole('link')).toHaveText('Testing');
     // The shadowing warning, as WingFoil writes it.
     await expect(
       page.getByText(
@@ -188,10 +228,91 @@ test.describe('US-R-06 — Directives view', () => {
     const article = page.getByRole('article', { name: OVERRIDE_TITLE });
     await expectFirstLoad(article);
     await expect(article.getByRole('heading', { level: 1 })).toHaveText('Directive — Testing, as this project runs it');
-    // A link to the shadowed built-in file is not shown in the UI (D47-4): no link, the mark.
-    const shadowed = article.locator('p').filter({ hasText: 'the built-in testing directive' });
-    await expect(shadowed.locator('.doc-link-mark')).toHaveText('not shown in the UI', { timeout: COLD_READ_MS });
-    await expect(shadowed.getByRole('link')).toHaveCount(0);
+    // A link to the overridden built-in file opens its page (task-114 D114-6).
+    const link = article.getByRole('link', { name: 'the built-in testing directive' });
+    await link.click({ timeout: COLD_READ_MS });
+    await expect(page).toHaveURL(`${c.origin}/p/${c.pids[0]}/directives/testing?overridden=true`);
+    const overridden = page.getByRole('article', { name: 'Testing', exact: true });
+    await expect(overridden.getByRole('heading', { level: 1 })).toHaveText('Directive — Testing', {
+      timeout: COLD_READ_MS,
+    });
+    await expect(page.getByText(OVERRIDDEN_LABEL, { exact: true })).toBeVisible();
+  });
+
+  test('R-06.5 — Mark each directive built-in or custom', async ({ page, fixtures, consoles }) => {
+    const custom = await fixtures.copy('custom');
+    await actAs(custom, 'Jordan');
+    const expected = await viewRows(custom);
+    expect(new Set(expected.map((r) => r.badge))).toEqual(new Set(['Built-in', 'Custom']));
+    const c = await consoles.start({ projects: [custom] });
+    await openConsole(page, c, { path: `/p/${c.pids[0]}/directives?show=all` });
+    await expectFirstLoad(rows(page).first());
+    await expect.poll(() => listed(page)).toEqual(expected.map((r) => r.entry.frontmatter.id));
+    // Each directive carries the badge of the folder it is read from, as text.
+    for (const r of expected) {
+      const badge = rowOf(page, r.entry.frontmatter.id, r.overridden).getByText(/^(Built-in|Custom)$/);
+      await expect(badge, r.entry.path).toHaveText(r.badge);
+      await expect(badge, r.entry.path).toBeVisible();
+    }
+    expect(await scanThemes(page)).toEqual([]);
+  });
+
+  test('R-06.6 — Show an overridden built-in directive dimmed and labelled', async ({ page, fixtures, consoles }) => {
+    const custom = await fixtures.copy('custom');
+    await actAs(custom, 'Jordan');
+    // The fixture's custom `definition-of-done` overrides the built-in one.
+    const dod = (await viewRows(custom)).filter((r) => r.entry.frontmatter.id === 'definition-of-done');
+    expect(dod.map((r) => [r.entry.path, r.overridden])).toEqual([
+      ['directives/built-in/definition-of-done.md', true],
+      ['directives/custom/definition-of-done.md', false],
+    ]);
+    const builtIn = dod[0]!.entry;
+    const file = await readFile(path.join(custom.dir, '.wingfoil', builtIn.path), 'utf8');
+    const heading = /^# (.+)$/m.exec(file)![1]!;
+    const mine = (await directives(custom, 'developer')).filter((e) => e.frontmatter.id === 'definition-of-done');
+    const c = await consoles.start({ projects: [custom] });
+    await openList(page, c);
+    // Only the custom one counts for "only mine".
+    await expect(rowOf(page, 'definition-of-done')).toHaveCount(mine.length);
+    await expect(rowOf(page, 'definition-of-done', true)).toHaveCount(0);
+
+    await page.getByRole('radio', { name: 'All', exact: true }).click();
+    const inForce = rowOf(page, 'definition-of-done');
+    const shadowed = rowOf(page, 'definition-of-done', true);
+    await expect(inForce.getByText('Custom', { exact: true })).toBeVisible();
+    await expect(inForce.getByText(OVERRIDDEN_LABEL)).toHaveCount(0);
+    await expect(shadowed.getByText('Built-in', { exact: true })).toBeVisible();
+    await expect(shadowed.getByText(OVERRIDDEN_LABEL, { exact: true })).toBeVisible();
+    await expect(shadowed.locator('.role-chip')).toHaveCount(0);
+    // Dimmed by a background of its own, not by transparency; its title link stays recognisable.
+    const style = (el: HTMLElement | SVGElement) => {
+      const s = getComputedStyle(el);
+      return { background: s.backgroundColor, opacity: s.opacity };
+    };
+    const dimmed = await shadowed.evaluate(style);
+    expect(dimmed.background).not.toBe((await inForce.evaluate(style)).background);
+    expect(dimmed.opacity).toBe('1');
+    const link = shadowed.getByRole('link');
+    await expect(link).toHaveCSS('text-decoration-line', 'underline');
+    await expect(link).toHaveAccessibleDescription(OVERRIDDEN_LABEL);
+    expect(await scanThemes(page)).toEqual([]);
+
+    // Its body is still readable, by keyboard. "All" was clicked, so a scripted focus alone does not
+    // match `:focus-visible`: the link is left and reached again with Tab.
+    await link.focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(link).toBeFocused();
+    await expectFocusVisible(link);
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(`${c.origin}/p/${c.pids[0]}/directives/definition-of-done?overridden=true`);
+    const article = page.getByRole('article', { name: builtIn.frontmatter.title, exact: true });
+    await expectFirstLoad(article);
+    await expect(article.getByRole('heading', { level: 1 })).toHaveText(heading);
+    await expect(page.getByText('Built-in', { exact: true })).toBeVisible();
+    await expect(page.getByText(OVERRIDDEN_LABEL, { exact: true })).toBeVisible();
+    await expect(page.locator('.role-chip')).toHaveCount(0);
+    expect(await scanThemes(page)).toEqual([]);
   });
 
   test('R-06.3 — Render a directive body', async ({ page, fixtures, consoles }) => {
@@ -263,7 +384,7 @@ test.describe('US-R-06 — Directives view', () => {
   test('R-06.4 — Show "only mine" empty for a user who is not in the team', async ({ page, fixtures, consoles }) => {
     const custom = await fixtures.copy('custom');
     await actAs(custom, 'Riley');
-    const all = await directives(custom);
+    const all = (await viewRows(custom)).map((r) => r.entry);
     const c = await consoles.start({ projects: [custom] });
     await openList(page, c);
     const onlyMine = page.getByRole('radio', { name: 'Only mine' });
