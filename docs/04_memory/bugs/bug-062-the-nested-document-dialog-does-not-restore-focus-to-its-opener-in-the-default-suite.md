@@ -90,6 +90,14 @@ bug-018, bug-046 and bug-052; `memory search document --type bug` finds no open 
 Bug-018 concerns closing the gate side panel to Today, not closing a nested document while the
 panel remains open. Bug-046 concerns focus after a gate decision. Neither is reopened here.
 
+## Close note
+
+Fixed by `trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener` (release v0.3.2):
+the side panel's heading-focus frame leaves the focus alone once it has moved to a control inside
+the panel; web regression test in `test/web/element/document.test.tsx`, browser scenario
+`test/e2e/side-panel-document.spec.ts` on three engines; `CHANGELOG.md` *[0.3.2]* › *Fixed*. The
+bug's state moves with the task's verbs and the approver's approvals, not with this note.
+
 ## Triage & Execution Notes
 
 Reported by task-116 review round 3. Severity is proposed as medium: it fails a required default
