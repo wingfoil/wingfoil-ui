@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-115-wave-2-gate-v0.3.2/green/1 -->
+### N-135 · 2026-12-18 · trunk:task-115-wave-2-gate-v0.3.2
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-18T16:33:25Z
+- **Line:** trunk
+- **Element:** trunk:task-115-wave-2-gate-v0.3.2
+- **Reason:** decision (run task-115-wave-2-gate-v0.3.2/green/1): Approve the push of `design/dev-loop_v0.3.2` and the `gates.yml` `scope=wave` dispatch at tip b1aa00b4, plus the machine-free-slot `npm run test:timing`, `npm ci` with `npm audit --omit=dev`, and the `scripts/checks` tools, so the gate's AC-1 to AC-4 can be recorded?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-135 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
