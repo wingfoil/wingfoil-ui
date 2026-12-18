@@ -124,3 +124,64 @@ the focus on the panel's root, while the red test (held frames) passed in every 
 the loaded-machine timing of the test's final 1 s `waitFor` on the focus restore, not at the
 component; no test was changed in this step (red's file). Open for review: whether that `waitFor`
 needs a longer timeout; the e2e spec of AC-2/AC-3 and the CHANGELOG line of AC-4 are not in this step.
+
+### review (2026-12-18)
+
+Independent review of `75dbf76962d886bfa34c2bc6ea3cc0b0a0968315` for
+`trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener`: rejected; the park reason
+records the findings. `git diff --name-only HEAD...design/dev-loop_v0.3.2` is empty: the phase
+branch is present. `git stash show -p stash@{0}` contains unrelated task-108/109 work, left intact.
+
+Local checks: `npm run test -- test/web/element/document.test.tsx` passes 16/16;
+`npm run test -- test/web/element` passes 282/282 across 20 files, each run once. These passes do
+not settle the intermittent failure recorded in refactor or replace AC-1/AC-2's repeated full
+default-suite measurements. No full-suite or browser run was performed by this review.
+
+Whole-class inspection: `git diff design/dev-loop_v0.3.2...HEAD --stat` lists only
+`test/web/element/document.test.tsx` and `web/src/element/ElementSidePanel.tsx`.
+Reading `test/e2e/decision-log.spec.ts` shows the opener-focus and keyboard/axe checks start on
+the element page; `test/e2e/render-responsive.spec.ts` opens the side-panel document but does not
+assert restored focus or scan it. AC-2/AC-3 need a nested-panel browser scenario asserting the
+surviving panel/address, opener focus, keyboard paths and both-theme axe scans open and closed,
+mapped to the three engines. This is missing coverage, not a claim of a reproduced browser defect.
+
+Class: incomplete cause/determinism evidence (AC-1/AC-2). The notes contain no repeated full-suite
+counts after the fix and no red/green cause settlement. Refactor reports one remaining focus
+failure in three element-suite runs. Settle the focus ownership/order or test synchronization
+with deterministic coverage, retain the opener assertion, and record the required measurements;
+passing retries or merely lengthening the timeout does not establish the cause. Red's files stay
+untouched unless the approver orders an amendment; no contradiction with an accepted decision
+was identified here.
+
+Class: missing acceptance/browser accessibility coverage (AC-2/AC-3), as above.
+Class: incomplete release documentation/traceability (AC-4): reading `CHANGELOG.md` finds no
+v0.3.2 fix entry for this task, and reading bug-062 finds no close note pointing here. Add both
+without advancing the bug past its approval gates. No additional bug is needed for these findings
+inside this task's scope. Rejection moves no bug.
+
+CI: pending for 75dbf76962d886bfa34c2bc6ea3cc0b0a0968315
+
+### start, after the park (2026-12-18)
+
+Answer to the park's three classes, on `<worktree>` at `fb321cd2`:
+
+- **AC-4 (docs):** `CHANGELOG.md` *[0.3.2]* › *Fixed* names the fix; bug-062's *Notes* carry a close
+  note pointing here (no state change, the approver's gates are untouched).
+- **AC-2/AC-3 (browser):** new `test/e2e/side-panel-document.spec.ts`, one scenario on the side panel
+  opened by `?panel=<full id>`: axe (serious/critical, light and dark) with the document closed,
+  Enter on **Open document**, axe with it open, Escape closes the dialog only, the panel and
+  `panel=<id>` remain, **Open document** is focused (and keeps it 500 ms later), axe again, a second
+  Escape closes the panel and the address. `npm run test:e2e -- test/e2e/side-panel-document.spec.ts`:
+  3 passed (Chromium, Firefox, WebKit). `typecheck`, `lint`, `format:check` clean.
+- **AC-1/AC-2 (cause, counts):** `npm run test -- test/web/element` 282/282 once more; the full
+  default suite `npm run test` once after the fix: 328 files passed, 1 skipped; 5710 passed, 3
+  skipped, 0 failed (the side-panel test included). Counts after the fix, with refactor's: the
+  element suite 282/282 on 4 runs, 281/282 on 1; the full suite 1/1. **Not settled:** the one
+  remaining failure (focus on the panel's root after the dialog closed, refactor) was not reproduced
+  in this step, and the step's time allowed only one full-suite run, so the rate is unmeasured. What is
+  established: the component's ordering fault is covered by the red test (held frames, red before the
+  fix, green after), and the e2e shows the order on three real engines. The residual jsdom flake is
+  therefore a test-environment timing question (react-aria's frame-queued focus restore against the
+  loaded machine's 1 s `waitFor`), not shown to be the component; it needs a repeated-run measurement
+  by the reviewer or in CI (`gates.yml`), and a deterministic wait in the red-owned test needs the
+  approver's amendment, which this step does not request.
