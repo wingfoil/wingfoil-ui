@@ -11,17 +11,6 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:halt-trunk-rejected-task-118-the-nested-document-dialog-restores-focus-to-its-opener -->
-### N-131 · 2026-12-18 · trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener
-
-- **Status:** open
-- **Kind:** halt
-- **Opened:** 2026-12-18T03:01:14Z
-- **Line:** trunk
-- **Element:** trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener
-- **Reason:** trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener rejected 2 times in review: rule it first (npx wingfoil memory history task-118-the-nested-document-dialog-restores-focus-to-its-opener)
-- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
-
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives -->
 ### N-130 · 2026-12-18 · trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
 
@@ -39,6 +28,17 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:halt-trunk-rejected-task-118-the-nested-document-dialog-restores-focus-to-its-opener -->
+### N-131 · 2026-12-18 · trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener
+
+- **Status:** closed 2026-12-18T07:30:53Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-18T03:01:14Z
+- **Line:** trunk
+- **Element:** trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener
+- **Reason:** trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener rejected 2 times in review: rule it first (npx wingfoil memory history task-118-the-nested-document-dialog-restores-focus-to-its-opener)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
 
 <!-- key:halt-trunk-errors -->
 ### N-129 · 2026-12-17 · trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
