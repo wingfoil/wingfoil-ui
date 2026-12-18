@@ -78,12 +78,22 @@ export function ElementSidePanel({
   useEffect(() => {
     const root = heading.current?.closest('[data-element-view]') ?? null;
     if (!root?.contains(document.activeElement)) heading.current?.focus({ preventScroll: true });
+    // Once the focus has gone to a control inside the panel (the document's trigger, then back to it
+    // from the nested dialog), the late frame leaves it there (bug-062, task-118).
+    let moved = false;
+    const onFocusIn = (event: FocusEvent) => {
+      if (root !== null && event.target !== root && root.contains(event.target as Node)) moved = true;
+    };
+    document.addEventListener('focusin', onFocusIn);
     const frame = requestAnimationFrame(() => {
-      if (headingShouldTakeFocus(heading.current?.closest('[data-element-view]') ?? null)) {
+      if (!moved && headingShouldTakeFocus(heading.current?.closest('[data-element-view]') ?? null)) {
         heading.current?.focus({ preventScroll: true });
       }
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('focusin', onFocusIn);
+    };
   }, [pid, eid]);
 
   return (

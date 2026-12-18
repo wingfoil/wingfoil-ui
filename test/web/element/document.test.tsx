@@ -329,6 +329,28 @@ describe('the document dialog (D78-4, D78-5)', () => {
     );
   });
 
+  // task-118, bug-062 (AC-1, AC-2): the panel's own heading-focus frame, queued when the panel
+  // opened, runs only after the nested dialog closed (a loaded machine). Frames are held by hand so
+  // the order is fixed: the panel's frame must not take the focus from the trigger it is restoring to.
+  it('the panel’s late heading frame does not take the focus from Open document (bug-062)', async () => {
+    const queue: FrameRequestCallback[] = [];
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => queue.push(cb));
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined);
+    stubApi(api());
+    renderApp(`/p/${PID}/directives?panel=${EID}`);
+    const panel = await screen.findByRole('dialog', { name: TITLE });
+    const section = within(panel).getByRole('heading', { name: 'Summary' }).closest('section')!;
+    await waitFor(() => expect(section.querySelector('.element-summary strong')?.textContent).toBe('Fastify'));
+    const trigger = within(section).getByRole('button', { name: 'Open document' });
+    await userEvent.click(trigger);
+    await screen.findByRole('dialog', { name: TITLE });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(document.querySelector('.element-document')).toBeNull());
+    // Every held frame runs now, in the order queued: the panel's first, then the focus restore's.
+    while (queue.length > 0) queue.shift()!(performance.now());
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+  });
+
   it('shows only catalogue keys with the key catalogue (spec-008 §6)', async () => {
     stubApi(api());
     renderApp(`/p/${PID}/e/${EID}`, keyCatalogue(en));

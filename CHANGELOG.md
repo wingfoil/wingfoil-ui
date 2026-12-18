@@ -92,6 +92,11 @@ the npm version `wingfoil-ui@0.3.1`.
   read left the project's reads unanswered until a restart. The stall's cause was not reproduced
   and stays open in bug-065, which the log's next occurrence will help locate (spec-012 *Process
   Notes*, 2026-12-11).
+- **The document dialog opened from the side panel gives the focus back to *Open document*** (task-118,
+  bug-062): the panel's heading-focus frame, queued when the panel opened, no longer takes the focus
+  once it has moved to a control inside the panel, so after Escape closes the dialog (the panel and
+  its address remain) the focus is on the trigger, as on the element page. The keyboard paths of the
+  panel and the dialog are unchanged.
 - **No vertical scrollbar beside the Configuration tabs** (task-119, bug-063): the tab row of
   *Configuration* (*UI settings*, *Taxonomy*, *Progress*) has no vertical overflow at 1280 px and at
   400 px, so a system that always shows scrollbars no longer draws a disabled one at its right end.
