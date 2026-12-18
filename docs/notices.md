@@ -11,10 +11,14 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-118-the-nested-document-dialog-restores-focus-to-its-opener -->
 ### N-132 · 2026-12-18 · trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener
 
-- **Status:** open
+- **Status:** closed 2026-12-18T11:55:37Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-18T10:01:25Z
 - **Line:** trunk
@@ -24,10 +28,6 @@ command it names.
 - **Head:** fe9e62f8
 - **Evidence:** run task-118-the-nested-document-dialog-restores-focus-to-its-opener/review/4 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-132 --reason 'Approved backlog-item.approve@task:task-118-the-nested-document-dialog-restores-focus-to-its-opener at fe9e62f8: run task-118-the-nested-document-dialog-restores-focus-to-its-opener/review/4 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:halt-trunk-errors -->
 ### N-133 · 2026-12-18 · trunk:task-119-the-configuration-tabs-show-no-scrollbar-beside-them
