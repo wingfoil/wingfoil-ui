@@ -53,3 +53,11 @@ this one). Workaround: none needed, the page works.
 
 ## Triage & Execution Notes
 
+Fix task: `task-119-the-configuration-tabs-show-no-scrollbar-beside-them` (v0.3.2). The suspected cause was
+right: `.settings-tabs` (`overflow-x: auto`, so `overflow-y` computes to `auto`) held the tab's
+`margin-bottom: -1px` as 1 px of vertical overflow. The fix is `padding-bottom: 1px` on `.settings-tabs` in
+`web/src/settings/settings.css`, with a comment. Evidence: the e2e spec `test/e2e/configuration-tabs-scroll.spec.ts`
+(`scrollHeight` not above `clientHeight` of the tab row at 1280 px and 400 px) failed at the task's red step and
+passed at green (run records `…/red/1`, `…/green/1`); `CHANGELOG.md` *[0.3.2]* names the fix. The bug's state moves
+only with the CLI verbs (`bug.sync_state`, then the approver's approval).
+
