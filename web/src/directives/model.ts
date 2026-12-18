@@ -1,7 +1,7 @@
 /**
  * The Directives view's pure helpers (US-R-06, US-G-02; W3-38, W3-42, W3-43). "Only mine" is the
  * server's `mine` (bound to the current role view or global, `directivesForRoleView`), never
- * recomputed here from the roles.
+ * recomputed here from the roles. An overridden built-in is shown under "all" only (task-114).
  */
 import type { DirectiveEntry, DirectiveList } from '@wingfoil-ui/contracts';
 import { resolveLink, type LinkClass } from '../docs/links.js';
@@ -30,9 +30,12 @@ export function shownDirectives(entries: readonly ListedDirective[], show: Direc
   return show === 'all' ? [...entries] : entries.filter((e) => e.mine);
 }
 
-/** The element panel's directives (W3-38): the role view's, or the global ones outside the team. */
+/**
+ * The element panel's directives (W3-38): the role view's, or the global ones outside the team;
+ * never an overridden built-in (task-114 D114-5).
+ */
 export function panelDirectives(entries: readonly ListedDirective[], member: boolean): ListedDirective[] {
-  return entries.filter((e) => (member ? e.mine : e.global));
+  return entries.filter((e) => !e.overridden && (member ? e.mine : e.global));
 }
 
 /** The repository path of a directive (`directives list` paths are relative to `.wingfoil/`). */
@@ -40,9 +43,17 @@ export function directiveRepoPath(entry: Pick<DirectiveEntry, 'path'>): string {
   return `.wingfoil/${entry.path}`;
 }
 
-/** The in-UI URL of the directive `id` of project `pid`, with a heading fragment. */
-export function directiveHref(pid: string, id: string, fragment = ''): string {
-  return `/p/${encodeURIComponent(pid)}/directives/${encodeURIComponent(id)}${
+/** The search parameters of a directive's page: the overridden built-in file of the id, or nothing. */
+export function directivePageSearch(search: Record<string, unknown>): { overridden?: true } {
+  return search['overridden'] === true ? { overridden: true } : {};
+}
+
+/**
+ * The in-UI URL of the directive `id` of project `pid`, with a heading fragment; `overridden`, of
+ * its overridden built-in file (task-114 D114-3).
+ */
+export function directiveHref(pid: string, id: string, fragment = '', overridden = false): string {
+  return `/p/${encodeURIComponent(pid)}/directives/${encodeURIComponent(id)}${overridden ? '?overridden=true' : ''}${
     fragment ? `#${encodeURIComponent(fragment)}` : ''
   }`;
 }

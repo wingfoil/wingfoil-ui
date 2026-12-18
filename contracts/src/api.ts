@@ -278,16 +278,24 @@ export type ElementRefusalBody =
   | { error: { code: 'not-found'; message: string } }
   | { error: { code: 'ambiguous-id'; message: string; detail: AmbiguousIdDetail } };
 
+/** A directive as the API serves it (task-114). */
+export type ApiDirectiveEntry = DirectiveEntry & {
+  /** From the file's folder. */
+  kind: 'built-in' | 'custom';
+  /** A built-in file that a custom one of the same id overrides. */
+  overridden: boolean;
+};
+
 /** `GET /api/p/:pid/directives` (`contracts/api/directives.schema.json`). */
 export interface DirectiveList {
   /** Each entry with `mine`: bound to the current role view or global ("only mine", S-22.1). */
-  entries: (DirectiveEntry & { mine: boolean })[];
+  entries: (ApiDirectiveEntry & { mine: boolean })[];
   warnings: string[];
 }
 
 /** `GET /api/p/:pid/directives/:did` (`contracts/api/directive.schema.json`). */
 export interface DirectiveDetail {
-  entry: DirectiveEntry;
+  entry: ApiDirectiveEntry;
   frontmatter: DirectiveFrontmatter;
   /** Markdown body. */
   body: string;

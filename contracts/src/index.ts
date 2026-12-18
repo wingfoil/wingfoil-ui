@@ -42,6 +42,7 @@ export type {
   ApiCapabilities,
   ApiCapability,
   ApiCapabilityReason,
+  ApiDirectiveEntry,
   ApiError,
   ApiRange,
   ApiWingfoilVersion,

@@ -17,7 +17,8 @@ Feature: Directives view
   Scenario: R-06.2 — Show every directive with "all"
     Given I am Jordan
     When I open the Directives view with the filter "all"
-    Then it lists every directive in force under `.wingfoil/directives/`: one per id; a file shadowed by another of the same id is not listed — WingFoil's warning names it
+    Then it lists every directive in force under `.wingfoil/directives/`: one per id
+    And from v0.3.2 a built-in directive overridden by a custom one of the same id is listed too, dimmed (R-06.6); any other shadowed file is not listed — WingFoil's warning names it
 
   @US-R-06 @v0.1 @edge @fx-custom
   Scenario: R-06.3 — Render a directive body

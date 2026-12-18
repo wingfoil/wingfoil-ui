@@ -6,7 +6,7 @@ import type { DirectiveEntry, DirectiveList, DirectivesList } from '@wingfoil-ui
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { directivesInForce } from '../../../server/src/reads/project-reads.js';
+import { directivesInForce, overriddenBuiltIns } from '../../../server/src/reads/project-reads.js';
 import { REPO_ROOT } from '../../harness/cli.js';
 import {
   classifyDirectiveLink,
@@ -28,6 +28,8 @@ function entry(id: string, roles: string[], global: boolean, mine: boolean, dir 
     global,
     assignment: global ? 'global (all roles)' : roles.join(', '),
     mine,
+    kind: dir === 'built-in' ? 'built-in' : 'custom',
+    overridden: false,
   };
 }
 
@@ -110,7 +112,9 @@ describe('directive paths and links', () => {
   });
 });
 
-describe('a link to a shadowed directive file (task-047 D47-4, bug-025)', () => {
+// task-114 D114-6: the overridden built-in is now listed, so it replaces D47-4's "not shown in the
+// UI" for that file; any other shadowed file keeps the mark.
+describe('a link to a shadowed directive file (task-047 D47-4, task-114 D114-6)', () => {
   const shadowed = JSON.parse(
     readFileSync(
       path.join(REPO_ROOT, 'test/contracts/samples/wingfoil-0.3.2/kanban/directives-list-shadowed.json'),
@@ -121,17 +125,35 @@ describe('a link to a shadowed directive file (task-047 D47-4, bug-025)', () => 
     new Map(entries.map((e) => [directiveRepoPath(e), e.frontmatter.id]));
   const from = '.wingfoil/directives/custom/testing.md';
 
-  it('reads "not shown in the UI" with the list the server answers (the entries in force)', () => {
-    expect(classifyDirectiveLink('../built-in/testing.md', from, byPathOf(directivesInForce(shadowed)))).toEqual({
+  /** The entries the server answers: those in force and the overridden built-ins. */
+  const answered = (list: DirectivesList) => [...directivesInForce(list), ...overriddenBuiltIns(list)];
+
+  it('opens the overridden built-in with the list the server answers', () => {
+    expect(classifyDirectiveLink('../built-in/testing.md', from, byPathOf(answered(shadowed)))).toMatchObject({
+      kind: 'document',
+      path: '.wingfoil/directives/built-in/testing.md',
+    });
+  });
+
+  it('keeps "not shown in the UI" for a shadowed custom file', () => {
+    const custom = shadowed.entries.find((e) => e.path === 'directives/custom/testing.md')!;
+    const list = { ...shadowed, entries: [...shadowed.entries, { ...custom, path: 'directives/custom/zz.md' }] };
+    expect(classifyDirectiveLink('./zz.md', from, byPathOf(answered(list)))).toEqual({
       kind: 'refused',
       mark: 'hidden',
     });
   });
+});
 
-  it('would open the directive in force with every file listed (the list before the fix)', () => {
-    expect(classifyDirectiveLink('../built-in/testing.md', from, byPathOf(shadowed.entries))).toMatchObject({
-      kind: 'document',
-      path: '.wingfoil/directives/built-in/testing.md',
-    });
+describe('panelDirectives without the overridden built-ins (task-114 D114-5)', () => {
+  const overridden = (e: Entry): Entry => ({ ...e, mine: false, overridden: true });
+  const entries = [...ENTRIES, overridden(entry('d-global', [], true, false, 'built-in'))];
+
+  it('leaves a global overridden built-in out, in the team and outside it', () => {
+    expect(panelDirectives(entries, false).map((e) => e.path)).toEqual(['directives/custom/d-global.md']);
+    expect(panelDirectives(entries, true).map((e) => e.path)).toEqual([
+      'directives/custom/d-bound.md',
+      'directives/custom/d-global.md',
+    ]);
   });
 });

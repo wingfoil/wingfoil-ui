@@ -164,16 +164,42 @@ export class ProjectReads {
    * The directive `id`, looked up in `directives list`; `undefined` when none has that id. When
    * several files declare the id, the CLI lists them all and its warning names the one in force
    * (`directive '<id>' defined in <a>, <b>; using <path>`): that entry is read, else the one
-   * WingFoil's precedence selects ({@link directivesInForce}).
+   * WingFoil's precedence selects ({@link directivesInForce}). With `overridden`, the built-in file
+   * of the id that a custom one overrides ({@link overriddenBuiltIns}).
    */
-  async directive(id: string, signal?: AbortSignal): Promise<DirectiveRead | undefined> {
-    const entry = directiveInForce((await this.directives(signal)).data, id);
+  async directive(id: string, signal?: AbortSignal, overridden = false): Promise<DirectiveRead | undefined> {
+    const entry = directiveOfId((await this.directives(signal)).data, id, overridden);
     return entry ? { entry, content: await this.directiveFromEntry(entry) } : undefined;
   }
 }
 
 /** The folder of a project's own directives, as `directives list` paths name it. */
 const CUSTOM_DIRECTIVES = 'directives/custom/';
+
+/** The folder of the directives WingFoil's packs bring. */
+const BUILT_IN_DIRECTIVES = 'directives/built-in/';
+
+/** A directive's kind, from its folder, never from `frontmatter.kind` (task-114 D114-1). */
+export function directiveKind(entry: Pick<DirectiveEntry, 'path'>): 'built-in' | 'custom' {
+  return entry.path.startsWith(BUILT_IN_DIRECTIVES) ? 'built-in' : 'custom';
+}
+
+/**
+ * The built-in files of `list` that a custom file of the same id overrides, one per id (the
+ * smallest path), in the CLI's order: the winner of {@link directivesInForce} is under
+ * `directives/custom/` (task-114 D114-2, R-06.6).
+ */
+export function overriddenBuiltIns(list: DirectivesList): DirectiveEntry[] {
+  const overridden = new Set<DirectiveEntry>();
+  for (const winner of directivesInForce(list)) {
+    if (!winner.path.startsWith(CUSTOM_DIRECTIVES)) continue;
+    const builtIn = smallestPath(
+      list.entries.filter((e) => e.frontmatter.id === winner.frontmatter.id && directiveKind(e) === 'built-in'),
+    );
+    if (builtIn) overridden.add(builtIn);
+  }
+  return list.entries.filter((e) => overridden.has(e));
+}
 
 /**
  * The directives in force of `list`, one entry per directive id, in the CLI's order (task-047
@@ -225,6 +251,11 @@ function smallestPath(entries: readonly DirectiveEntry[]): DirectiveEntry | unde
 /** The entry of `list` for the directive `id` — its entry in force ({@link directivesInForce}) — or `undefined`. */
 export function directiveInForce(list: DirectivesList, id: string): DirectiveEntry | undefined {
   return directivesInForce(list).find((e) => e.frontmatter.id === id);
+}
+
+/** {@link directiveInForce}, or with `overridden` the overridden built-in file of `id`. */
+export function directiveOfId(list: DirectivesList, id: string, overridden: boolean): DirectiveEntry | undefined {
+  return overridden ? overriddenBuiltIns(list).find((e) => e.frontmatter.id === id) : directiveInForce(list, id);
 }
 
 function args(signal: AbortSignal | undefined): CliArgs {
