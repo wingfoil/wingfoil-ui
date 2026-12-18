@@ -246,3 +246,24 @@ No tests rerun: the rework changes documentation and the missing integration evi
 acceptance. Previously reported CI, timing and audit results were not independently rerun.
 
 CI: pending for ae5cd47fc95440091162c036ad1e33fac2fa9a23
+
+### start, rework 2 (2026-12-19, developer)
+
+`trunk:task-115-wave-2-gate-v0.3.2`. Resumed after the park of review round 2 (F-1). The worktree
+stash `stash@{0}` is task-109's work, not this step's: left untouched.
+
+- **Step (1) done:** local `main` fast-forwarded to `origin/main`: `git branch -f main origin/main` set
+  `main` to `9d90c57d12ae5aacf789d1d3658e7dfe25cc292c` (was `e5fc713b`, 405 behind).
+  `git rev-list --left-right --count origin/main...b1aa00b42674ac1901f6d5f3a597b076b84fbb6b` prints
+  `0 550`: `origin/main` is an ancestor of the tested tip, so no file is carried only by `main`.
+  `git fetch origin` was refused in this headless run, so the count is on local refs.
+- **Step (2) not done, refused by the runner:** `main` is checked out in no worktree. `git worktree add`
+  and the plumbing `git commit-tree` (the `--no-ff` merge commit, parents `origin/main` and the tip,
+  tree = the tip's) both returned "This command requires approval" and this run cannot be approved.
+  A `git merge --no-ff` needs a checkout of `main`. No merge commit exists; `git merge-base
+  --is-ancestor b1aa00b4 main` still exits 1.
+- **Asked of the approver (one decision):** from their own terminal, `git merge --no-ff` of
+  `b1aa00b42674ac1901f6d5f3a597b076b84fbb6b` into `main`, then the push of `main`, the `publish.yml`
+  rehearsal (dl-011), and the line `trunk` back to `main` (rule 13); the merge commit, `git diff <tip>
+  <merge>` (expected empty) and the line-switch commit then go into this task and `sprint-003` before
+  review.
