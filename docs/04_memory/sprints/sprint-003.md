@@ -108,6 +108,38 @@ Execution Notes hold each check's command and output. Phase branch `design/dev-l
   - task-102's strict timing was left to the machine-free slot (bug-058's *fix review* note): this
     gate's timing run covers it.
 
+### Wave 2 gate — 2026-12-18
+
+Wave 2 (*the web features*): task-107, task-108, task-109, task-110, task-111, task-112, task-113,
+task-114, and the two bug fixes task-118 (bug-062) and task-119 (bug-063), all `done`. The gate is
+the runner task task-115 (`flow: direct`); its Execution Notes hold each check and its source.
+Phase branch `design/dev-loop_v0.3.2`.
+
+- **The wave scope on CI** (task-115 AC-1, ruling N-135): tested tip `b1aa00b4`, `gates.yml`
+  `workflow_dispatch` `scope=wave`, run 50346942682, all jobs green: `checks`, `contract`,
+  `coverage`, `smoke`, `publish-smoke`, `e2e-wave` chromium, firefox and webkit (two shards each).
+- **Timing — deviation** (task-115 AC-2): `npm run test:timing` alone through the machine-free slot
+  on the same tip (granted at load 2.36; the run took 37 min and the load rose to 24): 3 failed, 32
+  passed, all on task-102 AC-1 distributed shapes over the 200 ms bound (Documentation
+  distributed-star 208 ms, element page distributed-underscore 230 ms, side panel
+  distributed-underscore 278 ms, at load 9–11). Accepted as a deviation of Wave 2, as Wave 1
+  (N-100); tracked by bug-066 (`open`).
+- **Runtime audit** (task-115 AC-3): `npm ci` then `npm audit --omit=dev`: 0 vulnerabilities;
+  `test:smoke` and `test:publish-smoke` are jobs of run 50346942682, success.
+- **The tools** (task-115 AC-4): `check_tasks.py v0.3.2`, `check_releases.py`, `check_bdd.py` and
+  `check_backlog.py` OK. Axe results are those of the screens' e2e specs inside `e2e-wave`.
+- **Into `main`, the line back to `main`** (task-115 AC-6, AC-7): pending at this record, after the
+  approver's push; to be added with their commits.
+- **The wave:** merges into the phase branch (`git log --grep '^merge: task-1'`): task-107
+  `48e269d2` and task-108 `e6c4583f` (2026-12-15), task-110 `7401a3a8` (12-16), task-112 `5e7c14d9`,
+  task-109 `f1980a61` and task-113 `84743eee` (12-17), task-111 `30073fad`, task-114 `ff74d13d`,
+  task-118 `c76d7995` and task-119 `43ee7302` (12-18); 10 tasks closed over 4 active days.
+- **Review rounds** (`### review` headings in each task): task-107 2, task-108 3, task-109 1,
+  task-110 1, task-111 2, task-112 1, task-113 1, task-114 1, task-118 4, task-119 1: 17 in all.
+- **Bugs:** bug-062 (task-118) and bug-063 (task-119) read `in-review`: the approver's
+  `in-review → resolved` and then `resolved → closed` are pending. bug-066 and bug-067 (Wave 1)
+  stay `open`; bug-066 recurred at this gate's timing run, bug-067 did not.
+
 ## Sprint Review
 
 <!-- What the Increment showed the stakeholders, and what changes in the Product Backlog. -->

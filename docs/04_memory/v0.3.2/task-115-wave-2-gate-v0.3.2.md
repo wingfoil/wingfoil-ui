@@ -130,3 +130,32 @@ untouched.
   are not runnable by this headless run; the checks of the `scripts/checks` tools (`python3`) were
   refused here too. No result is recorded for any of them: nothing is claimed as green.
 - **Asked of the approver:** one `RESULT: blocked decision`, naming the commands (below).
+
+### green, resumed (2026-12-18, developer)
+
+`trunk:task-115-wave-2-gate-v0.3.2`. The approver ruled N-135 on the decision above (tip
+`b1aa00b4`); the results below are theirs, recorded as given. The stash `stash@{0}` of the worktree
+holds another task's documents (task-108's traceability change), not this step's: left untouched.
+
+- **AC-1 — wave scope on CI:** `gates.yml` `scope=wave`, run 50346942682 on `b1aa00b4`, all jobs
+  green: `checks`, `contract`, `coverage`, `smoke`, `publish-smoke`, `e2e-wave` chromium, firefox,
+  webkit (two shards each).
+- **AC-2 — timing:** `npm run test:timing` through the machine-free slot (granted at load 2.36, 37
+  min, load up to 24): 3 failed, 32 passed; only task-102 AC-1 distributed shapes over 200 ms
+  (Documentation distributed-star 208 ms, element page distributed-underscore 230 ms, side panel
+  distributed-underscore 278 ms, at load 9–11). Accepted as a deviation of Wave 2 as in Wave 1
+  (N-100); bug-066 (`open`) tracks it. No bug-067 recurrence reported.
+- **AC-3:** `smoke` and `publish-smoke` green in the run above; `npm ci` then `npm audit
+  --omit=dev`: 0 vulnerabilities.
+- **AC-4:** axe results are those of the screens' e2e specs in `e2e-wave` (green). Tools:
+  `check_tasks.py v0.3.2`, `check_releases.py`, `check_bdd.py`, `check_backlog.py` all OK.
+  Screens for the approver's inspection at `pre-release-checks`, against `ux-reference.md`: the home
+  page (task-107), Traceability (task-108), the Memory list (task-109), the Today sidebar entry
+  (task-110), the element panel (task-111), the element document (task-112), DNA (task-113),
+  Directives (task-114), the nested document dialog (task-118), Configuration tabs (task-119).
+- **AC-5 — wave record:** `sprint-003` › *Wave gates* › *Wave 2 gate*, written from `git log
+  --grep '^merge: task-1'` and the `### review` headings: 10 tasks, 17 review rounds.
+- **Bugs:** bug-062 and bug-063 read `in-review` (each task's close notes present); bug-066 and
+  bug-067 `open`.
+- **Pending, the approver's:** AC-6 (`git merge --no-ff` into `main`, its push, the `publish.yml`
+  rehearsal) and AC-7 (the line back to `main`, rule 13): not done in this step.
