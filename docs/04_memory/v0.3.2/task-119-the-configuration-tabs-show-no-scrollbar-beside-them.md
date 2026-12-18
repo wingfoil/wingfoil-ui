@@ -57,3 +57,39 @@ Gates: `npm run typecheck`, `npm run lint`, `npm run format:check`, the changed 
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### design (2026-12-18, developer)
+
+`trunk:task-119-the-configuration-tabs-show-no-scrollbar-beside-them`. No code in this step.
+
+**Read:** `web/src/settings/settings.css` (`.settings-tabs`, `.settings-tab`), `test/e2e/configuration-tabs.spec.ts`
+(the existing Configuration e2e, with `scanThemes` from `test/e2e/support/axe.js`), `ux-reference.md` §4.11
+(sub-tabs: one row, scrolls horizontally when narrow) and bug-063. The stash `stash@{0}` of the worktree holds
+task-108/109/110 documentation work, not this step's: left alone.
+
+**Cause (from the CSS, to be confirmed by the red test):** `.settings-tabs` sets `overflow-x: auto`, so
+`overflow-y` computes to `auto` too; `.settings-tab` has `margin-bottom: -1px`, which pushes the tab 1 px below
+the container's content box. That is scrollable overflow on the vertical axis, so the scrollbar shows where
+scrollbars are always shown.
+
+**Fix design (D119-1):** drop the negative margin and draw the row's bottom line as an inset
+`box-shadow: inset 0 -1px 0 var(--color-divider)` on `.settings-tabs` in place of `border-bottom`. The active
+tab's 2 px underline sits inside the row and covers the shadow, as before; nothing leaves the content box, so
+`scrollHeight` equals `clientHeight`. `overflow-y: hidden` is not used: it would clip the underline's lower
+pixel. Horizontal scroll at 400 px stays (`overflow-x: auto`, `flex: none` tabs). Markup, roles and keyboard
+path are untouched.
+
+**Classification of the acceptance criteria:**
+
+- AC-1 (no vertical overflow at 1280 px and 400 px, tabs reachable): **red-first**. An e2e test in
+  `test/e2e/configuration-tabs.spec.ts`, on the three engines, asserts `scrollHeight <= clientHeight` of the
+  tab row at both widths and that the last tab can be focused at 400 px; it fails now (1 px overflow) and
+  passes after the CSS change. A unit test cannot measure layout.
+- AC-2 (active underline and bottom border look as before): **characterization**, by the approver's
+  inspection at both widths and both themes; no automatic test (no pixel comparison in the suite).
+- AC-3 (keyboard and axe unchanged): **characterization**. The existing keyboard and `scanThemes` checks of
+  `configuration-tabs.spec.ts` and `ui-settings.spec.ts` must stay green; the new test also runs `scanThemes`.
+- AC-4 (docs): **characterization**: `CHANGELOG.md` *[0.3.2]* *Fixed* entry; bug-063's close note points to
+  the task; `ux-reference.md` needs no change (§4.11 already says the sub-tabs scroll horizontally).
+
+**Specs:** no spec change needed.
