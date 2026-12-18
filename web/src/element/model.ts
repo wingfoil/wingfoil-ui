@@ -3,8 +3,31 @@
  * (`GET /api/p/:pid/elements/:eid`) and of its history (`…/history`, spec-002 §2). Nothing here
  * knows a type or state name (REQ-ARC-05): states and fields are the project's data.
  */
-import type { HistoryEntry, HistoryOperation } from '@wingfoil-ui/contracts';
+import type { ElementDetail, HistoryEntry, HistoryOperation } from '@wingfoil-ui/contracts';
 import { displayText, keyText } from '../text/key-text.js';
+
+/** The references of the element read's `taxonomy`. */
+type TaxonomyReferences = NonNullable<ElementDetail['taxonomy']>['references'];
+
+/** Value → the UI category of the reference it makes (task-111 D111-5). */
+export function referenceLookup(
+  references: TaxonomyReferences,
+): ReadonlyMap<string, TaxonomyReferences[number]['category']> {
+  return new Map(references.map((r) => [r.value, r.category]));
+}
+
+/** Field → the lookup of the references read from that field: a value of another makes none. */
+export function referenceLookupByField(
+  references: TaxonomyReferences,
+): ReadonlyMap<string, ReturnType<typeof referenceLookup>> {
+  const fields = new Map<string, TaxonomyReferences>();
+  for (const reference of references) {
+    const own = fields.get(reference.field);
+    if (own) own.push(reference);
+    else fields.set(reference.field, [reference]);
+  }
+  return new Map([...fields].map(([field, own]) => [field, referenceLookup(own)]));
+}
 
 /** The member name of `Name <email>` or `Name <email> (role)` (the CLI's author and approver). */
 export function memberName(ident: string): string {
@@ -42,25 +65,43 @@ export function stateChips(sequence: readonly string[] | undefined, current: str
 /** The frontmatter keys every element has (shown in the panel's header, not as fields). */
 const CORE_FIELDS: ReadonlySet<string> = new Set(['id', 'type', 'title', 'status']);
 
+/** A value of a frontmatter field as shown, with what its text no longer says of its source. */
+export interface SourcedValue {
+  text: string;
+  /**
+   * The source is a string, the field's value or an item of its list: the only values the server
+   * reads a reference from (spec-012 §1). Not an item of a nested list, a number, a boolean or a map.
+   */
+  referable: boolean;
+}
+
+/** The values of `value` as shown; `depth` counts the lists around it. */
+function valuesOf(value: unknown, depth = 0): SourcedValue[] {
+  if (value === null || value === undefined) return [];
+  if (Array.isArray(value)) return value.flatMap((item) => valuesOf(item, depth + 1));
+  if (typeof value === 'string') return value.trim() === '' ? [] : [{ text: value, referable: depth <= 1 }];
+  const plain = typeof value === 'number' || typeof value === 'boolean';
+  return [{ text: plain ? String(value) : JSON.stringify(value), referable: false }];
+}
+
+/** The frontmatter fields beyond `id`, `type`, `title`, `status`, in file order, values sourced. */
+export function sourcedFields(
+  frontmatter: Readonly<Record<string, unknown>>,
+): { field: string; values: SourcedValue[] }[] {
+  return Object.entries(frontmatter)
+    .filter(([field]) => !CORE_FIELDS.has(field))
+    .map(([field, value]) => ({ field, values: valuesOf(value) }));
+}
+
 /** A frontmatter field of the element and its values as text (empty: no value). */
 export interface FieldEntry {
   field: string;
   values: string[];
 }
 
-function valuesOf(value: unknown): string[] {
-  if (value === null || value === undefined) return [];
-  if (Array.isArray(value)) return value.flatMap(valuesOf);
-  if (typeof value === 'string') return value.trim() === '' ? [] : [value];
-  if (typeof value === 'number' || typeof value === 'boolean') return [String(value)];
-  return [JSON.stringify(value)];
-}
-
-/** The frontmatter fields beyond `id`, `type`, `title`, `status`, in file order. */
+/** The fields of {@link sourcedFields}, their values as text only. */
 export function fieldEntries(frontmatter: Readonly<Record<string, unknown>>): FieldEntry[] {
-  return Object.entries(frontmatter)
-    .filter(([field]) => !CORE_FIELDS.has(field))
-    .map(([field, value]) => ({ field, values: valuesOf(value) }));
+  return sourcedFields(frontmatter).map(({ field, values }) => ({ field, values: values.map((v) => v.text) }));
 }
 
 /** A frontmatter value as the *Fields* box shows it (task-112), its texts escaped. */

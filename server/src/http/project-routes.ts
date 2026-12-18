@@ -105,6 +105,7 @@ import { resolveElementId } from './element-address.js';
 import { uiConfigBody } from '../ui-config/body.js';
 import { elementRef, progressBody, traceabilityParts, type TraceabilityParts } from '../project-state/bodies.js';
 import { currentElement, scopeType } from '../project-state/current.js';
+import { elementTaxonomy } from '../project-state/element-taxonomy.js';
 import { missingCategories } from '../project-state/missing.js';
 import { naturalOrder } from '../project-state/order.js';
 import type { UiCategory } from '../ui-config/types.js';
@@ -730,6 +731,33 @@ async function elements(read: ProjectRead, archived: boolean): Promise<ElementLi
   };
 }
 
+/**
+ * The element read's `taxonomy` (task-111 D111-2): only with a used `ui.yaml`; `undefined` too when
+ * the reads it needs fail, so that the element is still served.
+ */
+async function taxonomyOf(
+  read: ProjectRead,
+  match: MemoryMatch,
+  frontmatter: Readonly<Record<string, unknown>>,
+): Promise<ElementDetail['taxonomy']> {
+  const compute = async (): Promise<ElementDetail['taxonomy']> => {
+    const ui = await read.view.uiConfig();
+    if (ui.status.source !== 'file') return undefined;
+    const [index, missing] = await Promise.all([read.view.referenceIndex(), missingOf(read)]);
+    // An archived element is not indexed, whatever a live element of the same id holds.
+    const found = index.get(match.id);
+    const entry = found?.path === match.path ? found : undefined;
+    return elementTaxonomy({
+      frontmatter,
+      category: ui.categories.value.get(match.type) ?? undefined,
+      entry,
+      missing: entry ? missing.categories.get(match.id) : undefined,
+    });
+  };
+  const settled = await read.settle(compute(), '.wingfoil/');
+  return settled.ok ? settled.value : undefined;
+}
+
 /** `GET /api/p/:pid/elements/:eid`: `:eid` a full id or a short id (spec-011 §3). */
 async function element(read: ProjectRead, eid: string): Promise<ElementDetail> {
   const id = await read.resolve(eid);
@@ -739,6 +767,7 @@ async function element(read: ProjectRead, eid: string): Promise<ElementDetail> {
   const events = inputs.ok ? await read.events() : undefined;
   const { match, content, localChanges } = found;
   const sanitise = await read.toolText();
+  const taxonomy = inputs.ok ? await taxonomyOf(read, match, content.frontmatter) : undefined;
   return {
     element: { ...matchBody(match), ...shortIdField(await read.shortIds(), match), localChanges },
     // Document content (class (d), spec-004 §5): as written — but the reject's reason WingFoil
@@ -753,6 +782,7 @@ async function element(read: ProjectRead, eid: string): Promise<ElementDetail> {
           ...(events.error ? { eventsError: events.error } : {}),
         }
       : {}),
+    ...(taxonomy ? { taxonomy } : {}),
   };
 }
 
