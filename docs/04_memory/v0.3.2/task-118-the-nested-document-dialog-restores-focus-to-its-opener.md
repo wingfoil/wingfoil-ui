@@ -160,3 +160,28 @@ without advancing the bug past its approval gates. No additional bug is needed f
 inside this task's scope. Rejection moves no bug.
 
 CI: pending for 75dbf76962d886bfa34c2bc6ea3cc0b0a0968315
+
+### start, after the park (2026-12-18)
+
+Answer to the park's three classes, on `<worktree>` at `fb321cd2`:
+
+- **AC-4 (docs):** `CHANGELOG.md` *[0.3.2]* › *Fixed* names the fix; bug-062's *Notes* carry a close
+  note pointing here (no state change, the approver's gates are untouched).
+- **AC-2/AC-3 (browser):** new `test/e2e/side-panel-document.spec.ts`, one scenario on the side panel
+  opened by `?panel=<full id>`: axe (serious/critical, light and dark) with the document closed,
+  Enter on **Open document**, axe with it open, Escape closes the dialog only, the panel and
+  `panel=<id>` remain, **Open document** is focused (and keeps it 500 ms later), axe again, a second
+  Escape closes the panel and the address. `npm run test:e2e -- test/e2e/side-panel-document.spec.ts`:
+  3 passed (Chromium, Firefox, WebKit). `typecheck`, `lint`, `format:check` clean.
+- **AC-1/AC-2 (cause, counts):** `npm run test -- test/web/element` 282/282 once more; the full
+  default suite `npm run test` once after the fix: 328 files passed, 1 skipped; 5710 passed, 3
+  skipped, 0 failed (the side-panel test included). Counts after the fix, with refactor's: the
+  element suite 282/282 on 4 runs, 281/282 on 1; the full suite 1/1. **Not settled:** the one
+  remaining failure (focus on the panel's root after the dialog closed, refactor) was not reproduced
+  in this step, and the step's time allowed only one full-suite run, so the rate is unmeasured. What is
+  established: the component's ordering fault is covered by the red test (held frames, red before the
+  fix, green after), and the e2e shows the order on three real engines. The residual jsdom flake is
+  therefore a test-environment timing question (react-aria's frame-queued focus restore against the
+  loaded machine's 1 s `waitFor`), not shown to be the component; it needs a repeated-run measurement
+  by the reviewer or in CI (`gates.yml`), and a deterministic wait in the red-owned test needs the
+  approver's amendment, which this step does not request.
