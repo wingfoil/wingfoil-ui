@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:halt-trunk-rejected-task-115-wave-2-gate-v0.3.2 -->
 ### N-136 · 2026-12-18 · trunk:task-115-wave-2-gate-v0.3.2
 
-- **Status:** open
+- **Status:** closed 2026-12-18T22:37:07Z — resumed by the approver
 - **Kind:** halt
 - **Opened:** 2026-12-18T22:25:03Z
 - **Line:** trunk
 - **Element:** trunk:task-115-wave-2-gate-v0.3.2
 - **Reason:** trunk:task-115-wave-2-gate-v0.3.2 rejected 2 times in review: rule it first (npx wingfoil memory history task-115-wave-2-gate-v0.3.2)
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-115-wave-2-gate-v0.3.2/green/1 -->
 ### N-135 · 2026-12-18 · trunk:task-115-wave-2-gate-v0.3.2
