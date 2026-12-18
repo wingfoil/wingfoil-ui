@@ -185,3 +185,33 @@ Answer to the park's three classes, on `<worktree>` at `fb321cd2`:
   loaded machine's 1 s `waitFor`), not shown to be the component; it needs a repeated-run measurement
   by the reviewer or in CI (`gates.yml`), and a deterministic wait in the red-owned test needs the
   approver's amendment, which this step does not request.
+
+### review, second pass (2026-12-18)
+
+Reviewed `b9744b06` for `trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener`.
+`git stash show -p stash@{0}` contains unrelated task-108/109 work; left intact.
+`git diff --name-only HEAD...design/dev-loop_v0.3.2` is empty. Local checks:
+`npm run typecheck`, `npm run lint`, `npm run format:check` exit 0;
+`npm run test -- test/web/element/document.test.tsx` passes 16/16, once.
+
+Reading `test/e2e/side-panel-document.spec.ts`, `CHANGELOG.md` and bug-062's close note confirms
+the previously missing browser scenario and documentation are now present. This review did not
+run browsers or the full default suite; the three-engine result remains the start step's evidence.
+
+Rejected for the remaining class: incomplete cause/determinism evidence (AC-1/AC-2).
+The start notes explicitly leave the post-fix focus failure unsettled and report only one full
+default-suite run after the fix. `git diff 75dbf769 HEAD -- web/src/element test/web/element` is
+empty: the rework changes neither the focus implementation nor its unit regression. A passing
+targeted run cannot establish that the previously observed failure is only test timing.
+
+Whole-class inspection of `document.test.tsx` covers page Escape/Close, side-panel Escape and the
+held-frame regression; `ElementSidePanel.tsx` owns an additional heading frame while
+`document.tsx` delegates modal restoration to React Aria. The held-frame test covers one ordering,
+but no evidence connects the residual root-focus failure to a proven synchronization cause.
+Settle that ordering or test synchronization deterministically, retain the opener assertion,
+and record the repeated full-suite measurements required by AC-1/AC-2. Passing retries, browser
+passes or a longer timeout alone do not settle it. No accepted-decision contradiction was found,
+so this review requests no red amendment and does not authorize edits to red's files. The park
+reason tracks this finding within the task's scope; rejection moves no bug.
+
+CI: pending for b9744b06
