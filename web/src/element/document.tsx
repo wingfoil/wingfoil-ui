@@ -14,7 +14,7 @@
  */
 import type { ElementDetail } from '@wingfoil-ui/contracts';
 import { useRouter } from '@tanstack/react-router';
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Button,
   Dialog,
@@ -49,6 +49,24 @@ export interface ElementDocumentProps {
   detail: ElementDetail;
 }
 
+/**
+ * Gives the focus to `to` as the dialog holding it is removed, when `when` says the user closed it
+ * (bug-062, task-118): the layout cleanup runs in the commit that removes the dialog, before any
+ * frame or timer can see the focus on <body>. A focus that already moved elsewhere is left alone.
+ */
+function ReturnFocus({ to, when }: { to: { current: HTMLElement | null }; when: { current: boolean } }): null {
+  useLayoutEffect(
+    () => () => {
+      const target = to.current;
+      const active = document.activeElement;
+      const held = active === null || active === document.body || active.closest('.element-document') !== null;
+      if (when.current && target?.isConnected && held) target.focus({ preventScroll: true });
+    },
+    [to, when],
+  );
+  return null;
+}
+
 /** The summary and the document dialog of an element. */
 export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNode {
   const intl = useIntl();
@@ -57,6 +75,14 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
   const { body } = detail;
   const path = detail.element.path;
   const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  // Set when the user closes the dialog (Escape, Close, a click outside), not when a link navigates.
+  const closedByUser = useRef(false);
+  // The nested modal's unmount leaves the focus on <body> until React Aria's frame-queued restore.
+  // The side panel's `Dialog` refocuses itself when a 500 ms timer set at its mount finds <body>
+  // focused (react-aria `useDialog`): under load the timer can fire in that gap and take the focus
+  // to the panel's root (bug-062, task-118). The focus goes back to the trigger as the dialog is
+  // removed (`ReturnFocus`), in the same commit, so no frame or timer sees <body>.
   const [mode, setMode] = useState<string>(RENDERED);
   /** The heading the dialog opens on (an anchor of the summary), else `''`. */
   const [target, setTarget] = useState('');
@@ -148,11 +174,12 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
       <DialogTrigger
         isOpen={open}
         onOpenChange={(next) => {
+          closedByUser.current = !next;
           setOpen(next);
           if (!next) setTarget('');
         }}
       >
-        <Button className="button element-document-open">
+        <Button ref={trigger} className="button element-document-open">
           <FormattedMessage id="element.document.open" />
         </Button>
         <ModalOverlay className="modal-overlay">
@@ -160,6 +187,7 @@ export function ElementDocument({ pid, detail }: ElementDocumentProps): ReactNod
             <Dialog className="dialog element-document">
               {({ close }) => (
                 <>
+                  <ReturnFocus to={trigger} when={closedByUser} />
                   <div className="dialog-header">
                     <Heading slot="title" className="dialog-title">
                       {detail.element.title}
