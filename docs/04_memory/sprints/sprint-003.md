@@ -134,8 +134,11 @@ Phase branch `design/dev-loop_v0.3.2`.
   `48e269d2` and task-108 `e6c4583f` (2026-12-15), task-110 `7401a3a8` (12-16), task-112 `5e7c14d9`,
   task-109 `f1980a61` and task-113 `84743eee` (12-17), task-111 `30073fad`, task-114 `ff74d13d`,
   task-118 `c76d7995` and task-119 `43ee7302` (12-18); 10 tasks closed over 4 active days.
-- **Review rounds** (`### review` headings in each task): task-107 2, task-108 3, task-109 1,
-  task-110 1, task-111 2, task-112 1, task-113 1, task-114 1, task-118 4, task-119 1: 17 in all.
+- **Review rounds** (verdicts, from the `phase: review` entries of `docs/runs/<task-id>.jsonl`,
+  corrected after task-115 review round 1; the earlier count read `### review` headings): task-107 2,
+  task-108 3, task-109 1, task-110 1, task-111 2, task-112 1, task-113 1, task-114 1, task-118 4,
+  task-119 2: 18 verdicts, 8 rejected and 10 completed. The same files hold 24 review runs: the
+  other 6 are error runs, not verdicts (task-107 five, task-108 one).
 - **Bugs:** bug-062 (task-118) and bug-063 (task-119) read `in-review`: the approver's
   `in-review → resolved` and then `resolved → closed` are pending. bug-066 and bug-067 (Wave 1)
   stay `open`; bug-066 recurred at this gate's timing run, bug-067 did not.
