@@ -97,6 +97,11 @@ the npm version `wingfoil-ui@0.3.1`.
   once it has moved to a control inside the panel, so after Escape closes the dialog (the panel and
   its address remain) the focus is on the trigger, as on the element page. The keyboard paths of the
   panel and the dialog are unchanged.
+- **No vertical scrollbar beside the Configuration tabs** (task-119, bug-063): the tab row of
+  *Configuration* (*UI settings*, *Taxonomy*, *Progress*) has no vertical overflow at 1280 px and at
+  400 px, so a system that always shows scrollbars no longer draws a disabled one at its right end.
+  The row holds the tabs' 1 px overlap in its own padding; the active tab's underline, the row's
+  bottom border, the keyboard path and the horizontal scroll at a narrow window are unchanged.
 
 ### Changed
 

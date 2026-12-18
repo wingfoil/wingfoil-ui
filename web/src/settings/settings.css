@@ -5,6 +5,8 @@
   display: flex;
   gap: 2px;
   overflow-x: auto;
+  /* Holds the tab's -1px margin, so the row has no vertical overflow (task-119). */
+  padding-bottom: 1px;
   border-bottom: 1px solid var(--color-divider);
 }
 
