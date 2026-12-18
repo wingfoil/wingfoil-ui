@@ -159,3 +159,39 @@ holds another task's documents (task-108's traceability change), not this step's
   bug-067 `open`.
 - **Pending, the approver's:** AC-6 (`git merge --no-ff` into `main`, its push, the `publish.yml`
   rehearsal) and AC-7 (the line back to `main`, rule 13): not done in this step.
+
+### review (2026-12-18, independent reviewer) — rejected
+
+`trunk:task-115-wave-2-gate-v0.3.2`, reviewed head `8a2c8a70`.
+Read the current element in `<trunk checkout>`, reviewer directives, N-135, `sprint-003`,
+task-106's prior review and all ten Wave 2 task run records. `git stash show -p stash@{0}`
+shows another task's traceability work; left untouched. `git var GIT_AUTHOR_IDENT` confirms
+the agent address. `workflow next sw-life-cycle-1-plan` selects this review; `bug: []`
+has no synchronization targets.
+
+**F-1 — incomplete gate execution / acceptance work deferred past review (AC-6, AC-7, AC-5).**
+The green notes and sprint row explicitly mark the initial `main` merge/push and line switch
+pending. N-135 accepts AC-1 through AC-4 and the timing deviation; it does not waive AC-6 or
+AC-7. Checked all seven criteria for this class: those two and their wave-record row remain
+unfinished. Task-106 review round 1 rejected the same deferral. Complete integration during
+rework: obtain the required ruling, merge the tested tip into updated `main` with `--no-ff`,
+record parents and `git diff <tip> <merge>` with any main-only paths, obtain push and publication
+rehearsal evidence, and have the approver switch the line under rule 13 and record its commit.
+Keep the later merge of this gate's approval/done records distinct from the initial integration.
+
+**F-2 — inaccurate process metrics / counting document headings instead of verdicts (AC-5).**
+`cat docs/runs/<task-id>.jsonl` for all ten wave tasks, selecting `phase: review`, establishes
+18 verdicts: task-107 2, task-108 3, task-109 1, task-110 1, task-111 2, task-112 1,
+task-113 1, task-114 1, task-118 4, task-119 2; 8 rejected and 10 completed. Six additional
+error runs (task-107 five, task-108 one) are not verdicts. The task and sprint record say 17
+and task-119 1. Recompute the whole wave from run records, distinguish verdicts from errors,
+and correct both records; use the authoritative run records for future wave accounting.
+
+`git diff --name-only HEAD...design/dev-loop_v0.3.2` is empty. `git diff --name-only
+b1aa00b4 HEAD` lists only this task, its run record, notices and `sprint-003`; no product or
+test changes. CI/audit/timing/tool results are attributed to the approver's N-135 report,
+not independently rerun. No tests run for this documentation review; the missing acceptance
+evidence already prevents acceptance. Findings belong to this task and are tracked by its park
+reason; no bug or red amendment is needed.
+
+CI: pending for 8a2c8a70d8dfd8e15b5d31b352c6b81ead6ca064
