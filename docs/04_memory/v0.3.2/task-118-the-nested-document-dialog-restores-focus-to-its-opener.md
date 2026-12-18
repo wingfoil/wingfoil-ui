@@ -296,7 +296,7 @@ The first `npm test` run executes 5716 passing tests, 13 skipped, with 328 files
 one skipped and one failed suite (829.86 s): `test/package/pack.test.ts` fails in setup because
 `npm pack` cannot write the default npm cache (EROFS), not an assertion failure. Both focus
 regressions pass. This cache setup issue is already described in bug-062's reproduction notes.
-The full suite is being run with `npm_config_cache=/tmp/task-118-review-npm-cache npm test` to
+The full suite is being run with `npm_config_cache=<temporary cache> npm test` to
 settle the packaging setup too. During that run, `cat /proc/loadavg` reports 39.75/40.35/33.11;
 its final result and the verdict follow below. Browser/coverage gates on the latest source remain
 for CI, under `definition-of-done` review and `wingfoil-cli` rule 12.
