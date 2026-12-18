@@ -270,3 +270,33 @@ engines before this change; CI runs `gates.yml`). The failure rate before the fi
 `document.test.tsx` (the table above); after the fix 0 in the 4 element-suite and 1 full-suite runs
 counted here, which is evidence from few runs, not proof of rate zero; the deterministic test is what
 fixes the ordering.
+
+### review, third pass (2026-12-18)
+
+Independent review of `b7ef6904077d463ffee7f8c858142a8ed7c02fbb` for
+`trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener`.
+`git stash show -p stash@{0}` and its stat identify unrelated traceability work; left intact.
+`git diff --name-only HEAD...design/dev-loop_v0.3.2` is empty;
+`git diff --check design/dev-loop_v0.3.2...HEAD` exits 0.
+
+Whole-class inspection: read the page and panel Escape/Close, summary-anchor and document-link
+paths in `document.tsx` and `document.test.tsx`, the heading effect in `ElementSidePanel.tsx`,
+the held-frame regressions and `side-panel-document.spec.ts`. Reading the installed React Aria
+`useDialog.mjs` confirms the 500 ms body/dialog refocus timer; `FocusScope.mjs` confirms the
+frame-queued restoration. The new layout cleanup closes that intervening focus gap rather than
+lengthening a wait. The original heading regression and opener assertion remain present.
+The browser spec maps AC-2/AC-3 to the surviving panel/address, keyboard dismissal, opener focus
+and both-theme axe scans; `support/axe.ts` filters serious/critical WCAG A/AA violations.
+`CHANGELOG.md` and bug-062's close note satisfy AC-4; the UX reference's element-document rule
+requires return to the button. No source or test was changed by this review.
+
+Fresh checks: `npm run typecheck`, `npm run lint`, `npm run format:check` exit 0;
+`npm run test -- test/web/element` passes 21 files, 284 tests (79.44 s).
+The first `npm test` run executes 5716 passing tests, 13 skipped, with 328 files passing,
+one skipped and one failed suite (829.86 s): `test/package/pack.test.ts` fails in setup because
+`npm pack` cannot write the default npm cache (EROFS), not an assertion failure. Both focus
+regressions pass. This cache setup issue is already described in bug-062's reproduction notes.
+The full suite is being run with `npm_config_cache=/tmp/task-118-review-npm-cache npm test` to
+settle the packaging setup too. During that run, `cat /proc/loadavg` reports 39.75/40.35/33.11;
+its final result and the verdict follow below. Browser/coverage gates on the latest source remain
+for CI, under `definition-of-done` review and `wingfoil-cli` rule 12.
