@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives -->
+### N-130 · 2026-12-18 · trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-18T01:18:17Z
+- **Line:** trunk
+- **Element:** trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
+- **Reason:** backlog-item.approve@task:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives waits for the approver
+- **Ready:** yes
+- **Head:** 731bb584
+- **Evidence:** run task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-130 --reason 'Approved backlog-item.approve@task:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives at 731bb584: run task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives/review/1 completed'`
+
 ## Closed
 
 <!-- runner:closed -->
