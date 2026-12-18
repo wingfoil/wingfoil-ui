@@ -349,3 +349,38 @@ Answer to the park (class: default-suite wall-clock bound failure, bug-068), on 
   rate; the change removes the time assertion from the default suite, so the failure no longer has an
   elapsed-time path in it. Browsers and `gates.yml` not rerun (no source or e2e file changed).
 - bug-068 moves only by the approver's gates; no state was changed here. No red amendment requested.
+
+### review, fourth pass (2026-12-18)
+
+Accepted `490711fcd56cdbe6a86916333d7bbe3a432868cc` for
+`trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener`.
+`git stash show -p stash@{0}` identifies unrelated task-108/109 work; left intact.
+`git diff --name-only HEAD...design/dev-loop_v0.3.2` is empty.
+
+Whole-class inspection: read `document.tsx`, `ElementSidePanel.tsx`, the held-frame focus-gap
+regression and `side-panel-document.spec.ts`, and both alias-bound suites with their timing
+configuration. The focus cleanup restores the connected trigger during dialog removal; the heading
+listener stops its late frame taking over after focus moves inside the panel. The browser scenario
+maps AC-2/AC-3 to the surviving panel/address, opener focus, second Escape and both-theme axe scans.
+Reading `CHANGELOG.md` and bug-062's close note confirms AC-4. The cause and repeated full-suite
+observations remain recorded above; no new full-suite or browser run was performed in this review.
+
+The previous external gate finding has a structural fix: all elapsed-time assertions in the default
+alias-bound file moved to `test/timing/alias-bound.timing.test.ts`; the default file retains refusal,
+key-count and small-input checks with a generous termination watchdog. Timing configuration includes
+the new file and runs files serially. This review does not claim to verify the start step's isolated
+timing measurements or infer a zero failure rate from passing runs.
+
+Fresh checks: `npm run typecheck`, `npm run lint`, `npm run format:check` exit 0.
+`npm run test -- test/web/element test/server/reads/alias-bound.test.ts test/docs` reports 360 passed,
+1 failed (25 files): only the public-text check fails, on the temporary-cache path in this task's
+earlier review note. Class: nonportable documentation text. The scanner reports one case;
+replaced it with a portable placeholder on the line and merged that correction into the worktree
+(no source or test change). `npm run test -- test/docs` then passes 71/71 across 3 files.
+The element and alias-bound checks passed in the initial run. No remaining review finding.
+
+The pinned CLI's `memory submit bug-062-the-nested-document-dialog-does-not-restore-focus-to-its-opener-in-the-default-suite`
+was run twice for the requested sync: planned to in-progress, then in-review; the task submit is
+left to the runner. Bug-068 remains open and its approval gates remain the approver's.
+
+CI: pending for 490711fcd56cdbe6a86916333d7bbe3a432868cc
