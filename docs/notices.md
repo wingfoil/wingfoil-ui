@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-115-wave-2-gate-v0.3.2/start/3 -->
+### N-137 · 2026-12-18 · trunk:task-115-wave-2-gate-v0.3.2
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-18T23:06:41Z
+- **Line:** trunk
+- **Element:** trunk:task-115-wave-2-gate-v0.3.2
+- **Reason:** decision (run task-115-wave-2-gate-v0.3.2/start/3): Do you approve the approver-run integration of task-115 (git merge --no-ff of b1aa00b42674ac1901f6d5f3a597b076b84fbb6b into main, push of main, publish.yml rehearsal, line trunk back to main under rule 13), and will you supply the merge and line-switch commits to record in the task and sprint-003?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-137 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
