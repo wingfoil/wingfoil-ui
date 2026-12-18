@@ -58,3 +58,56 @@ Gates: `npm run typecheck`, `npm run lint`, `npm run format:check`, the changed 
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### design (2026-12-18)
+
+**Read:** this task; bug-062; `web/src/element/document.tsx` (the nested `DialogTrigger` › `ModalOverlay`
+› `Modal` › `Dialog`); `web/src/element/ElementSidePanel.tsx` (the panel's heading-focus effect and
+its `headingShouldTakeFocus` frame); the test `test/web/element/document.test.tsx` *opens from the
+side panel too …*; the e2e `test/e2e/decision-log.spec.ts` G-03.1 (the element page only);
+`docs/00_reference/ux-reference.md` §4.10 (via the task). `depends_on` task-106 is a gate task.
+No spec or schema is touched: no tech-spec is missing.
+
+**AC-1 — the cause (measured so far, not yet settled).**
+- `npm run test -- test/web/element/document.test.tsx` alone: 1 run, 15/15 passed (the side-panel
+  test included). The full default suite was started once (`npm run test`) and ran past this step's
+  tool timeout in the background; its result is not in these notes. The failure was seen once on a
+  full run (bug-062), so the rate alone is not measured: red must measure it (see the plan).
+- Reading the code, the candidates are two, both in the component and neither in the test's timing:
+  (a) the panel's effect (`ElementSidePanel.tsx`, `[pid, eid]`) refocuses the heading a frame
+  after it runs, and `headingShouldTakeFocus` returns true when `document.activeElement` is the
+  panel's `[data-element-view]` root, which is where focus sits for a moment after the nested modal
+  unmounts and before react-aria restores it to the trigger; (b) react-aria's restore of the nested
+  `Modal` runs in a frame and the panel's own `Dialog` (a focus scope) takes the focus first.
+  The symptom of bug-062 ("focus lands on the side panel's dialog", the root element) matches both.
+- Plan to settle it in red: a test that opens the document from the panel, closes it by Escape and
+  then flushes animation frames, run in a loop (N=50 in one file, in the default suite's order); the
+  count of failures goes in the red notes. The component is the cause if it fails there with timers
+  controlled; if it never fails with frames flushed, the cause is the test's `waitFor` timing and
+  the fix is the test's (a deterministic wait on the restored focus), with the cause recorded.
+
+**Design (the smallest fix, decided by the cause).**
+- If (a): `ElementDocument` closes the nested dialog and the panel's frame must not take the focus
+  back from a trigger inside the panel: the effect's frame runs only for the open of the panel or a
+  change of element, not after the nested dialog closes. Either `headingShouldTakeFocus` is not
+  satisfied by the bare root once the effect's first run has placed the focus inside the panel
+  (a ref records that the heading took the focus for this `[pid, eid]`), or the nested dialog
+  gives the focus back to its trigger itself on close (`onOpenChange(false)` focuses the trigger's ref
+  in a frame after the unmount). The first is preferred: no second owner of the focus.
+- If (b): the same ref approach on the document side: after close, focus the **Open document**
+  button explicitly (a `ref` on the `Button`), once, in `useEffect` on `open` going true → false,
+  never on mount.
+- Either way the keyboard paths of the panel and the dialog (Escape closes the dialog only, R2;
+  Escape then closes the panel) do not change: AC-3 is a characterization.
+
+**Classification of the acceptance criteria.**
+
+| AC | Class | Test |
+|----|-------|------|
+| AC-1 the cause | red-first (measurement) | a looped, frame-flushed web test; the failure count in red's notes |
+| AC-2 focus on **Open document** after Escape | red-first if the loop fails (component cause); otherwise characterization of the existing web test plus a deterministic wait | web: `test/web/element/document.test.tsx`; e2e `test/e2e/` a spec on the side panel opened from the Memory list, on the three engines (the existing G-03.1 covers the element page only, so a side-panel spec is new) |
+| AC-3 keyboard and axe | characterization | the existing keyboard tests of the panel and dialog stay green; axe on the panel with the document open and closed, both themes, in the e2e spec (the existing axe helper of `test/e2e/support`) |
+| AC-4 docs | characterization (docs) | `CHANGELOG.md` *[0.3.2]* names the fix; bug-062's close note points here; checked by reading |
+
+**Not done here, for the green step:** no code; no hostile-input probe (no parser changed); no
+security probe (the console runs nothing new); no git-touching test, so no strict-identity run.
