@@ -73,6 +73,45 @@
     },
     "eventsError": {
       "$ref": "error.schema.json"
+    },
+    "taxonomy": {
+      "description": "The UI categories of the element (spec-012, Process Note 2026-12-16); only with a used ui.yaml.",
+      "type": "object",
+      "required": ["references", "capped"],
+      "properties": {
+        "category": {
+          "$ref": "ui-config.schema.json#/definitions/category"
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["field", "value", "category"],
+            "properties": {
+              "field": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "category": {
+                "$ref": "ui-config.schema.json#/definitions/category"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "missingCategories": {
+          "type": "array",
+          "items": {
+            "$ref": "ui-config.schema.json#/definitions/category"
+          }
+        },
+        "capped": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false

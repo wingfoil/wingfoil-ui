@@ -26,6 +26,11 @@ the npm version `wingfoil-ui@0.3.1`.
   one of the same id, dimmed and labelled (R-06.2 amended: it was left out). The API's directive
   entries carry `kind` and `overridden`, and `GET /api/p/:pid/directives/:did?overridden=true`
   serves the overridden file.
+- **UI categories and the missing reference warning on an element** (task-111, US-G-01, G-01.9,
+  G-01.10): with a used `ui.yaml`, the element page and side panel show the element's UI category,
+  each reference's category as *Traceability* shows it, and a warning naming the required
+  categories it does not reference. `GET /api/p/:pid/elements/:eid` gains the optional `taxonomy`
+  (spec-012 *Process Notes*, 2026-12-16), with no new CLI call or git command.
 - **Home page with one card per project** (task-107): with no project open, `/` shows a card per
   listed project, with its completion and the number of items requiring you in your role view, as
   `GET /api/projects/summary` serves them. A card opens the project on *Today*; an unavailable

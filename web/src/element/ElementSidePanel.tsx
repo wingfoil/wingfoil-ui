@@ -21,6 +21,7 @@ import { ElementContent, QueryError } from './ElementView.js';
 import { isFinal } from './footer.js';
 import { keyText } from '../text/key-text.js';
 import { StateMachine } from './StateMachine.js';
+import { UiCategoryTag } from './UiCategoryTag.js';
 
 /** Props of {@link ElementSidePanel}. */
 export interface ElementSidePanelProps {
@@ -98,6 +99,7 @@ export function ElementSidePanel({
         <div className="drawer-header">
           <div className="drawer-topline">
             {shown && <span className="type-tag">{keyText(shown.element.type)}</span>}
+            {shown?.taxonomy?.category && <UiCategoryTag category={shown.taxonomy.category} />}
             {/* The address's value is isolated from the text around it (bidi, review F-5). */}
             <span className="element-id">{shown ? keyText(shown.element.id) : <bdi>{keyText(eid)}</bdi>}</span>
             <Button className="button button-quiet" onPress={onClose}>

@@ -150,6 +150,10 @@ const RULES: readonly Rule[] = [
   },
   { pattern: /^element \.(?:frontmatter\..+|body)$/, cls: 'd' },
   { pattern: /^element \.(?:required\[\]\.field|states\..+)$/, cls: 'c' },
+  // The element's UI categories (task-111 D111-6): `field` a frontmatter key, `value` as written.
+  { pattern: /^element \.taxonomy\.references\[\]\.field$/, cls: 'c' },
+  { pattern: /^element \.taxonomy\.references\[\]\.value$/, cls: 'd' },
+  { pattern: /^element \.taxonomy\.(?:category|references\[\]\.category|missingCategories\[\])$/, cls: 'e' },
   { pattern: /^today \.(?:view|summary\[\]\.role)$/, cls: 'c' },
   // History and the Memory events.
   { pattern: /^history \.entries\[\]\.(?:from|to)$/, cls: 'b', note: BUG_035 },

@@ -233,3 +233,13 @@ updated in green.
   test/web/directives test/web/element/directives.test.tsx test/web/shell/repository-text.test.tsx`
   (every unit file the task touched): 148 passed, 0 failed.
 - The stash entry `stash@{0}` is task-108's work, not this task's: left as it is.
+
+### refactor, after the merge (2026-12-18, developer)
+
+`trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives`. The refactor
+above stands; `design/dev-loop_v0.3.2` was then merged into the task branch (`54d21343`). No code
+change in this pass. Checks in `<worktree>` after the merge: `npm run typecheck`, `npm run lint`,
+`npm run format:check` pass; the task's unit files (`npm run test -- test/server/http/project-routes.test.ts
+test/server/reads/files.test.ts test/web/directives test/web/element/directives.test.tsx
+test/web/shell/repository-text.test.tsx`): 6 files, 148 passed, 0 failed. The stash entry `stash@{0}`
+is task-109's work: left as it is.
