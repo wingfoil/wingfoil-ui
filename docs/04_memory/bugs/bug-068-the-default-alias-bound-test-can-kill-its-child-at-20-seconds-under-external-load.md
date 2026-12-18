@@ -63,6 +63,13 @@ a 5 MiB file of alias keys is answered within 20 s, in a child process 20302ms
 The preceding full invocation on the same head passed all 5716 executed tests; only package-suite
 setup failed on the read-only default npm cache. That result does not cancel this failure.
 
+Final result of the writable-cache run: exit 1, 328 files passed, 1 failed, 1 skipped;
+5725 tests passed, 1 failed, 3 skipped, 1214.98 s. The failure at
+`test/server/reads/alias-bound.test.ts:72` is
+`killed at the 20 s bound: expected 'SIGTERM' to be null`. Thus the watchdog killed the child;
+no parse-duration or refusal result was available to the following assertions. The package
+suite passes with the writable cache. The task-118 focus tests pass in both full invocations.
+
 ## Notes
 
 **Class: default-suite wall-clock bound sensitive to external load.** Whole-class inspection of

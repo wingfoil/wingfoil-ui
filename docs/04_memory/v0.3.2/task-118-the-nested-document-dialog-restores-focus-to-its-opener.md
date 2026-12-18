@@ -300,3 +300,28 @@ The full suite is being run with `npm_config_cache=/tmp/task-118-review-npm-cach
 settle the packaging setup too. During that run, `cat /proc/loadavg` reports 39.75/40.35/33.11;
 its final result and the verdict follow below. Browser/coverage gates on the latest source remain
 for CI, under `definition-of-done` review and `wingfoil-cli` rule 12.
+
+**Final result and verdict:** the writable-cache full run exits 1 after 1214.98 s: 328 files
+passed, 1 failed, 1 skipped; 5725 tests passed, 1 failed, 3 skipped. Package setup now passes.
+The only failure is `test/server/reads/alias-bound.test.ts:72`, *a 5 MiB file of alias keys is
+answered within 20 s, in a child process*: the child receives SIGTERM at its 20 s watchdog
+(test duration 20302 ms). Both document-focus regressions pass in both review full runs.
+Together with start's one passing post-fix full run, these are three full-suite observations
+after the latest focus fix, with no focus assertion failure; the two review runs are explicitly
+not claimed as green full gates.
+
+Rejected for **class: default-suite wall-clock bound failure outside this task's change**, tracked
+in `trunk:bug-068-the-default-alias-bound-test-can-kill-its-child-at-20-seconds-under-external-load`
+(opened with the pinned CLI before parking). The focus rework addresses the prior finding; no
+remaining finding in its implementation was identified. The failing default gate still prevents
+acceptance. Whole-class inspection of `alias-bound.test.ts` includes the growth-ratio test and
+three nested-alias shapes with 5 s checks. A structural solution should separate correctness and
+work-bound assertions, with a generous termination watchdog, from strict timing measured under
+the isolated timing gate. Whether input construction, process scheduling or parsing consumed the
+20 s is unverified and needs measurement. Keep the refusal/growth checks; do not retry away the
+failure. The bug's duplicate search found no matching open defect; closed bug-004 describes
+earlier load-sensitive default tests, while open bug-066/067 concern different timing tests.
+Resolve the tracked gate failure and establish the required checks before resubmitting. This
+review requests no red amendment and changes no source or test. Rejection moves no bug-062 state.
+
+CI: pending for b7ef6904077d463ffee7f8c858142a8ed7c02fbb
