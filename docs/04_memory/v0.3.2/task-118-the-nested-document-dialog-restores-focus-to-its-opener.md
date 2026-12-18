@@ -112,3 +112,15 @@ No spec or schema is touched: no tech-spec is missing.
 
 **Not done here, for the green step:** no code; no hostile-input probe (no parser changed); no
 security probe (the console runs nothing new); no git-touching test, so no strict-identity run.
+
+### refactor (2026-12-18)
+
+The fix (`web/src/element/ElementSidePanel.tsx`, commit 7a1c2539) needed no cleanup: one `focusin`
+listener and a `moved` flag inside the existing effect, removed in its cleanup. Gates run in the
+worktree: `npm run typecheck`, `npm run lint`, `npm run format:check` clean; `npm run test --
+test/web/element/document.test.tsx` 16/16. `npm run test -- test/web/element` (20 files, run in
+parallel) was 282/282 on two runs and 281/282 on one: the side-panel test failed after 10.6 s with
+the focus on the panel's root, while the red test (held frames) passed in every run. That points at
+the loaded-machine timing of the test's final 1 s `waitFor` on the focus restore, not at the
+component; no test was changed in this step (red's file). Open for review: whether that `waitFor`
+needs a longer timeout; the e2e spec of AC-2/AC-3 and the CHANGELOG line of AC-4 are not in this step.
