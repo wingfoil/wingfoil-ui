@@ -235,3 +235,38 @@ load the panel's heading focus can still run after the dialog's restoration. Thi
 ordering left in the component (`ElementSidePanel.tsx`'s heading frame against React Aria's
 restoration), not only at the test's wait. AC-1's cause is therefore not settled by the fix at
 `7a1c2539`, and AC-2's repeated full-suite runs pass 3 of 3.
+
+### start, after the second park (2026-12-18)
+
+**AC-1 — the cause, settled.** Reading `react-aria` `useDialog` (`dist/private/dialog/useDialog.mjs`):
+on mount the panel's `Dialog` sets a 500 ms timer that, if the focus is on the dialog **or on
+`<body>`**, blurs and refocuses the dialog. Closing the nested document dialog leaves `<body>`
+focused from its unmount until the focus restore's frame (`FocusScope.mjs`, `requestAnimationFrame`,
+restoring only if `activeElement === body`). When the timer falls in that gap (a slow machine: the
+measured failure at load 34.9 after 10.7 s, focus on the panel's `<section>`) the focus goes to the
+panel's root and the restore then finds the focus not on `<body>` and does nothing. So the residual
+failure was the component's ordering (a React Aria timer against its own restore), not the test's
+timing; the heading frame fixed at `7a1c2539` was a separate, real race.
+
+**Fix (`ab2a5a11`, `web/src/element/document.tsx`):** `ReturnFocus`, a layout-effect cleanup inside
+the nested `Dialog`, gives the focus to **Open document** in the commit that removes the dialog, when
+the user closed it (Escape, Close, click outside; not a link's navigation) and the focus is still
+inside the dialog or on `<body>`. No frame or timer ever sees `<body>`. An earlier variant (a layout
+effect on `open` going false) did not work: the overlay is still mounted in that commit, so the focus
+was still on `<body>` later; the new test caught it.
+
+**Deterministic coverage:** new `test/web/element/document-focus-gap.test.tsx` (red's files untouched)
+holds every animation frame, presses Escape, and asserts the trigger is the active element before any
+frame runs (and after all run). It failed with the first variant (focus on `<body>` after the dialog's
+removal, equal to no fix for this assertion) and passes with `ReturnFocus`. The held-frame test and R2
+of `document.test.tsx` stay as they were.
+
+**Counts after the fix** (`ab2a5a11`, load 6 to 25 on 12 CPUs): `npm run test -- test/web/element`
+283/283 on 3 counted runs; `npm run test -- test/web/element/document-focus-gap.test.tsx
+test/web/element/document.test.tsx` 17/17; the full default suite `npm run test`, 1 run: 329 files
+passed, 1 skipped; 5711 passed, 3 skipped, 0 failed. `npm run typecheck`, `npm run lint`,
+`npm run format:check` clean. Browsers not rerun in this step (the e2e of `fb321cd2` passed on three
+engines before this change; CI runs `gates.yml`). The failure rate before the fix was 1 in 20 runs of
+`document.test.tsx` (the table above); after the fix 0 in the 4 element-suite and 1 full-suite runs
+counted here, which is evidence from few runs, not proof of rate zero; the deterministic test is what
+fixes the ordering.
