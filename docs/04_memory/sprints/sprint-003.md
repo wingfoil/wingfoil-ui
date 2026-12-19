@@ -108,6 +108,37 @@ Execution Notes hold each check's command and output. Phase branch `design/dev-l
   - task-102's strict timing was left to the machine-free slot (bug-058's *fix review* note): this
     gate's timing run covers it.
 
+### Wave 2 gate — 2026-12-19
+
+Wave 2 (*the web features*): task-107, task-108, task-109, task-110, task-111, task-112, task-113,
+task-114, and task-118 and task-119 (the bug fixes of bug-062 and bug-063, added to the wave after
+planning), all `done`. The gate is the runner task task-115 (`flow: direct`); its Execution Notes
+hold each check's result. Phase branch `design/dev-loop_v0.3.2`.
+
+- **The wave scope on CI** (task-115 AC-1, ruling N-135): tested tip `b1aa00b4`, `gates.yml`
+  `scope=wave`, run 50346942682, all jobs success: `checks`, `contract`, `coverage`, `smoke`,
+  `publish-smoke`, `e2e-wave` chromium 1 and 2, firefox 1 and 2, webkit 1 and 2.
+- **Timing — deviation** (task-115 AC-2): `npm run test:timing` alone through the machine-free slot
+  on the same tip: 3 failed, 32 passed; only task-102 AC-1's distributed shapes over the 200 ms
+  bound (Documentation `distributed-star` 208 ms, element page `distributed-underscore` 230 ms,
+  side panel `distributed-underscore` 278 ms), at load 9-11 (granted at 2.36, 37 min, load rose to
+  24). Accepted as in Wave 1 (N-100); bug-066 stays `open`.
+- **Runtime audit** (AC-3): `npm ci` then `npm audit --omit=dev`: 0 vulnerabilities.
+- **The tools** (AC-4): `check_tasks.py v0.3.2`, `check_releases.py`, `check_bdd.py`,
+  `check_backlog.py` OK.
+- **The wave:** from 2026-12-14 10:36 (task-107 `start`, `c321752e`) to 2026-12-18 16:51 (task-119
+  `done`, `ce06c2ba`), 5 active days (12-14 to 12-18); 10 tasks closed.
+- **Review rounds** (the runner's run records, `docs/runs/`; review-phase records, including
+  blocked and resumed ones): task-107 7 (1 rejected), task-108 4 (2), task-109 1, task-110 1,
+  task-111 2 (1), task-112 1, task-113 1, task-114 1, task-118 4 (3), task-119 2 (1): 24 records, 8
+  rejected.
+- **Bugs:** bug-062 (task-118) and bug-063 (task-119) read `in-review`; the approver's
+  `in-review → resolved → closed` are pending.
+- **Carried forward:** bug-065 (cause of bug-064's stall not located), bug-066 (the distributed
+  shapes' bound under `test:timing`) and bug-067 (`net::ERR_NETWORK_CHANGED`), all `open`.
+- **Into `main`** (AC-6) and **the line back to `main`** (AC-7): recorded in task-115's Execution
+  Notes when done.
+
 ## Sprint Review
 
 <!-- What the Increment showed the stakeholders, and what changes in the Product Backlog. -->

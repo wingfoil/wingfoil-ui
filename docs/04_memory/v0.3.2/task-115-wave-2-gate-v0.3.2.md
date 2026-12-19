@@ -116,3 +116,33 @@ AC-2, not the later records.
 
 **Stash.** `stash@{0}` of this worktree held task-108's documents, not this step's work: left
 untouched.
+
+### green (2026-12-19, developer)
+
+`trunk:task-115-wave-2-gate-v0.3.2`. Approver's ruling N-135 (push of `design/dev-loop_v0.3.2`, the
+`scope=wave` dispatch, the machine-free slot, `npm ci` with `npm audit --omit=dev`, the
+`scripts/checks` tools), approved at tip `b1aa00b4`. No product code, test or configuration change.
+The results below are the ruling's own account; this session re-ran none of them.
+
+- **AC-1 — wave scope on CI.** `gates.yml` `scope=wave`, tip `b1aa00b4`, run 50346942682, all jobs
+  green: `checks`, `contract`, `coverage`, `smoke`, `publish-smoke`, `e2e-wave` chromium 1 and 2,
+  firefox 1 and 2, webkit 1 and 2. The `e2e-wave` job runs each screen's axe check in both themes
+  (AC-4).
+- **AC-2 — timing, deviation.** `npm run test:timing` alone through the machine-free slot (granted
+  at load 2.36, 37 min, load rose to 24): 3 failed, 32 passed. Only task-102 AC-1's distributed
+  shapes were over the 200 ms bound: Documentation `distributed-star` 208 ms, element page
+  `distributed-underscore` 230 ms, side panel `distributed-underscore` 278 ms (load 9-11). Accepted
+  as a deviation of Wave 2, as Wave 1 (N-100); tracked by bug-066 (`open`). No
+  `net::ERR_NETWORK_CHANGED` (bug-067) recurrence is reported.
+- **AC-3 — smoke, publish smoke, audit.** `smoke` and `publish-smoke` are jobs of run 50346942682,
+  success. `npm ci` then `npm audit --omit=dev`: 0 vulnerabilities.
+- **AC-4 — tools and screens.** `check_tasks.py v0.3.2`, `check_releases.py`, `check_bdd.py`,
+  `check_backlog.py`: all OK. Axe: see AC-1. Screens to list for the approver's inspection against
+  `docs/00_reference/ux-reference.md` at `pre-release-checks`: the home page (task-107);
+  *Traceability* (task-108); the Memory list (task-109); the Today sidebar entry (task-110); the
+  element panel (task-111); the element document (task-112, task-118); *Configuration* › DNA and the
+  DNA cards (task-113); *Directives* (task-114); the *Configuration* tabs (task-119).
+- **Bugs.** bug-062 (task-118) and bug-063 (task-119) read `in-review`: `in-review → resolved → closed`
+  are the approver's. Open and carried forward as limits: bug-065, bug-066, bug-067.
+- **Not done here (the approver's acts):** AC-6 (the merge into `main`, the push of `main`) and AC-7
+  (the line back to `main`) follow after the review.
