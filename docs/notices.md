@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:blocked-trunk-task-115-wave-2-gate-v0.3.2/done/1 -->
 ### N-138 · 2026-12-19 · trunk:task-115-wave-2-gate-v0.3.2
 
-- **Status:** open
+- **Status:** closed 2026-12-19T18:25:50Z — main merged into task/task-115-wave-2-gate-v0.3.2 at 26577ca65602095da7514ce2cd509a655cd2fa40 (parents 12e72f72 and c656cae2); the only conflict, task-115's status line, taken from main (approved, set by the verbs); git diff --name-only HEAD...main empty
 - **Kind:** blocked
 - **Opened:** 2026-12-19T16:06:25Z
 - **Line:** trunk
 - **Element:** trunk:task-115-wave-2-gate-v0.3.2
 - **Reason:** blocked (run task-115-wave-2-gate-v0.3.2/done/1): merge of main into task/task-115-wave-2-gate-v0.3.2 conflicts in docs/04_memory/v0.3.2/task-115-wave-2-gate-v0.3.2.md; the task branch needs a refresh from main with that file resolved before integration
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-138 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-115-wave-2-gate-v0.3.2 -->
 ### N-137 · 2026-12-19 · trunk:task-115-wave-2-gate-v0.3.2
