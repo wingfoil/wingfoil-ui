@@ -117,7 +117,158 @@ AC-2, not the later records.
 **Stash.** `stash@{0}` of this worktree held task-108's documents, not this step's work: left
 untouched.
 
-### green (2026-12-19, developer)
+### green (2026-12-18, developer)
+
+`trunk:task-115-wave-2-gate-v0.3.2`. No product code, test or configuration change.
+
+- **Stash:** `stash@{0}` read with `git stash show -p`: it is task-109's work (branch
+  `task/task-109-text-filter-on-the-memory-list`), not this step's; left untouched.
+- **Tested tip:** `b1aa00b42674ac1901f6d5f3a597b076b84fbb6b` is the tip of `design/dev-loop_v0.3.2`
+  (`git log -1 --format=%H design/dev-loop_v0.3.2`).
+- **Stopped at AC-1:** the push of the phase branch and the `gates.yml` `scope=wave` dispatch are the
+  approver's, and AC-2 (`test:timing` through the machine-free slot) and AC-3's `npm ci` + `npm audit`
+  are not runnable by this headless run; the checks of the `scripts/checks` tools (`python3`) were
+  refused here too. No result is recorded for any of them: nothing is claimed as green.
+- **Asked of the approver:** one `RESULT: blocked decision`, naming the commands (below).
+
+### green, resumed (2026-12-18, developer)
+
+`trunk:task-115-wave-2-gate-v0.3.2`. The approver ruled N-135 on the decision above (tip
+`b1aa00b4`); the results below are theirs, recorded as given. The stash `stash@{0}` of the worktree
+holds another task's documents (task-108's traceability change), not this step's: left untouched.
+
+- **AC-1 — wave scope on CI:** `gates.yml` `scope=wave`, run 50346942682 on `b1aa00b4`, all jobs
+  green: `checks`, `contract`, `coverage`, `smoke`, `publish-smoke`, `e2e-wave` chromium, firefox,
+  webkit (two shards each).
+- **AC-2 — timing:** `npm run test:timing` through the machine-free slot (granted at load 2.36, 37
+  min, load up to 24): 3 failed, 32 passed; only task-102 AC-1 distributed shapes over 200 ms
+  (Documentation distributed-star 208 ms, element page distributed-underscore 230 ms, side panel
+  distributed-underscore 278 ms, at load 9–11). Accepted as a deviation of Wave 2 as in Wave 1
+  (N-100); bug-066 (`open`) tracks it. No bug-067 recurrence reported.
+- **AC-3:** `smoke` and `publish-smoke` green in the run above; `npm ci` then `npm audit
+  --omit=dev`: 0 vulnerabilities.
+- **AC-4:** axe results are those of the screens' e2e specs in `e2e-wave` (green). Tools:
+  `check_tasks.py v0.3.2`, `check_releases.py`, `check_bdd.py`, `check_backlog.py` all OK.
+  Screens for the approver's inspection at `pre-release-checks`, against `ux-reference.md`: the home
+  page (task-107), Traceability (task-108), the Memory list (task-109), the Today sidebar entry
+  (task-110), the element panel (task-111), the element document (task-112), DNA (task-113),
+  Directives (task-114), the nested document dialog (task-118), Configuration tabs (task-119).
+- **AC-5 — wave record:** `sprint-003` › *Wave gates* › *Wave 2 gate*, written from `git log
+  --grep '^merge: task-1'` and the `### review` headings: 10 tasks, 17 review rounds.
+- **Bugs:** bug-062 and bug-063 read `in-review` (each task's close notes present); bug-066 and
+  bug-067 `open`.
+- **Pending, the approver's:** AC-6 (`git merge --no-ff` into `main`, its push, the `publish.yml`
+  rehearsal) and AC-7 (the line back to `main`, rule 13): not done in this step.
+
+### start, rework (2026-12-18, developer)
+
+`trunk:task-115-wave-2-gate-v0.3.2`. Resumed after the park of review round 1 (F-1, F-2). The
+worktree stash `stash@{0}` is another task's (task-108/109/110 documents): left untouched.
+
+- **F-2 (metrics), done:** the AC-5 count above ("17 review rounds", task-119 one) is superseded.
+  Recomputed from the `phase: review` entries of the ten `docs/runs/<task-id>.jsonl` (24 in all, the
+  Grep counts per file: task-107 7, task-108 4, task-109 1, task-110 1, task-111 2, task-112 1,
+  task-113 1, task-114 1, task-118 4, task-119 2): 6 are error runs (task-107 five, task-108 one),
+  leaving 18 verdicts (task-107 2, task-108 3, task-109 1, task-110 1, task-111 2, task-112 1,
+  task-113 1, task-114 1, task-118 4, task-119 2), 8 rejected and 10 completed, as the review found.
+  `sprint-003` › *Wave 2 gate* › *Review rounds* is corrected the same way. Wave accounting reads the
+  run records, not the headings.
+- **F-1 (AC-6, AC-7, AC-5 row), to do in green:** the initial integration needs the approver (push,
+  `publish.yml` rehearsal, line switch). Green records it in this order, each with its evidence and
+  its commit, and updates the sprint row: (1) fast-forward local `main` to `origin/main`; (2)
+  `git merge --no-ff` of the tested tip into it, parents and `git diff <tip> <merge>` with any
+  main-only paths named; (3) asked with `RESULT: blocked decision`, one question: the approver's
+  push of `main` and the `publish.yml` rehearsal (dl-011); (4) the line `trunk` back to `main` by the
+  approver (rule 13), its commit recorded. The later merge of this gate's approval and `done`
+  records stays a separate merge.
+
+### review (2026-12-18, independent reviewer) — rejected
+
+`trunk:task-115-wave-2-gate-v0.3.2`, reviewed head `8a2c8a70`.
+Read the current element in `<trunk checkout>`, reviewer directives, N-135, `sprint-003`,
+task-106's prior review and all ten Wave 2 task run records. `git stash show -p stash@{0}`
+shows another task's traceability work; left untouched. `git var GIT_AUTHOR_IDENT` confirms
+the agent address. `workflow next sw-life-cycle-1-plan` selects this review; `bug: []`
+has no synchronization targets.
+
+**F-1 — incomplete gate execution / acceptance work deferred past review (AC-6, AC-7, AC-5).**
+The green notes and sprint row explicitly mark the initial `main` merge/push and line switch
+pending. N-135 accepts AC-1 through AC-4 and the timing deviation; it does not waive AC-6 or
+AC-7. Checked all seven criteria for this class: those two and their wave-record row remain
+unfinished. Task-106 review round 1 rejected the same deferral. Complete integration during
+rework: obtain the required ruling, merge the tested tip into updated `main` with `--no-ff`,
+record parents and `git diff <tip> <merge>` with any main-only paths, obtain push and publication
+rehearsal evidence, and have the approver switch the line under rule 13 and record its commit.
+Keep the later merge of this gate's approval/done records distinct from the initial integration.
+
+**F-2 — inaccurate process metrics / counting document headings instead of verdicts (AC-5).**
+`cat docs/runs/<task-id>.jsonl` for all ten wave tasks, selecting `phase: review`, establishes
+18 verdicts: task-107 2, task-108 3, task-109 1, task-110 1, task-111 2, task-112 1,
+task-113 1, task-114 1, task-118 4, task-119 2; 8 rejected and 10 completed. Six additional
+error runs (task-107 five, task-108 one) are not verdicts. The task and sprint record say 17
+and task-119 1. Recompute the whole wave from run records, distinguish verdicts from errors,
+and correct both records; use the authoritative run records for future wave accounting.
+
+`git diff --name-only HEAD...design/dev-loop_v0.3.2` is empty. `git diff --name-only
+b1aa00b4 HEAD` lists only this task, its run record, notices and `sprint-003`; no product or
+test changes. CI/audit/timing/tool results are attributed to the approver's N-135 report,
+not independently rerun. No tests run for this documentation review; the missing acceptance
+evidence already prevents acceptance. Findings belong to this task and are tracked by its park
+reason; no bug or red amendment is needed.
+
+CI: pending for 8a2c8a70d8dfd8e15b5d31b352c6b81ead6ca064
+
+### review round 2 (2026-12-18, reviewer) — rejected
+
+`trunk:task-115-wave-2-gate-v0.3.2`, reviewed head
+`ae5cd47fc95440091162c036ad1e33fac2fa9a23`. Read the current task in `<trunk checkout>`,
+the reviewer directives and `sprint-003`. `git stash show -p stash@{0}` contains another task's
+traceability work; left untouched. `git var GIT_AUTHOR_IDENT` shows the agent address.
+`workflow next sw-life-cycle-1-plan` selects review; `bug: []` has no synchronization targets.
+
+**F-1 remains — incomplete acceptance work deferred past review (AC-6, AC-7, AC-5).**
+The rework notes explicitly defer integration to green, but `definition-of-done` says the start
+after a park performs that rework; review is the next step. `cat` of this task and `sprint-003`
+still shows the merge, push, publication rehearsal and line switch pending. Checked all seven
+criteria for this class: AC-6 and AC-7 and their AC-5 record remain incomplete.
+`git log -1 --format='%H %P %s' main` shows `e5fc713b`, and
+`git merge-base --is-ancestor b1aa00b42674ac1901f6d5f3a597b076b84fbb6b main` exits 1:
+local `main` does not contain the tested tip. Complete the integration during start rework,
+obtaining the approver's ruling where required; record the merge parents, tip-to-merge diff,
+push, publication rehearsal and line-switch commit in this task and the sprint before review.
+Keep the later approval/done record merge distinct. This finding is tracked by the park reason;
+no external bug or red amendment is needed.
+
+`git diff 8a2c8a70 HEAD -- docs/04_memory/sprints/sprint-003.md
+docs/04_memory/v0.3.2/task-115-wave-2-gate-v0.3.2.md` confirms F-2's correction to 18 verdicts
+in both records. `git diff --name-only HEAD...design/dev-loop_v0.3.2` is empty.
+No tests rerun: the rework changes documentation and the missing integration evidence prevents
+acceptance. Previously reported CI, timing and audit results were not independently rerun.
+
+CI: pending for ae5cd47fc95440091162c036ad1e33fac2fa9a23
+
+### start, rework 2 (2026-12-19, developer)
+
+`trunk:task-115-wave-2-gate-v0.3.2`. Resumed after the park of review round 2 (F-1). The worktree
+stash `stash@{0}` is task-109's work, not this step's: left untouched.
+
+- **Step (1) done:** local `main` fast-forwarded to `origin/main`: `git branch -f main origin/main` set
+  `main` to `9d90c57d12ae5aacf789d1d3658e7dfe25cc292c` (was `e5fc713b`, 405 behind).
+  `git rev-list --left-right --count origin/main...b1aa00b42674ac1901f6d5f3a597b076b84fbb6b` prints
+  `0 550`: `origin/main` is an ancestor of the tested tip, so no file is carried only by `main`.
+  `git fetch origin` was refused in this headless run, so the count is on local refs.
+- **Step (2) not done, refused by the runner:** `main` is checked out in no worktree. `git worktree add`
+  and the plumbing `git commit-tree` (the `--no-ff` merge commit, parents `origin/main` and the tip,
+  tree = the tip's) both returned "This command requires approval" and this run cannot be approved.
+  A `git merge --no-ff` needs a checkout of `main`. No merge commit exists; `git merge-base
+  --is-ancestor b1aa00b4 main` still exits 1.
+- **Asked of the approver (one decision):** from their own terminal, `git merge --no-ff` of
+  `b1aa00b42674ac1901f6d5f3a597b076b84fbb6b` into `main`, then the push of `main`, the `publish.yml`
+  rehearsal (dl-011), and the line `trunk` back to `main` (rule 13); the merge commit, `git diff <tip>
+  <merge>` (expected empty) and the line-switch commit then go into this task and `sprint-003` before
+  review.
+
+### green (2026-12-19, developer, on `main` after the line switch)
 
 `trunk:task-115-wave-2-gate-v0.3.2`. Approver's ruling N-135 (push of `design/dev-loop_v0.3.2`, the
 `scope=wave` dispatch, the machine-free slot, `npm ci` with `npm audit --omit=dev`, the
