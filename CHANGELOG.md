@@ -13,6 +13,28 @@ the npm version `wingfoil-ui@0.3.1`.
 
 ### Added
 
+- **A *Fields* box before an element's document** (task-112, US-G-03, G-03.5): collapsed by default,
+  before the summary (element page and side panel) and in the *Open document* dialog, it lists every
+  frontmatter field with its value as text, lists and nested values included; control and bidi
+  characters are shown as visible escapes. No box for a file with no field.
+- **Text filter on the Memory list** (task-109, US-M-01): a search field narrows the list to the
+  elements whose title or full id contains the text, ignoring case, together with the type, state,
+  bucket and missing-reference filters; the filter counts follow it, the address keeps it (`?q=`)
+  and the number of elements is announced to screen readers.
+- **Built-in and custom badges on Directives** (task-114, US-R-06, R-06.5, R-06.6): every directive
+  is marked *Built-in* or *Custom*, and *All* also lists a built-in directive overridden by a custom
+  one of the same id, dimmed and labelled (R-06.2 amended: it was left out). The API's directive
+  entries carry `kind` and `overridden`, and `GET /api/p/:pid/directives/:did?overridden=true`
+  serves the overridden file.
+- **UI categories and the missing reference warning on an element** (task-111, US-G-01, G-01.9,
+  G-01.10): with a used `ui.yaml`, the element page and side panel show the element's UI category,
+  each reference's category as *Traceability* shows it, and a warning naming the required
+  categories it does not reference. `GET /api/p/:pid/elements/:eid` gains the optional `taxonomy`
+  (spec-012 *Process Notes*, 2026-12-16), with no new CLI call or git command.
+- **Home page with one card per project** (task-107): with no project open, `/` shows a card per
+  listed project, with its completion and the number of items requiring you in your role view, as
+  `GET /api/projects/summary` serves them. A card opens the project on *Today*; an unavailable
+  project's card says why and shows no figure. The current workflow and phase are not on the card.
 - **Traceability figures with and without bugs in the API** (task-104): `GET
   /api/p/:pid/traceability` marks each named element with `bug` (of the project's effective
   `progress.defects` type, none when there is no such type) and gives each reference row a
@@ -22,6 +44,19 @@ the npm version `wingfoil-ui@0.3.1`.
   (spec-012 *Process Notes*, 2026-12-10). One additive contract change:
   `contracts/api/traceability.schema.json` requires the new fields. The page shows them from
   task-108.
+- **Traceability rows of one height and a *Show bugs* checkbox** (task-108, US-R-01, R-01.10 …
+  R-01.12): every row is one line high, a long title cut with an ellipsis and the chips clipped on one
+  line, the full text kept in the chip's tooltip, the inline detail and the accessible name. A
+  labelled checkbox *Show bugs*, checked by default, hides the linked bugs and shows the figures
+  without them that task-104 serves; its state is in the address (`bugs=hide`). The project
+  completion is not a link to the Memory list while the bugs are hidden.
+- **A count badge on the Today sidebar entry** (task-110, US-T-02, T-02.8): the number of items
+  *Requires you* lists for the role view, the figure the bell shows, seen from every screen of the
+  project; absent at zero; the entry's accessible name carries it ("Today, 3 items require you").
+- **An icon beside each DNA card title** (task-113, US-R-05, R-05.3): the Modules, Stack, Team and
+  roles and Paths cards and the Technologies and Methodologies subtitles of *Stack* each show a
+  decorative inline icon, sized by `--space-4` and coloured as the title in both themes; the titles
+  stay headings.
 
 ### Fixed
 
@@ -57,6 +92,16 @@ the npm version `wingfoil-ui@0.3.1`.
   read left the project's reads unanswered until a restart. The stall's cause was not reproduced
   and stays open in bug-065, which the log's next occurrence will help locate (spec-012 *Process
   Notes*, 2026-12-11).
+- **The document dialog opened from the side panel gives the focus back to *Open document*** (task-118,
+  bug-062): the panel's heading-focus frame, queued when the panel opened, no longer takes the focus
+  once it has moved to a control inside the panel, so after Escape closes the dialog (the panel and
+  its address remain) the focus is on the trigger, as on the element page. The keyboard paths of the
+  panel and the dialog are unchanged.
+- **No vertical scrollbar beside the Configuration tabs** (task-119, bug-063): the tab row of
+  *Configuration* (*UI settings*, *Taxonomy*, *Progress*) has no vertical overflow at 1280 px and at
+  400 px, so a system that always shows scrollbars no longer draws a disabled one at its right end.
+  The row holds the tabs' 1 px overlap in its own padding; the active tab's underline, the row's
+  bottom border, the keyboard path and the horizontal scroll at a narrow window are unchanged.
 
 ### Changed
 

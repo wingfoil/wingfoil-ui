@@ -11,14 +11,17 @@
  */
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { ElementDetail, MemoryHistory } from '@wingfoil-ui/contracts';
-import { Component, lazy, Suspense, type ReactNode } from 'react';
+import { Component, Fragment, lazy, Suspense, type ReactNode } from 'react';
 import { Button } from 'react-aria-components';
 import { FormattedMessage } from 'react-intl';
 import { ApiError } from '../api/client.js';
 import { ownAddress } from '../session/session.js';
 import { ErrorText } from '../shell/ErrorText.js';
+import { keyText } from '../text/key-text.js';
+import { FrontmatterBox } from './FrontmatterBox.js';
 import { History } from './History.js';
-import { fieldEntries } from './model.js';
+import { referenceLookupByField, sourcedFields } from './model.js';
+import { UiCategoryTag } from './UiCategoryTag.js';
 import './element.css';
 
 const ElementDocument = lazy(() => import('./document.js'));
@@ -86,7 +89,9 @@ export function ElementContent({
 }): ReactNode {
   const rejection = detail.descriptor?.rejection;
   const missing = (detail.required ?? []).filter((r) => r.missing);
-  const fields = fieldEntries(detail.frontmatter);
+  const fields = sourcedFields(detail.frontmatter);
+  const taxonomy = detail.taxonomy;
+  const categories = referenceLookupByField(taxonomy?.references ?? []);
   return (
     <>
       {detail.element.localChanges && (
@@ -121,6 +126,7 @@ export function ElementContent({
         <h3 id="element-summary" className="section-title">
           <FormattedMessage id="element.summary.title" />
         </h3>
+        <FrontmatterBox key={`fields:${pid}:${detail.element.id}`} frontmatter={detail.frontmatter} />
         <DocumentBoundary key={`${pid}:${detail.element.id}`}>
           <Suspense
             fallback={
@@ -147,6 +153,20 @@ export function ElementContent({
         <h3 id="element-fields" className="section-title">
           <FormattedMessage id="element.fields.title" />
         </h3>
+        {taxonomy?.missingCategories && (
+          <p className="missing-reference">
+            <span className="missing-reference-icon" aria-hidden="true" />
+            <FormattedMessage
+              id="element.references.missing"
+              values={{ categories: taxonomy.missingCategories.map(keyText).join(', ') }}
+            />
+          </p>
+        )}
+        {taxonomy?.capped && (
+          <p className="element-notice">
+            <FormattedMessage id="element.references.capped" />
+          </p>
+        )}
         {fields.length === 0 ? (
           <p className="muted">
             <FormattedMessage id="element.fields.none" />
@@ -160,11 +180,15 @@ export function ElementContent({
                   {f.values.length === 0 ? (
                     <FormattedMessage id="element.fields.empty" />
                   ) : (
-                    f.values.map((v, i) => (
-                      <span key={i} className="field-value">
-                        {v}
-                      </span>
-                    ))
+                    f.values.map((v, i) => {
+                      const category = v.referable ? categories.get(f.field)?.get(v.text) : undefined;
+                      return (
+                        <Fragment key={i}>
+                          <span className="field-value">{v.text}</span>
+                          {category && <UiCategoryTag category={category} />}
+                        </Fragment>
+                      );
+                    })
                   )}
                 </dd>
               </div>

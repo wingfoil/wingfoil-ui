@@ -9,7 +9,18 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { stopEventStream } from '../../../web/src/api/events.js';
 import { resetSession } from '../../../web/src/session/session.js';
-import { BASE, BO, D_DEV, DIRECTIVES, DIRECTIVES_NONE, header, OUTSIDER, PID, projectApi } from '../dna/data.js';
+import {
+  BASE,
+  BO,
+  D_ALL_SHADOWED,
+  D_DEV,
+  DIRECTIVES,
+  DIRECTIVES_NONE,
+  header,
+  OUTSIDER,
+  PID,
+  projectApi,
+} from '../dna/data.js';
 import { renderApp, stubApi, type FakeApi } from '../shell/render.js';
 
 function detail(id: string): ElementDetail {
@@ -112,6 +123,24 @@ it('shows the global directives with the reason outside the team', async () => {
     expect(s.getAllByRole('link').map((a: HTMLElement) => a.textContent)).toEqual(['Title of d-all']),
   );
   expect(s.getByText('You hold no role in this project: only the global directives are shown.')).toBeTruthy();
+});
+
+// task-114 D114-5: a global built-in overridden by a custom one is not listed a second time.
+it('leaves an overridden built-in out of the panel outside the team', async () => {
+  stubApi({
+    ...API,
+    [BASE]: { status: 200, body: header(OUTSIDER) },
+    [`${BASE}/directives`]: {
+      status: 200,
+      body: { entries: [D_ALL_SHADOWED, ...DIRECTIVES_NONE.entries], warnings: [] },
+    },
+  });
+  renderApp(`/p/${PID}/e/e-1`);
+  const s = await section();
+  await waitFor(() => expect(s.getAllByRole('link')).not.toHaveLength(0));
+  expect(s.getAllByRole('link').map((a: HTMLElement) => a.getAttribute('href'))).toEqual([
+    `/p/${PID}/directives/d-all`,
+  ]);
 });
 
 it('says when no directive applies', async () => {

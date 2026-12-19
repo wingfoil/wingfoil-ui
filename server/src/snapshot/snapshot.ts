@@ -56,7 +56,7 @@ import {
 import { ARCHIVED_STATES } from '../presets/wingfoil.js';
 import { DirectReadError, nodeReadFs, type ReadFs } from '../reads/confine.js';
 import {
-  directiveInForce,
+  directiveOfId,
   ProjectReads,
   witnessedFs,
   type ArchivedStatus,
@@ -1010,8 +1010,8 @@ export class SnapshotView {
   }
 
   /** The directive `id` (the one in force when several files declare it), from the cached list. */
-  async directive(id: string): Promise<DirectiveRead | undefined> {
-    const entry = directiveInForce((await this.directives()).data, id);
+  async directive(id: string, overridden = false): Promise<DirectiveRead | undefined> {
+    const entry = directiveOfId((await this.directives()).data, id, overridden);
     if (!entry) return undefined;
     const content = await this.memo(
       `directive\0${entry.path}`,

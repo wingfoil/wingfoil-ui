@@ -238,6 +238,20 @@ export interface ElementDetail {
   states?: StateMachine;
   /** Why the descriptor was computed without events (a failed `git log`). */
   eventsError?: ApiError;
+  /**
+   * The UI categories of the element (spec-012, Process Note 2026-12-16); present only with a used
+   * `ui.yaml` and a readable `memory.yaml`.
+   */
+  taxonomy?: {
+    /** The category of the element's type; absent when it has none. */
+    category?: UiCategory;
+    /** One per frontmatter place holding a referenced value, in field then item order. */
+    references: { field: string; value: string; category: UiCategory }[];
+    /** The required categories of which it carries no reference; absent when none is missing. */
+    missingCategories?: UiCategory[];
+    /** The element was indexed incompletely (spec-012 §1). */
+    capped: boolean;
+  };
 }
 
 /** One element an ambiguous short id names (spec-011 §3). */
@@ -264,16 +278,24 @@ export type ElementRefusalBody =
   | { error: { code: 'not-found'; message: string } }
   | { error: { code: 'ambiguous-id'; message: string; detail: AmbiguousIdDetail } };
 
+/** A directive as the API serves it (task-114). */
+export type ApiDirectiveEntry = DirectiveEntry & {
+  /** From the file's folder. */
+  kind: 'built-in' | 'custom';
+  /** A built-in file that a custom one of the same id overrides. */
+  overridden: boolean;
+};
+
 /** `GET /api/p/:pid/directives` (`contracts/api/directives.schema.json`). */
 export interface DirectiveList {
   /** Each entry with `mine`: bound to the current role view or global ("only mine", S-22.1). */
-  entries: (DirectiveEntry & { mine: boolean })[];
+  entries: (ApiDirectiveEntry & { mine: boolean })[];
   warnings: string[];
 }
 
 /** `GET /api/p/:pid/directives/:did` (`contracts/api/directive.schema.json`). */
 export interface DirectiveDetail {
-  entry: DirectiveEntry;
+  entry: ApiDirectiveEntry;
   frontmatter: DirectiveFrontmatter;
   /** Markdown body. */
   body: string;

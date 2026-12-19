@@ -25,6 +25,8 @@ export const ID_PATTERN = /^[a-z][a-zA-Z0-9]*(\.[a-z][a-zA-Z0-9]*)+$/;
 export const AREAS = [
   'shell',
   'projects',
+  // task-107: the home page's cards.
+  'home',
   'memory',
   'element',
   'dna',

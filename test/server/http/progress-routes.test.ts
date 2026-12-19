@@ -422,13 +422,14 @@ describe('GET /api/p/:pid/elements — the missing-reference flag (spec-012 §5)
     300_000,
   );
 
-  it('AC-3 archived rows carry no flag; the element read carries none', async () => {
+  // The element read carries the flag since task-111 (spec-012 Process Note 2026-12-16).
+  it('AC-3 archived rows carry no flag; the element read carries it in taxonomy', async () => {
     const c = await start('preset');
     const all = await c.get(`/api/p/${c.pid}/elements?archived=true`);
     expectSchema('elements.schema.json', all.body);
     const one = await c.get(`/api/p/${c.pid}/elements/task-004-themes`);
     expect(one.status).toBe(200);
-    expect(JSON.stringify(one.body)).not.toContain('missingCategories');
+    expect(one.body).toMatchObject({ taxonomy: { missingCategories: ['requirement'] } });
   }, 300_000);
 
   it('AC-3 absent with typesError (memory.yaml unreadable)', async () => {

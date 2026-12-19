@@ -680,3 +680,21 @@ goes away by itself when the stream reconnects. A network failure is not rendere
   (no repository text, §5 *Repository texts* unchanged) and no `X-Repo-State`; no event is added —
   the page refetches it on `projects` and on any `repo` (§6). Cost and equality: spec-012's
   Process Note of the same day.
+- 2026-12-16 — v0.3.2, task-114 (design D114-1 … D114-3; `patch-v0.3.2` item 9, decision N-072,
+  `dl-021-scope-and-order-of-the-releases-from-v0.3.1-to-v0.4.1` Decision 4; US-R-06 R-06.5,
+  R-06.6): an erratum of §3, amending the task-047 rule "the other file is not listed".
+  1. `GET /api/p/:pid/directives`: each entry also carries `kind`, `built-in` when its `path` is
+     under `directives/built-in/`, else `custom` (the folder, never `frontmatter.kind`), and
+     `overridden` (boolean).
+  2. For an id whose file in force (the rule of §3, unchanged) is under `directives/custom/` and
+     that a file under `directives/built-in/` also declares, that built-in file — the smallest path
+     (code units) when several do — is listed too, at its place in the CLI's order, with
+     `overridden: true` and `mine: false`. Every other entry is `overridden: false`; any other
+     shadowed file is still not listed. So an id is unique among the entries with
+     `overridden: false`, not among all entries. `warnings` is unchanged.
+  3. `GET /api/p/:pid/directives/:did[?overridden=true|false]` (any other value → 400
+     `invalid-request`): absent or `false`, the directive in force, as before; `true`, the
+     overridden built-in file of that id, 404 when the list has none. `entry` carries `kind` and
+     `overridden`. The file is read as spec-001 §4.3 reads any path of `directives list`; no
+     command is added.
+  4. `directives.schema.json` and `directive.schema.json` require `kind` and `overridden`.

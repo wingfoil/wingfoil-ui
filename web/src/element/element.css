@@ -38,13 +38,23 @@
   gap: var(--space-2);
 }
 
-.type-tag {
-  padding: 3px 6px;
+.type-tag,
+.category-tag {
   border-radius: 4px;
-  background: var(--color-surface-2);
   color: var(--color-text-2);
   font-family: var(--font-mono);
   font-size: 11px;
+}
+
+.type-tag {
+  padding: 3px 6px;
+  background: var(--color-surface-2);
+}
+
+/* Outlined, not filled: told apart from the type tag it follows. */
+.category-tag {
+  padding: 2px 6px;
+  border: 1px solid var(--color-divider);
 }
 
 .element-id {
@@ -237,6 +247,21 @@
   flex-direction: column;
   gap: 6px;
   margin: 0;
+}
+
+.missing-reference {
+  margin: 0;
+  padding: var(--space-2) 10px;
+  border-radius: var(--radius-md);
+  background: var(--tone-human-bg);
+  color: var(--tone-human-fg);
+  font-size: 13px;
+}
+
+/* Decorative: the paragraph's text says it. */
+.missing-reference-icon::before {
+  content: '\26A0';
+  margin-right: 6px;
 }
 
 .field-row {
@@ -498,4 +523,75 @@
 .candidate-names .element-id {
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+/* --- The Fields box (task-112): a disclosure of the frontmatter before the body --- */
+
+.frontmatter-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.frontmatter-toggle:hover {
+  background: var(--color-surface-2);
+}
+
+/* The disclosure triangle: drawn, so it adds nothing to the button's name. */
+.frontmatter-toggle::before {
+  content: '';
+  border-block: 4px solid transparent;
+  border-left: 6px solid currentColor;
+}
+
+.frontmatter-toggle[aria-expanded='true']::before {
+  transform: rotate(90deg);
+}
+
+.frontmatter-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-self: stretch;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.frontmatter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+.frontmatter-row > dt {
+  min-width: 96px;
+  color: var(--color-text-muted);
+}
+
+.frontmatter-row > dd {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text);
+  white-space: pre-wrap;
+}
+
+.frontmatter-list {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+/* In the dialog an open box scrolls with the dialog, so the body keeps its place. */
+.element-document:has(.frontmatter-toggle[aria-expanded='true']) {
+  overflow: auto;
+}
+
+.element-document:has(.frontmatter-toggle[aria-expanded='true']) > * {
+  flex-shrink: 0;
 }

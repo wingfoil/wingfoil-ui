@@ -683,3 +683,22 @@ every object `additionalProperties: false`, as the other API schemas.
   CLI version cache is not bounded: its one `--version` process is bounded by the runner's timeout,
   and the memoised read above it is. The bound is a safeguard, not the fix of bug-064's cause,
   which bug-065 keeps open.
+- 2026-12-16 — amended in task-111 (design D111-1 … D111-6; `patch-v0.3.2` item 6, decision N-072,
+  `dl-021-scope-and-order-of-the-releases-from-v0.3.1-to-v0.4.1` Decision 4; US-G-01 G-01.9,
+  G-01.10). §5's last sentence ("the element read does not carry the flag in v0.3") no longer
+  holds: `GET /api/p/:pid/elements/:eid` gains, additive and optional,
+  `taxonomy?: { category?: category, references: [{ field, value, category }],
+  missingCategories?: [category], capped: boolean }` (`element.schema.json`,
+  `additionalProperties: false`; `category` the enum of spec-005 §1). Present only when
+  `memory.yaml` is readable and the effective `ui.yaml` is a used file (§2 `status.source` `file`):
+  with `none` or `ignored` the panel shows no category and no warning, while §4 keeps the inferred
+  categories. `category` is the effective `taxonomy.categories` of the element's type, absent when
+  it has none. `references` are those of the element's entry in the §1 index that have a category,
+  one per frontmatter place holding the value (the fields and list items §1 *Values* reads), in
+  field then item order; `value` is the value as written, the key of the same text in
+  `frontmatter` (document content, as served there; not a second display string). §4's row of that
+  value has the same category. `missingCategories` is §5's flag of the state, the same computation
+  as `/elements`, omitted when empty. `capped` is true when §1 names the element in `capped`. An
+  element the index does not hold (archived) or could not read has `references: []`, no
+  `missingCategories` and `capped: false`. §1 *Cost* and §8: with a used `ui.yaml` the element
+  read is one more consumer of the state's index; no CLI process and no new git command is added.

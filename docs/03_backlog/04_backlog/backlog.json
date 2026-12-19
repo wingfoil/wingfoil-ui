@@ -4551,6 +4551,7 @@
             "Given the console is running",
             "And I am Casey",
             "Given the title of \"task-002\" is made 300 characters long and committed outside the UI",
+            "And `related: task-002-memory-list` is added to \"task-001-cli-adapter\" and committed outside the UI",
             "And the custom fixture with the sw-life-cycle preset is open",
             "When I open Traceability",
             "Then every row of the table has the same height",
@@ -4863,7 +4864,8 @@
             "Given the console is running with the custom fixture open",
             "Given I am Jordan",
             "When I open the Directives view with the filter \"all\"",
-            "Then it lists every directive in force under `.wingfoil/directives/`: one per id; a file shadowed by another of the same id is not listed — WingFoil's warning names it"
+            "Then it lists every directive in force under `.wingfoil/directives/`: one per id",
+            "And from v0.3.2 a built-in directive overridden by a custom one of the same id is listed too, dimmed (R-06.6); any other shadowed file is not listed — WingFoil's warning names it"
           ]
         },
         {

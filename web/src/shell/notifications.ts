@@ -14,6 +14,14 @@ export function bellCount(today: Today | undefined): number | undefined {
   return today?.requiresYou?.length;
 }
 
+/**
+ * The count shown for a Today read, by the bell and by Today's sidebar badge: {@link bellCount}, and
+ * none when the read is refused (a refused refetch keeps the last data; review R6).
+ */
+export function shownCount(read: { data: Today | undefined; error: Error | null }): number | undefined {
+  return read.error ? undefined : bellCount(read.data);
+}
+
 /** One line of the bell's *Updates*. */
 export interface UpdateLine {
   sha: string;

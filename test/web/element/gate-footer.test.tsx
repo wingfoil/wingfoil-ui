@@ -458,8 +458,8 @@ it('S-24.2 — a waiting state: the engine note, no button', async () => {
   expect(
     within(dialog)
       .getAllByRole('button')
-      // *Open document* of the summary (task-078) is no footer action.
-      .filter((b) => !b.classList.contains('element-document-open'))
+      // *Open document* (task-078) and *Fields* (task-112) of the summary are no footer actions.
+      .filter((b) => !b.matches('.element-document-open, .frontmatter-toggle'))
       .map((b) => b.textContent),
   ).toEqual(['Close']);
 });
@@ -474,8 +474,8 @@ it('S-24.1 — a final state: the chip says final, the note says no action, no b
   expect(
     within(dialog)
       .getAllByRole('button')
-      // *Open document* of the summary (task-078) is no footer action.
-      .filter((b) => !b.classList.contains('element-document-open'))
+      // *Open document* (task-078) and *Fields* (task-112) of the summary are no footer actions.
+      .filter((b) => !b.matches('.element-document-open, .frontmatter-toggle'))
       .map((b) => b.textContent),
   ).toEqual(['Close']);
 });

@@ -31,7 +31,16 @@
   background: var(--color-bg);
 }
 
+.card-icon {
+  flex: none;
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
 .rules-section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin: 0;
   color: var(--color-text-muted);
   font-size: 12px;
@@ -41,6 +50,9 @@
 }
 
 .rules-subtitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin: var(--space-2) 0 0;
   font-size: 13px;
   font-weight: 600;
@@ -237,6 +249,37 @@
   color: var(--color-primary);
   font-weight: 500;
   overflow-wrap: anywhere;
+}
+
+/* The kind badge, then the roles or the overridden label (task-114). */
+.directive-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.directive-kind {
+  padding: 1px 8px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.directive-overridden {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+/* Dimmed by colour, not by opacity: the text keeps its contrast. */
+.directive-row[data-overridden='true'] {
+  background: var(--color-surface);
+}
+
+.directive-row[data-overridden='true'] .directive-title {
+  color: var(--color-text-muted);
+  text-decoration: underline;
 }
 
 .directive-page {

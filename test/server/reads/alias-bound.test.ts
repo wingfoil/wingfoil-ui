@@ -4,8 +4,13 @@
 // frontmatter and of `memory.yaml` (`parseYaml`, for the element read, the index and the types)
 // counts that scan in the key check's one pass and refuses the file above a bound, before `toJS`.
 // The worst case of a direct read (5 MiB, `MAX_DIRECT_READ_BYTES`) runs in a child process on the
-// built `server/dist` (Vitest's global setup), so a regression ends at the time bound instead of
+// built `server/dist` (Vitest's global setup), so a regression ends at the watchdog instead of
 // blocking the suite.
+//
+// The default suite asserts the work bound (the refusal, the key count) and that the parse
+// terminates under a generous watchdog. The elapsed-time budgets (20 s for the worst case, 5 s for
+// the nested shapes, the growth ratio) are measured in `test/timing/alias-bound.timing.test.ts`,
+// where the load is printed (bug-068, bug-001).
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -21,24 +26,8 @@ function distinct(n: number): string {
   return text;
 }
 
-/** The fastest of `runs` timings of `fn`, in ms (the least disturbed by suites running in parallel). */
-function fastest(fn: () => void, runs = 3): number {
-  let best = Number.POSITIVE_INFINITY;
-  for (let r = 0; r < runs; r += 1) {
-    const started = performance.now();
-    fn();
-    best = Math.min(best, performance.now() - started);
-  }
-  return best;
-}
-
-const parse = (text: string) => () => {
-  try {
-    parseYaml(text, 'f.md');
-  } catch {
-    // refused or read: only the time counts here
-  }
-};
+/** Ends a child whose parse does not terminate: far above the worst case's time on a loaded machine. */
+const WATCHDOG_MS = 180_000;
 
 describe('AC-5 bug-042 many aliases', () => {
   it('a few aliases are read; a file whose alias resolution would scan beyond the bound is refused', () => {
@@ -48,14 +37,10 @@ describe('AC-5 bug-042 many aliases', () => {
     );
   });
 
-  it('the parse of 4N alias keys costs about four times that of N, not sixteen', () => {
-    parse(distinct(2_000))(); // warm-up
-    const ratio = fastest(parse(distinct(80_000))) / fastest(parse(distinct(20_000)));
-    expect(ratio).toBeLessThan(8);
-  }, 300_000);
-
-  it(`a ${MAX_DIRECT_READ_BYTES / 1024 / 1024} MiB file of alias keys is answered within 20 s, in a child process`, () => {
-    const script = `
+  it(
+    `a ${MAX_DIRECT_READ_BYTES / 1024 / 1024} MiB file of alias keys is refused, and the parse terminates, in a child process`,
+    () => {
+      const script = `
       const { parseYaml } = require(${JSON.stringify(path.join(REPO_ROOT, 'server', 'dist', 'reads', 'frontmatter.js'))});
       let anchors = '', aliases = '', i = 0;
       while (anchors.length + aliases.length < ${MAX_DIRECT_READ_BYTES} - 64) {
@@ -68,13 +53,14 @@ describe('AC-5 bug-042 many aliases', () => {
       try { parseYaml(anchors + aliases, 'f.md'); } catch (e) { outcome = e.message.slice(0, 120); }
       process.stdout.write(JSON.stringify({ keys: i, ms: performance.now() - started, outcome }));
     `;
-    const run = spawnSync(process.execPath, ['-e', script], { encoding: 'utf8', timeout: 20_000 });
-    expect(run.signal, 'killed at the 20 s bound').toBeNull();
-    const result = JSON.parse(run.stdout) as { keys: number; ms: number; outcome: string };
-    expect(result.keys).toBeGreaterThan(100_000);
-    expect(result.outcome).toMatch(/too many aliases/);
-    expect(result.ms).toBeLessThan(20_000);
-  }, 60_000);
+      const run = spawnSync(process.execPath, ['-e', script], { encoding: 'utf8', timeout: WATCHDOG_MS });
+      expect(run.signal, `killed at the ${WATCHDOG_MS / 1000} s watchdog`).toBeNull();
+      const result = JSON.parse(run.stdout) as { keys: number; ms: number; outcome: string };
+      expect(result.keys).toBeGreaterThan(100_000);
+      expect(result.outcome).toMatch(/too many aliases/);
+    },
+    WATCHDOG_MS + 30_000,
+  );
 });
 
 describe('AC-5 bug-042 review round 3 F-11: aliases nested in an aliased collection', () => {
@@ -95,12 +81,10 @@ describe('AC-5 bug-042 review round 3 F-11: aliases nested in an aliased collect
     ],
   ];
   for (const [name, holder] of shapes) {
-    it(`${name}, aliased once, before a large map: refused within 5 s`, () => {
+    it(`${name}, aliased once, before a large map: refused`, () => {
       const text = `${anchors(500)}${holder(500)}c: *b\n${padding(20_000)}`;
-      const started = performance.now();
       expect(() => parseYaml(text, 'f.md')).toThrow(/too many aliases to resolve/);
-      expect(performance.now() - started).toBeLessThan(5_000);
-    }, 120_000);
+    }, 300_000);
   }
 
   it('an aliased collection holding a few aliases is read', () => {

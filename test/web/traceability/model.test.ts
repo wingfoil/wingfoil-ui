@@ -10,6 +10,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { REPO_ROOT } from '../../harness/cli.js';
 import {
+  answerFor,
   byCategoryOrder,
   categoryFacets,
   effectiveFilters,
@@ -202,5 +203,79 @@ describe('D67-8 — facets, search and rows', () => {
     expect(referenceKey(ref('X-1', 'work', 'completed'))).not.toBe(
       referenceKey(ref('X-1', 'work', 'completed', { element: true })),
     );
+  });
+});
+
+describe('task-108 — the address word bugs=hide (D108-3)', () => {
+  it('keeps bugs=hide and drops every other value', () => {
+    expect(traceabilitySearch({ bugs: 'hide', q: 'req' })).toEqual({ bugs: 'hide', q: 'req' });
+    expect(traceabilitySearch({ bugs: 'show' })).toEqual({});
+    expect(traceabilitySearch({ bugs: true })).toEqual({});
+  });
+});
+
+describe('task-108 — the answer without the linked bugs (D108-4)', () => {
+  function withBug(): Traceability {
+    const base = answer([
+      ref('REQ-1', 'requirement', IN_PROGRESS ?? 'completed', {
+        linked: ['bug-001-x', 'task-001-login-form'],
+        done: 1,
+        total: 2,
+        percent: 50,
+        withoutBugs: { done: 1, total: 1, percent: 100, status: 'completed' },
+      }),
+      ref('REQ-2', 'requirement', 'not-started', {
+        linked: ['bug-001-x'],
+        total: 1,
+        percent: 0,
+        withoutBugs: { done: 0, total: 0, percent: null, status: 'no-elements' },
+      }),
+    ]);
+    const [task] = base.elements;
+    return {
+      ...base,
+      figures: {
+        ...base.figures,
+        referencesWithoutElements: 0,
+        withoutBugs: {
+          completion: { state: 'unavailable', reason: { code: 'no-reference-categories' } },
+          referencesWithoutElements: 1,
+        },
+      },
+      elements: [{ ...task!, id: 'bug-001-x', shortId: 'bug-001', bug: true }, task!],
+      missing: [{ id: 'bug-001-x', categories: ['requirement'] }],
+    };
+  }
+
+  it('returns the answer as served unless bugs=hide', () => {
+    const served = withBug();
+    expect(answerFor(served, {})).toEqual(served);
+  });
+
+  it('takes the linked bugs out of each row, with the served row figures and figures', () => {
+    const served = withBug();
+    const hidden = answerFor(served, { bugs: 'hide' });
+    expect(hidden.references).toMatchObject([
+      { id: 'REQ-1', linked: ['task-001-login-form'], done: 1, total: 1, percent: 100, status: 'completed' },
+      { id: 'REQ-2', linked: [], done: 0, total: 0, percent: null, status: 'no-elements' },
+    ]);
+    expect(hidden.figures.completion).toEqual(served.figures.withoutBugs.completion);
+    expect(hidden.figures.referencesWithoutElements).toBe(1);
+    expect(hidden.figures.coverage).toEqual(served.figures.coverage);
+    expect(hidden.figures.phaseCompletion).toEqual(served.figures.phaseCompletion);
+    expect(hidden.missing).toEqual(served.missing);
+    // The served answer (the query's cache) is not changed.
+    expect(served).toEqual(withBug());
+  });
+
+  it('counts the statuses of the rows without bugs, a row of bugs only staying listed', () => {
+    const hidden = answerFor(withBug(), { bugs: 'hide' });
+    expect(statusFacets(hidden.references, undefined, true)).toEqual([
+      { value: 'completed', count: 1 },
+      { value: 'partial', count: 0 },
+      { value: 'not-started', count: 0 },
+      { value: 'no-elements', count: 1 },
+    ]);
+    expect(visibleReferences(hidden, {}).map((r) => r.id)).toEqual(['REQ-1', 'REQ-2']);
   });
 });

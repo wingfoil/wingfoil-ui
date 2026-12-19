@@ -91,7 +91,7 @@ async function expectSwitcherLists(page: Page, names: string[]): Promise<Project
  */
 async function expectTodayHeading(page: Page): Promise<void> {
   const nav = page.getByRole('navigation', { name: 'Project views' });
-  await expect(nav.getByRole('link', { name: 'Today', exact: true })).toHaveAttribute('aria-current', 'page', {
+  await expect(nav.getByRole('link', { name: /^Today/ })).toHaveAttribute('aria-current', 'page', {
     timeout: COLD_READ_MS,
   });
   await expect(page.locator('.today').getByRole('heading', { level: 1 })).toBeVisible({ timeout: COLD_READ_MS });

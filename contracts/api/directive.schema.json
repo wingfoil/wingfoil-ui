@@ -2,12 +2,28 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://wingfoil-ui.local/contracts/api/directive.schema.json",
   "title": "GET /api/p/:pid/directives/:did",
-  "description": "One directive: its list entry, frontmatter and body (direct read, spec-001 §4.3).",
+  "description": "One directive: its list entry, frontmatter and body (direct read, spec-001 §4.3): the one in force, or with ?overridden=true the built-in file of the id that a custom one overrides (task-114).",
   "type": "object",
   "required": ["entry", "frontmatter", "body"],
   "properties": {
     "entry": {
-      "$ref": "../cli/directives-list.schema.json#/properties/entries/items"
+      "allOf": [
+        {
+          "$ref": "../cli/directives-list.schema.json#/properties/entries/items"
+        },
+        {
+          "type": "object",
+          "required": ["kind", "overridden"],
+          "properties": {
+            "kind": {
+              "enum": ["built-in", "custom"]
+            },
+            "overridden": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
     },
     "frontmatter": {
       "$ref": "../files/directive.schema.json"

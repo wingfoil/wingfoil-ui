@@ -1,6 +1,6 @@
 # UX reference — WingFoil UI
 
-**Version:** 1.38 · **Date:** 2026-12-10 (1.38: §4.2, §4.6, §4.9 a body rendered in the background, the time and element limits — task-102, bug-058, N-087; 1.37: v0.3.1 released — release-publishing-rel-v0.3.1-plan step 3; 1.36: the budget is 2 000 lines or 128 KiB, so the repository's own documents render — task-088, the approver's ruling after review round 7; 1.35: the budget is 1 000 lines or 64 KiB and the notice names the limit crossed — task-088, N-052; 0.2: §9 colours aligned with spec-009 — release-planning v0.1 session 2; 0.3: §3 start page with no project open, §5 modal dismissal — dev-loop task-013, decided by the user; 0.4: §4.2 v0.1 read-only panel — dev-loop task-018, decided by the user; 0.5: §4.4 and §4.9 in v0.1 — dev-loop tasks 017 and 020, decided by the user; 0.6: §4.2 panel directives, §4.5, §4.6, §4.10 in v0.1 — dev-loop task-019, decided by the user; 0.7: §3 project switcher in v0.1 (grid rows, removal confirmation, unavailable entries, trigger text) — dev-loop task-015, Wave 4, decided by the user; 0.8: §4.2 non-modal drawer — dev-loop task-015, W4-8, decided by the user; §3 keyboard wording and §4.2 v0.1 bullet aligned after review; 0.9: §3 add-project modal in v0.1 — dev-loop task-014, Wave 4, decided by the user; 1.0: §3 current user, role view and project header strip in v0.1 — dev-loop task-016, Wave 4, decided by the user; 1.1: §3 *How to join* panel — dev-loop task-035, D35-1…D35-9, decided by the approver; identity changes while open — review round 1; 1.2: §4.1 *Today* in v0.2 — dev-loop task-036, D36-1…D36-11, decided by the approver; 1.3: §4.2 *Gate footer* in v0.2 — dev-loop task-037, D37-1…D37-12, decided by the approver; 1.4: §3 *Notifications* and §4.1 all-roles summary in v0.2 — dev-loop task-042, D42-1…D42-8, decided by the approver; 1.5: §4.2 *Single-action footer* and §5 *Feedback* in v0.2 — dev-loop task-038, D38-1…D38-13, decided by the approver; 1.6: §2, §3 *Git status* and *Sidebar* in v0.2 — dev-loop task-039, D39-1…D39-13, decided by the approver; 1.7: §3 sidebar *Configuration* and §4.11 *UI settings* in v0.2 — dev-loop task-041, D41-1…D41-13, decided by the approver; 1.8: §3 *Git status* *Update*/*Push* in v0.2, *Push* whatever auto-push says (a deviation) — dev-loop task-040, D40-1…D40-12, decided by the approver; 1.9: §4.2 the focus after the panel closes — bug-018, task-043 AC-7, decided by the approver; 1.10: §4.2 every opener on Today, the "otherwise" rule, the notification bell — task-043 review rounds 1–2, D43-10; 1.11: §4.6 one row per directive in force — task-047, bug-025, decided by the approver; 1.12: §4.1 Today in v0.3 (roles on one line, filters, entry date, 10 rows, short ids), §4.2 the element page and the rendered summary and document, §4.4 the states of a bucket — release-planning v0.3, RP3-7 N1–N7, RP3-14 D1–D3, D7, D8, decided by the approver; its review round 1, decided by the approver: §4.1, §4.2 the held gates (F1), §4.2 the bell opens the side panel (S5), §6 `holds` and the packs' phases (F6); round 2: S-23.5, the main region for every link (P2), the held-gate bullet after the v0.2 footer (m1); round 3: §4.9 a Memory link opens the main region
+**Version:** 1.46 · **Date:** 2026-12-17 (1.46: §4.6 the kind badge and the overridden built-in directive in v0.3.2 — task-114, D114-1 … D114-6, numbered 1.42 on its branch before the merge with task-109, task-112, task-113 and task-111; 1.45: §4.2 UI categories and the missing required reference warning — task-111, numbered 1.41 on its branch before the merge with task-109, task-110, task-112 and task-113; 1.44: §4.5 an icon beside each DNA card title in v0.3.2 — task-113, R-05.3, numbered 1.42 on its branch before the merge with task-109; 1.43: §4.4 the v0.3.2 text filter of the Memory list — task-109, numbered 1.42 on its branch before the merge with task-112; 1.42: §4.2 the *Fields* box before the element's document — task-112, numbered 1.41 on its branch before the merge with task-110; 1.41: §3 the count badge on the Today sidebar entry — task-110, D110-1 … D110-4; 1.40: §4.8 rows of one height, chips on one line, *Show bugs* — task-108, numbered 1.39 on its branch before the merge with task-107; 1.39: §2, §3 the home page with one card per project in v0.3.2 — task-107, D107-1 … D107-7; 1.38: §4.2, §4.6, §4.9 a body rendered in the background, the time and element limits — task-102, bug-058, N-087; 1.37: v0.3.1 released — release-publishing-rel-v0.3.1-plan step 3; 1.36: the budget is 2 000 lines or 128 KiB, so the repository's own documents render — task-088, the approver's ruling after review round 7; 1.35: the budget is 1 000 lines or 64 KiB and the notice names the limit crossed — task-088, N-052; 0.2: §9 colours aligned with spec-009 — release-planning v0.1 session 2; 0.3: §3 start page with no project open, §5 modal dismissal — dev-loop task-013, decided by the user; 0.4: §4.2 v0.1 read-only panel — dev-loop task-018, decided by the user; 0.5: §4.4 and §4.9 in v0.1 — dev-loop tasks 017 and 020, decided by the user; 0.6: §4.2 panel directives, §4.5, §4.6, §4.10 in v0.1 — dev-loop task-019, decided by the user; 0.7: §3 project switcher in v0.1 (grid rows, removal confirmation, unavailable entries, trigger text) — dev-loop task-015, Wave 4, decided by the user; 0.8: §4.2 non-modal drawer — dev-loop task-015, W4-8, decided by the user; §3 keyboard wording and §4.2 v0.1 bullet aligned after review; 0.9: §3 add-project modal in v0.1 — dev-loop task-014, Wave 4, decided by the user; 1.0: §3 current user, role view and project header strip in v0.1 — dev-loop task-016, Wave 4, decided by the user; 1.1: §3 *How to join* panel — dev-loop task-035, D35-1…D35-9, decided by the approver; identity changes while open — review round 1; 1.2: §4.1 *Today* in v0.2 — dev-loop task-036, D36-1…D36-11, decided by the approver; 1.3: §4.2 *Gate footer* in v0.2 — dev-loop task-037, D37-1…D37-12, decided by the approver; 1.4: §3 *Notifications* and §4.1 all-roles summary in v0.2 — dev-loop task-042, D42-1…D42-8, decided by the approver; 1.5: §4.2 *Single-action footer* and §5 *Feedback* in v0.2 — dev-loop task-038, D38-1…D38-13, decided by the approver; 1.6: §2, §3 *Git status* and *Sidebar* in v0.2 — dev-loop task-039, D39-1…D39-13, decided by the approver; 1.7: §3 sidebar *Configuration* and §4.11 *UI settings* in v0.2 — dev-loop task-041, D41-1…D41-13, decided by the approver; 1.8: §3 *Git status* *Update*/*Push* in v0.2, *Push* whatever auto-push says (a deviation) — dev-loop task-040, D40-1…D40-12, decided by the approver; 1.9: §4.2 the focus after the panel closes — bug-018, task-043 AC-7, decided by the approver; 1.10: §4.2 every opener on Today, the "otherwise" rule, the notification bell — task-043 review rounds 1–2, D43-10; 1.11: §4.6 one row per directive in force — task-047, bug-025, decided by the approver; 1.12: §4.1 Today in v0.3 (roles on one line, filters, entry date, 10 rows, short ids), §4.2 the element page and the rendered summary and document, §4.4 the states of a bucket — release-planning v0.3, RP3-7 N1–N7, RP3-14 D1–D3, D7, D8, decided by the approver; its review round 1, decided by the approver: §4.1, §4.2 the held gates (F1), §4.2 the bell opens the side panel (S5), §6 `holds` and the packs' phases (F6); round 2: S-23.5, the main region for every link (P2), the held-gate bullet after the v0.2 footer (m1); round 3: §4.9 a Memory link opens the main region
 from v0.3; 1.13: §4.8 Traceability in v0.3, the screen study N8 — release-planning v0.3, RP3-7, RP3-14 D2, D9, RP3-16 P2, its open questions TQ-1 … TQ-4 for the approver; 1.14: TQ-1 … TQ-4 decided by the approver, §4.8's v0.1-era detail line superseded, §4.4 v0.3 missing references and figure filters, §4.1 v0.3 no phase strip or flow columns until v0.4 — release-planning v0.3 step 5c, X1; 1.15: §4.2 v0.3 one blocked line per distinct reason in the gate footer — task-073, decided by the approver; 1.16: §4.2 v0.3 the element page's footer bar and the toasts above it, §5 *Feedback* — dev-loop task-062, D62-2, D62-12, decided by the approver; 1.17: §3 *Lost session*, the page recovers in place — task-063, adr-003 D6, D7; 1.18: §4.2 v0.3 the side panel in the address — dev-loop task-077, D77-4, D77-7, decided by the approver; 1.19: §4.2 v0.3 the rendered document — comments left out, anchors, the dialog's links — dev-loop task-078, D78-3, D78-5, decided by the approver; 1.20: §4.2 v0.3 only the comments left out, the document that could not be loaded — task-078 security review rounds 1–2; 1.21: §4.2 v0.3 a comment that starts a line is a block as CommonMark's — task-078 security review round 4, R4-2, decided by the approver; 1.22: §4.11 *Taxonomy* and *Progress* in v0.3 — dev-loop task-064, D64-1 … D64-8, Q1 (a), Q4 (a), decided by the approver; 1.23: §4.11 v0.3 block records D64-1 … D64-8 as built, the two deviations for the approver — task-064 review round 1, F-9; 1.24: §4.4 v0.3 the states of the selected bucket, `?missing=refs`, the active filter — task-066 D66-3, D66-4, D66-7, D66-13, W3-1; 1.25: §4.4 v0.3 `?missing=refs` ignored where the filter is not offered, the rows waiting for `/config` with a type — task-066 review rounds 1 and 2; 1.26: §4.11 *Use preset* in v0.3 — dev-loop task-079, D79-2 … D79-7, Q1 … Q3 (a), decided by the approver; 1.27: §4.11 v0.3 Taxonomy and Progress keep the last data read after a failed refetch — task-079 review round 2 R2-2; 1.28: §4.1 v0.3 the *Recent activity* row and states — dev-loop task-080, D80-2 … D80-7, Q2 (a), Q3 (a), decided by the approver; 1.29: §4.1 v0.3 the progress card as built, *Your roles* after it — task-065 D65-3 … D65-11, Q2 (b), Q3 (b), Q4 (a), Q7 (a), decided by the approver; 1.30: §4.8 v0.3 the status words of the address, `partial` for *In progress* — task-067 Q2 (a), decided by the approver; 1.31: §4.8 v0.3 *Refresh* the focus when a refresh removes it — task-081 Q1 (b), decided by the approver, and its review round 1 F-1; 1.32: each release verifies its screens against this document — dl-022, dl-020 action 1; 1.33: §4.2, §4.6, §4.9 the forced Source fallback of a body out of the render bound, the accepted exception to "rendered by default" — task-088 review round 2, R2-2; 1.34: the fallback is a body-level budget of 4 000 lines or 256 KiB, ordinary documents included, and a skipped summary says so — task-088, N-050, review round 5) · **Status:** Reference for `lean-inception` and `specification-downcast`
 **Prototype:** `docs/00_reference/prototype/` (interactive HTML; sample data from the WingFoil
 repository and from a fictional Kanban project `acme-checkout`)
@@ -30,6 +30,7 @@ prototype stays as historical evidence (dl-020 action 1, RT3-4).
 ## 2. Information architecture
 
 ```
+Home:    `/`, no project open: one card per listed project (v0.3.2); a card opens its Today
 Header:  logo · project switcher · context crumb · search/⌘K · role view · notifications · user
 Sidebar: Today
          Work               → Workflow · Memory · Traceability · Timeline
@@ -44,7 +45,7 @@ Overlay: element panel (right) · command palette · modals (ingestion, agent la
 | Element | Behaviour |
 |---------|-----------|
 | **Project switcher** | Lists projects added to the UI (name + path, or URL → working dir). "Add project…" opens a modal: *Local folder* (absolute path) or *Remote git repository* (URL + local working dir, auto-filled `~/projects/<repo>`). Validates path/URL and duplicates. The list persists in the UI; added projects can be removed (×). **v0.1 (dev-loop task-015, decided by the user, W4-1/2/3/6):** the list is a popover holding a keyboard grid (one row per project: link to the project with name + path, and a *Remove <name>* × button; arrow keys move between rows, Tab moves from a row to its button), then a separator, *Add project…* (a button) and the footnote; the × asks for confirmation in a modal alert dialog (*Remove <name> from the list?*, "its folder and its files are not touched", Remove / Cancel, Escape cancels; removing the open project returns to `/`); a project whose folder is missing, is not a WingFoil project or whose CLI is missing is a non-link row marked *Unavailable — <reason>* (the install command for a missing CLI) that keeps its × ; the trigger shows the open project's name only (no methodology), *Projects* on `/`; switching keeps the current view in the other project. **Add project in v0.1 (dev-loop task-014, decided by the user, W4-10/11/12/13/15):** a source switch (*Local folder* / *Remote git repository*, a radio group styled as the segmented control); field-level checks before sending (path filled and absolute; URL filled and not starting with `-`, no scheme check; working directory filled when no folder name can be derived from the URL); header Close plus a footer *Cancel* next to *Add* / *Clone and add*; while adding or cloning the fields and the primary button are disabled, a status line and an indeterminate progress bar show (no progress figures: the server sends none), and Cancel, Close or Escape abort the request and close the modal; a refusal of a project already listed shows a link to open it; after a success the new project opens only when it is available, otherwise the modal stays with the reason (e.g. the install command of a missing CLI) and Close; no toast — the opened project is the feedback, with a polite announcement for screen readers. |
-| **Start page** | `/` with no project open: header with the project switcher; main with the heading *Projects*, one sentence and *Add project…*. |
+| **Home page** (start page) | `/` with no project open: header with the project switcher; main with the heading *Projects*, one sentence and *Add project…*; with no project in the list that is the whole page (empty state). **v0.3.2 (task-107, D107-1 … D107-5):** with projects listed, one card per project in the list's order, then *Add project…*. An available card is one link to the project's Today, named with the project, its completion and the count requiring you with the role view (or the reason a figure is missing); an unavailable card is text with its reason, no figure and no link; no *Remove* on a card (the switcher keeps it and stays the quick switch inside a project). *Reading figures…* until they arrive; a failed read is one alert line above the cards. The current workflow and phase wait for v0.4 (dl-021 Decision 6). |
 | **Lost session** | A page whose session the console refuses (401: the console was stopped and started again, or the page belongs to another console) shows only the header's home link and a full page: the heading *This page is no longer recognised by the console* and the sentence to open the URL printed in the terminal in any tab of this browser — the page reconnects by itself if the console runs on the same port again (decision W3-7). **v0.3 (task-063, adr-003 D6, D7):** the page keeps its address; once another tab of the same origin opens a session, or when the user returns to the page, it checks its cookie and reloads that address (the element it showed); without `--port` a restart is another origin and the page stays on the notice. |
 | **Context crumb** | Current position in the main workflow (e.g. `rl-v1 › minor-v0.3 › dev-loop`); truncates from the left. |
 | **Search / ⌘K** | One palette for: start ingestion, pending actions, navigation, switch project, open any element. Arrow keys + Enter. |
@@ -53,7 +54,7 @@ Overlay: element panel (right) · command palette · modals (ingestion, agent la
 | **Role view** | Dropdown shown only when the member holds several roles; views are the persona roles intersected with the member's roles. **v0.1 (task-016, W4-20):** a select labelled *Role view*, roles in DNA order; the choice is stored per project and re-reads the header and the directives. |
 | **Notifications** | Bell with count. Panel: *To unblock* (same items as "Requires you") and *Updates* (recent activity). Footer states the configured channel. **v0.2 (dev-loop task-042, decided by the approver, D42-1…D42-4):** inside a project, between the role view and the current user, for every identity; the badge shows the length of Requires you of the role view and only when it is not 0, the count is also in the button's accessible name ("Notifications, 2 to unblock"); the panel is a popover (Escape closes it, focus back to the bell) with a heading, *Open Today*, *To unblock* — every Requires you row (type, action, title as a link to the element panel; not limited to 6 as in the prototype), "Nothing to unblock", or a pointer to the read-only notice for a user who is not identified — and *Updates* — the last 10 Memory events newest first (element id as a link, what happened and by whom, the transition, the age), read only while the panel is open; no link to the rest (the Timeline comes later) and **no channel footer** (no channel in v0.2). |
 | **Git status** (sidebar) | "In sync with git" or "N commits to push" + Push (when auto-push is off). **v0.2 (dev-loop task-039, decided by the approver, D39-1…D39-13):** a labelled region *Git status* at the bottom of the sidebar, below the views navigation and outside it: the branch and the 7-character hash in mono (*Detached HEAD at <hash>* on a detached HEAD) and "N local changes" when > 0 — always; while the `has-remote` condition holds: the copy line (*In sync with git*, "N ahead", "N behind", "A ahead · B behind", *No upstream branch on the remote* or "<upstream> is not on the remote yet — Fetch reads it"), *Fetch* — aria-disabled and reading *Fetching…* while it runs, *Cancel* next to it, focus back on *Fetch* after a cancel — the last fetch error "Fetch failed — last fetched at <time>" (the time alone for today, date and time otherwise; the only place that time shows) with git's message in a tooltip of an ⓘ button on hover and keyboard focus and in a dismissable popover dialog on press — a tap shows no tooltip; the dialog takes the focus, closes on a second press, a press outside or Escape and gives the focus back — (also its description, kept out of the live region) and the code's catalogue text, the last update error's catalogue text, and a manual fetch's refusal in an alert of its own; without `has-remote` no count and no sync control (S-11.2). **v0.2 (dev-loop task-040, decided by the approver, D40-1…D40-5):** *Update* while the copy is behind (also diverged: the refusal names the terminal commands), not cancellable, reading *Updating…* while it runs; "N commits to push" and *Push* while the copy is only ahead — **deviation:** whatever auto-push says, not only "when auto-push is off" (a failed or timed-out auto-push is retried with *Push*; the copy line "N ahead" stays above it); *Push* reads *Pushing…* with *Cancel*; one transport at a time (the other controls aria-disabled, the focus handed to *Fetch* when the control that held it goes); update refusals as the last-update-error line (or the block's alert when not recorded), a failed push as a red sticky toast "Not pushed — … local" with git's text; for a user who is not one member *Update* and *Push* disabled with "Read-only: Update and Push need you identified in the team". The element footer's copy-behind reason ends with an *Update* link that runs the same update (G-12.2), then the focus goes to the reason (or *Submit*). |
-| **Sidebar** | Grouped by purpose (what moves / what describes the project / the repository); pinned to the viewport, Configuration and git status always visible at the bottom. **v0.2 (task-039, D39-1):** one sticky column holding the views navigation (it scrolls) and, below it, the git status (it scrolls on its own only when taller than half the column). **v0.2 (dev-loop task-041, D41-2):** *Configuration* is the last, heading-less group of the views navigation, at its bottom and kept visible (sticky) while the navigation scrolls. |
+| **Sidebar** | Grouped by purpose (what moves / what describes the project / the repository); pinned to the viewport, Configuration and git status always visible at the bottom. **v0.2 (task-039, D39-1):** one sticky column holding the views navigation (it scrolls) and, below it, the git status (it scrolls on its own only when taller than half the column). **v0.2 (dev-loop task-041, D41-2):** *Configuration* is the last, heading-less group of the views navigation, at its bottom and kept visible (sticky) while the navigation scrolls. **v0.3.2 (task-110, D110-1 … D110-4):** the *Today* entry carries a count badge after its label: the number of items *Requires you* lists for the role view, the figure the notification bell shows (one `GET /today` read, one cache entry, refreshed by the `repo` event). No badge at zero, while loading or when the read is refused; the link's accessible name carries the count ("Today, 3 items require you"). |
 
 ## 4. Screens
 
@@ -209,6 +210,13 @@ member and for a user not identified.
   *Directives* (dev-loop task-019): the directives of the current role view plus the global ones,
   each linking to its directive page; a user who holds no role sees the global ones with "You
   hold no role in this project".
+- **v0.3.2 UI categories (task-111, D111-3 … D111-5):** with a used `ui.yaml`, page and side panel
+  show a tag with the element's UI category after the type tag, and in *References* one beside each
+  referenced value, written as Traceability writes it, with a visually hidden "UI category:"
+  before it. Before the fields, one line "Missing required references: <categories>" (all of them,
+  in `requires` order), its icon decorative, not an alert. An element indexed only in part adds a
+  line saying categories and warnings may be incomplete. With no or an ignored `ui.yaml`: no tag,
+  no warning.
 - **v0.3 (release-planning v0.3, RP3-7 N5, N6, dl-012 R2, bug-019; RP3-14 D3):**
   - **Where it opens (N5).** Opened from Today — *Requires you*, *Waiting on others*, *Recent
     activity* — or from an item of the notification bell, the element stays in the **side panel**
@@ -243,6 +251,14 @@ member and for a user not identified.
     Source* switch (source: the Markdown as written, in a monospace block); an empty body reads
     "No content yet" (G-03.3). The dialog closes with *Close* or Escape (§5 *Modal dismissal*) and
     gives the focus back to the button.
+  - **Fields box (task-112, US-G-03, G-03.5; v0.3.2).** A disclosure button *Fields*
+    (`aria-expanded`), **collapsed** by default, first in the *Summary* section (element page and side
+    panel) and, in the dialog, after the *Rendered / Source* switch and before the body, in either
+    mode. Open, it lists **every** frontmatter field, `id`, `type`, `title` and `status` included, in
+    the order of the response: a list as a nested list, a map as a nested list of fields, an empty
+    value as "—". Names and values are text, never Markdown or HTML, with the display escapes (a
+    value keeps a zero width joiner between two letters; `rejection_reason` is shown as served). The
+    values are the parsed ones. A file with no field has no box. *References* is unchanged.
   - **Body out of the render bound (task-088, bug-047; v0.3.1; the accepted exception
     to "rendered by default"; approver rulings N-050 and N-052, the budget raised after review round 7).** A body above a budget of 2 000
     lines or 128 KiB (UTF-8) — ordinary documents included; the decision recognises no Markdown
@@ -342,6 +358,14 @@ member and for a user not identified.
   Where the filter is not offered, `?missing=refs` is ignored — the address kept, no active
   filter —, and with a type selected the rows wait for `/config` before applying it (task-066
   review rounds 1 and 2).
+- **v0.3.2 text filter (task-109, US-M-01; M-01.6, M-01.7):** a search field above the type filters,
+  "Filter by title or id", narrows the list to the elements whose title or full id contains the
+  text, ignoring case, matched as text; it combines with the type, bucket, state and
+  missing-reference filters, and every filter's count follows it (the filters shown stay those of
+  the whole list, a count may be 0). The address keeps it (`?q=<text>`), typing replacing the
+  history entry; every filter link and *Clear filter* keep it. It is not shown while a figure
+  filters the list. When the text alone leaves no row: "No element matches “<text>”". The result
+  count is announced politely after a pause in the typing.
 
 ### 4.5 DNA
 Modules, stack + methodologies, team and roles, paths. **Edit mode**: modules (name,
@@ -350,6 +374,21 @@ description, add/remove), technologies (chips + add), path values.
 **v0.1 (dev-loop task-019):** `/p/:pid/dna`, read-only: Project, Modules, Stack (technologies and
 methodologies), Team and roles, Paths; an empty list reads "No … declared", absent optional
 fields are left out. A failed read is confined to this view and recovers by itself.
+
+**v0.3.2 (task-113, US-R-05, R-05.3; N-122 option A):** a decorative icon beside each card title
+and each *Stack* subtitle, six in all, from the UI's own inline icons (`web/src/shell/icons.tsx`):
+
+| Title | Icon |
+|-------|------|
+| Modules | four squares |
+| Stack | three layers |
+| Technologies | chip |
+| Methodologies | cycle arrows |
+| Team and roles | two people |
+| Paths | folder |
+
+Each icon is `--space-4` wide and high, drawn in `currentColor` so it follows the title's colour in
+both themes, and `aria-hidden`: the titles stay headings with the same names.
 
 ### 4.6 Directives
 Directive list with bound roles; roles of the current view highlighted; "only mine / all".
@@ -360,13 +399,19 @@ Directive list with bound roles; roles of the current view highlighted; "only mi
 in-page anchors, another directive opens its page, other repository paths read *not shown in the
 UI*). "only mine / all" is a two-option control kept in the URL; a member starts on "only mine";
 for a user who holds no role "only mine" is disabled with its reason.
-One row per directive id, the one in force (task-047, bug-025): when a custom directive overrides
-a built-in one, only the custom file's row is listed, at its place in WingFoil's order, and
-WingFoil's warning naming both files is shown under the list as its text; a link to the shadowed
-file reads *not shown in the UI*. The element panel's *Directives* section (§4.2) lists the same
-entries. A directive body out of the render bound (§4.2 *Body out of the render bound*; task-088,
+One row in force per directive id (task-047, bug-025), at its place in WingFoil's order, with
+WingFoil's warning naming both files of an overridden id shown under the list as its text. The
+element panel's *Directives* section (§4.2) lists the entries in force only. A directive body out of the render bound (§4.2 *Body out of the render bound*; task-088,
 v0.3.1) is shown as source under the notice instead of rendered; from v0.3.2 the body is rendered
 in the background with the time and element limits (§4.2 *Rendered in the background*, task-102).
+
+**v0.3.2 (task-114, D114-1 … D114-6):** every row and directive page has a text badge *Built-in* or
+*Custom*, from the file's folder. A built-in directive overridden by a custom one of the same id is
+listed under "all" too, dimmed (muted text on a subtle background), labelled *Overridden by the
+custom directive* in place of the role chips, its title underlined and described by the label; it
+is left out of "only mine" and of the element panel. Its page is
+`/p/:pid/directives/:did?overridden=true`, and a body link to its file opens it. A shadowed file of
+any other kind is not listed and its link reads *not shown in the UI*.
 
 ### 4.7 Artifacts
 Not Memory elements. Found through **artifact paths** (file globs or URLs with
@@ -477,6 +522,28 @@ API is spec-012; the figures are spec-005 §4's, not re-derived by the web):**
   references"); every bar has its text ("50 % · 1/2"); state colours always come with the state's
   name (pill text, chip accessible name "task-002 — <title> — done"); tooltips open on focus as on
   hover and close with Escape; nothing is reachable on hover only.
+
+**v0.3.2 (task-108, design D108-1 … D108-5; US-R-01, R-01.10 … R-01.12; dl-021 *Rationale*):**
+- **Rows of one height (D108-1).** The table has a fixed layout with column widths and a minimum
+  width (the wrapper still scrolls sideways at a narrow window); each cell of a row is one line.
+  *Reference*: the toggle, the category tag, the short id, the title and the state pill on one line;
+  the title (or a long pattern id) is what shrinks, cut with an ellipsis. *Completion*: the bar
+  beside its text, so a row with "—" is as high as one with a bar. The inline detail still wraps.
+  The cut is visual only: the accessible name of the title is the full text.
+- **Chips on one line (D108-2).** The chips of a row stay in one non-wrapping box, clipped with an
+  ellipsis; the ones that do not fit are read in the inline detail and in the chip's tooltip. Every
+  chip stays in the tab order (a focused clipped chip is scrolled into view). This replaces v0.3's
+  "every chip shown (wrapping)".
+- **Show bugs (D108-3, D108-4).** A labelled native checkbox *Show bugs*, checked by default, above
+  the figures beside the scope control, shown whenever an answer is shown. Unchecked, the linked
+  bugs leave the chips, the inline detail and the counts, and the row completion and the project
+  completion are the figures *without bugs* the server gives (spec-012 §4); the web computes none.
+  Coverage, phase completion and *Elements missing required references* do not change. A row whose
+  linked elements are all bugs stays listed with "—". The state is in the address (`bugs=hide`;
+  absent = shown), like the other filters: it survives the refresh, *Back* restores it, and a scope
+  change and *Clear filters* keep it. It is not a UI setting.
+- **The completion link (D108-5).** With the bugs hidden the project completion figure is not a link
+  to the Memory list's *completion* filter, which counts the bugs.
 - **Deviations from the prototype** (`docs/00_reference/prototype/`, its *Tracciabilità* view):
   (1) no grouping of references by their first two dash-separated parts (the prototype's `keyOf`
   merges `REQ-ARC-03` into `REQ-ARC`): a methodology's id shape is not the UI's to know

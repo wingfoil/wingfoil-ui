@@ -716,7 +716,7 @@ describe('GET /api/p/:pid/directives', () => {
 });
 
 describe('GET /api/p/:pid/directives with a custom directive overriding a built-in one (bug-025)', () => {
-  it('lists one entry per directive id, the one in force, and keeps the shadowing warning', async () => {
+  it('lists one entry in force per id, the overridden built-ins marked, and keeps the warning', async () => {
     const c = await start(customTemplate, {
       prepare: async (fx) => {
         const builtIn = await readFile(path.join(fx.dir, '.wingfoil/directives/built-in/testing.md'), 'utf8');
@@ -736,9 +736,10 @@ describe('GET /api/p/:pid/directives with a custom directive overriding a built-
     const list = await c.get(`/api/p/${c.pid}/directives`);
     expect(list.status).toBe(200);
     expectSchema('directives.schema.json', list.body);
-    const ids: string[] = list.body.entries.map((e: any) => e.frontmatter.id);
+    const inForce = list.body.entries.filter((e: any) => !e.overridden);
+    const ids: string[] = inForce.map((e: any) => e.frontmatter.id);
     expect(ids.length).toBe(new Set(ids).size);
-    const testing = list.body.entries.filter((e: any) => e.frontmatter.id === 'testing');
+    const testing = inForce.filter((e: any) => e.frontmatter.id === 'testing');
     expect(testing.map((e: any) => [e.path, e.frontmatter.title])).toEqual([
       ['directives/custom/testing.md', 'Testing (project override)'],
     ]);
@@ -747,8 +748,24 @@ describe('GET /api/p/:pid/directives with a custom directive overriding a built-
     expect(testing[0].mine).toBe(true);
     // This repository's own governance (the packs adoption, GA3-11) also overrides the built-in
     // `definition-of-done` of methodology/scrum: one entry for it too, and its warning first.
-    const dod = list.body.entries.filter((e: any) => e.frontmatter.id === 'definition-of-done');
+    const dod = inForce.filter((e: any) => e.frontmatter.id === 'definition-of-done');
     expect(dod.map((e: any) => e.path)).toEqual(['directives/custom/definition-of-done.md']);
+    // task-114 (R-06.6, D114-1, D114-2): each kind from the folder (the override declares any
+    // `frontmatter.kind`), and the overridden built-ins listed too, never "mine" (D114-5).
+    for (const e of list.body.entries) {
+      expect(e.kind, e.path).toBe(e.path.startsWith('directives/built-in/') ? 'built-in' : 'custom');
+      expect(typeof e.overridden, e.path).toBe('boolean');
+    }
+    const overridden = list.body.entries.filter((e: any) => e.overridden);
+    expect(overridden.map((e: any) => [e.path, e.kind, e.mine])).toEqual([
+      ['directives/built-in/definition-of-done.md', 'built-in', false],
+      ['directives/built-in/testing.md', 'built-in', false],
+    ]);
+    // In the CLI's order: the built-in folder before the custom one.
+    const listedPaths: string[] = list.body.entries.map((e: any) => e.path);
+    expect(listedPaths.indexOf('directives/built-in/testing.md')).toBeLessThan(
+      listedPaths.indexOf('directives/custom/testing.md'),
+    );
     expect(list.body.warnings).toEqual([
       "directive 'definition-of-done' defined in directives/built-in/definition-of-done.md, directives/custom/definition-of-done.md; using directives/custom/definition-of-done.md",
       "directive 'testing' defined in directives/built-in/testing.md, directives/custom/testing.md; using directives/custom/testing.md",
@@ -756,6 +773,30 @@ describe('GET /api/p/:pid/directives with a custom directive overriding a built-
     const one = await c.get(`/api/p/${c.pid}/directives/testing`);
     expect(one.body.entry.path).toBe('directives/custom/testing.md');
     expect(one.body.body).toContain('# Directive — Testing, as this project runs it');
+    expectSchema('directive.schema.json', one.body);
+    expect(one.body.entry).toMatchObject({ kind: 'custom', overridden: false });
+
+    // task-114 D114-3: the overridden built-in of the id, by `?overridden=true`.
+    const shadowed = await c.get(`/api/p/${c.pid}/directives/testing?overridden=true`);
+    expect(shadowed.status, JSON.stringify(shadowed.body)).toBe(200);
+    expectSchema('directive.schema.json', shadowed.body);
+    expect(shadowed.body.entry).toMatchObject({
+      path: 'directives/built-in/testing.md',
+      kind: 'built-in',
+      overridden: true,
+    });
+    expect(shadowed.body.body).toContain('# Directive — Testing');
+    expect(shadowed.body.body).not.toContain('as this project runs it');
+    // `false` is the file in force, as without the parameter (parsed like `?archived=`).
+    const inForceAgain = await c.get(`/api/p/${c.pid}/directives/testing?overridden=false`);
+    expect(inForceAgain.body.entry.path).toBe('directives/custom/testing.md');
+    // An id with no overridden file, and any other value of the parameter.
+    const none = await c.get(`/api/p/${c.pid}/directives/wingfoil-cli?overridden=true`);
+    expect(none.status).toBe(404);
+    for (const value of ['1', 'yes']) {
+      const res = await c.get(`/api/p/${c.pid}/directives/testing?overridden=${value}`);
+      expect(res.status, `overridden=${value}`).toBe(400);
+    }
   });
 });
 

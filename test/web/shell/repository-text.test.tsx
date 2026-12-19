@@ -33,6 +33,8 @@ const ENTRY: DirectiveList['entries'][number] = {
   global: true,
   assignment: 'global (all roles)',
   mine: true,
+  kind: 'custom',
+  overridden: false,
 };
 const DIRECTIVE: DirectiveDetail = { entry: ENTRY, frontmatter: ENTRY.frontmatter, body: 'No heading of its own.\n' };
 

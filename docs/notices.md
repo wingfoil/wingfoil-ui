@@ -11,20 +11,427 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-119-the-configuration-tabs-show-no-scrollbar-beside-them -->
+### N-134 · 2026-12-18 · trunk:task-119-the-configuration-tabs-show-no-scrollbar-beside-them
+
+- **Status:** closed 2026-12-18T15:29:26Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-18T14:58:18Z
+- **Line:** trunk
+- **Element:** trunk:task-119-the-configuration-tabs-show-no-scrollbar-beside-them
+- **Reason:** backlog-item.approve@task:task-119-the-configuration-tabs-show-no-scrollbar-beside-them waits for the approver
+- **Ready:** yes
+- **Head:** 6d9826e9
+- **Evidence:** run task-119-the-configuration-tabs-show-no-scrollbar-beside-them/review/2 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-134 --reason 'Approved backlog-item.approve@task:task-119-the-configuration-tabs-show-no-scrollbar-beside-them at 6d9826e9: run task-119-the-configuration-tabs-show-no-scrollbar-beside-them/review/2 completed'`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-118-the-nested-document-dialog-restores-focus-to-its-opener -->
+### N-132 · 2026-12-18 · trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener
+
+- **Status:** closed 2026-12-18T11:55:37Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-18T10:01:25Z
+- **Line:** trunk
+- **Element:** trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener
+- **Reason:** backlog-item.approve@task:task-118-the-nested-document-dialog-restores-focus-to-its-opener waits for the approver
+- **Ready:** yes
+- **Head:** fe9e62f8
+- **Evidence:** run task-118-the-nested-document-dialog-restores-focus-to-its-opener/review/4 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-132 --reason 'Approved backlog-item.approve@task:task-118-the-nested-document-dialog-restores-focus-to-its-opener at fe9e62f8: run task-118-the-nested-document-dialog-restores-focus-to-its-opener/review/4 completed'`
+
+<!-- key:halt-trunk-errors -->
+### N-133 · 2026-12-18 · trunk:task-119-the-configuration-tabs-show-no-scrollbar-beside-them
+
+- **Status:** closed 2026-12-18T11:55:25Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-18T10:46:28Z
+- **Line:** trunk
+- **Element:** trunk:task-119-the-configuration-tabs-show-no-scrollbar-beside-them
+- **Reason:** 3 errors in a row, the last: phase-merged: reject: the head lacks the phase branch design/dev-loop v0.3.2: git diff --name-only HEAD...design/dev-loop v0.3.2 lists docs/04 memory/bugs/bug-063-the-configuration-tabs-show-a-vertical-scrollbar-beside-them.md; merge it last (git merge --no-ff design/dev-loop v0.3.2, definition-of-done › refacto…; fix the cause first (npx wingfoil agent list)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives -->
+### N-130 · 2026-12-18 · trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
+
+- **Status:** closed 2026-12-18T08:41:08Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-18T01:18:17Z
+- **Line:** trunk
+- **Element:** trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
+- **Reason:** backlog-item.approve@task:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives waits for the approver
+- **Ready:** yes
+- **Head:** 731bb584
+- **Evidence:** run task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-130 --reason 'Approved backlog-item.approve@task:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives at 731bb584: run task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives/review/1 completed'`
+
+<!-- key:halt-trunk-rejected-task-118-the-nested-document-dialog-restores-focus-to-its-opener -->
+### N-131 · 2026-12-18 · trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener
+
+- **Status:** closed 2026-12-18T07:30:53Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-18T03:01:14Z
+- **Line:** trunk
+- **Element:** trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener
+- **Reason:** trunk:task-118-the-nested-document-dialog-restores-focus-to-its-opener rejected 2 times in review: rule it first (npx wingfoil memory history task-118-the-nested-document-dialog-restores-focus-to-its-opener)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:halt-trunk-errors -->
+### N-129 · 2026-12-17 · trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
+
+- **Status:** closed 2026-12-17T22:47:25Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-17T22:29:10Z
+- **Line:** trunk
+- **Element:** trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
+- **Reason:** 3 errors in a row, the last: phase-merged: reject: the head lacks the phase branch design/dev-loop v0.3.2: git diff --name-only HEAD...design/dev-loop v0.3.2 lists CHANGELOG.md, docs/00 reference/ux-reference.md, docs/04 memory/design/specs/spec-004-server-http-api-and-event-stream.md, docs/04 memory/v0.3.2/task-109-text-filter-on-the-memor…; fix the cause first (npx wingfoil agent list)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:blocked-trunk-task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/3 -->
+### N-128 · 2026-12-17 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+
+- **Status:** closed 2026-12-17T22:29:12Z — Merged design/dev-loop_v0.3.2 into task-111 after task-113 (ef0af11d): the only conflict was the Version/Date line of ux-reference.md, task-111 renumbered to 1.45; format:check, typecheck, lint and 357 targeted tests green.
+- **Kind:** blocked
+- **Opened:** 2026-12-17T20:05:53Z
+- **Line:** trunk
+- **Element:** trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+- **Reason:** blocked (run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/3): merge conflict in docs/00_reference/ux-reference.md when merging design/dev-loop_v0.3.2 into the task-111 integration branch
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-128 --how "<what solved it>"`
+
+<!-- key:blocked-trunk-task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/2 -->
+### N-127 · 2026-12-17 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+
+- **Status:** closed 2026-12-17T20:02:08Z — npm test was killed at the 10-minute limit with no result while the machine load was about 30; no failure was reported. Retry done now that the load is lower.
+- **Kind:** blocked
+- **Opened:** 2026-12-17T19:38:41Z
+- **Line:** trunk
+- **Element:** trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+- **Reason:** blocked (run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/2): `npm test` on the merged integration branch produced no result and was killed at the 10-minute limit (no pass or fail). The merge into design/dev-loop_v0.3.2 and `memory submit` were not done.
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-127 --how "<what solved it>"`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-113-icons-beside-the-dna-card-titles -->
+### N-125 · 2026-12-17 · trunk:task-113-icons-beside-the-dna-card-titles
+
+- **Status:** closed 2026-12-17T16:30:03Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-17T14:35:48Z
+- **Line:** trunk
+- **Element:** trunk:task-113-icons-beside-the-dna-card-titles
+- **Reason:** backlog-item.approve@task:task-113-icons-beside-the-dna-card-titles waits for the approver
+- **Ready:** yes
+- **Head:** 27ec1318
+- **Evidence:** run task-113-icons-beside-the-dna-card-titles/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-125 --reason 'Approved backlog-item.approve@task:task-113-icons-beside-the-dna-card-titles at 27ec1318: run task-113-icons-beside-the-dna-card-titles/review/1 completed'`
+
+<!-- key:halt-trunk-errors -->
+### N-126 · 2026-12-17 · trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
+
+- **Status:** closed 2026-12-17T16:16:17Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-17T15:39:43Z
+- **Line:** trunk
+- **Element:** trunk:task-114-built-in-and-custom-badges-and-the-overridden-directive-on-directives
+- **Reason:** 3 errors in a row, the last: tests-green: reject: npm test failed (exit 1); FAIL test/governance/backlog-tools.test.ts > backlog tools and patch releases > the committed generated backlog is up to date with a fresh build; fix the cause first (npx wingfoil agent list)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:blocked-trunk-task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/1 -->
+### N-120 · 2026-12-16 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+
+- **Status:** closed 2026-12-17T16:16:09Z — Merged design/dev-loop_v0.3.2 into task-111 after task-109, task-110 and task-112: import conflicts in model.ts and ElementView.tsx with both sides kept, CHANGELOG entries kept, headers renumbered to 1.44 and 0.68; checks green (905 tests, 20 e2e). Retry done.
+- **Kind:** blocked
+- **Opened:** 2026-12-16T15:07:16Z
+- **Line:** trunk
+- **Element:** trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+- **Reason:** blocked (run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/done/1): merge conflict between task-111 and design/dev-loop_v0.3.2 in the Version/Date header lines of docs/00_reference/ux-reference.md and docs/user-guide.md; resolve it on the task branch, re-run the gates and the review, then run done again
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-120 --how "<what solved it>"`
+
+<!-- key:blocked-trunk-task-109-text-filter-on-the-memory-list/done/3 -->
+### N-123 · 2026-12-17 · trunk:task-109-text-filter-on-the-memory-list
+
+- **Status:** closed 2026-12-17T13:09:41Z — bug-062's unstable Escape test failed under load (task-109 does not touch it; 15/15 alone); task-109 now also holds the line after task-112 (conflicts only in CHANGELOG and the two version headers). Retry done; task-118 fixes bug-062.
+- **Kind:** blocked
+- **Opened:** 2026-12-17T10:24:31Z
+- **Line:** trunk
+- **Element:** trunk:task-109-text-filter-on-the-memory-list
+- **Reason:** blocked (run task-109-text-filter-on-the-memory-list/done/3): full `npm test` on the merge of design/dev-loop_v0.3.2 into task-109 fails twice on test/web/element/document.test.tsx ("opens from the side panel too, and Escape closes the dialog only (R2)", about 10.7 s); the file passes alone (15/15) and task-109 does not touch it, so it looks like a load-induced timeout — approver to rule whether it is a flake to retry or merge anyway.
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-123 --how "<what solved it>"`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-112-frontmatter-fields-box-before-the-rendered-element-document -->
+### N-121 · 2026-12-16 · trunk:task-112-frontmatter-fields-box-before-the-rendered-element-document
+
+- **Status:** closed 2026-12-17T12:17:07Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-16T16:39:27Z
+- **Line:** trunk
+- **Element:** trunk:task-112-frontmatter-fields-box-before-the-rendered-element-document
+- **Reason:** backlog-item.approve@task:task-112-frontmatter-fields-box-before-the-rendered-element-document waits for the approver
+- **Ready:** yes
+- **Head:** 027a9a06
+- **Evidence:** run task-112-frontmatter-fields-box-before-the-rendered-element-document/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-121 --reason 'Approved backlog-item.approve@task:task-112-frontmatter-fields-box-before-the-rendered-element-document at 027a9a06: run task-112-frontmatter-fields-box-before-the-rendered-element-document/review/1 completed'`
+
+<!-- key:halt-trunk-errors -->
+### N-124 · 2026-12-17 · trunk:task-113-icons-beside-the-dna-card-titles
+
+- **Status:** closed 2026-12-17T12:16:50Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-17T11:41:01Z
+- **Line:** trunk
+- **Element:** trunk:task-113-icons-beside-the-dna-card-titles
+- **Reason:** 3 errors in a row, the last: tests-green: reject: npm test failed (exit 1); FAIL test/governance/workflow-diagnostics.test.ts > this repository’s `.wingfoil/` under the pinned CLI (GA3-11 R-4) > `workflow list` exits 0 with no error and exactly the baseline’s diagnostics; fix the cause first (npx wingfoil agent list)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:decision-trunk-task-113-icons-beside-the-dna-card-titles/design/1 -->
+### N-122 · 2026-12-16 · trunk:task-113-icons-beside-the-dna-card-titles
+
+- **Status:** closed 2026-12-17T09:59:46Z — approved by the approver: Option A: six decorative icons, beside the four card titles (Modules, Stack, Team and roles, Paths) and the two Stack subtitles (Technologies, Methodologies); it meets both 'each card title' and every name R-05.3 lists, with no change to the task or the scenario.
+- **Kind:** decision
+- **Opened:** 2026-12-16T16:42:27Z
+- **Line:** trunk
+- **Element:** trunk:task-113-icons-beside-the-dna-card-titles
+- **Reason:** decision (run task-113-icons-beside-the-dna-card-titles/design/1): Approve option A for task-113: six decorative icons, beside the four card titles (Modules, Stack, Team and roles, Paths) and the two Stack subtitles (Technologies, Methodologies)?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-122 --reason "<ruling>" [--reject]`
+
+<!-- key:blocked-trunk-task-109-text-filter-on-the-memory-list/done/2 -->
+### N-119 · 2026-12-16 · trunk:task-109-text-filter-on-the-memory-list
+
+- **Status:** closed 2026-12-17T09:59:36Z — Merged design/dev-loop_v0.3.2 into task-109; the only conflicts were the Version/Date lines of ux-reference.md and user-guide.md, task-109 renumbered to 1.42 and 0.66 above task-110; format:check, typecheck, lint exit 0, the affected suites 602 passed. Retry done.
+- **Kind:** blocked
+- **Opened:** 2026-12-16T15:06:38Z
+- **Line:** trunk
+- **Element:** trunk:task-109-text-filter-on-the-memory-list
+- **Reason:** blocked (run task-109-text-filter-on-the-memory-list/done/2): merging design/dev-loop_v0.3.2 into task-109 conflicts in docs/00_reference/ux-reference.md and docs/user-guide.md (version headers, both took 1.41 and 0.65 with task-110); resolve on the task branch, re-run the gates and the review check, then retry done
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-119 --how "<what solved it>"`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel -->
+### N-118 · 2026-12-16 · trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+
+- **Status:** closed 2026-12-16T15:04:54Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-16T13:58:11Z
+- **Line:** trunk
+- **Element:** trunk:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel
+- **Reason:** backlog-item.approve@task:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel waits for the approver
+- **Ready:** yes
+- **Head:** a75d5104
+- **Evidence:** run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/review/2 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-118 --reason 'Approved backlog-item.approve@task:task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel at a75d5104: run task-111-ui-categories-and-the-missing-reference-warning-in-the-element-panel/review/2 completed'`
+
+<!-- key:blocked-trunk-task-109-text-filter-on-the-memory-list/done/1 -->
+### N-117 · 2026-12-16 · trunk:task-109-text-filter-on-the-memory-list
+
+- **Status:** closed 2026-12-16T15:04:46Z — The one failure is bug-062's unstable Escape test in test/web/element/document.test.tsx, which passed 15/15 alone; task-109 does not touch it. Retry the done step.
+- **Kind:** blocked
+- **Opened:** 2026-12-16T12:26:01Z
+- **Line:** trunk
+- **Element:** trunk:task-109-text-filter-on-the-memory-list
+- **Reason:** blocked (run task-109-text-filter-on-the-memory-list/done/1): npm test failed on the integration branch (1 of 5651: test/web/element/document.test.tsx "opens from the side panel too, and Escape closes the dialog only (R2)", the unstable bug-062 test; the file passed 15/15 alone); nothing merged, task-109 not submitted and still approved
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-117 --how "<what solved it>"`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-110-count-badge-on-the-today-sidebar-entry -->
+### N-116 · 2026-12-16 · trunk:task-110-count-badge-on-the-today-sidebar-entry
+
+- **Status:** closed 2026-12-16T14:54:11Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-16T10:57:37Z
+- **Line:** trunk
+- **Element:** trunk:task-110-count-badge-on-the-today-sidebar-entry
+- **Reason:** backlog-item.approve@task:task-110-count-badge-on-the-today-sidebar-entry waits for the approver
+- **Ready:** yes
+- **Head:** 73dd77a8
+- **Evidence:** run task-110-count-badge-on-the-today-sidebar-entry/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-116 --reason 'Approved backlog-item.approve@task:task-110-count-badge-on-the-today-sidebar-entry at 73dd77a8: run task-110-count-badge-on-the-today-sidebar-entry/review/1 completed'`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-109-text-filter-on-the-memory-list -->
+### N-115 · 2026-12-16 · trunk:task-109-text-filter-on-the-memory-list
+
+- **Status:** closed 2026-12-16T12:10:23Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-16T08:55:06Z
+- **Line:** trunk
+- **Element:** trunk:task-109-text-filter-on-the-memory-list
+- **Reason:** backlog-item.approve@task:task-109-text-filter-on-the-memory-list waits for the approver
+- **Ready:** yes
+- **Head:** 6b5f574a
+- **Evidence:** run task-109-text-filter-on-the-memory-list/review/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-115 --reason 'Approved backlog-item.approve@task:task-109-text-filter-on-the-memory-list at 6b5f574a: run task-109-text-filter-on-the-memory-list/review/1 completed'`
+
+<!-- key:refresh-trunk-task-109-text-filter-on-the-memory-list -->
+### N-113 · 2026-12-15 · trunk:task-109-text-filter-on-the-memory-list
+
+- **Status:** closed 2026-12-16T08:52:04Z — task/task-109-text-filter-on-the-memory-list merged with design/dev-loop_v0.3.2
+- **Kind:** refresh
+- **Opened:** 2026-12-15T15:58:29Z
+- **Line:** trunk
+- **Element:** trunk:task-109-text-filter-on-the-memory-list
+- **Reason:** task/task-109-text-filter-on-the-memory-list not updated with design/dev-loop_v0.3.2 before backlog-item.review@task:task-109-text-filter-on-the-memory-list: merging design/dev-loop_v0.3.2 into it conflicts (Auto-merging CHANGELOG.md), and backlog-item.review@task:task-109-text-filter-on-the-memory-list would see a stale branch; the step waits
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --check-git && cd <trunk worktrees>/task-109-text-filter-on-the-memory-list && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.ext.allow=never -c protocol.fd.allow=never merge refs/heads/design/dev-loop_v0.3.2 (solve the conflict and commit in the task's worktree; the next run brings it level and launches backlog-item.review@task:task-109-text-filter-on-the-memory-list)`
+
+<!-- key:lock-trunk-2026-12-15T19:11:34.361Z -->
+### N-114 · 2026-12-16 · trunk:runner
+
+- **Status:** closed 2026-12-16T08:51:48Z — the lock is gone: this run holds the line's lock
+- **Kind:** lock
+- **Opened:** 2026-12-16T08:50:56Z
+- **Line:** trunk
+- **Element:** trunk:runner
+- **Reason:** stale lock (pid 3604487, since 2026-12-15T19:11:34.361Z)
+- **Unblock:** `check that no runner runs (pgrep -af scripts/runner/run.mjs), then rm <trunk checkout>/.git/wingfoil-runner.lock`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox -->
+### N-112 · 2026-12-15 · trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+
+- **Status:** closed 2026-12-15T15:45:05Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-15T14:53:38Z
+- **Line:** trunk
+- **Element:** trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+- **Reason:** backlog-item.approve@task:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox waits for the approver
+- **Ready:** yes
+- **Head:** 74f837c8
+- **Evidence:** run task-108-traceability-rows-of-one-height-and-the-bugs-checkbox/review/4 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-112 --reason 'Approved backlog-item.approve@task:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox at 74f837c8: run task-108-traceability-rows-of-one-height-and-the-bugs-checkbox/review/4 completed'`
+
+<!-- key:halt-trunk-rejected-task-108-traceability-rows-of-one-height-and-the-bugs-checkbox -->
+### N-111 · 2026-12-15 · trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+
+- **Status:** closed 2026-12-15T14:37:05Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-15T14:17:21Z
+- **Line:** trunk
+- **Element:** trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+- **Reason:** trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox rejected 2 times in review: rule it first (npx wingfoil memory history task-108-traceability-rows-of-one-height-and-the-bugs-checkbox)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:uncommitted-trunk-task-108-traceability-rows-of-one-height-and-the-bugs-checkbox/review/1 -->
+### N-110 · 2026-12-15 · trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+
+- **Status:** closed 2026-12-15T13:53:45Z — nothing is left uncommitted
+- **Kind:** uncommitted
+- **Opened:** 2026-12-15T13:20:08Z
+- **Line:** trunk
+- **Element:** trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+- **Reason:** backlog-item.review@task:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox left uncommitted files (it answered error): checkout:docs/04_memory/v0.3.2/task-108-traceability-rows-of-one-height-and-the-bugs-checkbox.md
+- **Unblock:** `look at the file (cd <runner home> && node scripts/runner/run.mjs --line trunk --check-git && cd <trunk checkout> && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.ext.allow=never -c protocol.fd.allow=never status --short); commit what belongs to task:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox (a Memory body edit included) or discard it, then run the line again: the step runs again and this notice closes when nothing is left uncommitted`
+
+<!-- key:halt-trunk-errors -->
+### N-109 · 2026-12-15 · trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+
+- **Status:** closed 2026-12-15T12:17:55Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-15T11:23:26Z
+- **Line:** trunk
+- **Element:** trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+- **Reason:** 3 errors in a row, the last: phase-merged: reject: the head lacks the phase branch design/dev-loop v0.3.2: git diff --name-only HEAD...design/dev-loop v0.3.2 lists CHANGELOG.md, docs/00 reference/ux-reference.md, docs/04 memory/v0.3.2/task-107-home-page-with-one-card-per-project.md, docs/04 memory/v0.3.2/task-109-text-filter-on-the-memory-l…; fix the cause first (npx wingfoil agent list)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-107-home-page-with-one-card-per-project -->
+### N-108 · 2026-12-15 · trunk:task-107-home-page-with-one-card-per-project
+
+- **Status:** closed 2026-12-15T09:56:22Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-15T09:03:47Z
+- **Line:** trunk
+- **Element:** trunk:task-107-home-page-with-one-card-per-project
+- **Reason:** backlog-item.approve@task:task-107-home-page-with-one-card-per-project waits for the approver
+- **Ready:** yes
+- **Head:** 212d84da
+- **Evidence:** run task-107-home-page-with-one-card-per-project/review/7 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-108 --reason 'Approved backlog-item.approve@task:task-107-home-page-with-one-card-per-project at 212d84da: run task-107-home-page-with-one-card-per-project/review/7 completed'`
+
+<!-- key:decision-trunk-task-108-traceability-rows-of-one-height-and-the-bugs-checkbox/design/1 -->
+### N-107 · 2026-12-14 · trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+
+- **Status:** closed 2026-12-14T19:02:17Z — approved by the approver: Approved D108-7: R-01.10's Given gains the line that adds related: task-002-memory-list to task-001-cli-adapter (as R-01.7 adds related), so task-002 has its own reference row where its long title is cut; chips keep their short-id label (ux-reference 4.8). Red applies the text to traceability.feature, backlog.json and by-release/v0.3.json.
+- **Kind:** decision
+- **Opened:** 2026-12-14T17:18:48Z
+- **Line:** trunk
+- **Element:** trunk:task-108-traceability-rows-of-one-height-and-the-bugs-checkbox
+- **Reason:** decision (run task-108-traceability-rows-of-one-height-and-the-bugs-checkbox/design/1): Approve D108-7: R-01.10's Given gains "And `related: task-002-memory-list` is added to "task-001-cli-adapter" and committed outside the UI", so the long title is cut in `task-002`'s own reference row and chips keep their short-id label (reject = every chip shows "short id title", cut on one line, and the scenario stays as written)?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-107 --reason "<ruling>" [--reject]`
+
+<!-- key:halt-trunk-errors -->
+### N-106 · 2026-12-14 · trunk:task-107-home-page-with-one-card-per-project
+
+- **Status:** closed 2026-12-14T15:51:17Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-14T11:40:14Z
+- **Line:** trunk
+- **Element:** trunk:task-107-home-page-with-one-card-per-project
+- **Reason:** 3 errors in a row, the last: tests-green: reject: red's specs fail on Chromium (exit 1): test/e2e/accessibility.spec.ts, test/e2e/projects.spec.ts; fix the cause first (npx wingfoil agent list)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:lock-trunk-2026-12-14T09:21:39.982Z -->
+### N-105 · 2026-12-14 · trunk:runner
+
+- **Status:** closed 2026-12-14T09:35:16Z — the lock is gone: this run holds the line's lock
+- **Kind:** lock
+- **Opened:** 2026-12-14T09:21:54Z
+- **Line:** trunk
+- **Element:** trunk:runner
+- **Reason:** stale lock (pid 1777718, since 2026-12-14T09:21:39.982Z)
+- **Unblock:** `check that no runner runs (pgrep -af scripts/runner/run.mjs), then rm <trunk checkout>/.git/wingfoil-runner.lock`
+
+<!-- key:budget-trunk-2026-W50 -->
+### N-104 · 2026-12-12 · trunk:runner
+
+- **Status:** closed 2026-12-14T07:55:55Z — the budget allows the line again
+- **Kind:** budget
+- **Opened:** 2026-12-12T17:36:42Z
+- **Line:** trunk
+- **Element:** trunk:runner
+- **Reason:** the weekly token budget is spent (45180107 of 45000000 weighted tokens, 2026-W50)
+- **Unblock:** `wait for the next week, or raise lines.trunk.weekly_token_budget in config/runner.yaml (governance-evolution, on the trunk)`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-106-wave-1-gate-v0.3.2 -->
+### N-103 · 2026-12-12 · trunk:task-106-wave-1-gate-v0.3.2
+
+- **Status:** closed 2026-12-12T17:36:42Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-12T08:34:34Z
+- **Line:** trunk
+- **Element:** trunk:task-106-wave-1-gate-v0.3.2
+- **Reason:** backlog-item.approve@task:task-106-wave-1-gate-v0.3.2 waits for the approver
+- **Ready:** yes
+- **Head:** 95feec76
+- **Evidence:** run task-106-wave-1-gate-v0.3.2/review/4 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a wave gate task: no red-first criterion, its checks run in green: no red-first criterion, red is skipped
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-103 --reason 'Approved backlog-item.approve@task:task-106-wave-1-gate-v0.3.2 at 95feec76: run task-106-wave-1-gate-v0.3.2/review/4 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a wave gate task: no red-first criterion, its checks run in green: no red-first criterion, red is skipped'`
+
+<!-- key:decision-trunk-task-106-wave-1-gate-v0.3.2/start/3 -->
+### N-102 · 2026-12-12 · trunk:task-106-wave-1-gate-v0.3.2
+
+- **Status:** closed 2026-12-12T08:18:22Z — approved by the approver: Approved and done by a session outside the runner. Merge: git merge --no-ff of the tested wave tip 405e4c146afbb9a8cc687985362ad3db21255caa into main at 2bab328b (main equal to origin/main after git fetch origin; the line clone main e5fc713b is an ancestor of the tip). Merge commit db394b31caa24cac08c295cf5d8c0cb81814d319, parents 2bab328b36f71e789b1c043a1fed02217c3c278f and 405e4c146afbb9a8cc687985362ad3db21255caa. git diff 405e4c14 db394b31 is empty: no file differs from the tested tip, no main-only file. Push: git push origin main, 2bab328b..db394b31, with the approver OK. Rehearsal: gh workflow run publish.yml --ref main, run 48946715595 on db394b31, conclusion success: gate success, stage success, promote and release skipped as for every dispatch. Fill the sprint-003 Into main row with these values and submit.
+- **Kind:** decision
+- **Opened:** 2026-12-12T07:22:09Z
+- **Line:** trunk
+- **Element:** trunk:task-106-wave-1-gate-v0.3.2
+- **Reason:** decision (run task-106-wave-1-gate-v0.3.2/start/3): Do you approve the `--no-ff` merge of the tested wave tip `405e4c14` into `main` (after `git fetch origin main` and a fast-forward of local `main`). If so, please push `main`, run the `publish.yml` rehearsal, and give me the merge SHA and the push and rehearsal results so I can fill the sprint-003 *Into main* row and submit?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-102 --reason "<ruling>" [--reject]`
+
+<!-- key:halt-trunk-rejected-task-106-wave-1-gate-v0.3.2 -->
+### N-101 · 2026-12-11 · trunk:task-106-wave-1-gate-v0.3.2
+
+- **Status:** closed 2026-12-12T07:21:35Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-11T23:21:04Z
+- **Line:** trunk
+- **Element:** trunk:task-106-wave-1-gate-v0.3.2
+- **Reason:** trunk:task-106-wave-1-gate-v0.3.2 rejected 2 times in review: rule it first (npx wingfoil memory history task-106-wave-1-gate-v0.3.2)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 <!-- key:decision-trunk-task-106-wave-1-gate-v0.3.2/green/1 -->
 ### N-100 · 2026-12-11 · trunk:task-106-wave-1-gate-v0.3.2
 
-- **Status:** open
+- **Status:** closed 2026-12-11T22:31:28Z — approved by the approver: Approved. Phase branch design/dev-loop_v0.3.2 pushed at 405e4c146afbb9a8cc687985362ad3db21255caa (9fa080a7..405e4c14). AC-1: gates.yml workflow_dispatch scope=wave, run 48784899123 on that SHA, conclusion success: checks, coverage, contract, smoke, publish-smoke success; e2e-wave chromium 1 and 2, firefox 1 and 2, webkit 1 and 2 success; own-specs, repeat and e2e-chromium skipped by the wave scope. Dispatch 48784840192 and push run 48784866531 were cancelled by the workflow concurrency group, not by a failure. AC-3: npm ci then npm audit --omit=dev on the tip: found 0 vulnerabilities; test:smoke green in run 48784899123. AC-4 on the tip: check_tasks.py v0.3.2 OK (21 tasks); check_releases.py OK (5 minor + 2 patch, features 44/44 MVP); check_bdd.py all checks passed (342 scenarios, 111 stories). AC-2: npm run test:timing alone through the machine-free slot on the tip FAILED on three runs, always on task-102 AC-1 shape distributed-star (bound 200 ms, longest main-thread task Documentation / element page / side panel). Run 1 (13:05, load 6.36/15.36/16.45 at start, other projects runner loops active): 4 failed, 31 passed; 293 / 300 / 646 ms; TT-PERF-02 G-10.1 also failed on page.goto net::ERR_NETWORK_CHANGED, an environment error. Run 2 (18:39, load 4.76/3.18/2.79 at start, 12.33/16.89/13.66 at end, one loop of another project active): 3 failed, 32 passed; 498 / 368 / 342 ms; TT-PERF-02 passed. Run 3 (22:55, load 2.87/2.44/1.88 at start, 5.40/5.43/4.40 at end from the suite itself, nothing else running): 3 failed, 32 passed; 259 / 242 / 215 ms. A targeted strict run of render-responsive.spec.ts alone, 3 repeats at load 2 to 3: distributed-star 105 to 154 ms, all under the bound; distributed-underscore 92 to 229 ms, once over (element page 229 ms). Ruling: the strict 200 ms bound of task-102 AC-1 has no margin under test:timing; distributed-star passes alone and fails in the full suite. Record it as a deviation of Wave 1 in the sprint-003 wave record and open a bug for it (task-102 AC-1, the distributed shapes, the values above); open a bug for the intermittent net::ERR_NETWORK_CHANGED of TT-PERF-02 G-10.1 (run 1 only). bug-058 stays resolved, not closed, until the distributed-shape bug is resolved. The gate continues with AC-5 to AC-7.
 - **Kind:** decision
 - **Opened:** 2026-12-11T12:04:36Z
 - **Line:** trunk
 - **Element:** trunk:task-106-wave-1-gate-v0.3.2
 - **Reason:** decision (run task-106-wave-1-gate-v0.3.2/green/1): Do you approve pushing `design/dev-loop_v0.3.2` and dispatching `gh workflow run gates.yml --ref design/dev-loop_v0.3.2 -f scope=wave` on its tip, and running on that same SHA through the machine-free slot, after `npm ci`, `npm run test:timing` alone, `npm audit --omit=dev` and the three Python checks (`check_tasks.py v0.3.2`, `check_releases.py`, `check_bdd.py`)? If so, please name in the ruling the SHA, the run id with each job's result, the timing result and load, the audit count and the tools' output (task-106 AC-1 to AC-4).
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-100 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart -->
 ### N-099 · 2026-12-11 · trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart

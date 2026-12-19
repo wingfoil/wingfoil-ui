@@ -2,10 +2,11 @@
 // fixtures; since task-062 the address opens the element page in the main region (spec-011 §2).
 // Short ids, candidates and long ids: `element-page.spec.ts`. The panel is read-only: the identity of a scenario ("I am Morgan")
 // changes nothing it shows, so the fixtures' own identity (Alex) is used.
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import type { DirectiveEntry, MemoryHistory } from '@wingfoil-ui/contracts';
+import { usePresetUiConfig, type Fixture } from '../harness/fixtures/index.js';
 import { scanThemes } from './support/axe.js';
-import { expectFirstLoad } from './support/cold-read.js';
+import { COLD_READ_MS, expectFirstLoad } from './support/cold-read.js';
 import { openElementPage } from './support/element.js';
 import type { RunningConsole } from './support/console.js';
 import { readFile } from 'node:fs/promises';
@@ -121,6 +122,63 @@ test.describe('US-G-01 — element panel', () => {
     } finally {
       await tab.close();
     }
+  });
+});
+
+// task-111 — the UI categories and the missing required reference of the element shown (US-G-01
+// G-01.9, G-01.10; D111-4, D111-5): copies of the custom fixture with the sw-life-cycle preset.
+test.describe('US-G-01 — UI categories in the element panel', () => {
+  /** A copy of the custom fixture as Casey with the sw-life-cycle preset. */
+  async function presetCopy(fixtures: { copy(kind: 'custom'): Promise<Fixture> }): Promise<Fixture> {
+    const fx = await fixtures.copy('custom');
+    await actAs(fx, 'Casey');
+    await usePresetUiConfig(fx);
+    return fx;
+  }
+
+  /** The category tag of `scope`: the element holding the hidden prefix "UI category:" and the code. */
+  const categoryTags = (scope: Locator) => scope.getByText('UI category:', { exact: true }).locator('..');
+
+  const references = (panel: Locator) => panel.getByRole('region', { name: 'References', exact: true });
+
+  test('G-01.9 — Show the UI category of the element and of each reference', async ({ page, fixtures, consoles }) => {
+    const c = await consoles.start({ projects: [await presetCopy(fixtures)] });
+    const panel = await openPanel(page, c, 'task-002');
+    // The header: the category of the type "task", after the type tag.
+    const header = panel.locator('.drawer-topline');
+    await expect(categoryTags(header)).toHaveText(/^UI category:\s*work$/);
+    await expect(header.locator('.type-tag').first()).toHaveText('task');
+    // The reference of the element, with its category beside the value (not inside it).
+    const row = references(panel)
+      .locator('.field-row')
+      .filter({ has: page.locator('.field-value', { hasText: /^US-M-01$/ }) });
+    await expect(row).toHaveCount(1);
+    await expect(row.locator('.field-value')).toHaveText('US-M-01');
+    await expect(categoryTags(row)).toHaveText(/^UI category:\s*requirement$/);
+    // Only a reference has a category: `release: v0.1` and `sprint` have none.
+    await expect(categoryTags(references(panel))).toHaveCount(1);
+    expect(await scanThemes(page)).toEqual([]);
+    // As on Traceability.
+    await page.goto(`${c.origin}/p/${c.pids[0]}/traceability`);
+    await expect(
+      page.getByRole('table', { name: 'References' }).locator('tr[data-ref="US-M-01"] .type-tag'),
+    ).toHaveText('requirement', { timeout: COLD_READ_MS });
+  });
+
+  test('G-01.10 — Warn of a missing required reference in the panel', async ({ page, fixtures, consoles }) => {
+    const c = await consoles.start({ projects: [await presetCopy(fixtures)] });
+    const panel = await openPanel(page, c, 'task-004-themes');
+    const warning = references(panel).locator('p').filter({ hasText: 'Missing required references: requirement' });
+    await expect(warning).toBeVisible();
+    // Text with a decorative icon, in reading order, not an alert (AC-3).
+    await expect(warning.locator('[aria-hidden="true"]')).toHaveCount(1);
+    await expect(panel.getByRole('alert')).toHaveCount(0);
+    expect(await scanThemes(page)).toEqual([]);
+    // "task-002" references a requirement: no warning, once its categories are shown.
+    await page.goto(`${c.origin}/p/${c.pids[0]}/e/task-002-memory-list`);
+    await expect(panel.getByText('task-002-memory-list', { exact: true })).toBeVisible({ timeout: COLD_READ_MS });
+    await expect(categoryTags(references(panel))).toHaveText(/requirement/);
+    await expect(panel.getByText(/Missing required references/)).toHaveCount(0);
   });
 });
 

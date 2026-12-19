@@ -16,7 +16,12 @@ import {
 import { parseDirective, readDirective } from '../../../server/src/reads/directive.js';
 import { parseElement, readElement } from '../../../server/src/reads/element.js';
 import { readMemoryYaml } from '../../../server/src/reads/memory-yaml.js';
-import { directiveInForce, directivesInForce, ProjectReads } from '../../../server/src/reads/project-reads.js';
+import {
+  directiveInForce,
+  directivesInForce,
+  overriddenBuiltIns,
+  ProjectReads,
+} from '../../../server/src/reads/project-reads.js';
 import type { DirectivesList } from '@wingfoil-ui/contracts';
 import { WingfoilCli } from '../../../server/src/cli/adapter.js';
 import { REPO_ROOT } from '../../harness/cli.js';
@@ -475,5 +480,64 @@ describe('directivesInForce — one entry per directive id (bug-025, task-047 D4
         .filter((e) => e.frontmatter.id === 'testing')
         .map((e) => e.path),
     ).toEqual(['directives/custom/my testing.md']);
+  });
+});
+
+// task-114 D114-2 (R-06.6) — the built-in files a custom one of the same id overrides, listed too.
+describe('overriddenBuiltIns — the built-in directives a custom one overrides (task-114)', () => {
+  const sample = (version: string): DirectivesList =>
+    JSON.parse(
+      readFileSync(
+        path.join(REPO_ROOT, `test/contracts/samples/wingfoil-${version}/kanban/directives-list-shadowed.json`),
+        'utf8',
+      ),
+    ) as DirectivesList;
+  const testingAt = (list: DirectivesList, path: string) => ({
+    ...list.entries.find((e) => e.path === 'directives/custom/testing.md')!,
+    path,
+  });
+  const paths = (list: DirectivesList) => overriddenBuiltIns(list).map((e) => e.path);
+
+  it.each(['0.2.2', '0.3.2'])('is the shadowed built-in file (WingFoil %s)', (version) => {
+    const list = sample(version);
+    expect(paths(list)).toEqual(['directives/built-in/testing.md']);
+    expect(overriddenBuiltIns(list)[0]).toBe(list.entries.find((e) => e.path === 'directives/built-in/testing.md'));
+  });
+
+  it('is empty without two files of one id', () => {
+    const list = sample('0.3.2');
+    expect(paths({ entries: directivesInForce(list), warnings: [] })).toEqual([]);
+  });
+
+  it('is empty when the warning names the built-in as the file in force', () => {
+    const list = sample('0.3.2');
+    const warnings = [
+      "directive 'testing' defined in directives/built-in/testing.md, directives/custom/testing.md; using directives/built-in/testing.md",
+    ];
+    expect(paths({ ...list, warnings })).toEqual([]);
+  });
+
+  it('is empty for two custom files: a shadowed custom file stays unlisted', () => {
+    const list = sample('0.3.2');
+    const entries = [
+      testingAt(list, 'directives/custom/testing.md'),
+      testingAt(list, 'directives/custom/zz-testing.md'),
+    ];
+    expect(paths({ entries, warnings: [] })).toEqual([]);
+  });
+
+  it('is one file per id, the smallest built-in path', () => {
+    const list = sample('0.3.2');
+    const entries = [
+      testingAt(list, 'directives/built-in/team/x.md'),
+      testingAt(list, 'directives/built-in/team.md'),
+      testingAt(list, 'directives/custom/testing.md'),
+    ];
+    expect(paths({ entries, warnings: [] })).toEqual(['directives/built-in/team.md']);
+  });
+
+  it('is still found when the warning is cut', () => {
+    const list = sample('0.3.2');
+    expect(paths({ ...list, warnings: ['… 1 more warning'] })).toEqual(['directives/built-in/testing.md']);
   });
 });

@@ -15,11 +15,13 @@ import type { ProjectHeaderResponse, Traceability, UiCategory } from '@wingfoil-
 import { useEffect, useId, useMemo, useRef, useState, type FocusEvent, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { QueryError } from '../docs/QueryError.js';
+import { useAddressText } from '../shell/address-text.js';
 import { UiYamlWarning } from '../shell/UiYamlWarning.js';
 import { keyText } from '../text/key-text.js';
 import { Figures } from './Figures.js';
 import { MissingSection } from './MissingSection.js';
 import {
+  answerFor,
   categoryFacets,
   effectiveFilters,
   referenceKey,
@@ -117,7 +119,13 @@ export function TraceabilityView({ pid, filters, answer, header }: TraceabilityV
   const intl = useIntl();
   const navigate = useNavigate();
   const searchRef = useRef<HTMLInputElement>(null);
-  const data = answer.data;
+  const served = answer.data;
+  // D108-4: the answer with the linked bugs out when the address says so; every figure is the server's.
+  const bugsHidden = filters.bugs === 'hide';
+  const data = useMemo(
+    () => (served ? answerFor(served, bugsHidden ? { bugs: 'hide' } : {}) : undefined),
+    [served, bugsHidden],
+  );
 
   /** Moves to `next` filters (the scope kept unless given); the search replaces its entry. */
   const go = (next: TraceabilityFilters, replace = false): void => {
@@ -128,14 +136,7 @@ export function TraceabilityView({ pid, filters, answer, header }: TraceabilityV
     return Object.fromEntries(Object.entries(merged).filter(([, v]) => v !== undefined)) as TraceabilityFilters;
   };
 
-  // The search field types locally, so no keystroke is lost, and follows the address when it changes
-  // otherwise (back, Clear filters; D67-2) — state adjusted while rendering, not in an effect.
-  const [q, setQ] = useState(filters.q ?? '');
-  const [addressQ, setAddressQ] = useState(filters.q);
-  if (addressQ !== filters.q) {
-    setAddressQ(filters.q);
-    setQ(filters.q ?? '');
-  }
+  const [q, setQ] = useAddressText(filters.q);
 
   const elements = useMemo(() => new Map((data?.elements ?? []).map((e) => [e.id, e])), [data]);
   const rows = useMemo(() => (data ? visibleReferences(data, filters) : []), [data, filters]);
@@ -157,7 +158,10 @@ export function TraceabilityView({ pid, filters, answer, header }: TraceabilityV
   const announcement = announced.key === filterKey ? announced.count : undefined;
 
   const clear = (): void => {
-    go(filters.scope ? { scope: filters.scope } : {});
+    go({
+      ...(filters.scope ? { scope: filters.scope } : {}),
+      ...(filters.bugs ? { bugs: filters.bugs } : {}),
+    });
     searchRef.current?.focus();
   };
 
@@ -235,7 +239,7 @@ export function TraceabilityView({ pid, filters, answer, header }: TraceabilityV
       intl.formatMessage({ id: 'traceability.status.option' }, { status: STATUS_SELECT[s] });
     body = (
       <>
-        <Figures pid={pid} answer={data} projectVersion={header?.wingfoil.version ?? null} />
+        <Figures pid={pid} answer={data} projectVersion={header?.wingfoil.version ?? null} bugsHidden={bugsHidden} />
         {noFile && (
           <p className="trace-note">
             <span>
@@ -392,6 +396,17 @@ export function TraceabilityView({ pid, filters, answer, header }: TraceabilityV
             <FormattedMessage id="traceability.scope.project" />
           </Toggle>
         </Group>
+      )}
+      {shown && (
+        <label className="trace-bugs">
+          <input
+            type="checkbox"
+            checked={!bugsHidden}
+            onChange={(event) => go(withFilter({ bugs: event.target.checked ? undefined : 'hide' }))}
+          />
+          {WORD_SPACE}
+          <FormattedMessage id="traceability.bugs.show" />
+        </label>
       )}
       {body}
     </div>
