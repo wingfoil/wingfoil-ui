@@ -418,3 +418,15 @@ in this review. No red amendment or new bug is needed.
 `npm run test -- test/governance test/docs/public-text.test.ts` passes: 7 files, 127 tests.
 
 CI: pending for 12e72f7259675e8d2ba81231d5188d37defc2a18 (the wave run above concerns b1aa00b4).
+
+### run ids renumbered (N-139, 2026-12-19)
+
+After the line moved from the phase branch to `main`, the runner restarted the run numbering, so
+the merge into `main` (`1bb644c0`) left eight run ids twice in
+`docs/runs/task-115-wave-2-gate-v0.3.2.jsonl` and the runner stopped with N-139 ("run id
+task-115-wave-2-gate-v0.3.2/green/1 recorded twice"). The 2026-12-18 runs keep their ids; the
+2026-12-19 runs continue each phase's sequence: green/1–4 → green/5–8, refactor/1 → refactor/2,
+review/1 → review/3, start/2 → start/4, review/2 → review/4. Only the `id` field changed; the
+runner's local journal keeps the old step names for the 2026-12-19 runs. The successful done run
+of 2026-12-19 (merge `1bb644c0`, submit `8d48d4ff`) is not in the run log: the runner's record
+failed on the duplicate ids.
