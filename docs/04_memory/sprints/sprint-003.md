@@ -154,4 +154,82 @@ hold each check's result. Phase branch `design/dev-loop_v0.3.2`.
 
 ## Sprint Review
 
-<!-- What the Increment showed the stakeholders, and what changes in the Product Backlog. -->
+**Sprint:** active since 2026-12-05 (`afd35e9a`), two weeks; the review is held on 2026-12-19, at
+`main` `109f7c58`. **Sprint Goal:** met for the Sprint Backlog: every item is `done`. The features
+are not in Casey's hands yet: release `patch-v0.3.2` is still `in-development`, its validation not
+started. `patch-v0.3.1`, carried into this Sprint, was released on 2026-12-09 (`e0e13821`, tag
+`v0.3.1`).
+
+### The Increment
+
+`main` at `109f7c58`, with both waves merged (`db394b31`, `d6106321`). Its product code is the code
+the last full gate tested: `git diff --stat b1aa00b4 HEAD -- server web contracts test package.json
+package-lock.json .github` prints nothing. That gate is `gates.yml` `wave` run 50346942682 on
+`b1aa00b4`, all jobs success; `publish.yml` run 50473163610 on `1d693945` passed `gate` and `stage`
+(*Wave gates*, Wave 2). This review ran no suite again.
+
+**No stakeholder inspected the running Increment at this review**: it was written by an agent from
+the records. The approver's inspection of the screens is still due, at `pre-release-checks`.
+
+- **Sprint Backlog:** all 22 tasks whose `sprint` names this Sprint read `status: done`: task-098 …
+  task-115 and task-117 … task-119 (`docs/04_memory/v0.3.2/`), and task-116
+  (`docs/04_memory/v0.3.1/`). None moved to another Sprint. Four were added after the Sprint
+  started: task-116 (bug-060, bug-061), needed to release v0.3.1, and task-117, task-118, task-119
+  (bug-064, bug-062, bug-063).
+- **Features (scope items 1–9 of `patch-v0.3.2`), all built:** the home page (task-105, task-107);
+  *Traceability* rows of one height and the bugs checkbox (task-104, task-108); the Memory text
+  filter (task-109); the Today count badge (task-110); the element panel's categories and
+  missing-reference warning (task-111); the document's frontmatter box (task-112); the DNA icons
+  (task-113); the Directives badges (task-114).
+- **Bugs of the content:** bug-054, bug-057, bug-058, bug-059, bug-062, bug-063 and bug-064 are
+  fixed by `done` tasks and all read `status: in-review`. None is `closed`: the approver's
+  `in-review → resolved → closed` are pending, and the release's Success Criteria ask for `closed`.
+  bug-060 and bug-061 (v0.3.1) are `closed` (`d897ff2f`, `c6ae927d`).
+- **Budget:** 15 active days, validation included. `git log` on `main` shows release work on 12
+  dates from 2026-12-05 to 2026-12-19 (none on 12-06, 12-07 and 12-13), the planning and the end of
+  v0.3.1 among them. Validation (2–3 active days, dl-009 action 9) is still to come, so the total
+  is expected at the budget's limit; that is an estimate.
+
+### The open release
+
+`patch-v0.3.2` (`docs/04_memory/planning/v1/patch-v0.3.2.md`) reads `status: in-development` and
+`sprint: "sprint-003"`. `workflow next sw-life-cycle-1-plan` lists
+`release-submit.pre-release-checks@release:patch-v0.3.2` as ready. It is **reported late in this
+Sprint** and its `sprint` is not rewritten: there is no next Sprint to name
+(`docs/04_memory/sprints/` ends at sprint-003, and `next-sprint` follows this review). Its Sprint
+Backlog is done, so the `scrum` condition for approving it holds. This review does not gate the
+release.
+
+Open for its validation:
+
+- **The screens**, for the approver's inspection against `docs/00_reference/ux-reference.md`: the
+  home page, *Traceability*, the Memory list, the Today sidebar entry, the element panel, the
+  element document, DNA, Directives, the nested document dialog and the Configuration tabs
+  (task-115 AC-4; the tabs at both widths and in both themes, task-119 AC-2).
+- **bug-058 and bug-066:** `npm run test:timing` failed at both wave gates on the distributed
+  shapes' 200 ms bound, accepted there as a deviation (N-100, N-135). The release's Success
+  Criteria name that check for bug-058, and N-100 keeps bug-058 from `closed` until bug-066 is
+  resolved. bug-066 is `open` with no release, so as they stand these criteria cannot pass: the
+  approver either places bug-066 in v0.3.2 or accepts the limitation for this release.
+
+### Changes to the Product Backlog
+
+- **New, `open`, with no release** (`release: ""`), to be triaged by the approver:
+  - bug-065 (high): a project's reads stall after a write on a long-running console, cause not
+    located. task-117 bounds the stall at 120 s and logs the next occurrence.
+  - bug-066 (medium): the 200 ms bound of the distributed shapes; to be ruled before the release's
+    validation ends, as above.
+  - bug-067 (low): TT-PERF-02 G-10.1 intermittent on `net::ERR_NETWORK_CHANGED`.
+  - bug-068 (medium): the alias-bound test's 20 s watchdog under external load.
+
+  Those not ruled into v0.3.2 are inputs of the release-planning of v0.3.3.
+- **Carried to the release-planning of v0.3.3:** TypeScript 7 and js-yaml 5 (dl-020 action 3;
+  `patch-v0.3.2` *Scope*).
+- **Next in the release order:** v0.3.3, the work that does not depend on WingFoil v0.4
+  (`dl-021-scope-and-order-of-the-releases-from-v0.3.1-to-v0.4.1` Decision 5): the timeline (R6,
+  R7), files (R8), the command palette (S6), the git worktrees of dl-013 as amended by dl-030, the
+  automatic update spike, `SafeToolMessage`, the note on where a type's elements come from and the
+  *Configuration › Identity* tab. No release element exists for it yet.
+- **For the retrospective, not the Product Backlog:** the tasks added after planning; the review
+  rejections of both waves (7 of 15 verdicts, then 8 of 18); the timing gate that failed in every
+  run; the suite's failures under machine load (bug-062 at N-117 and N-123, bug-068).
