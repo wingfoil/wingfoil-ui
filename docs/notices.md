@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:budget-trunk-2026-W51 -->
+### N-140 · 2026-12-19 · trunk:runner
+
+- **Status:** open
+- **Kind:** budget
+- **Opened:** 2026-12-19T20:46:27Z
+- **Line:** trunk
+- **Element:** trunk:runner
+- **Reason:** the weekly token budget is spent (45024412 of 45000000 weighted tokens, 2026-W51)
+- **Unblock:** `wait for the next week, or raise lines.trunk.weekly_token_budget in config/runner.yaml (governance-evolution, on the trunk)`
+
 ## Closed
 
 <!-- runner:closed -->
