@@ -146,3 +146,39 @@ The results below are the ruling's own account; this session re-ran none of them
   are the approver's. Open and carried forward as limits: bug-065, bug-066, bug-067.
 - **Not done here (the approver's acts):** AC-6 (the merge into `main`, the push of `main`) and AC-7
   (the line back to `main`) follow after the review.
+
+### review (2026-12-19, independent reviewer) — rejected
+
+`trunk:task-115-wave-2-gate-v0.3.2`, reviewed head `4440339d`. Read the authoritative task and
+`sprint-003` in `<trunk checkout>`, the reviewer directives and the prior review/rework notes on
+the task branch. `git stash show -p stash@{0}` contains another task's traceability work: left
+untouched. `git var GIT_AUTHOR_IDENT` confirms the agent address. `workflow next
+sw-life-cycle-1-plan` selects review; `bug: []` has no synchronization targets.
+
+**F-1 — incomplete and inconsistent acceptance evidence (AC-5, AC-6, AC-7).** Checked all seven
+criteria and both gate records for this class. The authoritative task and sprint still mark
+integration pending. However, `git show d6106321 --format=fuller --no-patch` establishes the merge
+parents `cf966b0a` and `b1aa00b4`; `git diff --name-only b1aa00b4 d6106321` lists
+`.wingfoil/directives/custom/wingfoil-cli.md` and
+`docs/05_plans/governance-evolution/governance-evolution-22-plan.md`. These main-only exceptions
+must be recorded, rather than claiming an empty diff. `git show 1d693945 -- config/runner.yaml`
+establishes the line switch to `main`. Neither authoritative gate record supplies the push result
+or publication rehearsal run/result. Complete and reconcile the task and sprint records from
+verified integration and approver evidence before review; obtain any missing authorized operation
+through the approver. Keep the later approval/done merge distinct.
+
+**F-2 — process metrics regression (AC-5).** The authoritative sprint again reports 24 review
+records including errors as though they were blocked/resumed review rounds. The task branch's
+prior review and rework explicitly distinguish six errors from 18 verdicts (8 rejected,
+10 completed), and corrected both records there. Recompute the complete wave from its
+`docs/runs/` review entries, distinguish errors from verdicts, and preserve the correction in the
+authoritative records. Reconcile records when moving the line so completed rework is retained.
+
+`git diff --name-only HEAD...main` and `git diff --name-only
+HEAD...design/dev-loop_v0.3.2` are empty. `git diff --name-only b1aa00b4 HEAD` lists only governance,
+runner configuration and gate records, with no product or test changes. No tests rerun for this
+record review: missing acceptance evidence prevents acceptance. CI, timing, audit and tool results
+remain attributed to the green notes' approver report; they were not independently rerun. Both
+findings belong to this task and are tracked by its park reason; no bug or red amendment is needed.
+
+CI: pending for 4440339d (reviewed task head; wave run 50346942682 concerns b1aa00b4).
