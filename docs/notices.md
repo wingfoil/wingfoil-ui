@@ -11,20 +11,45 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-task-115-wave-2-gate-v0.3.2/done/1 -->
+### N-138 · 2026-12-19 · trunk:task-115-wave-2-gate-v0.3.2
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-19T16:06:25Z
+- **Line:** trunk
+- **Element:** trunk:task-115-wave-2-gate-v0.3.2
+- **Reason:** blocked (run task-115-wave-2-gate-v0.3.2/done/1): merge of main into task/task-115-wave-2-gate-v0.3.2 conflicts in docs/04_memory/v0.3.2/task-115-wave-2-gate-v0.3.2.md; the task branch needs a refresh from main with that file resolved before integration
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-138 --how "<what solved it>"`
+
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-115-wave-2-gate-v0.3.2 -->
+### N-137 · 2026-12-19 · trunk:task-115-wave-2-gate-v0.3.2
+
+- **Status:** closed 2026-12-19T16:06:08Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-19T15:19:43Z
+- **Line:** trunk
+- **Element:** trunk:task-115-wave-2-gate-v0.3.2
+- **Reason:** backlog-item.approve@task:task-115-wave-2-gate-v0.3.2 waits for the approver
+- **Ready:** yes
+- **Head:** c631f79f
+- **Evidence:** run task-115-wave-2-gate-v0.3.2/review/2 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a wave gate task: no red-first criterion, its checks run in green: no red-first criterion, red is skipped
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-137 --reason 'Approved backlog-item.approve@task:task-115-wave-2-gate-v0.3.2 at c631f79f: run task-115-wave-2-gate-v0.3.2/review/2 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a wave gate task: no red-first criterion, its checks run in green: no red-first criterion, red is skipped'`
+
 <!-- key:refresh-trunk-task-115-wave-2-gate-v0.3.2 -->
 ### N-136 · 2026-12-19 · trunk:task-115-wave-2-gate-v0.3.2
 
-- **Status:** open
+- **Status:** closed 2026-12-19T15:15:04Z — task/task-115-wave-2-gate-v0.3.2 is level with main
 - **Kind:** refresh
 - **Opened:** 2026-12-19T13:54:11Z
 - **Line:** trunk
 - **Element:** trunk:task-115-wave-2-gate-v0.3.2
 - **Reason:** task/task-115-wave-2-gate-v0.3.2 not updated with main before backlog-item.review@task:task-115-wave-2-gate-v0.3.2: merging main into it conflicts (Auto-merging docs/04_memory/sprints/sprint-003.md), and backlog-item.review@task:task-115-wave-2-gate-v0.3.2 would see a stale branch; the step waits
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --check-git && cd <trunk worktrees>/task-115-wave-2-gate-v0.3.2 && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.ext.allow=never -c protocol.fd.allow=never merge refs/heads/main (solve the conflict and commit in the task's worktree; the next run brings it level and launches backlog-item.review@task:task-115-wave-2-gate-v0.3.2)`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:halt-trunk-errors -->
 ### N-135 · 2026-12-19 · trunk:task-115-wave-2-gate-v0.3.2
