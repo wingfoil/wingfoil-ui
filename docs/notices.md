@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-task-115-wave-2-gate-v0.3.2/done/1 -->
+### N-138 · 2026-12-19 · trunk:task-115-wave-2-gate-v0.3.2
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-19T16:06:25Z
+- **Line:** trunk
+- **Element:** trunk:task-115-wave-2-gate-v0.3.2
+- **Reason:** blocked (run task-115-wave-2-gate-v0.3.2/done/1): merge of main into task/task-115-wave-2-gate-v0.3.2 conflicts in docs/04_memory/v0.3.2/task-115-wave-2-gate-v0.3.2.md; the task branch needs a refresh from main with that file resolved before integration
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-138 --how "<what solved it>"`
+
 ## Closed
 
 <!-- runner:closed -->
