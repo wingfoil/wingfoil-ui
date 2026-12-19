@@ -267,3 +267,107 @@ stash `stash@{0}` is task-109's work, not this step's: left untouched.
   rehearsal (dl-011), and the line `trunk` back to `main` (rule 13); the merge commit, `git diff <tip>
   <merge>` (expected empty) and the line-switch commit then go into this task and `sprint-003` before
   review.
+
+### green (2026-12-19, developer, on `main` after the line switch)
+
+`trunk:task-115-wave-2-gate-v0.3.2`. Approver's ruling N-135 (push of `design/dev-loop_v0.3.2`, the
+`scope=wave` dispatch, the machine-free slot, `npm ci` with `npm audit --omit=dev`, the
+`scripts/checks` tools), approved at tip `b1aa00b4`. No product code, test or configuration change.
+The results below are the ruling's own account; this session re-ran none of them.
+
+- **AC-1 — wave scope on CI.** `gates.yml` `scope=wave`, tip `b1aa00b4`, run 50346942682, all jobs
+  green: `checks`, `contract`, `coverage`, `smoke`, `publish-smoke`, `e2e-wave` chromium 1 and 2,
+  firefox 1 and 2, webkit 1 and 2. The `e2e-wave` job runs each screen's axe check in both themes
+  (AC-4).
+- **AC-2 — timing, deviation.** `npm run test:timing` alone through the machine-free slot (granted
+  at load 2.36, 37 min, load rose to 24): 3 failed, 32 passed. Only task-102 AC-1's distributed
+  shapes were over the 200 ms bound: Documentation `distributed-star` 208 ms, element page
+  `distributed-underscore` 230 ms, side panel `distributed-underscore` 278 ms (load 9-11). Accepted
+  as a deviation of Wave 2, as Wave 1 (N-100); tracked by bug-066 (`open`). No
+  `net::ERR_NETWORK_CHANGED` (bug-067) recurrence is reported.
+- **AC-3 — smoke, publish smoke, audit.** `smoke` and `publish-smoke` are jobs of run 50346942682,
+  success. `npm ci` then `npm audit --omit=dev`: 0 vulnerabilities.
+- **AC-4 — tools and screens.** `check_tasks.py v0.3.2`, `check_releases.py`, `check_bdd.py`,
+  `check_backlog.py`: all OK. Axe: see AC-1. Screens to list for the approver's inspection against
+  `docs/00_reference/ux-reference.md` at `pre-release-checks`: the home page (task-107);
+  *Traceability* (task-108); the Memory list (task-109); the Today sidebar entry (task-110); the
+  element panel (task-111); the element document (task-112, task-118); *Configuration* › DNA and the
+  DNA cards (task-113); *Directives* (task-114); the *Configuration* tabs (task-119).
+- **Bugs.** bug-062 (task-118) and bug-063 (task-119) read `in-review`: `in-review → resolved → closed`
+  are the approver's. Open and carried forward as limits: bug-065, bug-066, bug-067.
+- **Not done here (the approver's acts):** AC-6 (the merge into `main`, the push of `main`) and AC-7
+  (the line back to `main`) follow after the review.
+
+### review (2026-12-19, independent reviewer) — rejected
+
+`trunk:task-115-wave-2-gate-v0.3.2`, reviewed head `4440339d`. Read the authoritative task and
+`sprint-003` in `<trunk checkout>`, the reviewer directives and the prior review/rework notes on
+the task branch. `git stash show -p stash@{0}` contains another task's traceability work: left
+untouched. `git var GIT_AUTHOR_IDENT` confirms the agent address. `workflow next
+sw-life-cycle-1-plan` selects review; `bug: []` has no synchronization targets.
+
+**F-1 — incomplete and inconsistent acceptance evidence (AC-5, AC-6, AC-7).** Checked all seven
+criteria and both gate records for this class. The authoritative task and sprint still mark
+integration pending. However, `git show d6106321 --format=fuller --no-patch` establishes the merge
+parents `cf966b0a` and `b1aa00b4`; `git diff --name-only b1aa00b4 d6106321` lists
+`.wingfoil/directives/custom/wingfoil-cli.md` and
+`docs/05_plans/governance-evolution/governance-evolution-22-plan.md`. These main-only exceptions
+must be recorded, rather than claiming an empty diff. `git show 1d693945 -- config/runner.yaml`
+establishes the line switch to `main`. Neither authoritative gate record supplies the push result
+or publication rehearsal run/result. Complete and reconcile the task and sprint records from
+verified integration and approver evidence before review; obtain any missing authorized operation
+through the approver. Keep the later approval/done merge distinct.
+
+**F-2 — process metrics regression (AC-5).** The authoritative sprint again reports 24 review
+records including errors as though they were blocked/resumed review rounds. The task branch's
+prior review and rework explicitly distinguish six errors from 18 verdicts (8 rejected,
+10 completed), and corrected both records there. Recompute the complete wave from its
+`docs/runs/` review entries, distinguish errors from verdicts, and preserve the correction in the
+authoritative records. Reconcile records when moving the line so completed rework is retained.
+
+`git diff --name-only HEAD...main` and `git diff --name-only
+HEAD...design/dev-loop_v0.3.2` are empty. `git diff --name-only b1aa00b4 HEAD` lists only governance,
+runner configuration and gate records, with no product or test changes. No tests rerun for this
+record review: missing acceptance evidence prevents acceptance. CI, timing, audit and tool results
+remain attributed to the green notes' approver report; they were not independently rerun. Both
+findings belong to this task and are tracked by its park reason; no bug or red amendment is needed.
+
+CI: pending for 4440339d (reviewed task head; wave run 50346942682 concerns b1aa00b4).
+
+### start (2026-12-19, developer) — rework after review F-1, F-2
+
+`trunk:task-115-wave-2-gate-v0.3.2`. Both findings are recorded in `sprint-003` › *Wave 2 gate* and
+here; no code, test or configuration changed. The "Not done here" bullet of the green notes is
+superseded by the integration below.
+
+- **AC-6 — into `main`** (ruling N-137): merge `d6106321` (`git show d6106321 --format=fuller
+  --no-patch`), `--no-ff`, parents `cf966b0a` and `b1aa00b4` (the tested tip). `git diff --name-only
+  b1aa00b4 d6106321` lists exactly the two files only `main` carries, the main-only exceptions:
+  `.wingfoil/directives/custom/wingfoil-cli.md` and
+  `docs/05_plans/governance-evolution/governance-evolution-22-plan.md`; the diff is not empty.
+  Push: `git branch -a --contains d6106321` lists `remotes/origin/main`, and `origin/main` is
+  `1d693945`: `main` is pushed. **Publication rehearsal (`publish.yml --ref main`) on `d6106321`:
+  no run id or result is on record**; `gh` is not available to this run, so it stays the approver's
+  dispatch, to be recorded before review (`RESULT: blocked decision` is not raised at this `start`
+  step; the review rejects again if it is still missing).
+- **AC-7 — line back to `main`:** commit `1d693945` changes `config/runner.yaml` (`git show 1d693945
+  --stat`), before `pre-release-checks`.
+- **F-2 — review metrics** (`docs/runs/` of the ten tasks, `grep` of the review-phase entries and of
+  their `exit_status`/`result`): 24 entries = 6 errors (exit status 1: task-107 5, task-108 1) + 18
+  verdicts (8 rejected: task-107 1, task-108 2, task-111 1, task-118 3, task-119 1; 10 completed).
+  The sprint record carries this accounting; errors are not review rounds.
+- The later approval/`done` merge of this gate stays a distinct merge.
+
+### the approver's evidence for AC-6 (N-137, 2026-12-19)
+
+The approver's ruling of N-137, which sits in `docs/notices.md` of the phase branch
+`design/dev-loop_v0.3.2` and not of `main` (the line moved to `main` with it), recorded here so the
+records of `main` carry it:
+
+- **Push:** the line clone's `design/dev-loop_v0.3.2` at `47c64620` pushed first, then `git push
+  origin main` up to `1d693945` (it carries `cf966b0a`, the merge `d6106321` and the line switch
+  `1d693945`); the runner home fast-forwarded to `1d693945` (no lock change).
+- **Publication rehearsal:** `gh workflow run publish.yml --ref main`, run 50473163610 on
+  `1d693945`, not `d6106321` as the rework note above says (`1d693945` is the line switch, the merge's
+  only child, and changes `config/runner.yaml` only); conclusion success: `gate` success, `stage`
+  success, `promote` and `release` skipped as for every dispatch (`gh run view 50473163610`).

@@ -108,40 +108,49 @@ Execution Notes hold each check's command and output. Phase branch `design/dev-l
   - task-102's strict timing was left to the machine-free slot (bug-058's *fix review* note): this
     gate's timing run covers it.
 
-### Wave 2 gate — 2026-12-18
+### Wave 2 gate — 2026-12-19
 
 Wave 2 (*the web features*): task-107, task-108, task-109, task-110, task-111, task-112, task-113,
-task-114, and the two bug fixes task-118 (bug-062) and task-119 (bug-063), all `done`. The gate is
-the runner task task-115 (`flow: direct`); its Execution Notes hold each check and its source.
-Phase branch `design/dev-loop_v0.3.2`.
+task-114, and task-118 and task-119 (the bug fixes of bug-062 and bug-063, added to the wave after
+planning), all `done`. The gate is the runner task task-115 (`flow: direct`); its Execution Notes
+hold each check's result. Phase branch `design/dev-loop_v0.3.2`.
 
 - **The wave scope on CI** (task-115 AC-1, ruling N-135): tested tip `b1aa00b4`, `gates.yml`
-  `workflow_dispatch` `scope=wave`, run 50346942682, all jobs green: `checks`, `contract`,
-  `coverage`, `smoke`, `publish-smoke`, `e2e-wave` chromium, firefox and webkit (two shards each).
+  `scope=wave`, run 50346942682, all jobs success: `checks`, `contract`, `coverage`, `smoke`,
+  `publish-smoke`, `e2e-wave` chromium 1 and 2, firefox 1 and 2, webkit 1 and 2.
 - **Timing — deviation** (task-115 AC-2): `npm run test:timing` alone through the machine-free slot
-  on the same tip (granted at load 2.36; the run took 37 min and the load rose to 24): 3 failed, 32
-  passed, all on task-102 AC-1 distributed shapes over the 200 ms bound (Documentation
-  distributed-star 208 ms, element page distributed-underscore 230 ms, side panel
-  distributed-underscore 278 ms, at load 9–11). Accepted as a deviation of Wave 2, as Wave 1
-  (N-100); tracked by bug-066 (`open`).
-- **Runtime audit** (task-115 AC-3): `npm ci` then `npm audit --omit=dev`: 0 vulnerabilities;
-  `test:smoke` and `test:publish-smoke` are jobs of run 50346942682, success.
-- **The tools** (task-115 AC-4): `check_tasks.py v0.3.2`, `check_releases.py`, `check_bdd.py` and
-  `check_backlog.py` OK. Axe results are those of the screens' e2e specs inside `e2e-wave`.
-- **Into `main`, the line back to `main`** (task-115 AC-6, AC-7): pending at this record, after the
-  approver's push; to be added with their commits.
-- **The wave:** merges into the phase branch (`git log --grep '^merge: task-1'`): task-107
-  `48e269d2` and task-108 `e6c4583f` (2026-12-15), task-110 `7401a3a8` (12-16), task-112 `5e7c14d9`,
-  task-109 `f1980a61` and task-113 `84743eee` (12-17), task-111 `30073fad`, task-114 `ff74d13d`,
-  task-118 `c76d7995` and task-119 `43ee7302` (12-18); 10 tasks closed over 4 active days.
-- **Review rounds** (verdicts, from the `phase: review` entries of `docs/runs/<task-id>.jsonl`,
-  corrected after task-115 review round 1; the earlier count read `### review` headings): task-107 2,
-  task-108 3, task-109 1, task-110 1, task-111 2, task-112 1, task-113 1, task-114 1, task-118 4,
-  task-119 2: 18 verdicts, 8 rejected and 10 completed. The same files hold 24 review runs: the
-  other 6 are error runs, not verdicts (task-107 five, task-108 one).
-- **Bugs:** bug-062 (task-118) and bug-063 (task-119) read `in-review`: the approver's
-  `in-review → resolved` and then `resolved → closed` are pending. bug-066 and bug-067 (Wave 1)
-  stay `open`; bug-066 recurred at this gate's timing run, bug-067 did not.
+  on the same tip: 3 failed, 32 passed; only task-102 AC-1's distributed shapes over the 200 ms
+  bound (Documentation `distributed-star` 208 ms, element page `distributed-underscore` 230 ms,
+  side panel `distributed-underscore` 278 ms), at load 9-11 (granted at 2.36, 37 min, load rose to
+  24). Accepted as in Wave 1 (N-100); bug-066 stays `open`.
+- **Runtime audit** (AC-3): `npm ci` then `npm audit --omit=dev`: 0 vulnerabilities.
+- **The tools** (AC-4): `check_tasks.py v0.3.2`, `check_releases.py`, `check_bdd.py`,
+  `check_backlog.py` OK.
+- **The wave:** from 2026-12-14 10:36 (task-107 `start`, `c321752e`) to 2026-12-18 16:51 (task-119
+  `done`, `ce06c2ba`), 5 active days (12-14 to 12-18); 10 tasks closed.
+- **Review rounds** (the runner's run records, `docs/runs/`; the review-phase entries of the ten
+  tasks, errors told apart from verdicts): 24 review-phase entries, of which 6 are errors (exit
+  status 1: task-107 5, task-108 1; an error is not a verdict) and 18 are verdicts, 8 rejected and
+  10 completed. Verdicts per task: task-107 2 (1 rejected), task-108 3 (2), task-109 1, task-110 1,
+  task-111 2 (1), task-112 1, task-113 1, task-114 1, task-118 4 (3), task-119 2 (1). Counted again
+  at the rework of task-115's review (`grep` of `docs/runs/task-1{07..09,10..14,18,19}-*.jsonl`).
+- **Bugs:** bug-062 (task-118) and bug-063 (task-119) read `in-review`; the approver's
+  `in-review → resolved → closed` are pending.
+- **Carried forward:** bug-065 (cause of bug-064's stall not located), bug-066 (the distributed
+  shapes' bound under `test:timing`) and bug-067 (`net::ERR_NETWORK_CHANGED`), all `open`.
+- **Into `main`** (task-115 AC-6, ruling N-137): `git merge --no-ff` of the tested tip `b1aa00b4`
+  into `main`: merge commit `d6106321`, parents `cf966b0a` and `b1aa00b4`. `git diff --name-only
+  b1aa00b4 d6106321` is not empty: it names the two files only `main` carries,
+  `.wingfoil/directives/custom/wingfoil-cli.md` and
+  `docs/05_plans/governance-evolution/governance-evolution-22-plan.md` (the main-only exceptions).
+  Push: `origin/main` contains `1d693945` (`git branch -a --contains d6106321` lists
+  `remotes/origin/main`), so `main` is pushed: the phase branch at `47c64620` first, then `main` up
+  to `1d693945`, with the approver's OK (N-137). `publish.yml` rehearsal: `gh workflow run
+  publish.yml --ref main`, run 50473163610 on `1d693945` (the line switch, child of `d6106321`),
+  conclusion success: `gate` success, `stage` success, `promote` and `release` skipped as for every
+  dispatch. The merge of the gate's own approval and `done` records is a later, distinct merge.
+- **The line back to `main`** (AC-7): `config/runner.yaml` switched by commit `1d693945` ("line
+  trunk back on main", wingfoil-cli rule 13, N-137).
 
 ## Sprint Review
 

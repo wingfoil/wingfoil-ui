@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:refresh-trunk-task-115-wave-2-gate-v0.3.2 -->
+### N-136 · 2026-12-19 · trunk:task-115-wave-2-gate-v0.3.2
+
+- **Status:** open
+- **Kind:** refresh
+- **Opened:** 2026-12-19T13:54:11Z
+- **Line:** trunk
+- **Element:** trunk:task-115-wave-2-gate-v0.3.2
+- **Reason:** task/task-115-wave-2-gate-v0.3.2 not updated with main before backlog-item.review@task:task-115-wave-2-gate-v0.3.2: merging main into it conflicts (Auto-merging docs/04_memory/sprints/sprint-003.md), and backlog-item.review@task:task-115-wave-2-gate-v0.3.2 would see a stale branch; the step waits
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --check-git && cd <trunk worktrees>/task-115-wave-2-gate-v0.3.2 && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.ext.allow=never -c protocol.fd.allow=never merge refs/heads/main (solve the conflict and commit in the task's worktree; the next run brings it level and launches backlog-item.review@task:task-115-wave-2-gate-v0.3.2)`
+
 ## Closed
 
 <!-- runner:closed -->
