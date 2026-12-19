@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:halt-trunk-errors -->
 ### N-135 · 2026-12-19 · trunk:task-115-wave-2-gate-v0.3.2
 
-- **Status:** open
+- **Status:** closed 2026-12-19T13:11:55Z — resumed by the approver
 - **Kind:** halt
 - **Opened:** 2026-12-19T10:51:48Z
 - **Line:** trunk
 - **Element:** trunk:task-115-wave-2-gate-v0.3.2
 - **Reason:** 3 errors in a row, the last: phase-merged-direct: reject: the head lacks the phase branch main: git diff --name-only HEAD...main lists .wingfoil/directives/custom/wingfoil-cli.md, config/runner.yaml, docs/04 memory/sprints/sprint-003.md, docs/05 plans/governance-evolution/governance-evolution-22-plan.md; merge it last (git merge --no-ff main, defi…; fix the cause first (npx wingfoil agent list)
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-119-the-configuration-tabs-show-no-scrollbar-beside-them -->
 ### N-134 · 2026-12-18 · trunk:task-119-the-configuration-tabs-show-no-scrollbar-beside-them
