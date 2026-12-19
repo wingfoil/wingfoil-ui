@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:failure-trunk-run_log_trunk_checkout_docs_runs_task-115-wave-2-gate-v0.3 -->
 ### N-139 · 2026-12-19 · trunk:runner
 
-- **Status:** open
+- **Status:** closed 2026-12-19T20:46:18Z — the line ran again without a failure
 - **Kind:** failure
 - **Opened:** 2026-12-19T18:57:05Z
 - **Line:** trunk
 - **Element:** trunk:runner
 - **Reason:** runner failure: run log <trunk checkout>/docs/runs/task-115-wave-2-gate-v0.3.2.jsonl: run id task-115-wave-2-gate-v0.3.2/green/1 recorded twice (the notice closes by itself once the line runs again without a failure)
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --dry-run`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:blocked-trunk-task-115-wave-2-gate-v0.3.2/done/1 -->
 ### N-138 · 2026-12-19 · trunk:task-115-wave-2-gate-v0.3.2
