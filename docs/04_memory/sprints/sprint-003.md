@@ -128,16 +128,27 @@ hold each check's result. Phase branch `design/dev-loop_v0.3.2`.
   `check_backlog.py` OK.
 - **The wave:** from 2026-12-14 10:36 (task-107 `start`, `c321752e`) to 2026-12-18 16:51 (task-119
   `done`, `ce06c2ba`), 5 active days (12-14 to 12-18); 10 tasks closed.
-- **Review rounds** (the runner's run records, `docs/runs/`; review-phase records, including
-  blocked and resumed ones): task-107 7 (1 rejected), task-108 4 (2), task-109 1, task-110 1,
-  task-111 2 (1), task-112 1, task-113 1, task-114 1, task-118 4 (3), task-119 2 (1): 24 records, 8
-  rejected.
+- **Review rounds** (the runner's run records, `docs/runs/`; the review-phase entries of the ten
+  tasks, errors told apart from verdicts): 24 review-phase entries, of which 6 are errors (exit
+  status 1: task-107 5, task-108 1; an error is not a verdict) and 18 are verdicts, 8 rejected and
+  10 completed. Verdicts per task: task-107 2 (1 rejected), task-108 3 (2), task-109 1, task-110 1,
+  task-111 2 (1), task-112 1, task-113 1, task-114 1, task-118 4 (3), task-119 2 (1). Counted again
+  at the rework of task-115's review (`grep` of `docs/runs/task-1{07..09,10..14,18,19}-*.jsonl`).
 - **Bugs:** bug-062 (task-118) and bug-063 (task-119) read `in-review`; the approver's
   `in-review → resolved → closed` are pending.
 - **Carried forward:** bug-065 (cause of bug-064's stall not located), bug-066 (the distributed
   shapes' bound under `test:timing`) and bug-067 (`net::ERR_NETWORK_CHANGED`), all `open`.
-- **Into `main`** (AC-6) and **the line back to `main`** (AC-7): recorded in task-115's Execution
-  Notes when done.
+- **Into `main`** (task-115 AC-6, ruling N-137): `git merge --no-ff` of the tested tip `b1aa00b4`
+  into `main`: merge commit `d6106321`, parents `cf966b0a` and `b1aa00b4`. `git diff --name-only
+  b1aa00b4 d6106321` is not empty: it names the two files only `main` carries,
+  `.wingfoil/directives/custom/wingfoil-cli.md` and
+  `docs/05_plans/governance-evolution/governance-evolution-22-plan.md` (the main-only exceptions).
+  Push: `origin/main` contains `1d693945` (`git branch -a --contains d6106321` lists
+  `remotes/origin/main`), so `main` is pushed. `publish.yml` rehearsal on `d6106321`: run id and
+  result not yet recorded (the approver's dispatch; asked for at task-115's review). The merge of
+  the gate's own approval and `done` records is a later, distinct merge.
+- **The line back to `main`** (AC-7): `config/runner.yaml` switched by commit `1d693945` ("line
+  trunk back on main", wingfoil-cli rule 13, N-137).
 
 ## Sprint Review
 

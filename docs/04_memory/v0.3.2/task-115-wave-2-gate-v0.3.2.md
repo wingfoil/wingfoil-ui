@@ -182,3 +182,27 @@ remain attributed to the green notes' approver report; they were not independent
 findings belong to this task and are tracked by its park reason; no bug or red amendment is needed.
 
 CI: pending for 4440339d (reviewed task head; wave run 50346942682 concerns b1aa00b4).
+
+### start (2026-12-19, developer) — rework after review F-1, F-2
+
+`trunk:task-115-wave-2-gate-v0.3.2`. Both findings are recorded in `sprint-003` › *Wave 2 gate* and
+here; no code, test or configuration changed. The "Not done here" bullet of the green notes is
+superseded by the integration below.
+
+- **AC-6 — into `main`** (ruling N-137): merge `d6106321` (`git show d6106321 --format=fuller
+  --no-patch`), `--no-ff`, parents `cf966b0a` and `b1aa00b4` (the tested tip). `git diff --name-only
+  b1aa00b4 d6106321` lists exactly the two files only `main` carries, the main-only exceptions:
+  `.wingfoil/directives/custom/wingfoil-cli.md` and
+  `docs/05_plans/governance-evolution/governance-evolution-22-plan.md`; the diff is not empty.
+  Push: `git branch -a --contains d6106321` lists `remotes/origin/main`, and `origin/main` is
+  `1d693945`: `main` is pushed. **Publication rehearsal (`publish.yml --ref main`) on `d6106321`:
+  no run id or result is on record**; `gh` is not available to this run, so it stays the approver's
+  dispatch, to be recorded before review (`RESULT: blocked decision` is not raised at this `start`
+  step; the review rejects again if it is still missing).
+- **AC-7 — line back to `main`:** commit `1d693945` changes `config/runner.yaml` (`git show 1d693945
+  --stat`), before `pre-release-checks`.
+- **F-2 — review metrics** (`docs/runs/` of the ten tasks, `grep` of the review-phase entries and of
+  their `exit_status`/`result`): 24 entries = 6 errors (exit status 1: task-107 5, task-108 1) + 18
+  verdicts (8 rejected: task-107 1, task-108 2, task-111 1, task-118 3, task-119 1; 10 completed).
+  The sprint record carries this accounting; errors are not review rounds.
+- The later approval/`done` merge of this gate stays a distinct merge.
