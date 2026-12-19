@@ -206,3 +206,17 @@ superseded by the integration below.
   verdicts (8 rejected: task-107 1, task-108 2, task-111 1, task-118 3, task-119 1; 10 completed).
   The sprint record carries this accounting; errors are not review rounds.
 - The later approval/`done` merge of this gate stays a distinct merge.
+
+### the approver's evidence for AC-6 (N-137, 2026-12-19)
+
+The approver's ruling of N-137, which sits in `docs/notices.md` of the phase branch
+`design/dev-loop_v0.3.2` and not of `main` (the line moved to `main` with it), recorded here so the
+records of `main` carry it:
+
+- **Push:** the line clone's `design/dev-loop_v0.3.2` at `47c64620` pushed first, then `git push
+  origin main` up to `1d693945` (it carries `cf966b0a`, the merge `d6106321` and the line switch
+  `1d693945`); the runner home fast-forwarded to `1d693945` (no lock change).
+- **Publication rehearsal:** `gh workflow run publish.yml --ref main`, run 50473163610 on
+  `1d693945`, not `d6106321` as the rework note above says (`1d693945` is the line switch, the merge's
+  only child, and changes `config/runner.yaml` only); conclusion success: `gate` success, `stage`
+  success, `promote` and `release` skipped as for every dispatch (`gh run view 50473163610`).

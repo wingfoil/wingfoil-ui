@@ -144,9 +144,11 @@ hold each check's result. Phase branch `design/dev-loop_v0.3.2`.
   `.wingfoil/directives/custom/wingfoil-cli.md` and
   `docs/05_plans/governance-evolution/governance-evolution-22-plan.md` (the main-only exceptions).
   Push: `origin/main` contains `1d693945` (`git branch -a --contains d6106321` lists
-  `remotes/origin/main`), so `main` is pushed. `publish.yml` rehearsal on `d6106321`: run id and
-  result not yet recorded (the approver's dispatch; asked for at task-115's review). The merge of
-  the gate's own approval and `done` records is a later, distinct merge.
+  `remotes/origin/main`), so `main` is pushed: the phase branch at `47c64620` first, then `main` up
+  to `1d693945`, with the approver's OK (N-137). `publish.yml` rehearsal: `gh workflow run
+  publish.yml --ref main`, run 50473163610 on `1d693945` (the line switch, child of `d6106321`),
+  conclusion success: `gate` success, `stage` success, `promote` and `release` skipped as for every
+  dispatch. The merge of the gate's own approval and `done` records is a later, distinct merge.
 - **The line back to `main`** (AC-7): `config/runner.yaml` switched by commit `1d693945` ("line
   trunk back on main", wingfoil-cli rule 13, N-137).
 
