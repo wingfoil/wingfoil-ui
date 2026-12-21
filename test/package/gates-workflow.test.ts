@@ -2,7 +2,8 @@
  * The heavy gates on GitHub Actions (task-071, dl-016; decisions D71-1 … D71-17, W2-2): the
  * invariants of `.github/workflows/gates.yml`.
  *
- * - AC-1: it runs on a push of a `task/**` or `design/**` branch and by `workflow_dispatch` (the
+ * - AC-1: it runs on a push of a `task/**` or `design/**` branch or of the script runner's
+ *   `runner/ci/**` refs (dl-040) and by `workflow_dispatch` (the
  *   `scope` and `specs` inputs), never on pull requests or tags; one run per ref; every job a limit.
  * - AC-2, AC-3: the jobs of the `task` and `wave` scopes and what each one runs.
  * - AC-4: the only uploads are the coverage totals and the Playwright reports (on failure).
@@ -112,7 +113,8 @@ function problems(text: string): string[] {
   // AC-1 — triggers, inputs, concurrency, limits.
   const on = isMap(wf.on) ? wf.on : {};
   if (JSON.stringify(Object.keys(on).sort()) !== '["push","workflow_dispatch"]') out.push('triggers');
-  if (JSON.stringify(on['push']) !== JSON.stringify({ branches: ['task/**', 'design/**'] })) out.push('push filter');
+  if (JSON.stringify(on['push']) !== JSON.stringify({ branches: ['task/**', 'design/**', 'runner/ci/**'] }))
+    out.push('push filter');
   const inputs = isMap(on['workflow_dispatch']) ? on['workflow_dispatch']['inputs'] : undefined;
   const scope = isMap(inputs) ? inputs['scope'] : undefined;
   const specs = isMap(inputs) ? inputs['specs'] : undefined;
@@ -252,14 +254,14 @@ describe('gates.yml — the rules (task-071, AC-1, AC-4, AC-5, AC-6)', () => {
     ['a pull_request trigger', 'workflow_dispatch:\n', 'pull_request:\n  workflow_dispatch:\n', 'triggers'],
     [
       'a tag push',
-      "branches: ['task/**', 'design/**']",
-      "branches: ['task/**', 'design/**']\n    tags: ['v*']",
+      "branches: ['task/**', 'design/**', 'runner/ci/**']",
+      "branches: ['task/**', 'design/**', 'runner/ci/**']\n    tags: ['v*']",
       'push filter',
     ],
     [
       'main among the branches',
-      "branches: ['task/**', 'design/**']",
-      "branches: ['task/**', 'design/**', main]",
+      "branches: ['task/**', 'design/**', 'runner/ci/**']",
+      "branches: ['task/**', 'design/**', 'runner/ci/**', main]",
       'push filter',
     ],
     [
@@ -415,12 +417,12 @@ describe('gates.yml — the jobs (task-071, AC-2, AC-3)', () => {
     expect(job('checks').needs).toBeUndefined();
   });
 
-  it('checks: refuses any ref but a task/* or design/* branch first, then typecheck, lint, format:check (D71-14)', () => {
+  it('checks: refuses any ref but a task/*, design/* or runner/ci/* branch first, then typecheck, lint, format:check (D71-14)', () => {
     const checks = job('checks');
     const guard = stepsOf(checks)[0]!;
     expect(guard.uses).toBeUndefined();
     expect(guard.run).toContain('case "$GITHUB_REF" in');
-    expect(guard.run).toMatch(/refs\/heads\/task\/\* \| refs\/heads\/design\/\*\)/);
+    expect(guard.run).toMatch(/refs\/heads\/task\/\* \| refs\/heads\/design\/\* \| refs\/heads\/runner\/ci\/\*\)/);
     expect(guard.run).toMatch(/\*\)[^\n]*exit 1/);
     const order = ['npm ci', 'npm run typecheck', 'npm run lint', 'npm run format:check'].map((c) =>
       runIndex(checks, c),

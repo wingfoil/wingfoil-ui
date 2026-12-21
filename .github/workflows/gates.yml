@@ -3,7 +3,8 @@
 # it, what stays local — is test/README.md, section "CI gates". Keep the two in step.
 # test/package/gates-workflow.test.ts freezes these invariants.
 #
-# Runs on every push of a task/** or design/** branch (the `task` scope), and by hand on such a branch
+# Runs on every push of a task/** or design/** branch, and of the script runner's runner/ci/** refs
+# (the `task` scope: the green gate the runner waits for, dl-040), and by hand on such a branch
 # (Actions → gates → Run workflow, or `gh workflow run gates.yml --ref <branch> -f scope=wave`). Never on
 # main, a tag or pull requests: the push filter, and the ref guard that is the first step of `checks`
 # (a manual run can name any ref). One run per ref: a new push cancels the run in progress on that ref.
@@ -36,7 +37,7 @@ name: gates
 
 on:
   push:
-    branches: ['task/**', 'design/**']
+    branches: ['task/**', 'design/**', 'runner/ci/**']
   workflow_dispatch:
     inputs:
       scope:
@@ -75,11 +76,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - name: Ref guard — task/* and design/* branches only
+      - name: Ref guard — task/*, design/* and runner/ci/* branches only
         run: |
           case "$GITHUB_REF" in
-            refs/heads/task/* | refs/heads/design/*) echo "ref accepted: a task or design branch" ;;
-            *) echo "refused: gates.yml runs on task/* and design/* branches only"; exit 1 ;;
+            refs/heads/task/* | refs/heads/design/* | refs/heads/runner/ci/*) echo "ref accepted: a task, design or runner CI branch" ;;
+            *) echo "refused: gates.yml runs on task/*, design/* and runner/ci/* branches only"; exit 1 ;;
           esac
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
