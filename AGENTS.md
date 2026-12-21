@@ -63,23 +63,23 @@ above says otherwise, this section is right:
   developer, reviewer, qa, architect and tech-lead — never approver.
 - **Sprints:** `sprint` adds the next Sprint at `next-sprint`, before `close`; a delivery with no
   planned Sprint stops at the approver's gate `confirm-end-of-life` (`.wingfoil/README.md`, R-8, R-9).
-- **The script runner** launches the agents `claude` and `codex` one step at a time and stops
+- **The script runner** launches the agents `Claude Code` and `Codex` one step at a time and stops
   wherever the approver must act; a step it launches follows `wingfoil-cli` › *The script runner*.
 - **A task runs test first, step by step** (`backlog-item` version 2, deviation R-11): design, red,
   green and refactor are steps of their own, each a fresh session — the session that writes the
   tests never writes the code. A task with `flow: "direct — <reason>"`, approved with it, skips red
   (directive `definition-of-done`).
-- **Your git identity.** The approver gives agent sessions an identity of their own (task-050):
-  the Claude Code `env` of the main checkout's git-ignored `.claude/settings.local.json`, on the
-  approver's machine. It reaches only Claude Code sessions whose working directory is in this
-  repository, once that file exists; another tool (Cursor, Codex, …), a cloud session, another
-  machine, a session started in another repository, or a missing or broken file gives you none,
-  and the process rule alone applies. At the start of every session run `git var
-  GIT_AUTHOR_IDENT`: if it does not show the agent's address
-  (`352896614+wingfoil-dev@users.noreply.github.com`) — a team member's, another address, or a
-  failure — stop and tell the approver before any commit. Never change the identity or work
-  around it.
-- **Whatever your identity, you never approve:** never run `memory approve`, `reject` or `amend`,
+- **How you sign a commit** (dl-040, common to every WingFoil project): you commit as the approver,
+  with the global git identity as it is — never set an identity in the repository's git
+  configuration and never export `GIT_AUTHOR_*`/`GIT_COMMITTER_*`. The commit's last paragraph
+  carries one pair: `Co-Authored-By: Claude Code <address>` (or `Codex`), the address read from
+  `team.agents` in `.wingfoil/dna.yaml`, never typed from memory, and `AI-Model: <the model id you
+  report>` (`not-reported` if none); for a CLI verb you run, the pair joins the `WingFoil-*`
+  trailers' paragraph. Approvals carry no pair. The generated region above still names the agent
+  of the packs' composition, `AI agent (Claude/Cursor/etc.)`: the DNA's agents are `Claude Code`
+  and `Codex`.
+- **You never approve:** the CLI does not refuse you, so the rule is yours to keep — never run
+  `memory approve`, `reject` or `amend`, in any form (`npm run`, `npx`, `node_modules/.bin`, `node`),
   and never click Approve or Reject — not in a console, not through the desktop app's terminal
   panel (its shells are not the session's children: they act as the approver), not in a browser
   driven on the approver's console. A console acts as whoever started it; the approver approves
