@@ -83,20 +83,24 @@ permissions:
   - Bash(node scripts/checks/:*)
 journal:
   stream: summary
+# dl-040: a halt pauses the line and a failed run makes the loop sleep a round; the loop stays up
+# (the approver's --resume from another shell restarts the line). max_hours with a daily restart.
 loop:
   poll_minutes: 5
   max_hours: 12
   stop_on: line
+  on_halt: wait
+  on_failure: wait
 lines:
   trunk:
     release_line: rl-v1
     branch: main
-    agent: claude
+    agent: Claude Code
     weekly_token_budget: 45000000
     tiers:
       high: claude-opus
       intermediate: claude-sonnet
-    reviewer_agent: codex
+    reviewer_agent: Codex
     reviewer_tiers:
       high: codex-sol
       intermediate: codex-terra
@@ -113,14 +117,15 @@ role_scope:
     - package.json
     - package-lock.json
     mode: report
-# dl-039 item 8 (b): the Co-Authored-By trailer names the vendor; the author stays
-# the project's agent identity.
+# dl-040 (the commit signature common to every project, superseding dl-039 item 8): a launched agent
+# signs as its tool on the machine account (dna.yaml team.agents), its model in AI-Model; the
+# runner's commits caused by a launched agent carry the same pair.
 co_author:
-  mode: self
-  emails:
-    claude-opus: noreply@anthropic.com
-    claude-sonnet: noreply@anthropic.com
-    codex-sol: noreply@openai.com
-    codex-terra: noreply@openai.com
+  mode: agent
+  runner_commits: true
+# dl-040: the green gate waits for gates.yml (bindings.yaml tests-green ci:); with push off, the
+# runner pushes the step's head to its own ref runner/ci/{line}/{element} (the default) for it.
+ci_push:
+  allowed: true
 notices:
   paths: relative

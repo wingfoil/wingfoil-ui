@@ -3,9 +3,10 @@
 # its executes_as, paths.config), with this repository's own entries re-added: the project's
 # description, license, repository and methodology, its modules, stacks and paths, the member's
 # roles, and `tech-lead` in the agent's executes_as (governance-alignment-rel-v0.3-plan GA3-7); the
-# script runner's agents `claude` and `codex` and `paths.runs` (governance-evolution-8-plan).
+# script runner's agents and `paths.runs` (governance-evolution-8-plan); the agents `Claude Code` and
+# `Codex`, the commit signature common to every project (dl-040).
 format: 1
-version: 1.4
+version: 1.9
 project:
   name: WingFoil UI
   description: Local web UI for WingFoil-governed projects, served by a local server that drives the wingfoil CLI.
@@ -112,23 +113,12 @@ team:
         - facilitator
         - qa
   agents:
-    - name: AI agent (Claude/Cursor/etc.)
-      executes_as:
-        - facilitator
-        - product-owner
-        - developer
-        - reviewer
-        - qa
-        - architect
-        - tech-lead
-      approval_authority: false
-      email: 352896614+wingfoil-dev@users.noreply.github.com
-    - name: claude
+    - name: Claude Code
       email: 352896614+wingfoil-dev@users.noreply.github.com
       executes_as: [facilitator, product-owner, developer, reviewer, qa, architect, tech-lead]
       approval_authority: false
       adapter: claude-opus
-    - name: codex
+    - name: Codex
       email: 352896614+wingfoil-dev@users.noreply.github.com
       executes_as: [facilitator, product-owner, developer, reviewer, qa, architect, tech-lead]
       approval_authority: false

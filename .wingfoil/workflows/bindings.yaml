@@ -4,9 +4,13 @@
 # the element id in WINGFOIL_ELEMENT and the line's checkout, where Memory and the run records are, in
 # WINGFOIL_RUNNER_CHECKOUT; after a launch also the worktree's HEAD before it in WINGFOIL_RUNNER_BASE,
 # and the element's skipped optional steps in WINGFOIL_RUNNER_SKIPPED.
-# - tests-red, tests-green: this repository's own check (scripts/project-checks/, outside the runner's
-#   manifest), which runs red's own files: vitest files through `npm test -- <files>`, specs through
+# - tests-red: this repository's own check (scripts/project-checks/, outside the runner's manifest),
+#   which runs red's own files: vitest files through `npm test -- <files>`, specs through
 #   `npm run -s test:e2e:chromium -- <files>`; the heavy gates stay on gates.yml (dl-016).
+# - tests-green: waits for gates.yml (task scope) on the step's head, which the runner pushes to its
+#   ref runner/ci/trunk/<element> (dl-040, the common rule of a check over five minutes a round). The
+#   runner takes `ci:` over `run:` (runner 1.2.27); `run:` stays because WingFoil 0.3.2 wants exactly
+#   one of run or manual in a binding, and it runs the local check by hand.
 # - flow-tdd: passes unless the task's `flow` is `direct`, so the optional red is skipped only then.
 # - phase-merged, phase-merged-direct: the head contains the phase branch past the runner's records and
 #   the task's own element (dl-038, the review's check of dl-037 moved to the step that merges):
@@ -23,6 +27,7 @@ checks:
     severity: reject
   tests-green:
     run: [node, scripts/project-checks/task-tests.mjs, --expect, green]
+    ci: { workflows: [gates], timeout_minutes: 45 }
     severity: reject
   phase-merged:
     run: [node, scripts/project-checks/phase-merged.mjs]

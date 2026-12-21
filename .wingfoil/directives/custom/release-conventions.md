@@ -9,7 +9,7 @@ tags: [custom, release, git, npm]
 
 # Directive — Release conventions of WingFoil UI
 
-**Version:** 1.10 · **Date:** 2026-12-05 (1.0: dl-008's tailoring of `release-submit`,
+**Version:** 1.11 · **Date:** 2026-12-21 (1.0: dl-008's tailoring of `release-submit`,
 `release-publishing` and `retrospective`, re-applied on the `software` and `base` packs' workflows
 at their adoption — governance-alignment-rel-v0.3-plan step 3; 1.1: `mark-released` is the
 approver's `approve`, the retrospective's inventory in its plan — GA3-11 R-1, R-5; 1.2: when the
@@ -21,7 +21,7 @@ line's plan `delivery-seed-rl-vN-plan`, `check_tasks.py` in `pre-release-checks`
 `memory add --type … --title` form; 1.5: *Governance checks* — the plan version, the closed bug's
 `release`, the release `sprint` rule of `check_releases.py`, task-051; 1.6: the agents' own git identity in the identity paragraph —
 task-050; 1.7: that identity's reach, the paths that still act as the approver — its review
-round 1; 1.8: the exit criteria, the screens in scope and the dogfooding share in `pre-release-checks`, the list at `approve-release` — dl-022, dl-020 action 1; 1.9: the runner's line back on `main` before `pre-release-checks` — `governance-evolution-8-plan`; 1.10: the retrospective's line on changed Acceptance Criteria — `governance-evolution-19-plan`, dl-035)
+round 1; 1.8: the exit criteria, the screens in scope and the dogfooding share in `pre-release-checks`, the list at `approve-release` — dl-022, dl-020 action 1; 1.9: the runner's line back on `main` before `pre-release-checks` — `governance-evolution-8-plan`; 1.10: the retrospective's line on changed Acceptance Criteria — `governance-evolution-19-plan`, dl-035; 1.11: no agent identity, the approvals guarded by the permissions — dl-040)
 
 The packs' release workflows (`release-submit`, `release-publishing`, `.wingfoil/workflows/built-in/`)
 name what each phase does, not how this repository does it. This directive says how; the pipeline
@@ -119,17 +119,12 @@ and the approver's steps are in `docs/publishing.md`.
 were checked again against the line's last configuration (dl-025). The console offers that Approve
 for the whole life of the line; ignore it until then.
 
-The CLI authorises `memory approve` by git's author identity (`wingfoil-cli` W-39). Claude Code
-sessions whose working directory is in this repository, on the approver's machine, commit under an
-identity of their own once the approver has written it (the Claude Code `env` of the main
-checkout's git-ignored `.claude/settings.local.json`; task-050), so an approval of a release or a
-line run by mistake in such a session is refused (`user not authorized to approve type '…'`).
-Another agent tool, a cloud session, another machine or a missing file gets no agent identity, and
-the desktop app's terminal panel and a browser on the approver's console act as the approver:
-there only the process rule holds. The release's and the line's approvals are the approver's
-commands, run from the approver's terminal or from a console the approver started. A process that
-sets the identity variables deliberately still approves as any member: "an agent never approves"
-stays a process rule.
+The CLI authorises `memory approve` by git's author identity (`wingfoil-cli` W-39). Since dl-040 an
+agent session commits as the approver (the commit signature common to every project), so the CLI
+refuses nothing in it: "an agent never approves" is a process rule, guarded by the denies of the
+checked-in `.claude/settings.json`. The desktop app's terminal panel and a browser on the
+approver's console act as the approver too. The release's and the line's approvals are the
+approver's commands, run from the approver's terminal or from a console the approver started.
 
 ### Seeding a line
 
