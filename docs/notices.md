@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-sprint-004/sprint-planning/1 -->
 ### N-146 · 2026-12-21 · trunk:sprint-004
 
-- **Status:** open
+- **Status:** closed 2026-12-21T17:24:10Z — approved by the approver: Approved: v0.3.3 scope as proposed in sprint-planning-rel-v0.3.3-plan Session 1 — items 1-15 in that order, budget 22 active days with the deferral to the next Sprint and to v0.4.1 as dl-021 Decision 5 states, the exit criteria as listed, the v0.3.3 tasks held until patch-v0.3.2 is released, patch-v0.3.3 added with sprint: sprint-004.
 - **Kind:** decision
 - **Opened:** 2026-12-21T17:13:32Z
 - **Line:** trunk
 - **Element:** trunk:sprint-004
 - **Reason:** decision (run sprint-004/sprint-planning/1): Do you approve the v0.3.3 scope in `sprint-planning-rel-v0.3.3-plan` Session 1? That is: items 1–15 in that order, a budget of 22 active days, the exit criteria, the v0.3.3 tasks held until `patch-v0.3.2` is released, and `patch-v0.3.3` added with `sprint: sprint-004`. Approve = the next launch adds the release and continues from step 3; reject = the next launch reworks what your reason names.
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-146 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-sprint-003/close/1 -->
 ### N-145 · 2026-12-21 · trunk:sprint-003
