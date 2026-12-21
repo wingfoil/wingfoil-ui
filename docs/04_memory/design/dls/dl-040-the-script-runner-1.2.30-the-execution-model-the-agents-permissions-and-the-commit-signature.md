@@ -3,7 +3,7 @@ id: dl-040-the-script-runner-1.2.30-the-execution-model-the-agents-permissions-a
 type: decision-log
 title: "The script runner 1.2.30, the execution model, the agents' permissions and the commit signature"              # REQUIRED — e.g. "Retrospective v0.1" or "Initialise WingFoil before inception"
 status: draft          # auto-set by wingfoil
-context: ""            # optional — short label for the context, e.g. "retrospective", "planning", "ad-hoc"
+context: "governance-evolution"            # optional — short label for the context, e.g. "retrospective", "planning", "ad-hoc"
 release: ""            # optional — implementation release this DL is assigned to (stamped at release-planning/build-backlog), e.g. "v0.1"
 contributor: ""        # optional — who originated this contribution, if not the git author; credited for AI-generated work derived from it
 credit: ""             # optional — free-text credit note
@@ -12,20 +12,106 @@ tmpl_version: 260703   # Orignal template version
 
 ## Context
 
-<!-- The situation or question that prompted this decision. -->
+The script runner is at 1.2.24 (dl-039). The runner's bridge asks every project on the runner to
+adopt, as one package, runner 1.2.30, the execution model of 2026-12-18, the agents' permissions of
+the common base and the commit signature common to every WingFoil project, and to reply point by
+point (`governance-evolution-23-plan`, assessment item 4). Since 1.2.24:
+
+- every halt of Wave 2 and Sprint 3's review ended the loop, and the approver restarted it by hand
+  (N-135, N-136, N-139 of 2026-12-19);
+- the green gate (`tests-green`) averages 12.7 minutes a round over 94 runs, over the common rule
+  that moves a local check above five minutes to the project's CI;
+- 1.2.28's two blockers (no `memory submit` in `start`, the reviewer's submit of the task's bugs),
+  which kept this line on 1.2.24, are fixed in 1.2.29;
+- the line's switch back to `main` showed five runner defects, still open in 1.2.30 (assessment
+  item 9).
+
+The trial of `from-1.2.24-to-1.2.30.patch` (sha256 `d65969f0…873e4c8d`) on a disposable clone of
+the runner home applies clean; the manifest digest
+`sha256:771c425b95483dabce44bb4d8d86c7268219d91366d97623cfeb339120dcd18a` matches; 236 runner tests
+pass; `--check-config` exits 0 with the two warnings it had before.
 
 ## Decision
 
-<!-- What was decided. State it directly, in the present tense.
-     Do NOT mark the body as unratified (no "proposed, not yet ratified" preamble): `status:` already
-     says whether the decision is `in-discussion` or `ready`, and `memory approve` changes only
-     `status`, so a body marker would stay wrong. Where options are still open, present them as
-     options; the approver's choice is recorded in the approve commit's `Reason:`. -->
+1. **Runner 1.2.30**, by the approver's `run.mjs --update` with that patch and digest.
+   `scripts/runner/` changes only through it.
+2. **The loop waits:** `loop.on_halt: wait` (a halt pauses the line; the approver's `--resume`
+   from another shell restarts it, the loop staying up) and `loop.on_failure: wait` (a failed run
+   makes the loop sleep a round; the failure notice closes at the first clean round). The execution
+   model of 2026-12-18 is kept: `stop_on: line`, the approver acting only through `gate.mjs`, one
+   runner per project, `max_hours: 12` with a daily restart.
+3. **The green gate on the CI:** `tests-green` is bound as `ci: { workflows: [gates] }`; with
+   `ci_push.allowed: true` the runner pushes the step's head to its default ref
+   `runner/ci/{line}/{element}` and waits for `gates.yml` on it. `gates.yml` runs on `runner/ci/**`
+   pushes too and its ref guard accepts that prefix. The approver keeps a fine-grained token
+   (Actions read) in the home's git-ignored `runner.local.yaml` (`credentials.github_token_file`).
+   `tests-red` stays local.
+4. **The asked merge:** `phase-merged`'s verdict keeps `git merge --no-ff <branch>`, and from
+   1.2.27 the runner performs that merge before the next attempt (a conflict is a `merge-…`
+   notice); `definition-of-done` and `wingfoil-cli` say so.
+5. **The agents' permissions:** a checked-in `.claude/settings.json` holding the common base
+   `base-sw` as it stands at the apply, this project's extras (deny `git push`, `git push *`, `git
+   -C * push`, `git -C * push *`; allow `npx --no-install prettier *`, `npx --no-install
+   playwright *`; ask `npm run -s test:publish-smoke*`), and allow `npm run format:check`, `npm run
+   docs:api`, ask `npm run test:timing`, deny `approve`, `reject` and `amend` through
+   `node_modules/.bin/wingfoil` and `node */wingfoil/dist/cli.js`. No identity `env` in either
+   settings file.
+6. **The commit signature:** the approver signs what the approver answers for; every agent, in a
+   session or launched by the runner, signs as its tool on the machine account
+   (`352896614+wingfoil-dev@users.noreply.github.com`), its model on a separate line; approval acts
+   carry no agent.
+   - Interactive sessions author as the approver (the global git identity); the last paragraph
+     carries `Co-Authored-By: Claude Code <the address in dna.yaml>` (or `Codex`) and `AI-Model:
+     <model id>` (`not-reported` when the agent reports none); one pair per commit; never `git
+     config user.*`.
+   - `team.agents`: `Claude Code` and `Codex`, both `approval_authority: false`, on the machine
+     account (`claude` and `codex` renamed, `AI agent (Claude/Cursor/etc.)` removed).
+   - `config/runner.yaml`: `lines.trunk.agent: Claude Code`, `reviewer_agent: Codex`, `co_author:
+     { mode: agent, runner_commits: true }`, no `co_author.emails` (dl-039 item 8 superseded).
+   - task-050's agent identity ends: the approver removes the identity `env` from the main
+     checkout's `settings.local.json` once this change lands; the session's `git var
+     GIT_AUTHOR_IDENT` check ends with it. "An agent never approves" stays a process rule, guarded
+     by item 5's denies.
+   - The bridge's signature check runs from the adoption date.
+7. **Not adopted:** `review.reject_route: fallback` (our `review` phase has no `fallback:`),
+   `manual_checks.reask`, `hand_records.launch_after`, `sync_checks`, a `ci_push.ref` other than the
+   default.
 
 ## Rationale
 
-<!-- Why this option was chosen over alternatives. Include the key trade-offs considered. -->
+- The loop that waits removes the hand restart after each halt, which is the model's purpose; a
+  failed run that wakes the loop again keeps a transient fault from ending the night's work, and
+  `max_hours` still bounds it.
+- The green gate on `gates.yml` frees about 80 machine minutes a day; the task scope already runs
+  the whole vitest suite and the e2e suite, more than the local gate.
+- The common permissions make every project's agents equal on the same machine; the extra denies
+  close the CLI forms the base does not name, since without the agent identity the CLI no longer
+  refuses an approval made in a session.
+- One signature across projects lets one check read every repository; the identity moves to the
+  approver, who answers for an attended session's commits.
+- Security (the patch's non-test code): no path lets an agent approve, reject, amend, push, rule a
+  gate, write the ledger or the stop files, close a notice or widen its allow list. New reach is the
+  runner's or the approver's: the amend of the CLI commits the runner launches, the asked merge in
+  the task's worktree, the CI push to `runner/ci/**` with the home's credentials, `sync.mjs` run by
+  the approver.
+
+Alternatives considered:
+
+- **Runner 1.2.29** (the approver's earlier target): it lacks the loop that waits.
+- **Keeping the agent identity for interactive sessions:** it keeps the CLI's refusal, but departs
+  from the common signature the bridge asks of every project; the denies of item 5 cover the CLI
+  forms an agent would use.
+- **`tests-green` local with a longer `check_timeout_minutes`:** it keeps the machine busy against
+  the common rule.
 
 ## Actions
 
-<!-- Optional: follow-up actions that result from this decision, with owners and deadlines. -->
+1. **Facilitator,** with the loop stopped, on `design/governance-evolution-23` from `main`: the
+   files of `governance-evolution-23-plan` item 11 (but `scripts/runner/`); the probes; merge
+   `--no-ff` into `main`; `workflow end`; the reply to the runner's bridge, point by point, with the
+   runner requests the adoption raises.
+2. **Approver:** `run.mjs --update` on that branch, before the probes; the token file; the push of
+   `main`; the home's fast-forward and `--doctor`; the identity `env` removed from
+   `settings.local.json`; the loop restarted.
+3. **Facilitator, after the restart:** the signature check from the adoption date; the main
+   checkout's git hygiene (assessment item 10.7).
