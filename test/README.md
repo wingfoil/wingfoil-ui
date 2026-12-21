@@ -868,8 +868,9 @@ and the pre check `flow-tdd` before the optional red. This repository's own are
 `scripts/project-checks/flow-tdd.mjs` (fails only for `flow: "direct — <reason>"`, so red is skipped)
 and `scripts/project-checks/task-tests.mjs` (`tests-red`: red's own files fail, vitest files through
 `npm test -- <files>` and `test/e2e/**.spec.*` through `npm run -s test:e2e:chromium -- <files>`;
-its `--expect green` is no longer bound); `tests-green` is bound with `ci:` (dl-040): the runner
-pushes the step's head to `runner/ci/trunk/<element>` and waits for `gates.yml` there; `red-tests-untouched` and
+`--expect green`: red's files pass, run by hand); `tests-green` is bound with `ci:` too (dl-040),
+which the runner takes over `run:`: it pushes the step's head to `runner/ci/trunk/<element>` and
+waits for `gates.yml` there; `red-tests-untouched` and
 `commit-trailers` are the runner's common checks (`scripts/checks/`). `test/scripts/project-checks.test.ts`
 runs both of ours on a throwaway repository whose `npm test` and `test:e2e:chromium` are a fake,
 also with the runner's variables in the environment that starts the run (bug-055). The
