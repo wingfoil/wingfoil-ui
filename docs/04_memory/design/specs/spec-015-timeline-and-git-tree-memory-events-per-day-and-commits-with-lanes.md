@@ -33,12 +33,12 @@ This spec is the one definition of the three routes, so task-138 and task-140 do
 day grouping, the walk, the lanes and the bounds, and task-139 and task-141 build on fixed bodies.
 It is an **addition** to spec-004 §3 (whose text stays as approved; it gains, at task-138's design,
 a dated *Process Note* naming this spec) and a consumer of spec-002, whose parse it reuses
-unchanged. It changes no CLI contract and needs **no revision of REQ-INT-06**: every git read below
+with its events unchanged (the parse only gains the `skipped` list of §2). It changes no CLI contract and needs **no revision of REQ-INT-06**: every git read below
 is `log`, `rev-parse` or `diff-tree`, already allowed (`GIT_ALLOWED_SUBCOMMANDS`,
 `server/src/git/git.ts`).
 
-Traceability: US-R-02, US-R-03 (R6) · US-R-04 (R7) · REQ-INT-06 (the git reads) · REQ-PERF-05,
-REQ-PERF-11 (the processes per view) · REQ-SEC-05 (no caller value in a command line) · spec-002
+Traceability: US-R-02, US-R-03 (R6) · US-R-04 (R7) · REQ-INT-06 (the git reads) · REQ-PERF-05
+(the processes per view) · REQ-SEC-05 (no caller value in a command line) · spec-002
 §1–§4 · spec-004 §3, §5 · spec-010 (the reads' guards) · spec-013 §5 (routes without `copy`).
 
 ## Specification
@@ -63,10 +63,12 @@ REQ-PERF-11 (the processes per view) · REQ-SEC-05 (no caller value in a command
 ### 2. `GET /api/p/:pid/timeline/days?from=&to=` — the time axis (R6, task-138)
 
 Query (checked in the handler after the project lookup, as `/events/memory`): `from` and `to`,
-each `YYYY-MM-DD` (a valid calendar date), inclusive, `from` ≤ `to`, at most **366 days** apart;
-absent `to` → today, absent `from` → `to` minus 29 days (30 days). Any other parameter, a malformed
-date or a range over 366 days → 400 `invalid-request`. An unreadable `memory.yaml` answers as
-`/events/memory` does today (its `read-error`).
+each `YYYY-MM-DD` (a valid calendar date), inclusive, `from` ≤ `to`, **at most 366 dates** (`to` −
+`from` ≤ 365 days); absent `to` → today, absent `from` → `to` minus 29 days (30 dates). `offset`
+(an integer ≥ 0) is accepted only when `from` = `to` (one day, below). Any other parameter, a
+malformed date, 367 dates or more, or `offset` on a range of several days → 400
+`invalid-request`. An unreadable `memory.yaml` answers as `/events/memory` does today (its
+`read-error`); a failed parse answers as there (500 `internal`, `eventsOrRefuse`).
 
 Response (200), `timeline-days.schema.json`:
 
@@ -74,17 +76,31 @@ Response (200), `timeline-days.schema.json`:
 |-------|-------|
 | `from`, `to` | the range read, as dates |
 | `timeZone` | the IANA zone of §1 |
-| `days` | the days of the range **that have at least one event**, oldest first: `{ date, creations, changes, events, more }` |
-| `skipped` | the number of commits of the parse that matched the `wf(<type>):` subject form of a Memory type but gave no event (spec-002 §3: damaged framing, an unreadable date or author, more than 256 ids) — task-138 AC-2's `skipped` total |
+| `days` | the days of the range **that have at least one event**, oldest first: `{ date, creations, changes, byType, events, more }` |
+| `skipped` | the number of **skipped** commits of the whole parse (below) — task-138 AC-2's `skipped` total |
+| `truncated` | `true` when the response's event cap (below) left days with counts and no listed events |
 | `first` | the date of the oldest event of the whole parse, `null` when there is none (lets the page offer an earlier range) |
 
-- `creations` and `changes` count every event of the day (§1); `events` lists them, newest first
-  in git's order within the day, at most **200 per day** (`more: true` when the day has more; the
-  page reads them with `/events/memory?before=` or narrows the range). Each event is the body of
-  `/events/memory` (`memory-events.schema.json` *items*), so author, approver and reason are
-  sanitised as there (spec-002 §1, bug-027).
-- An event with `from`/`to` `null` (spec-002 §3 rule 4) is a state change shown with its operation
-  only; it is not `skipped`.
+- **Counts are always complete.** `creations` and `changes` count every event of the day (§1);
+  `byType` gives the same two counts per Memory type (`{ <type>: { creations, changes } }`), so the
+  page's type filter (task-139) recounts without the listed events.
+- **Listed events.** `events` lists the day's events in git's order (newest commit first), each the
+  body of `/events/memory` (`memory-events.schema.json` *items`), so author, approver and reason are
+  sanitised as there (spec-002 §1, bug-027). A day lists at most **200 events, cut at a commit
+  boundary** (the events of one grouped commit are never split; a commit is listed whole when it
+  starts below the cap, so a day lists at most 455 events); `more: true` when the day has more. The
+  rest of a day is read with `from` = `to` = that date and `offset` = the number of events already
+  listed (again cut at a commit boundary). A response lists at most **2 000 events** in all: the
+  days past that cap keep their counts, list no events, `more: true`, and the body has `truncated:
+  true` (the page asks for those days one at a time).
+- **Skipped** (task-138 AC-2: "a malformed one, ignored, counted in a `skipped` total"): the parse
+  of spec-002 §3 gains a list of its own, apart from its `warnings`, cached with the events in the
+  snapshot — a `wf` record dropped for damaged framing or an unreadable date or author, and a
+  subject whose head is `wf(<memory type>): <operation of spec-002 §1>` that names **no id** (e.g.
+  `wf(task): approve`) or more than 256 ids. Not skipped: an event with `from`/`to` `null`
+  (spec-002 §3 rule 4, an event shown with its operation only), `assign`, a configuration commit, a
+  verb outside the operations, a non-`wf` commit (none is a Memory event, none is malformed).
+  spec-002 §3's events are unchanged; only this count is added (§9 tests `wf(task): approve`).
 - **No new git process.** The days are computed from the cached parse of spec-002 (two git
   processes per HEAD, shared with Updates, Recent activity and the descriptor); a request after the
   parse reads no git. spec-002 §4's incremental reads stay unimplemented: the parse is already
@@ -108,7 +124,7 @@ legend says "Memory commits of the checked-out history".
 
 ### 4. `GET /api/p/:pid/git/commits?branch=&author=&memory=&offset=&limit=` — the git tree (R7, task-140)
 
-#### 4.1 The ref listing (one process per request)
+#### 4.1 The ref listing (two processes per request, three on a check)
 
 Two processes, run in the default copy's folder with the guards of §4.2:
 
@@ -118,9 +134,15 @@ git --no-optional-locks rev-parse HEAD --branches --remotes
 ```
 
 The first lists the names, the second the shas, in the same order (HEAD, then the local and the
-remote-tracking branches, each sorted by name); they are paired line by line. A count mismatch, or
-a line that is not a full name (first) or a sha (second) — a ref moved between the two — is
-retried once, then the request answers 500 `read-failed`, logged by kind. Names are full
+remote-tracking branches, each sorted by name); they are paired line by line, and the first is run
+again after the second and must print the same lines (a branch created, renamed or deleted between
+them changes it). A count mismatch, a line that is not a full name (first) or a sha (second), or a
+differing re-run is retried once. When it persists — e.g. a name git finds ambiguous, for which
+`--symbolic-full-name` prints nothing — the listing **degrades**: `refs: []`, `refsState:
+"unavailable"`, the walk starts from HEAD's sha alone (`git rev-parse HEAD` alone) and `branch` is
+refused as unknown; logged by kind, never a 500 on every request. A HEAD that does not resolve (an
+empty repository, an unborn branch: the case `snapshot.ts` reads as `UNBORN_HEAD`) answers 200
+with `head: null`, `refs: []`, `commits: []`. Names are full
 (`refs/heads/…`, `refs/remotes/…`): no listed name begins with `-`. The first line is HEAD: the
 branch it names (`refs/heads/…`), or `HEAD` when detached. The name `refs/remotes/<r>/HEAD` (a
 symbolic ref) is dropped. A branch always names a commit, so the shas pair with the walk's.
@@ -136,30 +158,40 @@ start revisions nor shown.
 #### 4.2 The walk
 
 ```
-git -c log.showSignature=false -c core.fsmonitor=false --no-optional-locks log --no-color \
+git <the reads' guards> -c log.showSignature=false log --no-color --no-ext-diff --no-textconv \
   --topo-order --max-count=5000 --format=%H%x00%P%x00%aI%x00%an <%ae>%x00%s%x00 \
-  <start shas…>
+  <start shas…> --
 ```
 
+- **Guards** — every git process of this spec runs with the arguments of the reads, as every
+  `GitReads` read does (`server/src/git/git.ts`): `GIT_READ_ARGS` (`--no-optional-locks`,
+  `core.fsmonitor=false`, no pager) and `NO_TRANSPORT` (`-c protocol.allow=never`, so a partial
+  clone's lazy fetch never runs on `log` or `diff-tree`), the process runner's environment (no
+  inherited `GIT_*`, absolute `PATH` entries), output cap and timeout (spec-010). The `--` after
+  the revisions keeps a working-tree file named like a sha from making the argument ambiguous.
 - **Start revisions** — the **shas** of the listing (§4.1), never a name: without `branch`, every
   listed ref and HEAD; with `branch=<full ref name>`, the sha of that ref alone. A `branch` value
-  that is not exactly a name of the current listing → 404 `unknown-ref` (never passed to git; this
-  is how a ref name shaped like an option, `--output=…`, never reaches git — task-140's probe).
+  that is not exactly a name of the current listing → 404 `not-found`, `detail: { kind:
+  "unknown-ref" }` (never passed to git; this is how a ref name shaped like an option,
+  `--output=…`, never reaches git — task-140's probe).
 - **Framing** — NUL after each of the five header fields (git refuses a NUL in a message, as
-  spec-002 §3); a sha that fails `^[0-9a-f]{40}$` / `^[0-9a-f]{64}$`, a parent list that is not
-  shas joined by blanks, or an unreadable author date makes the record skipped and counted in
-  `skipped`; an output that does not split into whole records is refused (500 `read-failed`, logged
-  by kind). The subject is the first line only (`%s`); the full message is §5's.
+  spec-002 §3). A record whose sha fails `^[0-9a-f]{40}$` / `^[0-9a-f]{64}$`, whose parent list is
+  not shas joined by blanks, whose author date is unreadable or whose author does not read as
+  `Name <email>` is skipped and counted in `skipped`; the reader resynchronises at the next field
+  that is a sha followed by a NUL and a valid parent list, so one crafted record never refuses the
+  whole tree. The subject is the first line only (`%s`); the full message is §5's.
 - **Bounds** — `--max-count=5000` (`MAX_WALK`); `truncated: true` in the body when the walk hit it
-  (the page says the history is cut and offers `branch` to narrow it). The process runner's output
-  cap and timeout apply (spec-010's reads), and its environment and `-c` guards (no pager, no
-  fsmonitor, no signature check, no inherited `GIT_*`).
+  (the page says the history is cut and offers `branch` to narrow it). An output past the process
+  runner's output cap → 500 `internal`, logged by kind (the cap is above 5 000 records of a
+  subject's maximum length, so only a hostile history reaches it).
 
 #### 4.3 Lanes (computed on the server, over the unfiltered walk)
 
 The walk's order is the row order. Lanes are columns `0 … width-1`, assigned in one pass:
 
-1. `active` is a list of slots, each `null` or the sha the slot waits for.
+1. `active` is a list of slots, each `null` or the sha the slot waits for; it starts with one
+   slot waiting for HEAD's sha (when HEAD is in the walk), so HEAD's first-parent line is always
+   lane 0 whatever the dates of the other tips (R-04.3: a feature branch in the second lane).
 2. For each commit `c`: its lane is the **leftmost** slot waiting for `c`; every other slot waiting
    for `c` is set to `null` (branches joining here); with none, the leftmost `null` slot, or a new
    slot at the right.
@@ -172,6 +204,13 @@ The walk's order is the row order. Lanes are columns `0 … width-1`, assigned i
 5. `width` = the most slots used at once; the page draws at most 32 lanes and shows the rest in an
    overflow column (task-141).
 
+**Drawing rule** (the contract task-141 builds on): for each parent `{ sha, lane }` of a row, the
+line runs down in column `lane` from the row to the parent's row, then bends into the parent's own
+`lane` (they differ when several slots waited for the parent, step 2). The column is not taken by
+any other commit in between — step 2 gives a slot only to the commit it waits for, and a slot is
+reused only after its parent's row — so the unfiltered rows, page after page, draw without a
+crossing over another dot. A parent with `inWalk: false` runs to the bottom edge.
+
 An octopus merge has as many parent lines as parents (task-140 AC-3). The pass is deterministic for
 a given walk, so the same repository state gives the same lanes.
 
@@ -183,14 +222,16 @@ a given walk, so the same repository state gives the same lanes.
 - `memory=true` — only Memory commits (§3); R-04.2's *Memory changes only*. Its one accepted value
   is `true`.
 - `author` and `memory` hide rows **after** the lanes are computed over the unfiltered walk: a
-  shown commit keeps its lane and its parents' lanes, and the page draws a parent's line through
-  the hidden rows. So filtering never redraws the graph.
+  shown commit keeps its lane, so its dot stays in its column. With either filter on, the body
+  answers `filtered: true` and the page draws **the dots at their lanes and no edges** (the parent
+  rows are mostly hidden, so a line would end nowhere); task-141's legend says "lines hidden while
+  a filter is on". `branch` is not such a filter: it changes the walk and its edges are drawn.
 - `offset` (0 … 4 999, default 0) and `limit` (1 … 500, default 200) page the filtered rows; `more`
   tells whether rows follow. A malformed value or any other parameter → 400 `invalid-request`.
 
 #### 4.5 Response (200), `git-commits.schema.json`
 
-`{ head, refs, refsMore, commits, more, width, truncated, skipped }`:
+`{ head, refs, refsMore, refsState, commits, more, width, filtered, truncated, skipped }`:
 
 - `head` — `{ sha, ref }` (`ref` the full branch name, absent when detached);
 - `refs` — the listing: `[{ name, label, kind: "branch" | "remote", sha }]`, `name` the full
@@ -209,26 +250,35 @@ is never an option or a revision expression. Reads, each through the process run
 guards of §4.2:
 
 ```
-git -c log.showSignature=false log -1 --no-walk --no-color \
-  --format=%H%x00%P%x00%aI%x00%an <%ae>%x00%cI%x00%cn <%ce>%x00%B%x00 <sha>
-git diff-tree -r -z --no-commit-id --name-status --no-renames --no-ext-diff --no-textconv \
-  [--root] <first parent | nothing> <sha>
+git <the reads' guards> -c log.showSignature=false log -1 --no-walk --no-color \
+  --format=%H%x00%P%x00%aI%x00%an <%ae>%x00%cI%x00%cn <%ce>%x00%B%x00 <sha> --
+git <the reads' guards> diff-tree -r -z --no-commit-id --name-status --no-renames \
+  --no-ext-diff --no-textconv [--root] [<first parent>] <sha> --
 ```
 
-- A sha that git does not resolve to a commit → 404 `unknown-commit`, with no detail beyond the
-  kind.
+- A sha that git does not resolve, or whose `%H` differs from `:sha` (a tag object's sha, which
+  `log` peels to its commit), or that names a tree or a blob (`log` fails) → 404 `not-found`,
+  `detail: { kind: "unknown-commit" }`, nothing more. A commit not reachable from the listing (an
+  old stash, a dangling commit) is repository content and is served like any other.
 - Files: against the **first parent** (a merge shows what it brought into its first-parent line;
   `--root` for a root commit); `-z` framing, so a path with a newline or a tab is one path. Each
   file `{ path, label, status }`, `path` the repository-relative path (a key), `label` escaped,
-  `status` ∈ `added`, `modified`, `deleted`, `type-changed`, `unmerged` (from `A`, `M`, `D`, `T`,
-  `U`). At most **1 000 files**, `filesMore` counting the rest. A path is shown, never opened: the
-  page links it to *Files* (spec-014) at that path when it exists in the working tree.
+  `status` ∈ `added`, `modified`, `deleted`, `type-changed`, `other` (from `A`, `M`, `D`, `T`; any
+  other letter, e.g. `X`, is `other`). At most **1 000 files**, `filesMore` counting the rest; when
+  the output passes the process runner's output cap, the answer keeps the message with `files: []`
+  and `filesMore: null` (the count is unknown). A path is shown, never opened: the page links it to
+  *Files* (spec-014) at that path when it exists in the working tree.
 - `message` — the full message (`%B`), sanitised, at most **64 KiB** (`messageTruncated`);
   `memory` per §3; `committer` and `committedAt` alongside the author's fields.
 - The element link (R-04.1): each `memory` entry's `id` opens the element page (spec-011).
 
 `git-commit.schema.json`: `{ sha, parents, timestamp, author, committedAt, committer, message,
 messageTruncated, files, filesMore, memory? }`.
+
+**Refusals of the three routes** — spec-004 §5's vocabulary only: 400 `invalid-request`, 404
+`not-found` with `detail.kind` (`unknown-ref`, `unknown-commit`: two new kinds, named in spec-004
+§5 by the Process Note of task-140's design, and in the refusal schema), 500 `internal` for a git
+read that fails (as `eventsOrRefuse` today); the body names no path of the machine.
 
 ### 6. Caching and processes
 
@@ -272,22 +322,27 @@ unchanged.
 - **Time axis** (task-138 AC-1, AC-2): on the kanban fixture's timeline variant, R-02.1's days
   (2026-09-28: one creation, one change; 2026-09-30: one change) and R-03.1's empty 2026-09-29 (a
   non-`wf` commit only) from `/timeline/days`; a fixture with each verb, a merge, a rewritten
-  subject and a malformed `wf` record (`skipped: 1`); a range of 367 days → 400; an event at 23:30
-  local time in the right day under a fixed `TZ`; 201 events in one day → 200 and `more: true`.
+  subject, a damaged `wf` record and `wf(task): approve` with no id (`skipped: 2`); 366 dates →
+  200, 367 → 400; an event at 23:30 local time in the right day under a fixed `TZ`; 201 events in
+  one day → listed to the commit boundary, `more: true`, the rest by `offset`; `byType` counts; a
+  range over 2 000 events → `truncated: true`, counts complete.
 - **Git tree** (task-140 AC-1, AC-3): a fixture history with two branches, a merge and an octopus
   merge gives the lanes of §4.3 (asserted per row); `branch` narrows the walk; `author` and
-  `memory=true` hide rows and keep the lanes; R-03.2's non-`wf` commit listed with no `memory`;
+  `memory=true` hide rows, keep the lanes and answer `filtered: true`; HEAD's line in lane 0 when
+  another tip is newer; an empty repository (`head: null`); the degraded listing
+  (`refsState: "unavailable"`); R-03.2's non-`wf` commit listed with no `memory`;
   `offset`/`limit` pages; the listing paired with its shas, a branch at a commit shown in its
   `refs`, a detached HEAD.
 - **One commit** (task-140 AC-2): R-04.1's approve commit with its full message, its changed files
   and `memory` naming task-001; a root commit (`--root`); a merge against its first parent; an
-  unknown sha (404).
+  unknown sha, a tag object's sha and a tree's sha (404 `unknown-commit`).
 - `npm run test:contract` with the three schemas; the probes of §8.
 
 ## Consequences
 
 - task-138 implements §1, §2 and §6's first row on the existing parse (`memory-log.ts`: the day
-  grouping and the `skipped` count, which the parse's `warnings` give); task-140 implements §3–§6
+  grouping, and the `skipped` list of §2 returned by `parseMemoryLog` apart from its `warnings` and
+  kept in the snapshot's cached events); task-140 implements §3–§6
   in a new `server/src/git/commit-walk.ts`; task-139 and task-141 build on these bodies only.
   task-138 AC-4's and task-140 AC-5's "submitted at design" are met by this spec, approved before
   they reach `backlog`.
@@ -302,3 +357,12 @@ unchanged.
 - 2026-12-21 — identified proactively by `release-planning` › *identify-specs* in
   `sprint-planning-rel-v0.3.3-plan` step 5 (`trunk:sprint-004`), before task-138 … task-141 reach
   `backlog`.
+- 2026-12-21 — *Spec review* round 1 (independent, read-only, fresh context): FAIL, 2 MAJOR
+  (`skipped` not derivable from the parse's `warnings`; filtered rows whose edges the body could
+  not draw), 11 MINOR (the listing's pairing race and its persistent failure; an unborn HEAD; no
+  `--` after the revisions; a tag or tree sha at the commit route; unregistered error codes; the
+  range bound's edge; the response size and the rest of a day; per-type counts; the transport
+  guard; the caps against the output cap; HEAD's lane), 6 NIT (`unmerged` and `X` letters; "git's
+  order"; REQ-PERF-11; the author check; resync in place of refusal; the remote HEAD) — each fixed
+  in this revision but the remote HEAD's detection by symbolic ref, kept by name (a remote's `HEAD`
+  is the only symbolic ref git creates there).
