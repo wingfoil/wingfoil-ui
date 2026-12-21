@@ -55,9 +55,13 @@ a command line) · spec-004 §3, §5 · spec-010 §6 (the git reads' guards).
 - **Path** — the `path` query parameter: a project-relative POSIX path, as the page sends it back (a
   key, spec-004 §5). `""` (or absent, for the tree) is the project root.
 - **Hidden** — the entries Files never lists and never serves, at any depth: a segment named `.git`
-  (a folder, or the `.git` file of a linked worktree or a submodule).
-- **Governed folders** — the governance folders (`.wingfoil`, `paths.governance`) and the Memory
-  directories (spec-002 §3), as `documentationScope` computes them today.
+  (a folder, or the `.git` file of a linked worktree or a submodule), compared **without regard to
+  case** (`.GIT` reaches the git folder on a case-insensitive file system).
+- **Governed folders** — the governance folders (`.wingfoil` always, and `paths.governance`) and the
+  Memory directories (spec-002 §3), as `documentationScope` computes them today. A path is
+  *governed* when it lies in one of them **as written or as resolved** (§2 step 2), as
+  `listDirectory` and `documentFile` judge the documentation scope today
+  (`server/src/reads/working-tree.ts`): a link from outside into `.wingfoil/` is governed.
 
 ### 2. Confinement (REQ-SEC-06) — every route, before any read
 
@@ -77,19 +81,25 @@ In this order; the first that fails answers, nothing of the target is opened:
 3. **Opened, then re-checked** (the content route): the file is opened at the resolved path with
    `O_RDONLY | O_NOFOLLOW | O_NONBLOCK`; `fstat` on the descriptor must be a regular file (else
    `not-allowed`: a FIFO, a device, a socket — never read, never blocked on) with one hard link
-   (else `not-allowed`, as for documents today: a hard link may be any file of the disk); and the
-   descriptor's `(dev, ino)` must equal those of a `stat` of the resolved path taken after the open —
-   a link swapped between step 2 and the open is refused as `outside`. Only then is it read.
+   (else `not-allowed`, as for documents today: a hard link may be any file of the disk); the
+   descriptor's `(dev, ino)` must equal those of a `stat` of the resolved path taken after the open;
+   the bytes are read from the descriptor; and **after the read** the path is resolved again
+   (`confinedPath`, as `readConfined` does today, `server/src/reads/confine.ts`) and must give the
+   same real path, inside the project and not governed. Any difference → `outside`, and the bytes
+   read are dropped, never sent. The re-resolution covers a **parent directory** swapped for a link
+   out of the project (which `O_NOFOLLOW`, on the last component only, and the `(dev, ino)`
+   comparison, which follows the same link, do not).
 
 A refusal is 404 `not-found` with `detail: { kind }`, `kind` among `outside`, `missing`,
 `not-allowed` (spec-004 §5 as today); the body names no path of the machine — no absolute path,
 no resolved path, no symbolic link's target (the asked `path` may be echoed as a display string,
 escaped). The log names the kind only.
 
-*Accepted residual:* a process of the same user that swaps a directory for a link between step 2
-and the open could defeat step 3 only in a window `(dev, ino)` does not cover; that process already
-holds the user's rights over every file the console could reach. The threat REQ-SEC-06 guards is
-content **in** the repository (a cloned repository's links), which steps 1–3 refuse.
+*Accepted residual:* a process of the same user that swaps a parent directory for a link out and
+back again between the open and the re-resolution of step 3 makes the console read an outside
+file it then serves; that process already holds the user's rights over every file the console
+could reach, and the window is the duration of one read. The threat REQ-SEC-06 guards is content
+**in** the repository (a cloned repository's links), which steps 1–3 refuse.
 
 ### 3. `GET /api/p/:pid/files/tree?path=` — one directory level
 
@@ -110,8 +120,9 @@ The entries of the directory at `path`, after §2 (a path that is not a director
 --untracked-files=normal --ignored=matching -- <dir>` per request, run in the project root through
 the process runner with the reads' arguments and guards (`--no-optional-locks`,
 `--literal-pathspecs`; spec-010 §6: `core.fsmonitor=false`, no transport, absolute `PATH`
-entries); `<dir>` is the confined directory (step 2's resolved path made relative to the top
-level), after `--`. Paths in the output are relative to the top level and have `P` removed. For a
+entries); `<dir>` is the confined directory **relative to the project folder** (the process's
+working directory; with `--literal-pathspecs` a pathspec is relative to it), `.` for the project
+root, after `--`. Paths in the output are relative to the top level and have `P` removed. For a
 file entry, `status` is one of:
 
 | `status` | From the porcelain `XY` |
@@ -125,18 +136,28 @@ file entry, `status` is one of:
 
 When several rows match, the precedence is `conflicted`, `untracked`, `deleted`, `added`,
 `modified`. A
-**directory** entry is `changed` when any path the output lists lies under it, else `unchanged`;
-an untracked directory (`??` with a trailing `/`) is `untracked`.
+**directory** entry is `changed` when any **non-ignored** row of the output (every row but `!!`)
+lies under it, else `unchanged` — an ignored `node_modules/` or `dist/` inside a folder does not
+mark it; an untracked directory (`??` with a trailing `/`) is `untracked`.
 
 - **Ignored** (`!!`): the entry is not listed — "honouring `.gitignore` as git does" (task-136
   AC-1), so `node_modules/` and build output stay out of the tree. An ignored entry asked by
-  `path` directly is still served (it is inside the project): the tree hides it, the confinement
-  does not depend on git.
+  `path` directly is still listed or served (it is inside the project): the tree hides it, the
+  confinement does not depend on git.
+- **Inside an untracked or ignored folder** git reports the folder only (`?? dir/`, `!! dir/`
+  with `--untracked-files=normal`): when the listed directory is at or below such a row, every
+  entry inherits that row's state — `untracked`, or listed with `status: "ignored"` (the one place
+  that value appears: the user opened an ignored folder by its path).
 - **Deleted** files (in the index or HEAD, absent from the disk) whose parent is the listed
-  directory are listed too, `kind: "file"`, `status: "deleted"`, no `size`: the page marks them;
-  their content answers `missing`.
-- A project that is not a git repository, or a `status` that fails: entries listed with no `status`
-  and the listing's `git: "unavailable"` (the tree stays usable); the failure is logged by kind.
+  directory are listed too, `kind: "file"`, `status: "deleted"`, no `size`; a folder absent from the
+  disk with deleted rows under it is listed as `kind: "directory"`, `status: "deleted"`, and its
+  own listing (by `path`) is built from those rows alone — §2 step 2 confining it by its nearest
+existing ancestor's realpath (`realpathLoose`, `server/src/state/location.ts`), nothing on the disk
+read — so every deleted file is reachable. The
+  page marks them; a deleted file's content answers `missing`.
+- A project that is not a git repository, a directory inside a submodule (git refuses the pathspec
+  there), or a `status` that fails otherwise: entries listed with no `status` and the listing's
+  `git: "unavailable"` (the tree stays usable); the failure is logged by kind.
 
 ### 4. `GET /api/p/:pid/files/content?path=` — one file
 
@@ -147,16 +168,27 @@ After §2, the response (200) is:
 | `path` | the normalised path, a key |
 | `label` | its display string (spec-004 §5) |
 | `size` | the file's size in bytes (`fstat`) |
-| `type` | `text`, `binary` or `too-large` |
+| `type` | `text`, `binary` or `too-large`; absent with `meta=true` (below) |
 | `content` | the UTF-8 text, present only when `type` is `text` |
+| `lines` | the number of lines of `content` (present with it) |
 | `status` | the entry's git status as in §3 |
 
-- **`too-large`** — `size` above **1 MiB** (`MAX_FILE_VIEW_BYTES`): nothing beyond the `fstat` is
-  read. 1 MiB is below the direct reads' 5 MiB and above the render bound of 128 KiB: the viewer
-  shows up to it (plain text beyond its own bounds, task-137), and no request reads more.
-- **`binary`** — a NUL byte in the first 8 KiB, or content that is not valid UTF-8 (decoded with
-  `fatal: true`): no `content`. The page shows the *binary* state and the size.
+- **Bounds (task-136 AC-2, bytes and lines).** The server's bound is in bytes: `size` above **1
+  MiB** (`MAX_FILE_VIEW_BYTES`) → `too-large`, nothing beyond the `fstat` read. 1 MiB is below the
+  direct reads' 5 MiB and above the render bound of 128 KiB. The line bound is the viewer's, where
+  the cost is (highlighting and Markdown rendering): it highlights or renders at most the v0.3.1
+  render bounds — 2 000 lines and 128 KiB — and shows the rest of a `text` file as plain text, with
+  a note naming the bound (task-137); `lines` lets the page say so before it renders. So no
+  request reads more than 1 MiB and no render exceeds the v0.3.1 bounds.
+- **`binary`** — a NUL byte in the first 8 KiB, or bytes that are not valid UTF-8 (decoded with
+  `TextDecoder('utf-8', { fatal: true })`): no `content`. This needs the raw bytes: the read port
+  gains a bytes read (`readBytes`, the same descriptor rules and limit as `readFile`), because
+  `ReadFs.readFile` returns text already decoded with replacement characters
+  (`server/src/reads/confine.ts`). The page shows the *binary* state and the size.
 - **`text`** — the content as written (document content, not escaped; spec-004 §5).
+- **`meta=true`** — §2 steps 1–2 and the `fstat` of step 3 only, no byte read: the body without
+  `type`, `content` and `lines`. For a caller that asks whether a target is a servable file, not its
+  content (the documentation view's link check, below).
 - **Governed folders (REQ-ARC-04, unchanged).** A file inside a governed folder answers 404
   `not-found` with `kind: "not-allowed"`, read for nothing: REQ-ARC-04's fit criterion (0 direct reads
   of `.wingfoil/*.yaml` but `ui.yaml` and `memory.yaml`, 0 reads of Memory or directive files at a
@@ -166,9 +198,18 @@ After §2, the response (200) is:
   REQ-ARC-04 for the approver, not part of this spec.
 - **The documentation view** reads the same route and body: a document of the documentation scope
   is a file of the working tree outside the governed folders, so every document it serves today is
-  still served. The change it sees: a file above 1 MiB answers 200 `type: "too-large"` in place of
-  404 `too-large` (the kind `too-large` is retired from `/files/content`); task-137 moves its
-  too-large state onto `type`.
+  still served. The changes it sees, each carried by task-137:
+  1. a file above 1 MiB answers 200 `type: "too-large"` in place of 404 `too-large` (the kind
+     `too-large` is retired from `/files/content`): its too-large state moves onto `type`;
+  2. **the link check** (`web/src/docs/link-lookup.ts`, up to `MAX_LINK_CHECKS` = 100 targets per
+     document; `web/src/docs/links.ts` reads any 200 as a document): today a link to a file that is
+     not Markdown answers `not-allowed` and is shown as such; after the widening it would answer
+     200. The check therefore asks `meta=true` (no byte read, so 100 targets cost 100 `fstat`s, not
+     100 MiB), and classifies a 200 as a **document** only when the path is Markdown (`.md`,
+     `.markdown`, case-insensitive) — opened in the documentation view as today — and as a
+     **file** otherwise, opened in *Files* at that path; a governed target stays `not-allowed`;
+  3. a Markdown document read for display that answers `binary` or `too-large` shows the
+     documentation view's unreadable state, never an empty document.
 - `/files/tree` and `/files/content` stay without a `copy` parameter (spec-013 §5 *routes not
   listed*); the event stream and the repository-state key are unchanged — Files is read per request
   and not cached.
@@ -177,8 +218,8 @@ After §2, the response (200) is:
 
 | Schema | Change |
 |--------|--------|
-| `file-tree.schema.json` | each entry gains `label`, `size?`, `status?` (`unchanged`, `modified`, `added`, `deleted`, `untracked`, `conflicted`, `changed`), `governed?`; the listing gains `more` and `git?` (`unavailable`) |
-| `file-content.schema.json` | gains `type` and `status?`; `content` required when `type` is `text`, absent otherwise; its description names R8's scope |
+| `file-tree.schema.json` | each entry gains `label`, `size?`, `status?` (`unchanged`, `modified`, `added`, `deleted`, `untracked`, `conflicted`, `changed`, `ignored`), `governed?`; the listing gains `more` and `git?` (`unavailable`). **Contract change:** an entry's `name` is today served escaped (`server/src/http/project-routes.ts`, the tree route); from this spec `name` is the raw name (a key) and `label` its escaped display string, as `path` and `label` already are in the content body |
+| `file-content.schema.json` | gains `type`, `lines` and `status?`; `content` and `lines` required when `type` is `text`, absent otherwise; `type` absent with `meta=true`; its description names R8's scope |
 | `refusal` of the two routes | `detail.kind` `outside`, `missing`, `not-allowed` (`too-large` retired from `/files/content`) |
 
 ### 6. Security
@@ -196,10 +237,11 @@ After §2, the response (200) is:
   file and to a directory, a path through `.git`, a link into `.git`); a name with control or bidi
   characters (listed, its `label` escaped); a FIFO and a device node in the tree (listed `other`,
   content `not-allowed`, never opened — the test does not hang); a hard-linked file (`not-allowed`);
-  a file of 1 MiB + 1 byte (`too-large`, 0 bytes read past `fstat`); a binary file; a link swapped
-  after the check (`outside`, through the read port's seam); a file under `.wingfoil/` and a Memory
-  file (`not-allowed`); a name beginning with `-` and one with `:(` in a directory listed with its
-  status.
+  a file of 1 MiB + 1 byte (`too-large`, 0 bytes read past `fstat`); a binary file; a **parent
+  directory** swapped for a link out after the check (`outside`, nothing sent, through the read
+  port's seam), and the file itself swapped; `.GIT/config` (`outside`); a file under `.wingfoil/`,
+  a Memory file, and a link from `notes/` into `.wingfoil/` (`not-allowed`, 0 bytes read); a name
+  beginning with `-` and one with `:(` in a directory listed with its status.
 
 ### 7. Verification
 
@@ -208,13 +250,17 @@ After §2, the response (200) is:
   machine path in the body, and 0 bytes of the target read (the read port's spy); red first.
 - The tree: a repository with a modified, an added, a deleted, an untracked and an ignored file
   and a conflicted merge lists each with its `status`, the ignored one absent, a directory with a
-  change `changed`; a project in a sub-folder lists only its own folder and its statuses with `P`
-  removed; a folder that is not a git repository lists with `git: "unavailable"`; 5 001 entries →
-  5 000 and `more: 1`.
-- The content: `text`, `binary`, `too-large`; a document of the documentation scope served as
-  before; REQ-ARC-04's fs-spy test extended to the two routes (0 reads of governed files).
+  change `changed`, a folder holding only an ignored file `unchanged`; the entries of an untracked
+  folder `untracked`; a deleted folder listed and its deleted files reachable; a project in a
+  sub-folder lists only its own folder, its root and a sub-folder each with the right statuses and
+  `P` removed; a folder that is not a git repository, and a submodule's folder, list with `git:
+  "unavailable"`; 5 001 entries → 5 000 and `more: 1`.
+- The content: `text` with `lines`, `binary` (a NUL byte; invalid UTF-8 without a NUL), `too-large`;
+  `meta=true` reads 0 bytes (the read port's spy); a document of the documentation scope served as
+  before; REQ-ARC-04's fs-spy test extended to the two routes (0 reads of governed files, the link
+  case included).
 - `npm run test:contract` with the schemas of §5; the documentation view's tests and e2e pass with
-  the `type` change (task-137).
+  the changes of §4 (a link to a `.ts` file classified as a file, not a document; task-137).
 
 ## Consequences
 
@@ -234,3 +280,9 @@ After §2, the response (200) is:
 - 2026-12-21 — identified proactively by `release-planning` › *identify-specs* in
   `sprint-planning-rel-v0.3.3-plan` step 5 (`trunk:sprint-004`), before task-136 and task-137
   reach `backlog`.
+- 2026-12-21 — *Spec review* round 1 (independent, read-only, fresh context): FAIL, 4 MAJOR (the
+  swap check weaker than `readConfined`'s re-resolution; the documentation view's link check
+  reading every widened target as a document; ignored rows marking folders `changed`; a link into
+  a governed folder bypassing REQ-ARC-04), 5 MINOR (the pathspec of a sub-folder project; entries
+  of an untracked or ignored folder; deleted folders; the line bound; the read port's decoded
+  text), 2 NIT (`name` raw from now; submodules) — each fixed in this revision.
