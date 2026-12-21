@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-sprint-004/sprint-planning/5 -->
+### N-150 · 2026-12-21 · trunk:sprint-004
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-21T19:33:47Z
+- **Line:** trunk
+- **Element:** trunk:sprint-004
+- **Reason:** decision (run sprint-004/sprint-planning/5): Do you approve `spec-014-files-the-working-tree-read-only-its-tree-and-a-file-s-content-confined-to-the-project` (pending; spec review PASS in round 2)? It widens `/files/tree` and `/files/content` to the project's working tree and adds the `meta` parameter. It keeps `.wingfoil/` and the Memory folders unserved, so REQ-ARC-04 is unchanged. It retires the 404 `too-large` of `/files/content` in favour of `type`. Approve = `npx --no-install wingfoil memory approve spec-014-files-the-working-tree-read-only-its-tree-and-a-file-s-content-confined-to-the-project` from your console, and the next launch drafts the remaining Wave 2 specs (timeline and git tree, command palette); reject = the next launch reworks what your reason names.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-150 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
