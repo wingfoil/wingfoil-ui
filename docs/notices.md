@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:blocked-trunk-sprint-004/sprint-planning/2 -->
 ### N-147 · 2026-12-21 · trunk:sprint-004
 
-- **Status:** open
+- **Status:** closed 2026-12-21T18:23:00Z — Nothing blocked: the launch ran out of its 45 minutes. Continue step 6 from item 2.
 - **Kind:** blocked
 - **Opened:** 2026-12-21T17:32:20Z
 - **Line:** trunk
 - **Element:** trunk:sprint-004
 - **Reason:** blocked (run sprint-004/sprint-planning/2): step 6 (build-backlog) is unfinished: patch-v0.3.3 is filled and task-120 and task-121 are submitted, but the tasks for items 2–15, steps 5, 7, 8 and 9, and so `memory submit sprint-004` remain for the next launch.
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-147 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-sprint-004/sprint-planning/1 -->
 ### N-146 · 2026-12-21 · trunk:sprint-004
