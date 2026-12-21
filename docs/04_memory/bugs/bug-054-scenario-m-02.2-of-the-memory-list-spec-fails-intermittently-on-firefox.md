@@ -41,6 +41,16 @@ The Playwright report artifact `playwright-report-own-firefox` of run 4541465579
 
 The counted bucket link and its locator are task-092's (`d0ad607a` names counted filters from their visible label and count; `7529d8c4` the one bucket-link locator). Suspected cause, not confirmed: the link's accessible name changes while the counts load, and a click during that re-render reaches a node that is replaced. The `repeat` input of `gates.yml` runs Chromium only, so a Firefox repetition is not available on CI today. Recorded at the Wave 1 gate of v0.3.1 (`sprint-002` *Wave gates*).
 
+## Close note
+
+Fixed by `trunk:task-100-memory-list-scenario-m-02.2-made-deterministic-on-firefox-and-the-repeat-input-on-chromium-only`
+(release v0.3.2): scenario M-02.2 forces the configuration read's late answer on every run, waits
+for the page intro and clicks the bucket link once; `gates.yml`'s `repeat` input runs the engine it
+is given. Browser scenario `test/e2e/memory-list.spec.ts`, 20 times in a row on Firefox through the
+`repeat` input (420 of 420 passed, the approver's ruling at task-100's approve); `CHANGELOG.md`
+*[0.3.2]* › *Fixed*. The bug's state moves with the task's verbs and the approver's approvals, not
+with this note.
+
 ## Triage & Execution Notes
 
 <!-- Running log, not the retrospective itself.

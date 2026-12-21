@@ -51,6 +51,16 @@ web/src/settings/settings.css` prints nothing), so it is not a regression of v0.
 scrolling tab row with a negative margin: none (`grep -rn "margin-bottom: -1px" web/src` lists only
 this one). Workaround: none needed, the page works.
 
+## Close note
+
+Fixed by `trunk:task-119-the-configuration-tabs-show-no-scrollbar-beside-them` (release v0.3.2):
+the *Configuration* tab row has no vertical overflow at 1280 px and at 400 px, so a system that
+always shows scrollbars draws none beside it. Browser scenarios
+`test/e2e/configuration-tabs.spec.ts` and `test/e2e/configuration-tabs-scroll.spec.ts`;
+`CHANGELOG.md` *[0.3.2]* › *Fixed*. The screen inspection at both widths and in both themes
+(task-119 AC-2) is the approver's, at `pre-release-checks`. The bug's state moves with the task's
+verbs and the approver's approvals, not with this note.
+
 ## Triage & Execution Notes
 
 Fix task: `task-119-the-configuration-tabs-show-no-scrollbar-beside-them` (v0.3.2). The suspected cause was

@@ -56,6 +56,17 @@ child process stuck, no `index.lock`, CPU idle.
   repository during a read.
 - `git log v0.3.0..v0.3.1 -- server/src/snapshot/` lists no commit: v0.3.1 does not change it.
 
+## Close note
+
+Fixed by `trunk:task-117-a-project-s-reads-answer-after-a-write-without-a-console-restart`
+(release v0.3.2): a read of a project's state still pending after 120 seconds (`READ_BOUND_MS`) is
+dropped, its requests answer 500 `internal` and the next request reads again, with a warn log entry
+naming the read; the project no longer needs a console restart. Tests
+`test/server/snapshot/read-bound.test.ts` and `test/server/http/read-bound-routes.test.ts`;
+`CHANGELOG.md` *[0.3.2]* › *Fixed*. The stall's cause is not located and stays open in
+`trunk:bug-065-a-project-s-reads-stall-after-a-write-on-a-long-running-console-cause-not-located`.
+The bug's state moves with the task's verbs and the approver's approvals, not with this note.
+
 ## Triage & Execution Notes
 
 <!-- Running log, not the retrospective itself.

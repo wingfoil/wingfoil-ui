@@ -65,6 +65,16 @@ an `unavailable` marker, `identity` no identity, `readOnly` adding a `repository
 reason; the web handles it; a failed check clears the cached member identity; the other routes
 keep 500 `internal`. Needs its own spec change in spec-004 and the schemas before a task builds it.
 
+## Close note
+
+Fixed by `trunk:task-101-an-unreadable-repository-configuration-opens-the-project-read-only-with-no-identity`
+(release v0.3.2): with a line git cannot parse in the project's `.git/config`, `GET /api/p/:pid`
+answers 200, no identity, read-only, on a fresh console and on one that had read the project
+before. Server tests in `test/server/http/project-routes.test.ts`,
+`test/server/http/broken-config-review.test.ts` and
+`test/server/http/unavailable-repository-probes.test.ts`; `CHANGELOG.md` *[0.3.2]* › *Fixed*. The
+bug's state moves with the task's verbs and the approver's approvals, not with this note.
+
 ## Triage & Execution Notes
 
 - capture (bug-ingest): severity `low` — a rare repository state, and the console already refuses

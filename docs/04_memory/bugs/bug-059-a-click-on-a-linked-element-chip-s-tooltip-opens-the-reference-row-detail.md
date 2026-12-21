@@ -51,6 +51,15 @@ control above the click's target. Present before task-090 (see *Evidence*); outs
 acceptance criteria, hence a bug of its own (dl-026). `release-origin` is the release that shipped
 the Traceability row detail; the behaviour was not reproduced on the `v0.3.0` tag itself.
 
+## Close note
+
+Fixed by `trunk:task-103-a-click-on-a-linked-element-chip-tooltip-leaves-the-reference-row-closed`
+(release v0.3.2): on *Traceability* the reference row toggles only on a click inside the row on
+screen, so a click in a chip's tooltip leaves its `aria-expanded` `false`. Web test
+`test/web/traceability/detail.test.tsx`, browser scenario `test/e2e/traceability.spec.ts` on three
+engines; `CHANGELOG.md` *[0.3.2]* › *Fixed*. The bug's state moves with the task's verbs and the
+approver's approvals, not with this note.
+
 ## Triage & Execution Notes
 
 - 2026-12-10 — fixed by task-103 (green, commit `a2ab28a9` on its task branch): the row's
