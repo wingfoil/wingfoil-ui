@@ -4,31 +4,92 @@ type: release
 title: "WingFoil UI v0.3.3 — Work that does not depend on WingFoil v0.4"              # REQUIRED — e.g. "WingFoil UI v0.1 — Read-only dashboard"
 status: draft          # auto-set by wingfoil
 kind: "patch"               # REQUIRED — "minor" or "patch"; also the id prefix, e.g. minor-v0.1, patch-v0.1.1
-patch-of: ""           # optional — when kind is "patch": id of the released minor it patches, e.g. "minor-v0.2"
+patch-of: "minor-v0.3"           # optional — when kind is "patch": id of the released minor it patches, e.g. "minor-v0.2"
 version: "v0.3.3"            # REQUIRED — e.g. "v0.1"
-pillar: ""             # REQUIRED — primary feature area of docs/01_vision/06_features.md this wave centers on
-features: []           # REQUIRED — feature IDs covered by this release (from 06_features.md)
-wingfoil_min: ""       # minimum WingFoil CLI version this release needs, e.g. "0.2.2"
-requirements: ""       # REQUIRED — path to per-release backlog JSON, e.g. "docs/03_backlog/04_backlog/by-release/v0.1.json"
+pillar: "R"             # REQUIRED — primary feature area of docs/01_vision/06_features.md this wave centers on
+features: ["R6", "R7", "R8", "S6"]           # REQUIRED — feature IDs covered by this release (from 06_features.md)
+wingfoil_min: "0.2.2"       # minimum WingFoil CLI version this release needs, e.g. "0.2.2"
+requirements: "docs/03_backlog/04_backlog/by-release/v0.3.3.json"       # REQUIRED — path to per-release backlog JSON, e.g. "docs/03_backlog/04_backlog/by-release/v0.1.json"
 release-line: "v1"       # REQUIRED — version of the parent release-line, e.g. "v1"; also the path folder for this file
-sprint: ""             # REQUIRED — the Sprint whose `release` phase carries it (sprint-NNN); no n/a form (methodology/scrum)
+sprint: "sprint-004"             # REQUIRED — the Sprint whose `release` phase carries it (sprint-NNN); no n/a form (methodology/scrum)
 tmpl_version: 260929   # Orignal template version
 ---
 
 ## Scope
 
-<!-- What this release delivers: primary pillar focus, key features shipped. -->
+*Work that does not depend on WingFoil v0.4, while WingFoil v0.4 is awaited*, a patch of
+`minor-v0.3` that carries new features, the deviation from semantic versioning the approver
+accepted (`dl-021-scope-and-order-of-the-releases-from-v0.3.1-to-v0.4.1` Decisions 2 and 5). The
+scope is the one the approver approved at `sprint-planning-rel-v0.3.3-plan` Session 1, step 2
+(decision N-146, 2026-12-21, commit `550b88cf`), in this order — what matters most and what is
+smallest first:
+
+1. bug-065 — a project's reads stall after a write on a long-running console, cause not located
+   (high): locate the cause, then fix it or file what it needs;
+2. bug-066 — the strict 200 ms bound of the distributed shapes has no margin under `test:timing`:
+   one of the three ways its triage names (raise the bound, measure per spec in isolation, reduce
+   the page's work), chosen at the task's design;
+3. bug-068 — the default alias-bound test can kill its child at 20 seconds under external load;
+4. bug-067 — TT-PERF-02 G-10.1 fails intermittently on `net::ERR_NETWORK_CHANGED`;
+5. TypeScript 7 (`dl-020-retrospective-sprint-1` action 3, `dl-041-retrospective-sprint-3`
+   *Actions*);
+6. js-yaml 5 (same source);
+7. `SafeToolMessage` — the typed tool message of `dl-009-retrospective-v0.2` action 10;
+8. the note on where a type's elements come from (dl-021 Decision 5);
+9. *Configuration › Identity* — the tab (dl-021 Decision 5);
+10. the git worktrees of a repository read as one project —
+    `dl-013-git-worktrees-of-a-repository-read-as-one-project` as amended by
+    `dl-030-amendment-to-dl-013-the-branch-label-and-an-element-across-copies`;
+11. S6 — the command palette (⌘K);
+12. R8 — Files, read-only: tree and viewer of the working tree, no path outside the repository;
+13. R6 — Timeline, time axis (Memory creations and state changes per day from `wf(…)` commits);
+14. R7 — Timeline, git tree (commits with lanes and filters);
+15. the automatic update spike (dl-009 action 3): findings recorded, no shipped behaviour change.
+
+Not in scope: dl-021 Decisions 6 … 8 (v0.4, v0.4.1, later); the points AP-1 … AP-3 and P-1 … P-6
+of dl-041, which go to their own `governance-evolution` runs. Budget: 22 active days, release
+validation included (2–3 active days, dl-009 action 9). Order with `patch-v0.3.2` (N-145, N-146):
+the v0.3.3 tasks are held, `sprint: "n/a — held until patch-v0.3.2 is released"`, until
+`patch-v0.3.2` is `released`. Deferral (dl-021 Decision 5): what is not done at the end of
+`sprint-004` moves to the next Sprint by rewriting its `sprint`; when WingFoil v0.4 is released,
+what is finished closes v0.3.3 and the rest moves to v0.4.1.
 
 ## Pillar Focus
 
-<!-- Describe the pillar and why it is the focus for this release wave. -->
+**R — Reading the project.** The new screens — the timeline (R6, R7) and the files (R8) — read
+the project's git history and working tree; the command palette (S6) and the worktree grouping
+reach what is already shown; the bug fixes and the dependency majors keep the shipped console
+sound. Nothing needs a WingFoil build above `wingfoil_min` 0.2.2.
 
 ## Success Criteria
 
-<!-- Measurable criteria that mark this release as complete.
-     Reference the MVP Canvas if applicable (docs/01_vision/08_mvp-canvas.md). Name the check
-     that verifies each one. Include conformity with `docs/00_reference/ux-reference.md` for the screens in scope, the accessibility bar, and the supported WingFoil
-     versions (`wingfoil_min` and the contract tests). -->
+Each criterion names its check (dl-020 action 1); `pre-release-checks` records each result
+(`release-conventions`):
+
+- each feature item 9 … 14: the e2e scenarios its task names pass on the three engines (`npm run
+  test:e2e -- <spec files>`, through `gates.yml`), its unit and server tests pass (`npm test --
+  <files>`), the contract test of each new API passes (`npm run test:contract`), and the approver
+  inspects the screen on this repository against the updated `docs/00_reference/ux-reference.md`;
+- item 12: a server test refuses every path outside the repository (`..`, absolute, a symbolic
+  link out), and the security probes of `definition-of-done` › *design* are recorded;
+- item 10: a server test with a repository and two worktrees shows one project with its branch
+  labels, as dl-013 and dl-030 state;
+- bug-065: a test reproduces the stall before the fix and passes after it, or the cause is
+  recorded with the approver's ruling on what follows;
+- bug-066: `test:timing` passes three runs in a row through the machine-free slot (dl-009 action
+  6) with the bound the task's design chooses;
+- bug-067, bug-068: the named test passes 20 runs in a row (`gates.yml` `repeat`);
+- items 5 and 6: `npm run typecheck`, `npm test` and `npm run test:contract` pass on the new major
+  version, with no behaviour change;
+- item 15: the spike's findings recorded in a decision-log or a note the task names;
+- each bug reaches `closed` through the approver;
+- `python3 docs/03_backlog/X_tools/check_releases.py` passes with `patch-v0.3.3` present;
+- the bars common to every release: `npm run typecheck`, `lint`, `format:check`, `test:coverage`,
+  `test:contract` (every supported WingFoil version from `wingfoil_min` 0.2.2), `test:smoke`,
+  `test:publish-smoke`, `test:timing`, the three-engine `test:e2e` (`release-conventions`), `npm
+  audit --omit=dev` with no finding, 0 serious/critical axe violations on the screens a task
+  touches, in both themes (directive `accessibility`), and the screens conform to
+  `docs/00_reference/ux-reference.md` as updated by the tasks (directive `ux-consistency`).
 
 ## Execution Notes
 
@@ -41,6 +102,13 @@ tmpl_version: 260929   # Orignal template version
 
 <!-- identify-specs: artefacts discovered late or missed; build-backlog: scope/estimation
      surprises, bugs selected for this release and their derived fix tasks. -->
+
+- Plan `sprint-planning-rel-v0.3.3-plan` (run `sw-life-cycle-1-plan`, Sprint `sprint-004`); scope
+  approved by the approver as decision N-146; the v0.3.3 tasks carry `sprint: "n/a — held until
+  patch-v0.3.2 is released"` until that release (N-145).
+- Added unbound by `memory add` at the Sprint's `sprint-planning`, as `patch-v0.3.2` was:
+  `plan-release` records it by `workflow adopt` (RP3-4).
+- `requirements` names `by-release/v0.3.3.json`, which the tools task of this release writes.
 
 ### Implementation (`backlog-item`, per task)
 
