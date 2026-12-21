@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-retrospective.approve@sprint:sprint-002 -->
+### N-143 · 2026-12-21 · trunk:sprint-002
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-21T16:15:57Z
+- **Line:** trunk
+- **Element:** trunk:sprint-002
+- **Reason:** retrospective.approve@sprint:sprint-002 waits for the approver
+- **Ready:** yes
+- **Head:** cc408bce
+- **Evidence:** run sprint-002/close/1 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-143 --reason 'Approved retrospective.approve@sprint:sprint-002 at cc408bce: run sprint-002/close/1 completed'`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-retrospective.approve@sprint:sprint-001 -->
 ### N-142 · 2026-12-21 · trunk:sprint-001
 
