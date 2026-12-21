@@ -3,10 +3,10 @@ id: spec-014-files-the-working-tree-read-only-its-tree-and-a-file-s-content-conf
 type: tech-spec
 title: "Files: the working tree read-only, its tree and a file's content, confined to the project"              # REQUIRED — e.g. "Server HTTP API"
 status: draft          # auto-set by wingfoil
-scope: ""              # REQUIRED — the artefact this spec covers, e.g. "server HTTP API", "CLI JSON contract: memory search", ".wingfoil/ui.yaml"
+scope: "server API of Files (R8): GET /files/tree and /files/content widened from the documentation scope to the project's working tree, with the git status of each entry and the confinement of every path"              # REQUIRED — the artefact this spec covers, e.g. "server HTTP API", "CLI JSON contract: memory search", ".wingfoil/ui.yaml"
 wingfoil_version: ""   # optional — for a CLI contract: the WingFoil version the shape was captured from
 supersedes: ""         # optional — id of the tech-spec this one replaces, e.g. "spec-002"
-release: ""            # optional — implementation release this spec is assigned to (stamped by release-planning/build-backlog), e.g. "v0.1"
+release: "v0.3.3"            # optional — implementation release this spec is assigned to (stamped by release-planning/build-backlog), e.g. "v0.1"
 contributor: ""        # optional — who originated this contribution, if not the git author; credited for AI-generated work derived from it
 credit: ""             # optional — free-text credit note
 tmpl_version: 260703   # Orignal template version
@@ -14,22 +14,223 @@ tmpl_version: 260703   # Orignal template version
 
 ## Context
 
-<!-- Why this artefact needs a spec: what produces/consumes it, what breaks without a single
-     shared definition (e.g. divergent regex constants, re-implemented parsing per task). -->
+R8 *Files (read-only)* (`docs/01_vision/06_features.md`, priority H): a tree and a viewer of the
+project's **working tree**, the files that differ from HEAD marked, no path outside the repository
+(US-R-10, US-R-11; REQ-SEC-06). dl-021 Decision 5 moves it from v0.4 to `patch-v0.3.3` (item 12;
+`sprint-planning-rel-v0.3.3-plan`, scope approved as N-146); its tasks are task-136 (server, this
+spec) and task-137 (web).
+
+What exists today (v0.1, spec-004 §3 row *v0.1 (docs)*): `GET /api/p/:pid/files/tree?path=` and
+`GET /api/p/:pid/files/content?path=` serve the **documentation scope** only — Markdown files under
+`paths.docs`, outside the Memory directories, the governance folders, `.git` and `node_modules`
+(`server/src/reads/working-tree.ts`, `listDirectory`, `readWorkingTreeFile`). Every path is
+confined lexically, then by `realpath` (`server/src/reads/confine.ts`, `confinedPath`), and read
+from a descriptor opened with `O_NOFOLLOW | O_NONBLOCK` and checked by `fstat` as a regular file
+(bug-003), at most 5 MiB (`MAX_DIRECT_READ_BYTES`). A refused path is 404 `not-found` with
+`detail.kind` `outside`, `missing`, `not-allowed` or `too-large` (spec-004 §5). The bodies are
+`contracts/api/file-tree.schema.json` and `file-content.schema.json`. The documentation view
+(`web/src/docs/`) reads them, and renders Markdown within 2 000 lines and 128 KiB
+(`RENDER_BYTE_LIMIT`, v0.3.1).
+
+R8 widens what these routes serve and adds a file's git status, its size and its type: this spec
+is the one definition of that widening, an **addition** to spec-004 (whose text stays as approved;
+it gains, at task-136's design, a dated *Process Note* naming this spec), so task-136 and task-137
+do not re-derive the rules. It changes no CLI contract and no git operation of REQ-INT-06: every
+git read below is `status` or `rev-parse`, already allowed (`GIT_ALLOWED_SUBCOMMANDS`,
+`server/src/git/git.ts`).
+
+Traceability: US-R-10, US-R-11 (R8) · REQ-SEC-06 (confinement; its fit criterion is the exit
+criterion of item 12) · REQ-ARC-04 (direct reads; unchanged, §4) · REQ-SEC-05 (no caller value in
+a command line) · spec-004 §3, §5 · spec-010 §6 (the git reads' guards).
 
 ## Specification
 
-<!-- The artefact definition itself: schema, file format, constant values, or module API surface. -->
+### 1. Terms
+
+- **Project root** — the realpath of the project folder (the default copy of spec-013 §1; Files
+  reads no other copy: `copy` is not a parameter of these routes, spec-013 §5). Files is confined to
+  the project root, which is the repository's top level or a folder below it (prefix `P`, `rev-parse
+  --show-prefix`): a project in a sub-folder never shows its siblings. This is stricter than
+  REQ-SEC-06's "inside the project repository" and satisfies it.
+- **Path** — the `path` query parameter: a project-relative POSIX path, as the page sends it back (a
+  key, spec-004 §5). `""` (or absent, for the tree) is the project root.
+- **Hidden** — the entries Files never lists and never serves, at any depth: a segment named `.git`
+  (a folder, or the `.git` file of a linked worktree or a submodule).
+- **Governed folders** — the governance folders (`.wingfoil`, `paths.governance`) and the Memory
+  directories (spec-002 §3), as `documentationScope` computes them today.
+
+### 2. Confinement (REQ-SEC-06) — every route, before any read
+
+In this order; the first that fails answers, nothing of the target is opened:
+
+1. **Lexical.** A path with a NUL character, absolute (POSIX or Windows form), or that normalises
+   (`path.posix.normalize`, NFC) to `..` or under `../` → `outside`. The query is URL-decoded once
+   by the router: an encoded separator (`%2F`) is a separator and passes through this check; a
+   doubly encoded one (`%252F`) is a literal `%2F` in a name and is looked up as such (→ `missing`).
+   A segment that is **hidden** (§1) → `outside` (a path through `.git` is treated as leaving the
+   repository's files).
+2. **Resolved.** The path is resolved with `realpath` (`confinedPath`) and compared, as a path
+   prefix, with the project root's realpath: outside → `outside`. A symbolic link anywhere in the
+   path is resolved by this step, so a link that stays inside the project is followed and one that
+   leaves it (file or directory) is refused; the resolved path is checked for hidden segments again
+   (a link into `.git` → `outside`).
+3. **Opened, then re-checked** (the content route): the file is opened at the resolved path with
+   `O_RDONLY | O_NOFOLLOW | O_NONBLOCK`; `fstat` on the descriptor must be a regular file (else
+   `not-allowed`: a FIFO, a device, a socket — never read, never blocked on) with one hard link
+   (else `not-allowed`, as for documents today: a hard link may be any file of the disk); and the
+   descriptor's `(dev, ino)` must equal those of a `stat` of the resolved path taken after the open —
+   a link swapped between step 2 and the open is refused as `outside`. Only then is it read.
+
+A refusal is 404 `not-found` with `detail: { kind }`, `kind` among `outside`, `missing`,
+`not-allowed` (spec-004 §5 as today); the body names no path of the machine — no absolute path,
+no resolved path, no symbolic link's target (the asked `path` may be echoed as a display string,
+escaped). The log names the kind only.
+
+*Accepted residual:* a process of the same user that swaps a directory for a link between step 2
+and the open could defeat step 3 only in a window `(dev, ino)` does not cover; that process already
+holds the user's rights over every file the console could reach. The threat REQ-SEC-06 guards is
+content **in** the repository (a cloned repository's links), which steps 1–3 refuse.
+
+### 3. `GET /api/p/:pid/files/tree?path=` — one directory level
+
+The entries of the directory at `path`, after §2 (a path that is not a directory → `missing`):
+
+- every entry of the directory as `readdir` reports it, **except** hidden entries and the entries
+  git ignores (below); symbolic links are listed with `kind: "symlink"` and never followed by the
+  listing (no stat through them, not expandable in the page);
+- per entry: `name` (the raw name, a key) with `label` (the display string, the *Repository texts*
+  escape of spec-004 §5 — control and bidi characters made visible), `path` (project-relative, a
+  key), `kind` (`file`, `directory`, `symlink`, `other`, from `lstat`), `size` (bytes, `lstat`,
+  files only) and `status` (below); `governed: true` on an entry inside a governed folder (§4);
+- ordered: directories first, then by `name` in code units; at most **5 000** entries, `more`
+  counts the rest (a directory such as a large `dist/` stays bounded);
+- the listing never reads a file's content.
+
+**The git status of an entry** — one `git status --porcelain=v1 -z --no-renames
+--untracked-files=normal --ignored=matching -- <dir>` per request, run in the project root through
+the process runner with the reads' arguments and guards (`--no-optional-locks`,
+`--literal-pathspecs`; spec-010 §6: `core.fsmonitor=false`, no transport, absolute `PATH`
+entries); `<dir>` is the confined directory (step 2's resolved path made relative to the top
+level), after `--`. Paths in the output are relative to the top level and have `P` removed. For a
+file entry, `status` is one of:
+
+| `status` | From the porcelain `XY` |
+|----------|--------------------------|
+| `unchanged` | not listed |
+| `modified` | `M` or `T` in X or Y |
+| `added` | `A` in X |
+| `deleted` | `D` in X or Y |
+| `untracked` | `??` |
+| `conflicted` | `U` in X or Y, or `AA`, `DD` |
+
+When several rows match, the precedence is `conflicted`, `untracked`, `deleted`, `added`,
+`modified`. A
+**directory** entry is `changed` when any path the output lists lies under it, else `unchanged`;
+an untracked directory (`??` with a trailing `/`) is `untracked`.
+
+- **Ignored** (`!!`): the entry is not listed — "honouring `.gitignore` as git does" (task-136
+  AC-1), so `node_modules/` and build output stay out of the tree. An ignored entry asked by
+  `path` directly is still served (it is inside the project): the tree hides it, the confinement
+  does not depend on git.
+- **Deleted** files (in the index or HEAD, absent from the disk) whose parent is the listed
+  directory are listed too, `kind: "file"`, `status: "deleted"`, no `size`: the page marks them;
+  their content answers `missing`.
+- A project that is not a git repository, or a `status` that fails: entries listed with no `status`
+  and the listing's `git: "unavailable"` (the tree stays usable); the failure is logged by kind.
+
+### 4. `GET /api/p/:pid/files/content?path=` — one file
+
+After §2, the response (200) is:
+
+| Field | Value |
+|-------|-------|
+| `path` | the normalised path, a key |
+| `label` | its display string (spec-004 §5) |
+| `size` | the file's size in bytes (`fstat`) |
+| `type` | `text`, `binary` or `too-large` |
+| `content` | the UTF-8 text, present only when `type` is `text` |
+| `status` | the entry's git status as in §3 |
+
+- **`too-large`** — `size` above **1 MiB** (`MAX_FILE_VIEW_BYTES`): nothing beyond the `fstat` is
+  read. 1 MiB is below the direct reads' 5 MiB and above the render bound of 128 KiB: the viewer
+  shows up to it (plain text beyond its own bounds, task-137), and no request reads more.
+- **`binary`** — a NUL byte in the first 8 KiB, or content that is not valid UTF-8 (decoded with
+  `fatal: true`): no `content`. The page shows the *binary* state and the size.
+- **`text`** — the content as written (document content, not escaped; spec-004 §5).
+- **Governed folders (REQ-ARC-04, unchanged).** A file inside a governed folder answers 404
+  `not-found` with `kind: "not-allowed"`, read for nothing: REQ-ARC-04's fit criterion (0 direct reads
+  of `.wingfoil/*.yaml` but `ui.yaml` and `memory.yaml`, 0 reads of Memory or directive files at a
+  path the CLI did not return) stays as approved. The tree lists those folders and their entries
+  with `governed: true` (a listing reads no file); the page offers the element page, the
+  Directives or *Configuration* view instead (task-137). Serving them would be a revision of
+  REQ-ARC-04 for the approver, not part of this spec.
+- **The documentation view** reads the same route and body: a document of the documentation scope
+  is a file of the working tree outside the governed folders, so every document it serves today is
+  still served. The change it sees: a file above 1 MiB answers 200 `type: "too-large"` in place of
+  404 `too-large` (the kind `too-large` is retired from `/files/content`); task-137 moves its
+  too-large state onto `type`.
+- `/files/tree` and `/files/content` stay without a `copy` parameter (spec-013 §5 *routes not
+  listed*); the event stream and the repository-state key are unchanged — Files is read per request
+  and not cached.
+
+### 5. Schemas (`contracts/api/`)
+
+| Schema | Change |
+|--------|--------|
+| `file-tree.schema.json` | each entry gains `label`, `size?`, `status?` (`unchanged`, `modified`, `added`, `deleted`, `untracked`, `conflicted`, `changed`), `governed?`; the listing gains `more` and `git?` (`unavailable`) |
+| `file-content.schema.json` | gains `type` and `status?`; `content` required when `type` is `text`, absent otherwise; its description names R8's scope |
+| `refusal` of the two routes | `detail.kind` `outside`, `missing`, `not-allowed` (`too-large` retired from `/files/content`) |
+
+### 6. Security
+
+- The `path` parameter is compared, normalised and resolved as in §2; it never enters a command
+  line but as the confined, top-level-relative directory after `--` with `--literal-pathspecs`, so
+  `*`, `?`, `[` or a leading `:(` in a name has no glob or magic meaning, and a name starting with
+  `-` is a path.
+- No route follows a symbolic link before §2's check; the listing never follows one.
+- Names and paths reach the page as keys with a display sibling (`label`), escaped by
+  `repositoryText`; file content is served as written and the page renders it as text, or Markdown
+  through the console's sanitised and bounded render (task-137, CSP of v0.3.1).
+- **The security probes of task-136** (`definition-of-done` › *design*), each a server test: the
+  paths of task-136 AC-3 (`..`, `%2e%2e`, an absolute path, an encoded separator, a link out to a
+  file and to a directory, a path through `.git`, a link into `.git`); a name with control or bidi
+  characters (listed, its `label` escaped); a FIFO and a device node in the tree (listed `other`,
+  content `not-allowed`, never opened — the test does not hang); a hard-linked file (`not-allowed`);
+  a file of 1 MiB + 1 byte (`too-large`, 0 bytes read past `fstat`); a binary file; a link swapped
+  after the check (`outside`, through the read port's seam); a file under `.wingfoil/` and a Memory
+  file (`not-allowed`); a name beginning with `-` and one with `:(` in a directory listed with its
+  status.
+
+### 7. Verification
+
+- **The exit criterion** (task-136 AC-3; `sprint-planning-rel-v0.3.3-plan` Session 1): a server test
+  refuses every path of §6's first probe with 404 `not-found`, `detail.kind` `outside`, no
+  machine path in the body, and 0 bytes of the target read (the read port's spy); red first.
+- The tree: a repository with a modified, an added, a deleted, an untracked and an ignored file
+  and a conflicted merge lists each with its `status`, the ignored one absent, a directory with a
+  change `changed`; a project in a sub-folder lists only its own folder and its statuses with `P`
+  removed; a folder that is not a git repository lists with `git: "unavailable"`; 5 001 entries →
+  5 000 and `more: 1`.
+- The content: `text`, `binary`, `too-large`; a document of the documentation scope served as
+  before; REQ-ARC-04's fs-spy test extended to the two routes (0 reads of governed files).
+- `npm run test:contract` with the schemas of §5; the documentation view's tests and e2e pass with
+  the `type` change (task-137).
 
 ## Consequences
 
-<!-- What follows from this spec: which tasks/workflow steps depend on it being stable, and what
-     changes (in code or in this document) if it is later revised. -->
+- task-136 implements §2–§6 in `server/src/reads/working-tree.ts` (the scope of the listing and the
+  content read widened, the documentation index unchanged) and the routes; task-137 builds the tree,
+  the viewer and the *governed* and *deleted* states on these bodies only, and moves the
+  documentation view's too-large state onto `type`. task-136 AC-4's "a spec … submitted for the
+  approver at design" is met by this spec, approved before task-136 reaches `backlog`.
+- At task-136's design, spec-004 (§3 the row of `/files/*`, §5 the `too-large` kind) gains a dated
+  Process Note naming this spec; REQ-SEC-06's *Release* row is updated to v0.3.3 by task-132 (the
+  documents of dl-021 *Actions*).
+- A later decision that serves the governed folders' files in Files revises §4 and REQ-ARC-04
+  together; editing (New, Edit, Delete; J9) is v0.4 and later and revises §2 for writes.
 
 ## Process Notes
 
-<!-- Optional running log, not the spec itself. Was this discovered proactively by
-     release-planning/identify-specs or reactively at a task's design (`definition-of-done`; if
-     reactive, why did identify-specs miss it — worth feeding back into planning)? Revisions
-     requested during approval; tasks that later hit a gap in it (candidate for a future spec that
-     supersedes it). -->
+- 2026-12-21 — identified proactively by `release-planning` › *identify-specs* in
+  `sprint-planning-rel-v0.3.3-plan` step 5 (`trunk:sprint-004`), before task-136 and task-137
+  reach `backlog`.
