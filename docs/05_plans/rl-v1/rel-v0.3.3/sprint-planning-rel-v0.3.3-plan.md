@@ -400,4 +400,10 @@ the server's local day (no new git process; the parse gains a `skipped` list), `
 on the server with HEAD in lane 0, the filters `branch`, `author`, `memory`), `GET
 /git/commits/:sha` (message, files against the first parent, the element); no REQ-INT-06 revision
 (`log`, `rev-parse`, `diff-tree`). *Spec review* round 1 (independent, read-only, fresh context):
-FAIL, 2 MAJOR, 11 MINOR, 6 NIT, fixed (`b38dde8b`; listed in the spec's *Process Notes*).
+FAIL, 2 MAJOR, 11 MINOR, 6 NIT, fixed (`b38dde8b`; listed in the spec's *Process Notes*). Round
+2 (the same reviewer): PASS, no new MAJOR; its two MINOR and four NIT fixed after it. Submitted
+`draft → pending` by `memory submit` (`3ae5d534`); its approval is the approver's, before task-138
+… task-141 reach `backlog`.
+
+Left for the next launches: the palette's index spec (task-134, item 11), and whether item 8's
+note (task-128) needs one, each with its *Spec review*; then steps 1 (feedback sync), 7, 8 and 9.
