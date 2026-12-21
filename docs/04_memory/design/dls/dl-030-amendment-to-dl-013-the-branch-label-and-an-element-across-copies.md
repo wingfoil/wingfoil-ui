@@ -4,7 +4,7 @@ type: decision-log
 title: "Amendment to dl-013: the branch label and an element across copies"              # REQUIRED — e.g. "Retrospective v0.1" or "Initialise WingFoil before inception"
 status: ready          # auto-set by wingfoil
 context: "ad-hoc"            # optional — short label for the context, e.g. "retrospective", "planning", "ad-hoc"
-release: ""            # optional — implementation release this DL is assigned to (stamped at release-planning/build-backlog), e.g. "v0.1"
+release: "v0.3.3"            # optional — implementation release this DL is assigned to (stamped at release-planning/build-backlog), e.g. "v0.1"
 contributor: "the approver (request of 2026-11-26)"        # optional — who originated this contribution, if not the git author; credited for AI-generated work derived from it
 credit: ""             # optional — free-text credit note
 tmpl_version: 260703   # Orignal template version

@@ -5,7 +5,7 @@ title: "TT-PERF-02 G-10.1 fails intermittently on net::ERR_NETWORK_CHANGED"     
 status: triaged          # auto-set by wingfoil; memory.submit → open
 severity: "low"           # REQUIRED — critical | high | medium | low
 release-origin: "v0.3.2"     # optional — release where the bug was FOUND, e.g. "v0.1"
-release: ""            # optional — fix/implementation release, stamped by release-planning/build-backlog; required once closed, unless closed by a reject
+release: "v0.3.3"            # optional — fix/implementation release, stamped by release-planning/build-backlog; required once closed, unless closed by a reject
 feature: ""            # optional — related feature ID from docs/01_vision/06_features.md
 module: "web"             # optional — server | web | contracts
 wingfoil_version: ""   # optional — `wingfoil --version` of the OBSERVED project (the UI drives its CLI)
