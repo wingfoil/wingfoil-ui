@@ -16,80 +16,106 @@ tmpl_version: 260703   # Orignal template version
 
 `dl-013-git-worktrees-of-a-repository-read-as-one-project` (`ready`, `release: v0.3.3`) reads a
 repository's git worktrees as one project: (1) the project lists its worktrees and reads Memory from
-each; (2) an element URL resolves the element in any worktree, says which branch holds it and
-offers the others; (3) the elements list filters by worktree or branch and labels the elements that
-are not on the main checkout. `dl-030-amendment-to-dl-013-the-branch-label-and-an-element-across-copies`
-amends it: **A** — a branch label only for an element whose file changed on the branch after its
-merge-base with the project's base branch, the base branch from `.wingfoil/ui.yaml`, else
-`refs/remotes/origin/HEAD`, else no label with the reason, the main checkout under the same rule;
-**B** — one element URL across copies, a *not on `<branch>`* state, the most recent copy marked.
-dl-021 Decision 5 puts it in `patch-v0.3.3` (item 10; `sprint-planning-rel-v0.3.3-plan`, scope
-approved as N-146); its tasks are task-130 (server) and task-131 (web).
+each; (2) an element URL resolves the element in any worktree, the main checkout first, says which
+branch holds it and offers the others; (3) the elements list filters by worktree or branch and
+labels the elements that are not on the main checkout.
+`dl-030-amendment-to-dl-013-the-branch-label-and-an-element-across-copies` amends it: **A** — a
+branch label only for an element whose file changed on the branch after its merge-base with the
+project's base branch, the base branch from `.wingfoil/ui.yaml`, else `refs/remotes/origin/HEAD`,
+else no label with the reason, the main checkout under the same rule; **B** — one element URL
+across copies, a *not on `<branch>`* state, the most recent copy marked. dl-021 Decision 5 puts it
+in `patch-v0.3.3` (item 10; `sprint-planning-rel-v0.3.3-plan`, scope approved as N-146); its tasks
+are task-130 (server) and task-131 (web).
+
+Traceability: US-L-10 (the project's state context, L10), REQ-ARC-04 (direct reads, here in other
+copies), REQ-INT-06 (the allowed git operations, revised by §9), REQ-SEC-05 and REQ-SEC-06 (no
+caller value in a path or a command line), REQ-PERF-05 with TT-PERF-05 (the cold-read budget).
 
 dl-030 *Actions* place the pieces in spec-005 (the `ui.yaml` key of A.2), spec-010 (the git reads
 of A.1 and B.2) and spec-011 (the copy selector and the *not on `<branch>`* state). Those specs are
-`approved`; this spec defines the whole surface in one place, and each of them gains a dated
-*Process Note* pointing here (`release-planning` › *record-adrs / identify-specs*: an approved spec
-carries errata as Process Notes), so no task re-derives the rules from three documents.
+`approved` and their text stays as approved: this spec is the one definition of the worktree
+surface, an **addition** to them — no rule of theirs changes for the default copy — and each of
+them gains, at task-130's design, a dated *Process Note* naming this spec as the source of the
+additions, so no task re-derives the rules from four documents. Where an approved spec's own text
+must change (REQ-INT-06's list, §9), that is named here as a revision, not an erratum.
 
 What exists today: a project is one folder (`server/src/projects/project-list.ts`); a second folder
-with the same remote is refused with 422 `already-listed` and `sameRemote` (`refuseSameRemote`); the
-snapshot and the watcher read one folder (`server/src/snapshot/`); no `git worktree` call exists in
-`server/src`. Without one definition the server and the web would each guess what a copy is, which
-branch is the base, and what a label means.
+with the same remote is refused with 422 `already-listed` and `sameRemote` (`refuseSameRemote`); a
+project folder may sit below the repository's top level (`server/src/git/git.ts`, the layout read
+`rev-parse --show-prefix`, `GitLayout.prefix`); the snapshot and the watcher read one folder
+(`server/src/snapshot/`); no `git worktree` call exists in `server/src`, and `merge-base` and
+`worktree` are not in `GIT_ALLOWED_SUBCOMMANDS` (`server/src/git/git.ts`).
 
 ## Specification
 
 ### 1. Terms
 
-- **Copy** — a working tree of the project's repository: the project's own folder (the **default
-  copy**, the folder the user added, spec-006 §2) or another worktree `git worktree list` reports
-  for the same repository (an **other copy**). A bare entry and an entry marked `prunable` (its
-  folder is gone) are not copies.
+- **Copy** — a checkout of the project's repository holding the project: the project's own folder
+  (the **default copy**, the folder the user added, spec-006 §2) or the same project folder in
+  another worktree `git worktree list` reports for the repository (an **other copy**). With the
+  default copy's prefix `P` (`rev-parse --show-prefix`, empty at the top level), an other copy's
+  folder is `<worktree top level>/P`. A bare entry and an entry marked `prunable` are not copies.
 - **Copy key** — an opaque string the server issues for a copy: `w` followed by the first 16
-  hexadecimal digits of the SHA-256 of the copy's resolved path (§2). It is stable across restarts
-  while the path is, carries no path, and is only ever looked up in the current copy list (§8). The
-  default copy's key is `default`.
+  hexadecimal digits of the SHA-256 of the copy folder's resolved path (§2). It is stable across
+  restarts while the path is, carries no path, and is only ever looked up in the current copy list
+  (§8). The default copy's key is `default`.
 - **Copy label** — the copy's branch name without `refs/heads/`; for a detached HEAD, `detached at
-  <first 7 hex digits of HEAD>`. Passed through the sanitiser of tool-sourced text (spec-004 §5,
-  task-046) before it reaches a body.
+  <first 7 hex digits of HEAD>`, with the key's first 4 hex digits added (`… · w1a2b`) when two
+  detached copies would carry the same label. A display string of the *Repository texts* class of
+  spec-004 §5 (the `repositoryText` escape of `server/src/http/serialise.ts`).
 
 ### 2. Listing the copies
 
-`git worktree list --porcelain -z` run in the default copy, through the process runner with the
-environment and the `-c` options of the server's git reads (spec-010 §6: `core.fsmonitor=false`,
-no transport, absolute `PATH` entries only). Entries are NUL-separated, so a path with a newline or
-a quote is read as git wrote it. For each entry with a `worktree` path:
+`git worktree list --porcelain -z` (git ≥ 2.36) run in the default copy, through the process runner
+with the arguments, environment and `-c` options of the server's git reads (`--no-optional-locks`;
+spec-010 §6: `core.fsmonitor=false`, no transport, absolute `PATH` entries only). Entries are
+NUL-separated, so a path with a newline or a quote is read as git wrote it. For each entry with a
+`worktree` path:
 
-1. the path is resolved with `realpath`; an entry whose folder is missing, or that is `bare` or
-   `prunable`, is skipped;
-2. the entry whose resolved path equals the default copy's resolved path is the default copy;
-3. every other entry is checked as a folder the user adds is (dl-013): the folder is owned by the
-   user the server runs as; its `.git` is a file whose `gitdir:` resolves (`realpath`) inside the
-   default copy's git common directory (`git rev-parse --git-common-dir`), under `worktrees/`; its
-   git configuration passes the working-tree check of spec-010 §6 (*Configuration from the working
-   tree*: an include whose target lies in a working tree outside the git directories, or an origin
-   that cannot be resolved, fails it). A copy that fails a check is listed with `readable: false`
-   and the `reason` of the first check it failed — `not-owned`, `gitdir-outside`,
-   `config-in-worktree`, `unreadable` (any other read error, details in the log only) — and is
-   never read further.
+1. an entry that is `bare` or `prunable` is skipped; the copy folder `<worktree>/P` is resolved
+   with `realpath` (a missing folder: skipped);
+2. the entry whose copy folder equals the default copy's resolved folder is the default copy;
+3. every other entry is checked before any read — checks added by this spec for other copies (a
+   folder the user adds is checked as `ProjectList.addNow` does today; these go further, dl-013):
+   - the worktree top level and the copy folder are owned by the user the server runs as →
+     else `not-owned`;
+   - the top level's `.git` is examined with `lstat`, no symbolic link followed: for the **main
+     worktree** (the first entry of the list) a directory whose `realpath` equals the default
+     copy's git common directory (`rev-parse --git-common-dir`, resolved); for a **linked
+     worktree** a regular file whose `gitdir:` line resolves (`realpath`) to a directory directly
+     under `<common dir>/worktrees/` → else `gitdir-outside` (a symbolic link in place of `.git`
+     fails here);
+   - the copy folder holds `.wingfoil/` (as the folder check of a project does) → else
+     `not-wingfoil`;
+   - its git configuration passes the working-tree check of spec-010 §6 (*Configuration from the
+     working tree*), with "inside the working tree" meaning inside **any** copy's working tree
+     outside the git directories → else `config-in-worktree`;
+   - any other read error → `unreadable` (details in the log only).
+
+   A copy that fails a check is listed with `readable: false` and the `reason` of the first check
+   it failed, and is never read further. The default project folder being itself a linked worktree
+   is supported: the main worktree is then one of the other copies, checked by its row above.
 
 At most **50** other copies are listed, ordered by copy label (code units), then by key; `more`
-counts the rest. The list is read on demand (§6), never at project load.
+counts the rest. The list is read on demand (§6) and never cached (§6).
 
 ### 3. The base branch (dl-030 A.2)
 
-Resolved in this order; the first that answers decides:
-
-1. **`ui.yaml`** — the new key `git.baseBranch` of `.wingfoil/ui.yaml` (spec-005 §1 schema,
-   version 1, optional): a branch name of 1–200 characters with no control character, no space,
-   no `..`, not starting with `-` or `/` and not ending with `/` or `.lock`. An invalid value is
-   ignored with a `ui.yaml` warning (spec-012 §2), as any invalid key is. The value is resolved to
-   `refs/heads/<name>`, else `refs/remotes/origin/<name>` (`git rev-parse --verify --quiet
-   --end-of-options <ref>^{commit}`); neither → no base, `baseReason: "base-branch-missing"`.
-2. **The remote's default branch** — `git symbolic-ref --quiet refs/remotes/origin/HEAD`, a ref
-   under `refs/remotes/origin/`; the base is that ref, its name the part after
-   `refs/remotes/origin/` (`main`, `master`, `trunk` or another).
+1. **`ui.yaml`** — the new optional key `git.baseBranch` of `.wingfoil/ui.yaml` (spec-005 §1 schema,
+   version 1): a branch name. Its rules are a semantic check of spec-005 §1: 1–200 characters, no
+   control character, no space, no `..`, not starting with `-` or `/`, not ending with `/` or
+   `.lock`. As for every key, a value that fails the schema or the check makes the **whole file**
+   ignored with its warning and the inferred values used (spec-005 §2); the base then falls to
+   step 2. When the key is valid it decides, and its value is resolved to `refs/heads/<name>`,
+   else `refs/remotes/origin/<name>` (`rev-parse --verify --quiet --end-of-options <ref>^{commit}`);
+   neither → no base, `baseReason: "base-branch-missing"` (no fall-through: dl-030's "no guess").
+   *Compatibility:* a console of v0.3.2 or earlier, which knows no `git` key, reads a file that
+   carries it as invalid and ignores the whole file (spec-005 §2); `CHANGELOG.md` names it.
+2. **The remote's default branch** (no key) — `rev-parse --symbolic-full-name
+   refs/remotes/origin/HEAD` gives a ref under `refs/remotes/origin/`, then verified with
+   `rev-parse --verify --quiet --end-of-options <ref>^{commit}`; the base is that ref, its name the
+   part after `refs/remotes/origin/` (`main`, `master`, `trunk` or another). No `origin/HEAD`, or a
+   target that does not verify → step 3.
 3. **None** — `base: null` with `baseReason: "no-base-branch"`; no element carries a label, and the
    project page says why (task-131).
 
@@ -99,15 +125,14 @@ The base is read from the default copy's `ui.yaml` and repository and is the sam
 
 For a copy whose HEAD resolves to a commit `H`, with the base ref `R` of §3:
 
-- when the copy's branch **is** the base branch (same name as §3's, `ui.yaml` or remote), no
-  element of the copy carries a label;
+- when the copy's branch **is** the base branch (same name as §3's), no element carries a label;
 - otherwise `M = git merge-base H R` (no merge-base → no label, `labelReason: "no-merge-base"` on
-  the copy), and the **changed paths** are `git diff --name-only -z --no-renames M H --` — the files
-  changed on the branch after the merge-base, committed;
-- an element of the copy carries the label `{ branch: <copy label> }` when the repository-relative
-  `path` `memory search` returned for it (spec-001 §3) is among the changed paths. An element that
-  reached the branch from the base branch, before or after the branch was created, is not among
-  them and carries none.
+  the copy), and the **changed paths** are `git diff-tree -r --name-only -z --no-renames M H` — the
+  files changed on the branch after the merge-base, committed, relative to the top level;
+- an element of the copy carries the label `{ branch: <copy label> }` when `P` + the path `memory
+  search` returned for it (spec-001 §3, relative to the project folder) is among the changed paths,
+  compared as strings. An element that reached the branch from the base branch, before or after
+  the branch was created, is not among them and carries none.
 
 The rule is the same for the default copy (A.3). Uncommitted changes are not a label: they keep the
 existing local-changes marker of the elements list (spec-004 §3). A detached copy is labelled by the
@@ -115,64 +140,86 @@ same rule with its `detached at …` label.
 
 ### 5. Routes (additions to spec-004 §3)
 
-`copy` is an optional query parameter: a copy key of §1. Absent → the default copy, as today.
+`copy` is an optional query parameter: a copy key of §1. Its checks, in this order, after the 404 of
+an unknown `:pid`: a value that is neither `default` nor `w` + 16 lowercase hex digits → **400
+`invalid-request`**; a key not in the current list (unknown, or the worktree was removed) → **404
+`unknown-copy`**; an unreadable copy → **409 `copy-unreadable`**, `detail: { reason }`. On a route
+not listed below (Today, progress, traceability, directives, docs, the event stream), `copy` is an
+unknown parameter and answers as that route answers one today; those views read the default copy.
 
 | Method and path | Change |
 |-----------------|--------|
 | `GET /api/p/:pid/copies` (new) | `copies.schema.json`: `{ base: { branch, origin: "ui.yaml" \| "remote-head" } \| null, baseReason?, copies: [{ key, label, default, readable, reason?, head?, labelReason? }], more }` — the default copy first; `head` the 40-hex commit, absent when unreadable; no path |
-| `GET /api/p/:pid/elements?copy=` | the elements of that copy; each element gains `branch` (the label of §4, absent when none); the list gains `copy` `{ key, label }` and `readOnly` (true for an other copy) |
-| `GET /api/p/:pid/elements/:eid?copy=` | the element in that copy, resolved as spec-011 §3 against that copy's `memory search`; the body gains `copy` `{ key, label }`, `branch` (§4), `readOnly`, and `copies` (§7) |
+| `GET /api/p/:pid/elements?copy=` | the elements of that copy (absent → the default copy); each element gains `branch` (§4, absent when none); the list gains `copy` `{ key, label }` and `readOnly` (true for an other copy). Choosing a copy **is** the list's worktree or branch filter of dl-013 request 3: the list shows one copy at a time, and the default list never shows an element that exists only in an other copy |
+| `GET /api/p/:pid/elements/:eid?copy=` | §7 |
+| `GET /api/p/:pid/elements/:eid/copies` (new) | §7, the copies that hold the element |
 | `GET /api/p/:pid/elements/:eid/history?copy=` | `memory history` run in that copy; the full id only, as today |
-| `POST …/elements/:eid/submit`, `/approve`, `/reject` | unchanged: they act on the default copy only and take no `copy`; a `copy` parameter → 400 `invalid-request` |
+| `POST …/elements/:eid/submit`, `/approve`, `/reject` | unchanged: they act on the default copy only; a `copy` parameter → 400 `invalid-request` |
 
 **Read-only other copies** (dl-013, dl-030 *Unchanged*): an element read from an other copy carries
 `readOnly: true` and its descriptor offers no write action (spec-003 §8); the web shows no footer
-action for it. Whether a write from an other copy is ever allowed is a later decision, not this
-spec's.
+action for it. Whether a write from an other copy is ever allowed is a later decision.
 
-**Refusals** (spec-004 §5 envelope, after the 404 of an unknown `:pid`):
-
-- `copy` not a key of the current list (unknown, or the worktree was removed) → **404
-  `unknown-copy`**;
-- `copy` names an unreadable copy → **409 `copy-unreadable`**, `detail: { reason }`;
-- the element is absent from the chosen copy → **404 `not-found`** with `detail: { copy: { key,
-  label }, copies }` — the page's *not on `<branch>`* state (dl-030 B.1), with the copies that do
-  hold it (§7), never a redirect;
-- `copy` with any other malformed value (not `default` or `w` + 16 hex digits) → 400
-  `invalid-request`.
+**Web addresses** (spec-011 §2): the element page and the Memory list take the same `copy=<key>`
+search parameter (`/p/<pid>/e/<eid>?copy=<key>`, `/p/<pid>/memory?copy=<key>`); absent → the
+default copy. The element URL keeps one form across copies (dl-030 B.1).
 
 ### 6. Reading a copy, cost and caching
 
 - An other copy is read with the same reads as the default copy — the CLI the project resolves
-  (spec-001 §1) with the copy's folder as its working directory, the copy's own
-  `.wingfoil/memory.yaml` and element files (spec-001 §4) — and the same environment and guards
-  (spec-010 §6, task-046).
-- **Lazy:** no other copy is read at project load, on Today, or for the default copy's views; the
-  copy list (§2) is read when `/copies` is asked, and a copy's Memory when a route names it or §7
-  needs it. So a project with many worktrees does not slow the default copy's views (dl-013).
+  (spec-001 §1) with the copy folder as its working directory, the copy's own
+  `.wingfoil/memory.yaml` and element files (spec-001 §4) — and the same arguments, environment and
+  guards (spec-010 §6, task-046).
+- **Lazy:** no other copy is read at project load, on Today, on the default copy's element page or
+  list, or for any other view of the default copy; the copy list (§2) is read when `/copies` or a
+  route with `copy` asks, and a copy's Memory when a route names it, when §7's fallback runs, or
+  when `/elements/:eid/copies` is asked. So a project with many worktrees does not slow the default
+  copy's views (dl-013); a test checks it (§10).
 - **Budget:** the cold-read budget of TT-PERF-05 (at most six CLI calls on a cold Memory list)
-  applies **per copy**; the git reads of §2–§4 are not CLI calls and are counted in the route's
-  timing bound instead (task-130 AC-5).
-- **Caching:** each copy's reads are memoised by that copy's repository-state key (spec-010 §2),
-  computed for the copy on each request that names it; the copy list and the base by the default
-  copy's key. Only the default copy is watched and drives the event stream (spec-004 §6,
-  unchanged); an other copy is never served from a key that is not current.
+  applies **per copy**; the git reads of §2–§4 and §7 are not CLI calls and are counted in the
+  route's timing bound instead (task-130 AC-5).
+- **Caching:** the copy list is not cached — one git call per request that needs it, so a worktree
+  added, removed or pruned shows at once and a removed copy answers 404 `unknown-copy`. Each copy's
+  Memory reads and labels are memoised by **that copy's** repository-state key (spec-010 §2),
+  computed for the copy on each request that names it, so a commit in an other worktree is never
+  served stale. Only the default copy is watched and drives the event stream (spec-004 §6,
+  unchanged).
 
-### 7. An element across copies (dl-030 B.2)
+### 7. An element across copies (dl-013 request 2, dl-030 B)
 
-`copies` on the element read lists every readable copy, the default first, each `{ key, label,
-state, recent }`:
+**`GET /api/p/:pid/elements/:eid?copy=<key>`** (an explicit copy): `:eid` resolved as spec-011 §3
+against that copy's `memory search`, short ids included. Found → 200 with the element, and `copy`
+`{ key, label }`, `branch` (§4), `readOnly`. Absent → **404 `not-found`** with `detail: { copy: {
+key, label } }` — the page's *not on `<branch>`* state (dl-030 B.1), never a redirect; the page then
+asks `/elements/:eid/copies` to offer the copies that hold it.
+
+**`GET /api/p/:pid/elements/:eid`** (no `copy`): resolved in the default copy first, as today
+(spec-011 §3, every step). Only when the default copy answers 404 `not-found`, the **fallback**
+resolves the same `:eid` — the full id only, no short id, so the fallback never turns a default-copy
+404 into a 409 from another copy — in the readable other copies in §2's order, and the first that
+holds it answers 200 with its `copy` and `readOnly: true`. None → 404 `not-found` as today. The page
+then rewrites its address to carry `copy=<key>` (spec-011 §2 *Canonical address*, the same
+`history.replace`).
+
+**`GET /api/p/:pid/elements/:eid/copies`** (`element-copies.schema.json`): `:eid` the full id only;
+every listed copy, the default first, each `{ key, label, state, recent }`:
 
 - `state`: `present` (the copy's `memory search` holds the id), `absent`, or `unreadable`;
-- **the most recent copy** — among the `present` copies: a copy with uncommitted changes to the
-  element's file (`git status --porcelain -z -- <path>` non-empty) is the most recent; when several
-  have them, or none, the copy whose last commit touching the file (`git log -1 --format=%ct
-  --end-of-options HEAD -- <path>`) is the newest; when the newest copies hold the same blob
-  (`git rev-parse HEAD:<path>`, and no uncommitted change) none of them is marked. `recent: true`
-  on the marked copy only.
+- **the most recent copy** (dl-030 B.2), among the `present` copies, with the element's file at
+  `P` + its path in that copy:
+  1. a copy with uncommitted changes to the file (`git status --porcelain -z --
+     <file>`, non-empty) is the most recent; when exactly one copy has them, it is marked;
+  2. when several copies have uncommitted changes, **none** is marked (this spec's choice: dl-030
+     does not rank two uncommitted copies);
+  3. when none has them: the copy whose last commit touching the file (`git -c
+     log.showSignature=false log -1 --format=%ct HEAD -- <file>`) is the newest; the copies whose
+     committed blob (`git rev-parse --verify --quiet HEAD:<file>`) is the same as the newest one's
+     are its equals, and when the newest commit time is held by more than one copy — equal blobs,
+     or different blobs at the same second — none is marked;
+  4. a copy whose `HEAD:<file>` does not resolve (the file not committed yet; it then shows in
+     `status`) takes part in steps 1 and 2 only.
 
-Reading `copies` reads each copy's `memory search` (§6, cached); the at most 50 copies of §2 bound
-it.
+  `recent: true` on the marked copy only. At most the 50 copies of §2 bound the request.
 
 ### 8. Security
 
@@ -180,26 +227,39 @@ it.
   any read; it never reaches an API body (no `path` field) and never comes from a request: the
   `copy` parameter is compared, as a string, with the keys of the current list (spec-011 §6's rule
   for ids), and never enters a path, a command line or a regular expression.
-- Every git and CLI child of a copy runs through the process runner with the reads' environment
+- Every git and CLI child of a copy runs through the process runner with the reads' arguments
+  (`--no-optional-locks`, so no read of an other worktree rewrites its index) and environment
   (spec-010 §6): `core.fsmonitor=false`, no transport, absolute `PATH` entries; the accepted
   residual of spec-010 §6 (a filter driver of the repository's configuration) holds for an other
   copy as for the default one.
-- Paths in git arguments follow `--` (and `--end-of-options` before refs); the element path is the
-  one `memory search` returned, compared with the diff's names as a string.
-- Branch names, labels and the `ui.yaml` value reach a body only through the sanitiser of
-  tool-sourced text (control and bidi characters escaped, spec-004 §5).
-- The security probes of task-130 (a path with control or bidi characters, a worktree owned by
+- Pathspecs are literal: every git read with an element's file runs with `--literal-pathspecs`, so
+  `*`, `?`, `[` or a leading `:(` in a file name has no glob or magic meaning (as `lsTree` and
+  `lsFiles` do today); paths follow `--`, refs follow `--end-of-options`; `diff-tree` takes no
+  pathspec (§4) and is compared as strings.
+- Branch names, labels and the `ui.yaml` value reach a body only through the *Repository texts*
+  escape of spec-004 §5 (control and bidi characters made visible).
+- The security probes of task-130 — a path with control or bidi characters, a worktree owned by
   another user, a `.git` file pointing outside, a hostile `core.fsmonitor` or hooks configuration,
-  a symbolic link in the reported path) are the tests of §2 and §8.
+  a symbolic link in the reported path or in place of `.git` — are tests of §2 and §8, each with
+  the copy listed as unreadable (or its text escaped) and not read.
 
-### 9. Schemas in `contracts/api/`
+### 9. Revisions and schemas
+
+**REQ-INT-06 and `GIT_ALLOWED_SUBCOMMANDS`** (a revision of the allowed git operations, approved
+with this spec): `merge-base` (read) and `worktree` **with `list` only** are added; the process
+audit of REQ-INT-06's fit criterion refuses any other `worktree` form (`add`, `remove`, `prune`,
+`lock`, …). Every other read of this spec uses an operation already allowed (`rev-parse`, `status`,
+`log`, `config`, `diff-tree`). task-130 updates REQ-INT-06 in `docs/02_requirements/` and the list.
+
+In `contracts/api/`:
 
 | Schema | Change |
 |--------|--------|
 | `copies.schema.json` (new) | §5 `GET /copies` |
+| `element-copies.schema.json` (new) | §7 `GET /elements/:eid/copies` |
 | `elements.schema.json` | `copy`, `readOnly`; per element `branch` |
-| `element.schema.json` | `copy`, `branch`, `readOnly`, `copies` |
-| `element.refusal.schema.json` | the 404 `not-found` `detail.copy`, `detail.copies`; 404 `unknown-copy`; 409 `copy-unreadable` |
+| `element.schema.json` | `copy`, `branch`, `readOnly` |
+| `element.refusal.schema.json` | 404 `not-found` with `detail.copy`; 404 `unknown-copy`; 409 `copy-unreadable` |
 | `ui-config.schema.json` | `git.baseBranch` with its origin (spec-012 §2) |
 
 ### 10. Verification
@@ -209,25 +269,34 @@ it.
   on branches that each change one element after the merge-base and keep another that came from
   `main`: `/copies` lists three copies; each other copy's list labels only the element changed on
   its branch; red first.
-- The base branch: a test per row of §3 (the `ui.yaml` key, `origin/HEAD` pointing to `trunk`,
-  neither → `no-base-branch`, a key naming no branch → `base-branch-missing`).
+- Layouts: the project in a sub-folder of the repository (`P` non-empty); the default copy a linked
+  worktree, with the main worktree listed and readable as an other copy.
+- The base branch: a test per case of §3 (the key; an invalid key → the whole file ignored and
+  `origin/HEAD` used; `origin/HEAD` pointing to `trunk`; `origin/HEAD` dangling → `no-base-branch`;
+  neither → `no-base-branch`; a valid key naming no branch → `base-branch-missing`).
 - The default copy not on the base branch is labelled by the same rule (A.3).
-- An element across copies: present in two copies with the same blob → no `recent`; a newer commit
-  in one → that one marked; an uncommitted change → that one marked; absent from the chosen copy →
-  404 `not-found` with `detail.copy` and `detail.copies`.
-- The refusals of §5, and `submit` with `copy` → 400.
-- The checks and probes of §2 and §8, each with a copy listed as unreadable and not read.
-- Laziness: loading the project and Today with two worktrees starts no CLI call in them; the
-  per-copy budget of §6 under the repository's timing tests.
+- An element across copies: the fallback of §7 for an element only in an other copy (200, `copy`,
+  `readOnly`); an explicit copy without it → 404 `not-found` with `detail.copy`; `/copies` with the
+  same blob in two copies → none marked, a newer commit in one → that one, one uncommitted change →
+  that one, two → none.
+- The refusals of §5 in their order, `submit` with `copy` → 400; a worktree added and removed
+  between two requests shows at once (§6).
+- The checks and probes of §2 and §8; a file name with `*` and `:(` handled literally.
+- Laziness: loading the project, Today, and the default copy's list and element page with two
+  worktrees starts no CLI call in them; the per-copy budget of §6 under the repository's timing
+  tests; the process audit with `worktree list` allowed and `worktree add` refused.
 - `npm run test:contract` with the schemas of §9.
 
 ## Consequences
 
 - task-130 implements §2–§9; task-131 builds the copy selector, the branch label, the *not on
-  `<branch>`* state and the list filter (`ux-reference.md`) on these bodies only.
+  `<branch>`* state, the address parameter of §5 and the list filter (`ux-reference.md`) on these
+  bodies only. task-130 AC-6's "a revision submitted for the approver at design if they change" is
+  met by this spec, approved before task-130 reaches `backlog`.
 - At task-130's design, spec-004 (§3 routes), spec-005 (§1 `git.baseBranch`), spec-010 (the git
-  reads of §2–§4, §7) and spec-011 (the copy selector and the *not on `<branch>`* state) each gain a
-  dated Process Note pointing to this spec.
+  reads of §2–§4, §7) and spec-011 (§2 the `copy` parameter and the *not on `<branch>`* state) each
+  gain a dated Process Note naming this spec as the source of the additions; their approved rules
+  for the default copy are unchanged.
 - A later decision that allows writes from an other copy revises §5 *Read-only other copies* and
   the write routes; several clones of one repository as one project stay out (dl-030 *Out of
   scope*).
@@ -237,3 +306,7 @@ it.
 - 2026-12-21 — identified proactively by `release-planning` › *identify-specs* in
   `sprint-planning-rel-v0.3.3-plan` step 5 (`trunk:sprint-004`), before task-130 and task-131
   reach `backlog`.
+- 2026-12-21 — *Spec review* round 1 (independent, read-only): FAIL, 6 MAJOR (the default element
+  read reading every copy; dl-013 request 2 without a fallback; a project in a sub-folder; the
+  default copy a linked worktree; `merge-base` and `worktree` outside REQ-INT-06; an invalid key
+  against spec-005 §2), 7 MINOR, 3 NIT — each fixed in this revision.
