@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:budget-trunk-2026-W51 -->
 ### N-140 · 2026-12-19 · trunk:runner
 
-- **Status:** open
+- **Status:** closed 2026-12-21T16:00:12Z — the budget allows the line again
 - **Kind:** budget
 - **Opened:** 2026-12-19T20:46:27Z
 - **Line:** trunk
 - **Element:** trunk:runner
 - **Reason:** the weekly token budget is spent (45024412 of 45000000 weighted tokens, 2026-W51)
 - **Unblock:** `wait for the next week, or raise lines.trunk.weekly_token_budget in config/runner.yaml (governance-evolution, on the trunk)`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:failure-trunk-run_log_trunk_checkout_docs_runs_task-115-wave-2-gate-v0.3 -->
 ### N-139 · 2026-12-19 · trunk:runner
