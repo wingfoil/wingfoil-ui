@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-sprint-004/sprint-planning/4 -->
+### N-149 · 2026-12-21 · trunk:sprint-004
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-21T18:51:18Z
+- **Line:** trunk
+- **Element:** trunk:sprint-004
+- **Reason:** decision (run sprint-004/sprint-planning/4): Do you approve `spec-013-worktrees-of-a-repository-copies-branch-labels-and-an-element-across-copies` (pending; spec review PASS in round 2), including its change to REQ-INT-06 that allows `merge-base` and `worktree list` only, so that task-130 and task-131 can reach `backlog`? Approve = `npx --no-install wingfoil memory approve spec-013-worktrees-of-a-repository-copies-branch-labels-and-an-element-across-copies` from your console, and the next launch drafts the Wave 2 specs; reject = the next launch reworks what your reason names.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-149 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
