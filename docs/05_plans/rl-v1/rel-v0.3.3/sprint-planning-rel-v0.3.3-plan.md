@@ -351,7 +351,10 @@ clean; the approver closed N-148: nothing blocked, the launch ran out of its 45 
 the routes with `copy`, the element across copies with the default-copy-first fallback, the
 REQ-INT-06 revision (`merge-base`, `worktree list`). *Spec review* round 1 (independent,
 read-only, fresh context): FAIL, 6 MAJOR, 7 MINOR, 3 NIT, all fixed (`e598ba52`; listed in the
-spec's *Process Notes*). Round 2 (re-verification by the same reviewer): below.
+spec's *Process Notes*). Round 2 (re-verification by the same reviewer): PASS — the 16 findings fixed, no new MAJOR; its
+one MINOR and two NITs fixed after it. Submitted `draft → pending` by `memory submit` (the
+architect's verb of *identify-specs*); its approval is the approver's, before task-130 and task-131
+reach `backlog`.
 
 Left for the next launches: the specs of Wave 2 — the files API and its path confinement
 (task-136), the Memory-events and commit-lane reads of the timeline and git tree (task-138,
