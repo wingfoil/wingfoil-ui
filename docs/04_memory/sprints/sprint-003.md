@@ -4,7 +4,7 @@ format: 1
 id: sprint-003
 title: "Sprint 3 — v0.3.2 New features on the screens already shipped"
 goal: "Casey gets the small features asked for on the screens v0.3 already ships — home cards, Traceability, Memory, Today, element panel and document, DNA — on the console v0.3.1 corrects"
-status: active
+status: done
 ---
 
 ## Sprint Goal
@@ -233,3 +233,11 @@ Open for its validation:
 - **For the retrospective, not the Product Backlog:** the tasks added after planning; the review
   rejections of both waves (7 of 15 verdicts, then 8 of 18); the timing gate that failed in every
   run; the suite's failures under machine load (bug-062 at N-117 and N-123, bug-068).
+
+## Close — 2026-12-21
+
+*The open release* above was written at the review, before this ruling. The approver ruled at
+decision N-145 (`69b31d38`) that `patch-v0.3.2` is carried into Sprint 4: its `sprint` is rewritten
+from `sprint-003` to `sprint-004` before this Sprint closes. Its `pre-release-checks` run first in
+Sprint 4, before the v0.3.3 work. The same ruling records that bug-066 was already ruled at triage
+(`788a57f5`): a known limitation of v0.3.2, fixed in v0.3.3.
