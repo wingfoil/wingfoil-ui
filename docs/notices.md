@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-sprint-004/sprint-planning/6 -->
+### N-151 · 2026-12-21 · trunk:sprint-004
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-21T19:48:49Z
+- **Line:** trunk
+- **Element:** trunk:sprint-004
+- **Reason:** decision (run sprint-004/sprint-planning/6): Do you approve `spec-015-timeline-and-git-tree-memory-events-per-day-and-commits-with-lanes` (pending; spec review PASS in round 2)? It adds `GET /timeline/days` (from the cached spec-002 parse, plus a `skipped` count), `GET /git/commits` (lanes computed on the server, walk capped at 5,000 commits, tags not shown in v0.3.3) and `GET /git/commits/:sha`, with no REQ-INT-06 revision. Approve = `npx --no-install wingfoil memory approve spec-015-timeline-and-git-tree-memory-events-per-day-and-commits-with-lanes` from your console, and the next launch drafts the command-palette spec; reject = the next launch reworks what your reason names.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-151 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
