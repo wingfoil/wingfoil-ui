@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-sprint-004/sprint-planning/3 -->
+### N-148 · 2026-12-21 · trunk:sprint-004
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-21T18:34:59Z
+- **Line:** trunk
+- **Element:** trunk:sprint-004
+- **Reason:** blocked (run sprint-004/sprint-planning/3): step 6 (build-backlog) is done and committed; trunk:sprint-004 cannot reach active until step 5's specs are drafted and you approve them and the 24 tasks (step 7), so the next launch continues from step 5
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-148 --how "<what solved it>"`
+
 ## Closed
 
 <!-- runner:closed -->
