@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-sprint-003/close/1 -->
 ### N-145 · 2026-12-21 · trunk:sprint-003
 
-- **Status:** open
+- **Status:** closed 2026-12-21T17:08:31Z — approved by the approver: Approved: carry patch-v0.3.2 into Sprint 4 (sprint: sprint-003 → sprint-004), then close sprint-003. Its pre-release-checks run first in Sprint 4, before the v0.3.3 work; bug-066 was already ruled at triage (788a57f5: a known limitation of v0.3.2, fixed in v0.3.3).
 - **Kind:** decision
 - **Opened:** 2026-12-21T16:58:50Z
 - **Line:** trunk
 - **Element:** trunk:sprint-003
 - **Reason:** decision (run sprint-003/close/1): Carry the open release patch-v0.3.2 into Sprint 4 (rewrite its sprint from sprint-003 to sprint-004) before sprint-003 closes? Approve = carry it, then close; reject = close with it left on sprint-003, reported late.
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-145 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-retrospective.approve@sprint:sprint-001 -->
 ### N-142 · 2026-12-21 · trunk:sprint-001
