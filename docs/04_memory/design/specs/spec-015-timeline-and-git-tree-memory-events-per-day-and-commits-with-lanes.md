@@ -3,10 +3,10 @@ id: spec-015-timeline-and-git-tree-memory-events-per-day-and-commits-with-lanes 
 type: tech-spec
 title: "Timeline and git tree: Memory events per day and commits with lanes"              # REQUIRED — e.g. "Server HTTP API"
 status: draft          # auto-set by wingfoil
-scope: ""              # REQUIRED — the artefact this spec covers, e.g. "server HTTP API", "CLI JSON contract: memory search", ".wingfoil/ui.yaml"
+scope: "server API of Timeline (R6, R7): GET /timeline/days (Memory events per day from the spec-002 parse), GET /git/commits (a walk of commits with lanes and filters) and GET /git/commits/:sha (one commit's message, files and element)"              # REQUIRED — the artefact this spec covers, e.g. "server HTTP API", "CLI JSON contract: memory search", ".wingfoil/ui.yaml"
 wingfoil_version: ""   # optional — for a CLI contract: the WingFoil version the shape was captured from
 supersedes: ""         # optional — id of the tech-spec this one replaces, e.g. "spec-002"
-release: ""            # optional — implementation release this spec is assigned to (stamped by release-planning/build-backlog), e.g. "v0.1"
+release: "v0.3.3"            # optional — implementation release this spec is assigned to (stamped by release-planning/build-backlog), e.g. "v0.1"
 contributor: ""        # optional — who originated this contribution, if not the git author; credited for AI-generated work derived from it
 credit: ""             # optional — free-text credit note
 tmpl_version: 260703   # Orignal template version
@@ -14,22 +14,291 @@ tmpl_version: 260703   # Orignal template version
 
 ## Context
 
-<!-- Why this artefact needs a spec: what produces/consumes it, what breaks without a single
-     shared definition (e.g. divergent regex constants, re-implemented parsing per task). -->
+R6 *Timeline — time axis* and R7 *Timeline — git tree* (`docs/01_vision/06_features.md`, priority
+M) move from v0.4 to `patch-v0.3.3` by dl-021 Decision 5 (items 13 and 14;
+`sprint-planning-rel-v0.3.3-plan`, scope approved as N-146). Their tasks are task-138 (server,
+time axis), task-139 (web), task-140 (server, git tree) and task-141 (web); the stories are US-R-02,
+US-R-03 (R6) and US-R-04 (R7), with their scenarios R-02.1, R-02.2, R-03.1, R-03.2, R-04.1 and
+R-04.2 (`docs/02_requirements/02_bdd/features/r/timeline.feature`).
+
+What exists today: spec-002 defines the Memory event and the project-wide parse of the `wf(…)`
+commits (§3: two `git log` reads per HEAD, NUL framing, the subject grammar of WingFoil 0.2.2 …
+0.3.x, the transition from the patch), and names the Timeline as one of its views (§2, §4:
+"grouped by local day of `timestamp`, paginated"). Its parse is cached per HEAD and served by
+`GET /api/p/:pid/events/memory` (spec-004 §3; `server/src/git/memory-log.ts`, `parseMemoryLog`,
+`memoryEventsPage`). No route reads commits that are not Memory events, their parents or their
+files.
+
+This spec is the one definition of the three routes, so task-138 and task-140 do not re-derive the
+day grouping, the walk, the lanes and the bounds, and task-139 and task-141 build on fixed bodies.
+It is an **addition** to spec-004 §3 (whose text stays as approved; it gains, at task-138's design,
+a dated *Process Note* naming this spec) and a consumer of spec-002, whose parse it reuses
+unchanged. It changes no CLI contract and needs **no revision of REQ-INT-06**: every git read below
+is `log`, `rev-parse` or `diff-tree`, already allowed (`GIT_ALLOWED_SUBCOMMANDS`,
+`server/src/git/git.ts`).
+
+Traceability: US-R-02, US-R-03 (R6) · US-R-04 (R7) · REQ-INT-06 (the git reads) · REQ-PERF-05,
+REQ-PERF-11 (the processes per view) · REQ-SEC-05 (no caller value in a command line) · spec-002
+§1–§4 · spec-004 §3, §5 · spec-010 (the reads' guards) · spec-013 §5 (routes without `copy`).
 
 ## Specification
 
-<!-- The artefact definition itself: schema, file format, constant values, or module API surface. -->
+### 1. Terms
+
+- **Event** — a Memory event of spec-002 §1, from the cached parse of spec-002 §3 at the view's
+  HEAD sha of the **default copy** (spec-013 §1). A commit that is not a `wf(…)` Memory operation
+  (a configuration commit, `assign`, a non-`wf` commit) is no event (spec-002 §3 rule 1; US-R-03).
+- **Day** — the calendar date (`YYYY-MM-DD`) of an event's `timestamp` (the author date) in the
+  **server's local time zone** (`Intl.DateTimeFormat().resolvedOptions().timeZone`): the console is
+  loopback-only (spec-004 §1), so the page and the server share the machine's zone. The response
+  names the zone it used.
+- **Creation** — an event whose `operation` is `add`; every other event is a **state change**
+  (R-02.1: creations above the axis, state changes below), whether or not its `from` and `to`
+  differ.
+- **Walk** — the commits `git log --topo-order` lists from the walk's starting revisions (§4), at
+  most **`MAX_WALK` = 5 000** commits.
+- **Ref listing** — the refs of the repository as git lists them (§4.1): never a name the caller
+  typed.
+
+### 2. `GET /api/p/:pid/timeline/days?from=&to=` — the time axis (R6, task-138)
+
+Query (checked in the handler after the project lookup, as `/events/memory`): `from` and `to`,
+each `YYYY-MM-DD` (a valid calendar date), inclusive, `from` ≤ `to`, at most **366 days** apart;
+absent `to` → today, absent `from` → `to` minus 29 days (30 days). Any other parameter, a malformed
+date or a range over 366 days → 400 `invalid-request`. An unreadable `memory.yaml` answers as
+`/events/memory` does today (its `read-error`).
+
+Response (200), `timeline-days.schema.json`:
+
+| Field | Value |
+|-------|-------|
+| `from`, `to` | the range read, as dates |
+| `timeZone` | the IANA zone of §1 |
+| `days` | the days of the range **that have at least one event**, oldest first: `{ date, creations, changes, events, more }` |
+| `skipped` | the number of commits of the parse that matched the `wf(<type>):` subject form of a Memory type but gave no event (spec-002 §3: damaged framing, an unreadable date or author, more than 256 ids) — task-138 AC-2's `skipped` total |
+| `first` | the date of the oldest event of the whole parse, `null` when there is none (lets the page offer an earlier range) |
+
+- `creations` and `changes` count every event of the day (§1); `events` lists them, newest first
+  in git's order within the day, at most **200 per day** (`more: true` when the day has more; the
+  page reads them with `/events/memory?before=` or narrows the range). Each event is the body of
+  `/events/memory` (`memory-events.schema.json` *items*), so author, approver and reason are
+  sanitised as there (spec-002 §1, bug-027).
+- An event with `from`/`to` `null` (spec-002 §3 rule 4) is a state change shown with its operation
+  only; it is not `skipped`.
+- **No new git process.** The days are computed from the cached parse of spec-002 (two git
+  processes per HEAD, shared with Updates, Recent activity and the descriptor); a request after the
+  parse reads no git. spec-002 §4's incremental reads stay unimplemented: the parse is already
+  paid per HEAD for the bell and Today, and the Timeline adds no read to it. The evidence rule of
+  spec-002 §4 holds unchanged; task-138 records the first-open time of `/timeline/days` on the
+  large fixture (500 elements, 2 000 commits) in its Execution Notes.
+- The page sends the range it shows; scrolling to an earlier range is another request. No range
+  is cached apart from the parse.
+
+### 3. Memory commits
+
+A commit of the walk is a **Memory commit** when the spec-002 parse holds at least one event with
+its sha (US-R-04: "Memory commits marked"; R-04.1: the hollow dot). Its `memory` field lists, per
+event, `{ type, id, operation, from, to }` from that parse — so the git tree, the time axis and the
+element panel read one parser (task-140: "it reuses task-138's commit parsing"). A commit of the
+walk that the parse does not cover (one outside the default copy's history, e.g. on another
+branch) and whose subject has the `wf(` form is still not marked: it is marked only once the parse
+holds it, never by re-parsing its subject here. *Accepted limit:* a `wf(…)` commit reachable only
+from a branch other than the default copy's HEAD is shown as an ordinary commit; the page's
+legend says "Memory commits of the checked-out history".
+
+### 4. `GET /api/p/:pid/git/commits?branch=&author=&memory=&offset=&limit=` — the git tree (R7, task-140)
+
+#### 4.1 The ref listing (one process per request)
+
+Two processes, run in the default copy's folder with the guards of §4.2:
+
+```
+git --no-optional-locks rev-parse --symbolic-full-name HEAD --branches --remotes
+git --no-optional-locks rev-parse HEAD --branches --remotes
+```
+
+The first lists the names, the second the shas, in the same order (HEAD, then the local and the
+remote-tracking branches, each sorted by name); they are paired line by line. A count mismatch, or
+a line that is not a full name (first) or a sha (second) — a ref moved between the two — is
+retried once, then the request answers 500 `read-failed`, logged by kind. Names are full
+(`refs/heads/…`, `refs/remotes/…`): no listed name begins with `-`. The first line is HEAD: the
+branch it names (`refs/heads/…`), or `HEAD` when detached. The name `refs/remotes/<r>/HEAD` (a
+symbolic ref) is dropped. A branch always names a commit, so the shas pair with the walk's.
+
+**Tags are not listed** in v0.3.3: an annotated tag names a tag object, not a commit, and pairing
+it needs a peel per tag; a tag at a commit is therefore not shown on the tree, and the walk does
+not start from tags. *Accepted limit*, recorded for task-141's legend; a later release that shows
+tags revises this section.
+
+The listing is capped at **2 000 refs** (`refsMore` in the body); refs past the cap are neither
+start revisions nor shown.
+
+#### 4.2 The walk
+
+```
+git -c log.showSignature=false -c core.fsmonitor=false --no-optional-locks log --no-color \
+  --topo-order --max-count=5000 --format=%H%x00%P%x00%aI%x00%an <%ae>%x00%s%x00 \
+  <start shas…>
+```
+
+- **Start revisions** — the **shas** of the listing (§4.1), never a name: without `branch`, every
+  listed ref and HEAD; with `branch=<full ref name>`, the sha of that ref alone. A `branch` value
+  that is not exactly a name of the current listing → 404 `unknown-ref` (never passed to git; this
+  is how a ref name shaped like an option, `--output=…`, never reaches git — task-140's probe).
+- **Framing** — NUL after each of the five header fields (git refuses a NUL in a message, as
+  spec-002 §3); a sha that fails `^[0-9a-f]{40}$` / `^[0-9a-f]{64}$`, a parent list that is not
+  shas joined by blanks, or an unreadable author date makes the record skipped and counted in
+  `skipped`; an output that does not split into whole records is refused (500 `read-failed`, logged
+  by kind). The subject is the first line only (`%s`); the full message is §5's.
+- **Bounds** — `--max-count=5000` (`MAX_WALK`); `truncated: true` in the body when the walk hit it
+  (the page says the history is cut and offers `branch` to narrow it). The process runner's output
+  cap and timeout apply (spec-010's reads), and its environment and `-c` guards (no pager, no
+  fsmonitor, no signature check, no inherited `GIT_*`).
+
+#### 4.3 Lanes (computed on the server, over the unfiltered walk)
+
+The walk's order is the row order. Lanes are columns `0 … width-1`, assigned in one pass:
+
+1. `active` is a list of slots, each `null` or the sha the slot waits for.
+2. For each commit `c`: its lane is the **leftmost** slot waiting for `c`; every other slot waiting
+   for `c` is set to `null` (branches joining here); with none, the leftmost `null` slot, or a new
+   slot at the right.
+3. The first parent takes `c`'s lane (the slot now waits for it). Each further parent `p`: the
+   slot already waiting for `p` when there is one, else the leftmost `null` slot, else a new slot,
+   and that slot waits for `p`. A commit with no parent frees its slot.
+4. Each commit records `lane` and `parents: [{ sha, lane }]` (the slot each parent's line goes
+   to); a parent outside the walk (past `MAX_WALK`) keeps its lane and `inWalk: false`, so the page
+   draws the line to the bottom edge.
+5. `width` = the most slots used at once; the page draws at most 32 lanes and shows the rest in an
+   overflow column (task-141).
+
+An octopus merge has as many parent lines as parents (task-140 AC-3). The pass is deterministic for
+a given walk, so the same repository state gives the same lanes.
+
+#### 4.4 Filters and pages
+
+- `branch` — §4.2, changes the walk (lanes recomputed for it).
+- `author` — an email, compared case-insensitively on the server with the `<email>` of each
+  commit's author; never passed to git (`--author` is a regular expression).
+- `memory=true` — only Memory commits (§3); R-04.2's *Memory changes only*. Its one accepted value
+  is `true`.
+- `author` and `memory` hide rows **after** the lanes are computed over the unfiltered walk: a
+  shown commit keeps its lane and its parents' lanes, and the page draws a parent's line through
+  the hidden rows. So filtering never redraws the graph.
+- `offset` (0 … 4 999, default 0) and `limit` (1 … 500, default 200) page the filtered rows; `more`
+  tells whether rows follow. A malformed value or any other parameter → 400 `invalid-request`.
+
+#### 4.5 Response (200), `git-commits.schema.json`
+
+`{ head, refs, refsMore, commits, more, width, truncated, skipped }`:
+
+- `head` — `{ sha, ref }` (`ref` the full branch name, absent when detached);
+- `refs` — the listing: `[{ name, label, kind: "branch" | "remote", sha }]`, `name` the full
+  name (a key, the value of `branch`), `label` its short display form escaped
+  (`repositoryText`, spec-004 §5), `refsMore` when capped;
+- `commits` — `[{ sha, parents: [{ sha, lane, inWalk }], lane, timestamp, author, subject, refs:
+  [name…], memory? }]`: `author` and `subject` through the sanitiser of tool-sourced text (as
+  spec-002 §1 for events; control and bidi characters escaped, task-140's probe), `refs` the names
+  of the listing whose sha is this commit (so a ref name is never read back from `%D`), `memory`
+  per §3.
+
+### 5. `GET /api/p/:pid/git/commits/:sha` — one commit (task-140 AC-2)
+
+`:sha` must match `^[0-9a-f]{40}$` or `^[0-9a-f]{64}$` (else 400 `invalid-request`): a hex string
+is never an option or a revision expression. Reads, each through the process runner with the
+guards of §4.2:
+
+```
+git -c log.showSignature=false log -1 --no-walk --no-color \
+  --format=%H%x00%P%x00%aI%x00%an <%ae>%x00%cI%x00%cn <%ce>%x00%B%x00 <sha>
+git diff-tree -r -z --no-commit-id --name-status --no-renames --no-ext-diff --no-textconv \
+  [--root] <first parent | nothing> <sha>
+```
+
+- A sha that git does not resolve to a commit → 404 `unknown-commit`, with no detail beyond the
+  kind.
+- Files: against the **first parent** (a merge shows what it brought into its first-parent line;
+  `--root` for a root commit); `-z` framing, so a path with a newline or a tab is one path. Each
+  file `{ path, label, status }`, `path` the repository-relative path (a key), `label` escaped,
+  `status` ∈ `added`, `modified`, `deleted`, `type-changed`, `unmerged` (from `A`, `M`, `D`, `T`,
+  `U`). At most **1 000 files**, `filesMore` counting the rest. A path is shown, never opened: the
+  page links it to *Files* (spec-014) at that path when it exists in the working tree.
+- `message` — the full message (`%B`), sanitised, at most **64 KiB** (`messageTruncated`);
+  `memory` per §3; `committer` and `committedAt` alongside the author's fields.
+- The element link (R-04.1): each `memory` entry's `id` opens the element page (spec-011).
+
+`git-commit.schema.json`: `{ sha, parents, timestamp, author, committedAt, committer, message,
+messageTruncated, files, filesMore, memory? }`.
+
+### 6. Caching and processes
+
+- `/timeline/days`: the spec-002 parse only (cache key HEAD, spec-002 §4).
+- `/git/commits`: per request the ref listing (§4.1, two `rev-parse`); the walk and its lanes are
+  cached per **(the listing's names and shas, `branch`)** — a fetch, a commit or a branch change
+  gives a new key; filters and pages read the cached walk. One cached walk per project (the last
+  key), so memory stays bounded at `MAX_WALK` commits.
+- `/git/commits/:sha`: not cached (two processes per opened commit).
+- These views are git processes, not CLI processes (REQ-PERF-05 counts CLI processes, spec-002
+  §2).
+
+### 7. Copies and other routes
+
+The three routes take no `copy` parameter (spec-013 §5, *routes not listed*): they read the
+default copy, whose HEAD is the `head` of §4.5 and the parse's HEAD of §2. Branches checked out in
+other copies appear in the listing as branches. The event stream and the repository-state key are
+unchanged.
+
+### 8. Security
+
+- No caller value enters a command line but a validated hex sha (§5) or a sha of git's own listing
+  (§4.2); `branch` is matched against the listing, `author` compared on the server, dates parsed on
+  the server.
+- No route reads a file of the working tree; §5's paths are shown as text and linked to *Files*,
+  which applies spec-014 §2.
+- Every string from git (subjects, messages, authors, ref names, paths) is a key with an escaped
+  display sibling, or text through the sanitiser of tool-sourced text, before it reaches the page.
+- **The security probes** (task-138, task-140, `definition-of-done` › *design*), each a server
+  test: a subject, an author and a message with control and bidi characters (escaped); a branch
+  named with control or bidi characters (listed, `label` escaped); `branch=--output=x` (404
+  `unknown-ref`, git not run); a branch named `-x` created in the fixture (listed as
+  `refs/heads/-x`, its walk started from its sha — no git argument begins with `-` but the spec's
+  own flags, checked by the process audit); `:sha` as `HEAD`, `--all`, `abc` (400); a history of 5 001 commits (`truncated`, 5 000
+  rows); a commit with 1 001 changed files (`filesMore: 1`); a path with a newline (one file); a
+  repository whose local configuration sets `core.fsmonitor`, `log.showSignature` and a pager (the
+  guards hold, no process but git is spawned — the process audit).
+
+### 9. Verification
+
+- **Time axis** (task-138 AC-1, AC-2): on the kanban fixture's timeline variant, R-02.1's days
+  (2026-09-28: one creation, one change; 2026-09-30: one change) and R-03.1's empty 2026-09-29 (a
+  non-`wf` commit only) from `/timeline/days`; a fixture with each verb, a merge, a rewritten
+  subject and a malformed `wf` record (`skipped: 1`); a range of 367 days → 400; an event at 23:30
+  local time in the right day under a fixed `TZ`; 201 events in one day → 200 and `more: true`.
+- **Git tree** (task-140 AC-1, AC-3): a fixture history with two branches, a merge and an octopus
+  merge gives the lanes of §4.3 (asserted per row); `branch` narrows the walk; `author` and
+  `memory=true` hide rows and keep the lanes; R-03.2's non-`wf` commit listed with no `memory`;
+  `offset`/`limit` pages; the listing paired with its shas, a branch at a commit shown in its
+  `refs`, a detached HEAD.
+- **One commit** (task-140 AC-2): R-04.1's approve commit with its full message, its changed files
+  and `memory` naming task-001; a root commit (`--root`); a merge against its first parent; an
+  unknown sha (404).
+- `npm run test:contract` with the three schemas; the probes of §8.
 
 ## Consequences
 
-<!-- What follows from this spec: which tasks/workflow steps depend on it being stable, and what
-     changes (in code or in this document) if it is later revised. -->
+- task-138 implements §1, §2 and §6's first row on the existing parse (`memory-log.ts`: the day
+  grouping and the `skipped` count, which the parse's `warnings` give); task-140 implements §3–§6
+  in a new `server/src/git/commit-walk.ts`; task-139 and task-141 build on these bodies only.
+  task-138 AC-4's and task-140 AC-5's "submitted at design" are met by this spec, approved before
+  they reach `backlog`.
+- At task-138's design, spec-004 §3 gains a dated Process Note naming this spec, and spec-002 §2
+  and §4 a dated Process Note: the Timeline is served from the parse, the incremental reads stay
+  deferred.
+- An incremental parse (spec-002 §4), the time axis of a copy other than the default, or a walk
+  past `MAX_WALK` revise §2, §7 or §4.2 respectively.
 
 ## Process Notes
 
-<!-- Optional running log, not the spec itself. Was this discovered proactively by
-     release-planning/identify-specs or reactively at a task's design (`definition-of-done`; if
-     reactive, why did identify-specs miss it — worth feeding back into planning)? Revisions
-     requested during approval; tasks that later hit a gap in it (candidate for a future spec that
-     supersedes it). -->
+- 2026-12-21 — identified proactively by `release-planning` › *identify-specs* in
+  `sprint-planning-rel-v0.3.3-plan` step 5 (`trunk:sprint-004`), before task-138 … task-141 reach
+  `backlog`.
