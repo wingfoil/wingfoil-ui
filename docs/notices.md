@@ -11,10 +11,14 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-retrospective.additional-points@sprint:sprint-003 -->
 ### N-141 · 2026-12-21 · trunk:sprint-003
 
-- **Status:** open
+- **Status:** closed 2026-12-21T16:14:10Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-21T16:03:53Z
 - **Line:** trunk
@@ -24,10 +28,6 @@ command it names.
 - **Head:** e1be798a
 - **Evidence:** run sprint-003/explore/1 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-141 --reason 'Approved retrospective.additional-points@sprint:sprint-003 at e1be798a: run sprint-003/explore/1 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:budget-trunk-2026-W51 -->
 ### N-140 · 2026-12-19 · trunk:runner
