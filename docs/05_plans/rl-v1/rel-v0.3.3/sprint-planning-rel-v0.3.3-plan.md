@@ -377,7 +377,9 @@ widened from the documentation scope to the project's working tree, the git stat
 confinement and its re-resolution after the read, the governed folders listed but not served
 (REQ-ARC-04 unchanged), the documentation view's link check on `meta=true`. *Spec review* round 1
 (independent, read-only, fresh context): FAIL, 4 MAJOR, 5 MINOR, 2 NIT, all fixed (`8730e81e`;
-listed in the spec's *Process Notes*).
+listed in the spec's *Process Notes*). Round 2 (the same reviewer): PASS, the 11 findings fixed, no
+new MAJOR; its two MINOR and one NIT fixed after it. Submitted `draft → pending` by `memory
+submit` (`fc04b564`); its approval is the approver's, before task-136 and task-137 reach `backlog`.
 
 Left for the next launches: the other Wave 2 specs — the Memory-events and commit-lane reads of
 the timeline and git tree (task-138, task-140), the palette's index (task-134), and whether item
