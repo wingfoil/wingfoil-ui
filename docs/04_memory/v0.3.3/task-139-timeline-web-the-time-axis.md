@@ -25,10 +25,19 @@ Item 13 of `patch-v0.3.3` (scope approved as N-146), its web part: the *Timeline
 axis of R6 — per day, the Memory elements created and the state changes, from task-138's API, each
 linked to its element. Planned in `sprint-planning-rel-v0.3.3-plan` (Sprint `sprint-004`).
 
-**Backlog items:** US-R-02, US-R-03 (R6)
+**Backlog items:** US-R-02, US-R-03
 
 ## Acceptance Criteria
 
+- **US-R-02** — scenarios R-02.1 (creations above and state changes below the axis) and R-02.2
+  (the events of a day listed), in `docs/02_requirements/02_bdd/features/r/timeline.feature`, tagged
+  `@v0.3.3` by task-132: an e2e test each, titled with the scenario id, red first; on task-138's
+  API (spec-015).
+- **US-R-03** — scenarios R-03.1 (non-wf commits left out of the time axis) and R-03.2 (non-wf
+  commits kept in the git tree), in the same file, tagged `@v0.3.3` by task-132: R-03.1 an e2e
+  test here, titled with the scenario id, red first; R-03.2 runs on the git tree view, so its e2e
+  test is written red first by task-141, which depends on this task (the story is listed here
+  alone, as `check_tasks.py` requires).
 - **AC-1 — The axis.** `/p/<id>/timeline` shows the days of the chosen range with their events
   (created, state changes, by type), each event linking to its element (dl-012's URL form); the
   range and a type filter are kept in the URL; the `@v0.3.3` scenarios of task-132 pass (red
