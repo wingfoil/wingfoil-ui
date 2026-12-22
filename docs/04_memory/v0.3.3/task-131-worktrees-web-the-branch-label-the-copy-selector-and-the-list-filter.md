@@ -40,8 +40,9 @@ page, the branch and worktree selector of an element page with the most recent c
 - **AC-3 — The filter.** The Memory list filters by worktree or branch, kept in the URL like the
   other filters; elements of other worktrees show no submit or decision control (read-only,
   dl-013).
-- **AC-4 — e2e and accessibility.** `@v0.3.3` e2e scenarios on a fixture repository with two
-  worktrees (label, selector, *not on*, filter) pass on the three engines through `gates.yml`; 0
+- **AC-4 — e2e and accessibility.** e2e tests of this task's own spec (no `@v0.3.3` scenario:
+  item 10 has no story, N-155) on a fixture repository with two worktrees (label, selector, *not
+  on*, filter) pass on the three engines through `gates.yml`; 0
   serious/critical axe violations on the touched screens; the approver inspects them on this
   repository against the updated ux-reference.
 - **AC-5 — Strings and docs.** Externalised strings; `docs/user-guide.md` and
