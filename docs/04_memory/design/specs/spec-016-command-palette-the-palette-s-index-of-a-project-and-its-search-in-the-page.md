@@ -70,27 +70,38 @@ Response (200), `palette.schema.json`:
 | `actionsState` | `shown`; `not-in-team` when the user is not identified in the team (`/today`'s `view: null`); `unavailable` when *Requires you* cannot be computed (below) |
 | `actionsMore` | the number of action rows past the cap, `0` when none |
 
-- **Texts.** `title` is the repository text of the element's title, written as `/elements` and
-  `/today` write it (`repositoryText`, spec-004 §5 *Repository texts*: control and bidi characters
-  escaped), then cut to **200 characters** (a code point boundary, `…` appended; the full title is
-  on the element page). `id`, `shortId`, `type` and `status` are as the `/elements` rows carry
-  them (the id and short id are the keys of spec-011 §3; `type` a key of `memory.yaml`). No other
-  text of the CLI or of git is in the body: task-127's `SafeToolMessage` does not apply (no tool
-  message is passed on), and the `warnings` of the elements list stay on `/elements`.
-- **Bounds.** At most **5 000 elements** and **500 actions** (the first in the list's order; the
-  rest counted in `elementsMore`, `actionsMore`). With the 200-character title and the id's own
-  bound, an entry is under 1 KiB and the body under **6 MiB** in the worst case; on this repository
-  (about 500 elements) task-134 records the body's size in its Execution Notes (the evidence for
-  searching in the page, §5). The page says "N more elements: open Memory to see them" when
-  `elementsMore` > 0.
+- **Texts.** `title` is the element's title cut to its first **200 code points** (`…` appended
+  after a cut, not counted in the 200; never a lone surrogate), **then** written as the repository
+  text `/elements` and `/today` write (`repositoryText`, spec-004 §5 *Repository texts*: control and
+  bidi characters escaped) — cut before escaping, so an escape is never split; the full title is on
+  the element page. `id`, `shortId`, `type` and `status` are as the `/elements` rows carry them (the
+  id and short id are the keys of spec-011 §3; `type` a key of `memory.yaml`). No other text of the
+  CLI or of git is in the body: task-127's `SafeToolMessage` does not apply (no tool message is
+  passed on), and the `warnings` of the elements list stay on `/elements`.
+- **Bounds.** Neither the CLI nor the schemas bound an id, a type or a status, so the route does:
+  an element or action row whose `id`, `shortId`, `type` or `status` is longer than **256
+  characters** is left out of the body and counted in `elementsMore` / `actionsMore` (it is still
+  on Memory). Then at most **5 000 elements** and **500 actions** (the first in the list's order;
+  the rest counted the same way). Worst case after JSON encoding: a title of 200 code points
+  escaped is at most 200 × 10 bytes (a visible escape such as `\u{202E}` is 8 characters, each
+  backslash doubled by JSON) plus `…`, the four keys at most 4 × 256 × 6 bytes (`\uXXXX` per
+  control character), and the field names: **under 8 KiB a row**, so the body is under **44 MiB**
+  in the worst case of 5 500 rows — a bound, not an expected size. Because that worst case only
+  comes from hostile ids, the route also caps the **encoded body at 4 MiB**: rows are added in
+  order (actions first, then elements) while the encoded size stays under it, and the rows past it
+  are counted in `actionsMore` / `elementsMore`. On this repository (about 500 elements) task-134
+  records the body's size in its Execution Notes (the evidence for searching in the page, §5). The
+  page says "N more elements: open Memory to see them" when `elementsMore` > 0.
 - **Actions and their failures.** `actions` reuses the memoised rows of `/today` (the `today rows`
   derivation of the state, `project-routes.ts`), placed for the remembered role view; it does not
-  read `/today` over HTTP. When `memory.yaml` is unreadable, the descriptor inputs refused or the
-  Memory events unreadable, `actions: []` with `actionsState: "unavailable"` and the elements still
-  answer — the palette degrades to navigation, never to an error (unlike `/today`, which answers no
-  partial Today, D31-3). A failure of the elements read itself (`memory search` refused, the
-  repository unreadable) answers as `/elements` does (the CLI's refusal; 500 `internal` logged by
-  kind; the header-only answer of task-101 does not apply, this is not the header).
+  read `/today` over HTTP. When the DNA read is refused (`dna show`, which `todayOf` needs for the
+  identity), `memory.yaml` is unreadable, the descriptor inputs are refused or the Memory events
+  are unreadable, `actions: []` with `actionsState: "unavailable"` and the elements still answer —
+  the palette degrades to navigation, never to an error (unlike `/today`, which answers no partial
+  Today, D31-3; the page says so, §6). A failure of the elements read itself (`memory search`
+  refused, the repository unreadable) answers as `/elements` does (the CLI's refusal; 500
+  `internal` logged by kind; the header-only answer of task-101 does not apply, this is not the
+  header).
 - **Archived elements** are not in the index: they are reached from Memory's archived filter or by
   their address. *Accepted limit*, named in task-135's empty state ("Archived elements are not
   listed").
@@ -109,7 +120,9 @@ second read in the same state (zero) — red first.
 
 - **Pages** — one per view of the sidebar, from the route tree (`staticData.nav`, the same source
   as the sidebar and `switchTarget`): label the view's own label in the current language, key its
-  client path `/p/<pid>/<view>`. A view the release does not ship has no route and is no entry.
+  client path `/p/<pid>/<view>`. A view the release does not ship has no route and is no entry:
+  *Timeline* (S-20.3) becomes an entry when task-139 adds its route, so S-20.3 is verified at the
+  Wave 2 gate (task-143) unless task-139 is done before task-135 (§9).
 - **Projects** — one per item of `GET /api/projects` (the switcher's query) other than the current
   one, `availability` `ok` only: label "Switch to <name>" (the name as the switcher shows it), key
   the target of `switchTarget` (the same screen, S-20.2; REQ-SEC-04: the opaque id and a view
@@ -123,8 +136,13 @@ second read in the same state (zero) — red first.
   the catalogue's strings of the Today rows), key the element panel's address. The palette **never
   runs a verb**: Enter opens the element, where the gate footer or *Submit* acts with its own
   confirmation (an agent never approves; the approver approves from the footer).
+- **The actions' state** — with an empty query, where the actions would be: `not-in-team` →
+  "You are not in this project's team: no action requires you"; `unavailable` → "Pending actions
+  could not be read" (so an empty list never reads as "nothing requires you").
 
-Every label is rendered as text (React text nodes), never as HTML.
+Every label is rendered as text (React text nodes), never as HTML. Every client path is built
+from keys with each segment through `encodeURIComponent` (as `switchTarget` does for the project
+id).
 
 ### 5. Search and ranking (in the page)
 
@@ -141,7 +159,9 @@ The search runs in the browser over the entries of §4; it sends no request per 
   An entry with none of them is not shown. Ties: by kind in the order pages, actions, elements,
   projects, ingestion; then in the index's (or the route tree's) order. So "timeline" ranks the
   *Timeline* page (rank 1) above an element whose title starts with "Timeline" (rank 3), S-20.3;
-  "task-003" ranks the element `task-003-logout` (rank 2) first, S-20.1.
+  "task-003" ranks the element `task-003-logout` first, S-20.1 (rank 1: its short id is `task-003`
+  under the kanban fixture's `task-{n}-{slug}` pattern; an action row of the same element ties and
+  wins by kind, and opens the same element).
 - **Empty query** — the actions first (what requires you, `ux-reference.md` principle 2), then the
   pages; no element and no project until something is typed.
 - **Shown** — at most **50** results; the count of all matches is announced (§6), and "Showing 50
@@ -154,30 +174,40 @@ The search runs in the browser over the entries of §4; it sends no request per 
   document, `key` `k` or `K` with no other modifier; `preventDefault` so the browser's own
   shortcut (Firefox's search bar, Chromium's omnibox) does not run. It is **not** taken when the
   event's target is a text field (`input`, `textarea`, a `contenteditable` element) that is not the
-  palette's own input — no field of the console handles ⌘K today (`web/src`: the existing
-  shortcuts of the element panel, Memory and the rendered article all skip `metaKey`/`ctrlKey`),
-  so the rule only keeps a later field's own use. The header's *Search* button opens it too. It
-  opens on every page under `/p/<pid>/…`; on the home page (no project) it is not offered.
-  Pressed while open, it closes the palette.
+  palette's own input. No field of the console handles ⌘K today: the only `keydown` handlers of
+  `web/src` are Escape handlers (`ElementSidePanel.tsx`, `ElementPage.tsx`, `UiSettingsView.tsx`;
+  the `metaKey`/`ctrlKey` checks of `side-panel.ts`, `MemoryList.tsx` and `RenderedArticle.tsx`
+  are modifier-click checks on links), so the rule only keeps a later field's own use. Pressed
+  while open, it closes the palette.
+- **The header's Search button** — task-135 adds it to the header (ux-reference §2 *Search /
+  ⌘K*): a button labelled "Search" with the shortcut shown beside it and `aria-keyshortcuts`
+  `Control+K` (`Meta+K` on macOS). It and the shortcut are offered on every page under
+  `/p/<pid>/…`; on the home page (no project open) neither is.
 - **Pattern** — a modal dialog (`role="dialog"`, `aria-modal="true"`, labelled "Command
-  palette") holding a combobox input (`role="combobox"`, `aria-expanded`, `aria-controls` the
-  listbox, `aria-activedescendant` the highlighted option) and a `role="listbox"` of
-  `role="option"` entries. ↑/↓ move the highlight (wrapping), Home/End go to the first/last, Enter
-  acts on the highlighted entry (the first by default), Tab stays inside the dialog. A polite live
-  region announces "N results" after typing settles (200 ms).
-- **Dismissal** — `ux-reference.md` §5 *Modal dismissal*: Escape and a click on the backdrop close
-  it, and the focus returns to the element that had it before opening (S-20.5). Acting on an entry
-  closes it, then navigates.
+  palette"), on the same overlay primitive as the element side panel (React Aria's `Dialog` /
+  `Modal`, so it stacks above an open panel), holding a combobox input (`role="combobox"`,
+  `aria-autocomplete="list"`, `aria-expanded`, `aria-controls` the listbox,
+  `aria-activedescendant` the highlighted option) and a `role="listbox"` of `role="option"`
+  entries, the highlighted one `aria-selected="true"`, the ingestion entry `aria-disabled="true"`.
+  ↑/↓ move the highlight (wrapping); Home/End stay with the input (they move its caret); Enter acts
+  on the highlighted entry (the first by default); Tab stays inside the dialog. The listbox holds
+  options only: "No match", "Showing 50 of N", "Loading elements…", the actions' state texts (§4)
+  and a read error are shown **outside** it, and a polite live region announces "N results" after
+  typing settles (200 ms).
+- **Dismissal** — `ux-reference.md` §5 *Modal dismissal*: the palette closes with its **Close**
+  button or **Escape**, not with a click outside it; the focus returns to the element that had it
+  before opening (S-20.5). The palette's Escape stops there: it never closes an element panel
+  below it. Acting on an entry closes the palette, then navigates; the focus then follows the
+  target page's own rule (the element panel's, the view's heading), not the opener.
 - **Loading and failure** — the index is fetched when the palette first opens in a project (then
   cached by the query client and refreshed on the state change); while it loads, pages, projects
-  and the ingestion entry are already searchable and the list says "Loading elements…"; a failed
-  index read shows the read's error text in the list (`ErrorText`) and keeps the other entries.
+  and the ingestion entry are already searchable and "Loading elements…" is shown; a failed index
+  read shows the read's error text (`ErrorText`) and keeps the other entries.
 
 ### 7. Copies
 
 The index reads the default copy (§2); the element entries open the element at its address with
-no `copy` (spec-013 §7 resolves an element that exists only in an other copy). A palette per copy
-is not in v0.3.3; a later release that adds it revises §2.
+no `copy`. A palette per copy is not in v0.3.3; a later release that adds it revises §2.
 
 ### 8. Security
 
@@ -189,23 +219,29 @@ is not in v0.3.3; a later release that adds it revises §2.
 - The palette navigates only to client paths it builds from keys (the route tree's paths, the
   opaque project id, the element's id): a typed query never becomes a path or a request.
 - **The probes** (task-134, `definition-of-done` › *design*), each a server test: an element title
-  with control and bidi characters (escaped in `title`); a title of 10 000 characters (cut at 200);
-  a title made of 300 astral characters (cut at a code point, no lone surrogate); 5 001 elements
-  (`elementsMore: 1`); a parameter `copy=x` or `q=x` (400). And task-135's page test: a title of
-  `<img src=x onerror=…>` shown as text.
+  with control and bidi characters (escaped in `title`, no escape split by the cut); a title of
+  10 000 characters (cut at 200); a title made of 300 astral characters (cut at a code point, no
+  lone surrogate); an id of 300 characters (left out, counted); 5 001 elements (`elementsMore: 1`);
+  rows that pass the 4 MiB encoded cap (the rest counted); a refused `dna show` (`actionsState:
+  "unavailable"`, elements listed); a parameter `copy=x` or `q=x` (400). And task-135's page test:
+  a title of `<img src=x onerror=…>` shown as text.
 
 ### 9. Verification
 
 - **Index** (task-134 AC-1 … AC-3): on the kanban fixture the body lists its live elements with
   their short ids and the *Requires you* rows of Alex's remembered role view; a second read in the
   same state spawns no CLI process; a user not in the team (`actionsState: "not-in-team"`); an
-  unreadable `memory.yaml` (`actionsState: "unavailable"`, elements listed); the 400 and 404
-  refusals; the probes of §8; `npm run test:contract` with `palette.schema.json`.
+  unreadable `memory.yaml` and a refused `dna show` (`actionsState: "unavailable"`, elements
+  listed); the 400 and 404 refusals; the probes of §8; `npm run test:contract` with
+  `palette.schema.json`.
 - **Search** (task-135): `rank.ts` unit tests for each rank and tie of §5, the empty query, the cap
   of 50.
-- **Dialog** (task-135 AC-1 … AC-3): S-20.1 … S-20.5 on the three engines through `gates.yml`;
-  the shortcut in a text field of the page (not taken) and in the palette's input (closes); the
-  disabled ingestion entry; axe with the palette open in both themes.
+- **Dialog** (task-135 AC-1 … AC-3): S-20.1, S-20.2, S-20.4 and S-20.5 on the three engines
+  through `gates.yml`; S-20.3 there too once task-139's *Timeline* route exists (task-135 when
+  task-139 is done first, else the Wave 2 gate task-143); the shortcut in a text field of the page
+  (not taken) and in the palette's input (closes); Escape with the element panel open under the
+  palette (the panel stays); Close and Escape, no outside-click close; the actions' state texts;
+  the disabled ingestion entry; axe with the palette open in both themes.
 
 ## Consequences
 
@@ -213,9 +249,16 @@ is not in v0.3.3; a later release that adds it revises §2.
   reads; task-135 implements §4 … §6 in `web/src/palette/`. task-134 AC-1 names "the listed
   projects, the pages" among the palette's entries: per §4 the page takes them from the sources it
   already holds (`/api/projects`, the route tree), so the index carries elements and actions only;
-  task-134's design records this reading in its Execution Notes. task-134 AC-4's "submitted at
-  design" is met by this spec, approved before the task reaches `backlog`.
-- At task-134's design, spec-004 §3 gains a dated Process Note naming this spec and the route.
+  task-134's design records this reading in its Execution Notes. task-134 AC-2 asks for the bounds
+  "stated in spec-004" and AC-4 for spec-004 to describe the endpoint: at task-134's design spec-004
+  §3 gains the route's row (`GET /api/p/:pid/palette`, body `palette.schema.json`, its bounds by
+  reference to §2 here) and a dated Process Note naming this spec — a revision of spec-004
+  submitted then, as AC-4 says. task-134 AC-4's "submitted at design" is met for the endpoint's
+  definition by this spec, approved before the task reaches `backlog`.
+- task-135 AC-2 reads "Escape and the backdrop close it": per `ux-reference.md` §5 *Modal
+  dismissal* (a modal closes with Close or Escape, not with a click outside it) §6 has no
+  backdrop close; task-135's design records this reading. task-135 AC-1's S-20.3 depends on
+  task-139's route (§4, §9).
 - A palette over archived elements, a palette per copy, a server-side search (if the measured body
   of §2 is too large) or the ingestion entry made live revise §2, §7, §5 or §4 respectively.
 
@@ -224,3 +267,11 @@ is not in v0.3.3; a later release that adds it revises §2.
 - 2026-12-22 — identified proactively by `release-planning` › *identify-specs* in
   `sprint-planning-rel-v0.3.3-plan` step 5 (`trunk:sprint-004`), before task-134 and task-135
   reach `backlog`.
+- 2026-12-22 — *Spec review* round 1 (independent, read-only, fresh context): FAIL, 3 MAJOR (the
+  backdrop close against ux-reference §5; a byte bound resting on an id bound that does not exist;
+  S-20.3 needing task-139's route), 7 MINOR (a refused `dna show`; the actions' state not shown;
+  the shortcut's evidence citing modifier-click checks; the combobox's Home/End,
+  `aria-autocomplete`, `aria-selected` and texts inside the listbox; the Search button not yet
+  existing; the focus after acting and the Escape over the panel; task-134 AC-2/AC-4's spec-004
+  revision), 4 NIT (S-20.1's rank; the cut splitting an escape; the paths' encoding; §7's no-op
+  sentence) — each fixed in this revision.
