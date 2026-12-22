@@ -4,7 +4,7 @@ format: 1
 id: sprint-004
 title: "Sprint 4 — v0.3.3 Work that does not depend on WingFoil v0.4"
 goal: "Casey gets the v0.3.2 features released, then the work that does not wait for WingFoil v0.4 — timeline, files, command palette, git worktrees — on the console v0.3.2 extends"
-status: planned
+status: active
 ---
 
 ## Sprint Goal
