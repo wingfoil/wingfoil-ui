@@ -5,7 +5,7 @@ title: "The alias-bound test passes under external load"              # REQUIRED
 status: backlog          # auto-set by wingfoil
 release: "v0.3.3"            # REQUIRED — target release version, e.g. "v0.1"
 sprint: "n/a — held until patch-v0.3.2 is released"             # REQUIRED — the Sprint that selects it (sprint-NNN), or "n/a — <reason>" until one does (methodology/scrum)
-module: "server"             # optional — server | web | contracts (dna.yaml modules)
+module: "governance"             # optional — server | web | contracts (dna.yaml modules)
 priority: "medium"           # optional — high | medium | low
 tags: ["v0.3.3"]               # optional — additional labels, e.g. [today, a11y]
 ref: "GOV"                # optional — backlog item ID, e.g. "TASK-001"
@@ -41,8 +41,10 @@ it keeps the YAML alias-work bound and still detects a parser that does not term
   parse duration) and gives the watchdog a margin that excludes startup and input construction; a
   parser that does not terminate is still killed and fails the test (a test of the test: a
   stubbed non-terminating parse fails it).
-- **AC-3 — 20 runs in a row.** The named test passes 20 runs in a row through `gates.yml`
-  `repeat`, the exit criterion of bug-068 in `sprint-planning-rel-v0.3.3-plan` Session 1.
+- **AC-3 — 20 runs in a row.** The named test passes 20 runs in a row of `npm test --
+  test/server/reads/alias-bound.test.ts` (a targeted run, local by dl-016), the exit criterion of
+  bug-068 in `sprint-planning-rel-v0.3.3-plan` Session 1; `gates.yml` `repeat` runs Playwright
+  specs only (`sprint-planning-rel-v0.3.3-plan` Session 9, finding 4).
 - **AC-4 — Docs.** `test/README.md` names the bound and the watchdog if it describes them;
   `CHANGELOG.md` *Unreleased* names the fix.
 
