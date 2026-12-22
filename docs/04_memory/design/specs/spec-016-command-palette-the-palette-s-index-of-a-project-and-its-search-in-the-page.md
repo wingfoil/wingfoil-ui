@@ -3,10 +3,10 @@ id: spec-016-command-palette-the-palette-s-index-of-a-project-and-its-search-in-
 type: tech-spec
 title: "Command palette: the palette's index of a project and its search in the page"              # REQUIRED — e.g. "Server HTTP API"
 status: draft          # auto-set by wingfoil
-scope: ""              # REQUIRED — the artefact this spec covers, e.g. "server HTTP API", "CLI JSON contract: memory search", ".wingfoil/ui.yaml"
+scope: "server API and page contract of the command palette (S6): GET /api/p/:pid/palette (the current project's elements and pending actions, bounded and sanitised), the entries the page adds (pages, projects, the coming ingestion), the in-page search and ranking, the shortcut and the dialog"              # REQUIRED — the artefact this spec covers, e.g. "server HTTP API", "CLI JSON contract: memory search", ".wingfoil/ui.yaml"
 wingfoil_version: ""   # optional — for a CLI contract: the WingFoil version the shape was captured from
 supersedes: ""         # optional — id of the tech-spec this one replaces, e.g. "spec-002"
-release: ""            # optional — implementation release this spec is assigned to (stamped by release-planning/build-backlog), e.g. "v0.1"
+release: "v0.3.3"            # optional — implementation release this spec is assigned to (stamped by release-planning/build-backlog), e.g. "v0.1"
 contributor: ""        # optional — who originated this contribution, if not the git author; credited for AI-generated work derived from it
 credit: ""             # optional — free-text credit note
 tmpl_version: 260703   # Orignal template version
@@ -14,22 +14,213 @@ tmpl_version: 260703   # Orignal template version
 
 ## Context
 
-<!-- Why this artefact needs a spec: what produces/consumes it, what breaks without a single
-     shared definition (e.g. divergent regex constants, re-implemented parsing per task). -->
+S6 *Command palette (⌘K)* (`docs/01_vision/06_features.md`, priority H) moves from v0.4 to
+`patch-v0.3.3` by dl-021 Decision 5 (item 11; `sprint-planning-rel-v0.3.3-plan`, scope approved as
+N-146). Its tasks are task-134 (server, the palette's index) and task-135 (web, the ⌘K dialog);
+the story is US-S-20, with the scenarios S-20.1 … S-20.5
+(`docs/02_requirements/02_bdd/features/s/command-palette.feature`, tagged `@v0.4` until task-132
+moves them to `@v0.3.3`). `docs/00_reference/ux-reference.md` §2 places it in the header
+(*Search / ⌘K*: "start ingestion, pending actions, navigation, switch project, open any element.
+Arrow keys + Enter") and among the overlays.
+
+What exists today: every entry the palette lists is already read by a route — the project list
+(`GET /api/projects`, spec-004 §3, held by the project switcher), the live elements with their
+short ids (`GET /api/p/:pid/elements`, spec-011 §1), the *Requires you* rows with their action
+(`GET /api/p/:pid/today`, spec-003 §5), and the views of the sidebar (the web's route tree,
+`web/src/routes/nav.ts`, `staticData.nav`). But the elements list carries descriptors, warnings
+and missing references the palette does not need (a large body on a large project), and *Requires
+you* depends on the role view: the dialog would need two full reads on each open. No route answers
+the palette's entries alone, and no document fixes how the page matches, ranks and acts on them.
+
+This spec is the one definition of the palette's index and of its search, so that task-134 and
+task-135 do not re-derive the bounds, the sources, the ranking or the shortcut. It is an
+**addition** to spec-004 §3 (whose text stays as approved; it gains, at task-134's design, a dated
+*Process Note* naming this spec). It changes no CLI contract, adds no git or CLI process (§3) and
+needs **no revision of REQ-INT-06** (no git read at all).
+
+Traceability: US-S-20 (S6) · REQ-PERF-05 (the CLI processes per view) · REQ-SEC-04 (the client
+paths) · spec-003 §5 (*Requires you*) · spec-004 §3, §5 · spec-011 §1, §3 (short ids and the
+element address) · spec-013 §5 (routes and copies) · `ux-reference.md` §2, §5 *Modal dismissal*.
 
 ## Specification
 
-<!-- The artefact definition itself: schema, file format, constant values, or module API surface. -->
+### 1. Terms
+
+- **Entry** — one line of the palette: a *page*, an *element*, an *action*, a *project* or the
+  *ingestion* entry (§4). Each has a **kind**, a **key** (what Enter acts on) and a **label** (what
+  is shown and searched).
+- **Index** — the body of `GET /api/p/:pid/palette` (§2): the elements and actions entries of the
+  current project. The page adds the other kinds itself (§4).
+- **Query** — the text typed in the palette's input, trimmed, compared case-insensitively
+  (`toLocaleLowerCase('en')` on both sides; no other normalisation).
+
+### 2. `GET /api/p/:pid/palette` — the index (task-134)
+
+No query parameter: any → 400 `invalid-request`, checked in the handler after the 404 of an
+unknown `:pid` (as `/progress`). A `copy` parameter is "any" (spec-013 §5, *routes not listed*:
+the index reads the default copy).
+
+Response (200), `palette.schema.json`:
+
+| Field | Value |
+|-------|-------|
+| `elements` | the live elements of the default copy (the list `GET /elements` answers without `archived`), in that list's order: `{ id, shortId?, title, type, status }` |
+| `elementsMore` | the number of live elements past the cap (below), `0` when none |
+| `actions` | the *Requires you* rows of the remembered role view (spec-003 §5, `/today` without `view`), in their order: `{ id, shortId?, title, type, status, action }`, `action` the enum of `today.schema.json` (`submit`, `rework`, `review`, `approve`, `resolve`) |
+| `actionsState` | `shown`; `not-in-team` when the user is not identified in the team (`/today`'s `view: null`); `unavailable` when *Requires you* cannot be computed (below) |
+| `actionsMore` | the number of action rows past the cap, `0` when none |
+
+- **Texts.** `title` is the repository text of the element's title, written as `/elements` and
+  `/today` write it (`repositoryText`, spec-004 §5 *Repository texts*: control and bidi characters
+  escaped), then cut to **200 characters** (a code point boundary, `…` appended; the full title is
+  on the element page). `id`, `shortId`, `type` and `status` are as the `/elements` rows carry
+  them (the id and short id are the keys of spec-011 §3; `type` a key of `memory.yaml`). No other
+  text of the CLI or of git is in the body: task-127's `SafeToolMessage` does not apply (no tool
+  message is passed on), and the `warnings` of the elements list stay on `/elements`.
+- **Bounds.** At most **5 000 elements** and **500 actions** (the first in the list's order; the
+  rest counted in `elementsMore`, `actionsMore`). With the 200-character title and the id's own
+  bound, an entry is under 1 KiB and the body under **6 MiB** in the worst case; on this repository
+  (about 500 elements) task-134 records the body's size in its Execution Notes (the evidence for
+  searching in the page, §5). The page says "N more elements: open Memory to see them" when
+  `elementsMore` > 0.
+- **Actions and their failures.** `actions` reuses the memoised rows of `/today` (the `today rows`
+  derivation of the state, `project-routes.ts`), placed for the remembered role view; it does not
+  read `/today` over HTTP. When `memory.yaml` is unreadable, the descriptor inputs refused or the
+  Memory events unreadable, `actions: []` with `actionsState: "unavailable"` and the elements still
+  answer — the palette degrades to navigation, never to an error (unlike `/today`, which answers no
+  partial Today, D31-3). A failure of the elements read itself (`memory search` refused, the
+  repository unreadable) answers as `/elements` does (the CLI's refusal; 500 `internal` logged by
+  kind; the header-only answer of task-101 does not apply, this is not the header).
+- **Archived elements** are not in the index: they are reached from Memory's archived filter or by
+  their address. *Accepted limit*, named in task-135's empty state ("Archived elements are not
+  listed").
+- **Fresh.** The body is computed from the snapshot's state (spec-004 §6 repository-state key); the
+  page refetches it on the state-change event, as the other project reads.
+
+### 3. Processes
+
+On a warm state the route spawns **no process**: the live elements list, the descriptor inputs,
+the Memory events and the short ids are the snapshot's cached reads of that state (the same that
+`/elements` and `/today` use). On a cold state it costs what the first of those routes costs; it
+adds no CLI or git command of its own (REQ-PERF-05). task-134 AC-1's test counts the CLI calls of a
+second read in the same state (zero) — red first.
+
+### 4. The entries the page adds (task-135)
+
+- **Pages** — one per view of the sidebar, from the route tree (`staticData.nav`, the same source
+  as the sidebar and `switchTarget`): label the view's own label in the current language, key its
+  client path `/p/<pid>/<view>`. A view the release does not ship has no route and is no entry.
+- **Projects** — one per item of `GET /api/projects` (the switcher's query) other than the current
+  one, `availability` `ok` only: label "Switch to <name>" (the name as the switcher shows it), key
+  the target of `switchTarget` (the same screen, S-20.2; REQ-SEC-04: the opaque id and a view
+  segment only).
+- **Ingestion** — one entry, "Start an ingestion", shown **disabled** (`aria-disabled="true"`,
+  the note "Coming in a later release"): Enter on it does nothing and keeps the palette open.
+  Ingestion is v0.4 and later; the entry is replaced when its workflow ships.
+- **Elements** — from `elements`: label `<shortId or id> · <title>`, key the element panel's
+  address (spec-011 §2, the full id).
+- **Actions** — from `actions`: label "<action verb> <shortId or id> · <title>" (the verbs are
+  the catalogue's strings of the Today rows), key the element panel's address. The palette **never
+  runs a verb**: Enter opens the element, where the gate footer or *Submit* acts with its own
+  confirmation (an agent never approves; the approver approves from the footer).
+
+Every label is rendered as text (React text nodes), never as HTML.
+
+### 5. Search and ranking (in the page)
+
+The search runs in the browser over the entries of §4; it sends no request per keystroke.
+
+- **Searched text** — elements and actions: `id`, `shortId`, `title`; pages and projects: the
+  label; the ingestion entry: its label.
+- **Rank** of an entry for a non-empty query `q` — the best of its searched texts:
+  1. a text **equal** to `q`;
+  2. an id or short id **beginning** with `q`;
+  3. a label or title **word** beginning with `q` (a word starts the text or follows a space or one
+     of `-_./·`);
+  4. a text **containing** `q`.
+  An entry with none of them is not shown. Ties: by kind in the order pages, actions, elements,
+  projects, ingestion; then in the index's (or the route tree's) order. So "timeline" ranks the
+  *Timeline* page (rank 1) above an element whose title starts with "Timeline" (rank 3), S-20.3;
+  "task-003" ranks the element `task-003-logout` (rank 2) first, S-20.1.
+- **Empty query** — the actions first (what requires you, `ux-reference.md` principle 2), then the
+  pages; no element and no project until something is typed.
+- **Shown** — at most **50** results; the count of all matches is announced (§6), and "Showing 50
+  of N" names the cut. No match → "No match" (S-20.4).
+- The ranking is a pure function (`web/src/palette/rank.ts`), unit-tested on its own.
+
+### 6. The dialog (task-135)
+
+- **Shortcut** — `Ctrl+K` everywhere and `⌘K` (`metaKey`) on macOS, read on `keydown` at the
+  document, `key` `k` or `K` with no other modifier; `preventDefault` so the browser's own
+  shortcut (Firefox's search bar, Chromium's omnibox) does not run. It is **not** taken when the
+  event's target is a text field (`input`, `textarea`, a `contenteditable` element) that is not the
+  palette's own input — no field of the console handles ⌘K today (`web/src`: the existing
+  shortcuts of the element panel, Memory and the rendered article all skip `metaKey`/`ctrlKey`),
+  so the rule only keeps a later field's own use. The header's *Search* button opens it too. It
+  opens on every page under `/p/<pid>/…`; on the home page (no project) it is not offered.
+  Pressed while open, it closes the palette.
+- **Pattern** — a modal dialog (`role="dialog"`, `aria-modal="true"`, labelled "Command
+  palette") holding a combobox input (`role="combobox"`, `aria-expanded`, `aria-controls` the
+  listbox, `aria-activedescendant` the highlighted option) and a `role="listbox"` of
+  `role="option"` entries. ↑/↓ move the highlight (wrapping), Home/End go to the first/last, Enter
+  acts on the highlighted entry (the first by default), Tab stays inside the dialog. A polite live
+  region announces "N results" after typing settles (200 ms).
+- **Dismissal** — `ux-reference.md` §5 *Modal dismissal*: Escape and a click on the backdrop close
+  it, and the focus returns to the element that had it before opening (S-20.5). Acting on an entry
+  closes it, then navigates.
+- **Loading and failure** — the index is fetched when the palette first opens in a project (then
+  cached by the query client and refreshed on the state change); while it loads, pages, projects
+  and the ingestion entry are already searchable and the list says "Loading elements…"; a failed
+  index read shows the read's error text in the list (`ErrorText`) and keeps the other entries.
+
+### 7. Copies
+
+The index reads the default copy (§2); the element entries open the element at its address with
+no `copy` (spec-013 §7 resolves an element that exists only in an other copy). A palette per copy
+is not in v0.3.3; a later release that adds it revises §2.
+
+### 8. Security
+
+- The route takes no caller value (no parameter); it reads only what `/elements` and `/today`
+  already read.
+- Every string from the repository (`title`) is escaped as a repository text before it leaves the
+  server, and rendered as text in the page; ids and short ids are the keys already served by
+  `/elements`.
+- The palette navigates only to client paths it builds from keys (the route tree's paths, the
+  opaque project id, the element's id): a typed query never becomes a path or a request.
+- **The probes** (task-134, `definition-of-done` › *design*), each a server test: an element title
+  with control and bidi characters (escaped in `title`); a title of 10 000 characters (cut at 200);
+  a title made of 300 astral characters (cut at a code point, no lone surrogate); 5 001 elements
+  (`elementsMore: 1`); a parameter `copy=x` or `q=x` (400). And task-135's page test: a title of
+  `<img src=x onerror=…>` shown as text.
+
+### 9. Verification
+
+- **Index** (task-134 AC-1 … AC-3): on the kanban fixture the body lists its live elements with
+  their short ids and the *Requires you* rows of Alex's remembered role view; a second read in the
+  same state spawns no CLI process; a user not in the team (`actionsState: "not-in-team"`); an
+  unreadable `memory.yaml` (`actionsState: "unavailable"`, elements listed); the 400 and 404
+  refusals; the probes of §8; `npm run test:contract` with `palette.schema.json`.
+- **Search** (task-135): `rank.ts` unit tests for each rank and tie of §5, the empty query, the cap
+  of 50.
+- **Dialog** (task-135 AC-1 … AC-3): S-20.1 … S-20.5 on the three engines through `gates.yml`;
+  the shortcut in a text field of the page (not taken) and in the palette's input (closes); the
+  disabled ingestion entry; axe with the palette open in both themes.
 
 ## Consequences
 
-<!-- What follows from this spec: which tasks/workflow steps depend on it being stable, and what
-     changes (in code or in this document) if it is later revised. -->
+- task-134 implements §2, §3 and §8 in a new route of `project-routes.ts` on the existing cached
+  reads; task-135 implements §4 … §6 in `web/src/palette/`. task-134 AC-1 names "the listed
+  projects, the pages" among the palette's entries: per §4 the page takes them from the sources it
+  already holds (`/api/projects`, the route tree), so the index carries elements and actions only;
+  task-134's design records this reading in its Execution Notes. task-134 AC-4's "submitted at
+  design" is met by this spec, approved before the task reaches `backlog`.
+- At task-134's design, spec-004 §3 gains a dated Process Note naming this spec and the route.
+- A palette over archived elements, a palette per copy, a server-side search (if the measured body
+  of §2 is too large) or the ingestion entry made live revise §2, §7, §5 or §4 respectively.
 
 ## Process Notes
 
-<!-- Optional running log, not the spec itself. Was this discovered proactively by
-     release-planning/identify-specs or reactively at a task's design (`definition-of-done`; if
-     reactive, why did identify-specs miss it — worth feeding back into planning)? Revisions
-     requested during approval; tasks that later hit a gap in it (candidate for a future spec that
-     supersedes it). -->
+- 2026-12-22 — identified proactively by `release-planning` › *identify-specs* in
+  `sprint-planning-rel-v0.3.3-plan` step 5 (`trunk:sprint-004`), before task-134 and task-135
+  reach `backlog`.
