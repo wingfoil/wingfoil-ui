@@ -5,10 +5,10 @@ title: "Memory: a note on where the selected type's elements come from"         
 status: backlog          # auto-set by wingfoil
 release: "v0.3.3"            # REQUIRED — target release version, e.g. "v0.1"
 sprint: "n/a — held until patch-v0.3.2 is released"             # REQUIRED — the Sprint that selects it (sprint-NNN), or "n/a — <reason>" until one does (methodology/scrum)
-module: "governance"             # optional — server | web | contracts (dna.yaml modules)
+module: "web"             # optional — server | web | contracts (dna.yaml modules)
 priority: "medium"           # optional — high | medium | low
 tags: ["v0.3.3", "memory"]               # optional — additional labels, e.g. [today, a11y]
-ref: "GOV"                # optional — backlog item ID, e.g. "TASK-001"
+ref: "US-M-01"                # optional — backlog item ID, e.g. "TASK-001"
 bug: []                # optional — LIST of bug ids this task closes. Two cases: a fix task derived from a bug
                        # by release-planning, and a bug ABSORBED into an existing task's Acceptance Criteria because that
                        # task already owns the ground. Each bug listed moves with its own verbs (`.wingfoil/memory.yaml`):
@@ -28,10 +28,13 @@ it. This task adds the note, read from the project's own `workflows.yaml` (the s
 add an element of that type), never from a list in the console (ux-reference *Project-agnostic*).
 Planned in `sprint-planning-rel-v0.3.3-plan` (Sprint `sprint-004`).
 
-**Backlog items:** GOV (governance — dl-021 Decision 5, ux-reference §4.4)
+**Backlog items:** US-M-01
 
 ## Acceptance Criteria
 
+- **US-M-01** — scenario M-01.8 (the note on where the selected type's elements come from), in
+  `docs/02_requirements/02_bdd/features/m/memory-list.feature`, written under `@US-M-01 @v0.3.3` by
+  task-132 (N-155): an e2e test titled with the scenario id, red first (AC-3).
 - **AC-1 — The note.** With one type selected, the Memory list shows under the type filters one
   line naming where that type's elements come from: each ingestion workflow and each main-workflow
   step whose actions add the type, by its name; with *All types* no note is shown.
