@@ -26,16 +26,22 @@ Item 11 of `patch-v0.3.3` (scope approved as N-146), its web part: the S6 comman
 switch project and reach a pending action; *Start an ingestion* is shown as coming (ingestion is
 v0.4 and later). Planned in `sprint-planning-rel-v0.3.3-plan` (Sprint `sprint-004`).
 
-**Backlog items:** US-S-20 (S6)
+**Backlog items:** US-S-20
 
 ## Acceptance Criteria
 
+- **US-S-20** — scenarios S-20.1 (open an element by its id), S-20.2 (switch project from the
+  palette), S-20.3 (navigate to a screen), S-20.4 (say when nothing matches) and S-20.5 (close the
+  palette with Escape), in `docs/02_requirements/02_bdd/features/s/command-palette.feature`, tagged
+  `@v0.3.3` by task-132: an e2e test each, titled with the scenario id, red first; on task-134's
+  index (spec-016).
 - **AC-1 — Open, search, go.** ⌘K / Ctrl+K opens the palette from any page of a project; typing
   filters the entries (id, short id, title); Enter goes to the chosen entry; the `@v0.3.3`
   scenarios of `docs/02_requirements/` (task-132) for navigate, open an element, switch project and
   a pending action pass (red first).
-- **AC-2 — Dialog behaviour.** The palette follows `ux-reference.md` §5 *Modal dismissal* (Escape
-  and the backdrop close it, the focus returns to the opener) and the combobox/listbox pattern
+- **AC-2 — Dialog behaviour.** The palette follows `ux-reference.md` §5 *Modal dismissal* (Close
+  and Escape close it, a click outside does not, the focus returns to the opener; spec-016 §6) and
+  the combobox/listbox pattern
   (arrow keys, `aria-activedescendant`, the result count announced).
 - **AC-3 — e2e and accessibility.** The scenarios pass on the three engines through `gates.yml`; 0
   serious/critical axe violations with the palette open, in both themes; the approver inspects it
