@@ -1,12 +1,12 @@
 # `.wingfoil/` — WingFoil configuration of WingFoil UI
 
-**Version:** 0.18 · **Date:** 2026-12-14 (0.1: release v0.1, `user-docs` `align-agent-docs`; 0.2:
+**Version:** 0.19 · **Date:** 2026-12-22 (0.1: release v0.1, `user-docs` `align-agent-docs`; 0.2:
 W-25, W-26 — dl-007; 0.3: `release-submit`, `release-publishing`, `retrospective` tailored — dl-008;
 0.4: the packs `base@2.0.1`, `software@1.0.0`, `methodology/scrum@1.0.0` adopted —
 governance-alignment-rel-v0.3-plan step 3; 0.5: the deviations from the packs — GA3-11; 0.6: their residuals, the accepted limits, `traceability-chain`, `release-conventions` on facilitator — the adoption's review round 1; 0.7: the deprecate rule for every role — round 2; 0.8: R-3 cites the `wingfoil-cli` deprecate rule
 — review round 3 nit; 0.9: the accepted limits cite `wingfoil-cli` 1.15 (W-34, W-40) —
 governance-alignment-rel-v0.3-plan step 4; 0.10: the five procedures folded into directives, the
-directive `release-planning` — task-049; 0.11: a closed bug's `release` — task-051; 0.12: the `ui.yaml` row of *Files* — dl-019; 0.13: the phases `next-sprint` and `confirm-end-of-life`, deviations R-8 and R-9 — dl-022; 0.14: the runner's agents, `agents/custom/`, the pin `wingfoil@0.3.2` — `governance-evolution-8-plan`; 0.15: deviation R-10, a task's bugs moved at `start` and `review` — `governance-evolution-10-plan`, dl-025; 0.16: deviation R-11, `backlog-item` version 2, `workflows/bindings.yaml` — `governance-evolution-13-plan`, dl-028; 0.17: the qa row and the `backlog-item` phases aligned with `roles.yaml` and `workflows/built-in/backlog-item.yaml` — release-submit-rel-v0.3.1-plan step 3; 0.18: deviation R-12, `retrospective` › `explore` without `produces` — `governance-evolution-22-plan`, dl-039) ·
+directive `release-planning` — task-049; 0.11: a closed bug's `release` — task-051; 0.12: the `ui.yaml` row of *Files* — dl-019; 0.13: the phases `next-sprint` and `confirm-end-of-life`, deviations R-8 and R-9 — dl-022; 0.14: the runner's agents, `agents/custom/`, the pin `wingfoil@0.3.2` — `governance-evolution-8-plan`; 0.15: deviation R-10, a task's bugs moved at `start` and `review` — `governance-evolution-10-plan`, dl-025; 0.16: deviation R-11, `backlog-item` version 2, `workflows/bindings.yaml` — `governance-evolution-13-plan`, dl-028; 0.17: the qa row and the `backlog-item` phases aligned with `roles.yaml` and `workflows/built-in/backlog-item.yaml` — release-submit-rel-v0.3.1-plan step 3; 0.18: deviation R-12, `retrospective` › `explore` without `produces` — `governance-evolution-22-plan`, dl-039; 0.19: the DNA's two agents `Claude Code` and `Codex`, the `bindings.yaml` row with `phase-merged` (dl-038) and `tests-green` on the CI (dl-040) — release-submit-rel-v0.3.2-plan step 3) ·
 **Checked against:** `wingfoil@0.3.2` (the devDependency pin)
 
 This folder makes the WingFoil UI repository a project **governed by WingFoil**: its DNA, its Memory
@@ -97,7 +97,7 @@ Also this repository's own, not a pack's change: its templates, the custom `defi
 | `memory/templates/` | this repository's templates (`adr`, `bug`, `decision-log`, `plan`, `release-line`, `release`, `service`, `task`, `tech-spec`); `built-in/` the packs' (only `sprint` is in use) |
 | `workflows.yaml` | the main workflow configuration: the `include` list of the workflow files |
 | `workflows/built-in/` | the 16 workflows of the packs, unchanged but for `delivery`, `sprint`, `sw-life-cycle` (R-8, R-9), `backlog-item` (R-10, R-11) and `retrospective` (R-12) |
-| `workflows/bindings.yaml` | the check tokens of `backlog-item` bound to scripts (`flow-tdd`, `tests-red`, `tests-green`, `red-tests-untouched`, `commit-trailers`); validated by WingFoil 0.3.2, run only by the script runner from its home's copy (dl-028) |
+| `workflows/bindings.yaml` | the check tokens of `backlog-item` bound to scripts (`flow-tdd`, `tests-red`, `tests-green`, `red-tests-untouched`, `commit-trailers`, dl-028; `phase-merged`, `phase-merged-direct`, dl-038); validated by WingFoil 0.3.2, run by the script runner from its home's copy — `tests-green` on the CI through its `ci:` (`gates.yml`, dl-040), its `run:` kept for WingFoil 0.3.2's validation and a run by hand |
 | `workflows/custom/` | this repository's one workflow, `service-ingest` |
 | `roles.yaml` | role → directive bindings and the global directives |
 | `ui.yaml` | the console's configuration (spec-005): taxonomy, progress, holds, artifacts; written by *Use preset* or by hand; ignored by the CLI (`wingfoil-cli` W-11) |
@@ -191,10 +191,10 @@ of working.
 ## Roles and directives (`roles.yaml`)
 
 Roles are declared in `dna.yaml` (`team.roles`): approver, facilitator, product-owner, architect,
-developer, reviewer, qa, tech-lead. The DNA's three agents — the interactive one, and `claude` and
-`codex`, which the script runner launches (`wingfoil-cli` › *The script runner*) — execute as facilitator,
-product-owner, developer, reviewer, qa, architect and tech-lead and have no approval authority; the
-member holds every role, `approver` included.
+developer, reviewer, qa, tech-lead. The DNA's two agents — `Claude Code` and `Codex`, the tools of
+the interactive sessions and of the script runner's launches alike (`wingfoil-cli` › *The script
+runner*; dl-040) — execute as facilitator, product-owner, developer, reviewer, qa, architect and
+tech-lead and have no approval authority; the member holds every role, `approver` included.
 
 **Global directives** (every role): `doc-versioning`, `security-secrets`, `claim-sources`,
 `documentation`, `claim-evidence`, `wingfoil-cli`.
