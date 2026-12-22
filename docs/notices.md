@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-sprint-004/sprint-planning/9 -->
+### N-154 · 2026-12-22 · trunk:sprint-004
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-22T08:20:49Z
+- **Line:** trunk
+- **Element:** trunk:sprint-004
+- **Reason:** decision (run sprint-004/sprint-planning/9): Do you approve amending, with `memory amend`, task-134, task-136, task-138 and task-140 to `module: governance`, `ref: GOV` with a `**Backlog items:** GOV` line, as v0.3.2 did? This also amends task-135, task-137, task-139 and task-141 to list their stories without the `(S6)`-style suffix, each with a `- **US-…**` block citing the `@v0.3.3` scenarios task-132 writes. It also changes task-123 AC-3 to 20 runs of `npm test -- test/server/reads/alias-bound.test.ts` (`sprint-planning-rel-v0.3.3-plan` Session 9). Approve = after your amendments, the next launch runs step 8 again and then asks for step 9's final OK. Reject = the next launch reworks what your reason names.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-154 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
