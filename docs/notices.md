@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-sprint-004/sprint-planning/7 -->
+### N-152 · 2026-12-22 · trunk:sprint-004
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-22T07:56:00Z
+- **Line:** trunk
+- **Element:** trunk:sprint-004
+- **Reason:** decision (run sprint-004/sprint-planning/7): Do you approve `spec-016-command-palette-the-palette-s-index-of-a-project-and-its-search-in-the-page` (pending; spec review PASS in round 2)? It adds `GET /api/p/:pid/palette` (the elements and the actions that require you, capped at 4 MiB, no git or CLI read of its own) and fixes the palette's search, shortcut and dialog, which closes with Close or Escape only. Approve = `npx --no-install wingfoil memory approve spec-016-command-palette-the-palette-s-index-of-a-project-and-its-search-in-the-page` from your console, and the next launch moves to step 7 (your approvals of the tasks and bugs); reject = the next launch reworks what your reason names.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-152 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
