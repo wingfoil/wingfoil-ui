@@ -26,10 +26,16 @@ Item 14 of `patch-v0.3.3` (scope approved as N-146), its web part: the git tree 
 Memory commits marked, and a commit opening its files and its element, on task-140's API.
 Planned in `sprint-planning-rel-v0.3.3-plan` (Sprint `sprint-004`).
 
-**Backlog items:** US-R-04 (R7)
+**Backlog items:** US-R-04
 
 ## Acceptance Criteria
 
+- **US-R-04** — scenarios R-04.1 (Memory commits marked and a commit opened), R-04.2 (Memory
+  changes only) and R-04.3 (a second branch in its own lane), in
+  `docs/02_requirements/02_bdd/features/r/timeline.feature`, tagged `@v0.3.3` by task-132: an e2e test each,
+  titled with the scenario id, red first; on task-140's API (spec-015). This task also writes, red
+  first, the e2e test of US-R-03's scenario R-03.2 (non-wf commits kept in the git tree), which
+  task-139 lists.
 - **AC-1 — The tree.** The *Timeline* page's git tree view draws the lanes, marks the Memory
   commits and pages older commits in; the filters are kept in the URL; the `@v0.3.3` scenarios of
   task-132 pass (red first).
