@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-sprint-004/sprint-planning/11 -->
 ### N-156 · 2026-12-22 · trunk:sprint-004
 
-- **Status:** open
+- **Status:** closed 2026-12-22T11:33:12Z — approved by the approver: Approved: step 9's final OK on sprint-planning-rel-v0.3.3-plan (step 8 round 3 PASS). Submit sprint-004, close the plan, then patch-v0.3.2's pre-release-checks (N-145).
 - **Kind:** decision
 - **Opened:** 2026-12-22T10:49:10Z
 - **Line:** trunk
 - **Element:** trunk:sprint-004
 - **Reason:** decision (run sprint-004/sprint-planning/11): Do you give step 9's final OK on `sprint-planning-rel-v0.3.3-plan` (step 8 round 3 PASS, Session 11)? Approve = the next launch runs `memory submit sprint-004` (planned → active), closes the plan by hand (W-04) and checks that `workflow next` names the release slot of `patch-v0.3.2` (N-145); reject = the next launch reworks what your reason names.
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-156 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-sprint-004/sprint-planning/10 -->
 ### N-155 · 2026-12-22 · trunk:sprint-004
