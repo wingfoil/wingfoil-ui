@@ -5,10 +5,10 @@ title: "Timeline, server: Memory changes per day from wf commits"              #
 status: backlog          # auto-set by wingfoil
 release: "v0.3.3"            # REQUIRED — target release version, e.g. "v0.1"
 sprint: "n/a — held until patch-v0.3.2 is released"             # REQUIRED — the Sprint that selects it (sprint-NNN), or "n/a — <reason>" until one does (methodology/scrum)
-module: "server"             # optional — server | web | contracts (dna.yaml modules)
+module: "governance"             # optional — server | web | contracts (dna.yaml modules)
 priority: "medium"           # optional — high | medium | low
 tags: ["v0.3.3", "timeline", "security"]               # optional — additional labels, e.g. [today, a11y]
-ref: "US-R-02"                # optional — backlog item ID, e.g. "TASK-001"
+ref: "GOV"                # optional — backlog item ID, e.g. "TASK-001"
 bug: []                # optional — LIST of bug ids this task closes. Two cases: a fix task derived from a bug
                        # by release-planning, and a bug ABSORBED into an existing task's Acceptance Criteria because that
                        # task already owns the ground. Each bug listed moves with its own verbs (`.wingfoil/memory.yaml`):
@@ -26,7 +26,9 @@ Item 13 of `patch-v0.3.3` (scope approved as N-146), its server part: R6 *Timeli
 creations and state changes per day, parsed from the `wf(…)` commits the CLI makes. The web part
 is task-139. Planned in `sprint-planning-rel-v0.3.3-plan` (Sprint `sprint-004`).
 
-**Backlog items:** US-R-02, US-R-03 (R6)
+**Backlog items:** GOV (governance — the timeline days API, the server part of US-R-02's and
+US-R-03's `@v0.3.3` scenarios R-02.1, R-02.2, R-03.1 and R-03.2; the stories are listed by
+task-139, so that one task lists each)
 
 ## Acceptance Criteria
 
