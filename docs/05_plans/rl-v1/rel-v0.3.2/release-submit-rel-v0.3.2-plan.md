@@ -231,3 +231,20 @@ the main checkout.
   | the common bars | met but `test:timing` (bug-066, RS32-4) and the `coverage` job's `check-releases.test.ts` (RS32-8) | steps 6 and 7; `npm audit --omit=dev` 0 |
   | axe 0 serious/critical on the screens touched, both themes; the screens against the UX reference | met | `accessibility.spec.ts` within `e2e-wave`; the inspection above |
   | dogfooding (REQ-SEC-10, ≥ 80 %) | measured: 0 % (RS32-6) | 0 of the 76 approve/reject commits in `v0.3.1..979cd38f` (`git log v0.3.1..979cd38f --format=%s \| grep -cE '^wf\([a-z-]+\): (approve\|reject) '`) are in the console's `actionLog` (`state.json` in the user configuration folder); the WingFoil repository has no checkout on this machine, not measured |
+- **The bugs closed** by the approver (RS32-3), `resolved → closed`: bug-054 (`f7b5adcb`), bug-057
+  (`1b7c2429`), bug-059 (`3dfdf479`), bug-062 (`e7117e0b`), bug-064 (`cdb5fb13`) and, after the
+  inspection of task-119 AC-2, bug-063 (`7f0d6b8a`); bug-058 stays `resolved` (N-100, bug-066).
+- **Step 9 — the e2e smoke gate** (hard-reject), on `926350a6` (documents and Memory only after
+  it), from run 51076311889 and step 6:
+  - `fixture-project`: `test/harness/fixtures.test.ts` 33/33 in `coverage`;
+  - `drive-browser`: `e2e-wave` — the whole `test/e2e/` suite on Chromium, Firefox and WebKit, two
+    shards each: 279 + 278, 269 + 269, 269 + 269 = 1633 passed, none failed or flaky;
+  - `local-security`: `test/launcher/local-security.test.ts` 118/118 and
+    `test/server/http/guards.test.ts` 62/62 in `coverage`;
+  - `accessibility`: `test/e2e/accessibility.spec.ts` within `e2e-wave` on the three engines;
+  - `contract`: the `contract` job, 545 passed, 3 skipped, on `contracts/matrix.json`'s `0.2.2` and
+    `0.3.2`;
+  - `launch`: `smoke` 11/11 (and `publish-smoke` 11/11);
+  - `gate`: every step green — these results, with the local checks, `test:coverage` and
+    `test:timing` of step 6 (the accepted bound, RS32-4) and the `coverage` job's one accepted
+    failure (RS32-8), for the approver's decision at `approve-release`.
