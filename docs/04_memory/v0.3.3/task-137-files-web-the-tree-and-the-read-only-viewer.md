@@ -26,10 +26,18 @@ working tree's tree with the files differing from HEAD marked, a viewer with syn
 and a Markdown preview, *New*, *Edit* and *Delete* shown as coming (editing is v0.4 and later), on
 task-136's API. Planned in `sprint-planning-rel-v0.3.3-plan` (Sprint `sprint-004`).
 
-**Backlog items:** US-R-10, US-R-11 (R8)
+**Backlog items:** US-R-10, US-R-11
 
 ## Acceptance Criteria
 
+- **US-R-10** — scenarios R-10.1 (a YAML file with line numbers and highlighting), R-10.2 (a file
+  that differs from HEAD marked), R-10.3 (a Markdown file between preview and source) and R-10.4
+  (the editing actions shown as coming), in `docs/02_requirements/02_bdd/features/r/files.feature`, tagged
+  `@v0.3.3` by task-132: an e2e test each, titled with the scenario id, red first; on task-136's
+  API (spec-014).
+- **US-R-11** — scenarios R-11.1 (a path that climbs out of the repository refused) and R-11.2 (a
+  symlink that escapes the repository refused), in the same file, tagged `@v0.3.3` by task-132: an
+  e2e test each, titled with the scenario id, red first, beside task-136's server probes.
 - **AC-1 — Tree and viewer.** `/p/<id>/files` shows the tree (expand and collapse, the changed
   files marked) and, for a chosen file, the viewer (highlighted text, the Markdown preview through
   the console's bounded and CSP-safe render, "binary" or "too large" states); the URL keeps the
