@@ -5,7 +5,7 @@ title: "Move to js-yaml 5"              # REQUIRED — e.g. "Today view: pending
 status: backlog          # auto-set by wingfoil
 release: "v0.3.3"            # REQUIRED — target release version, e.g. "v0.1"
 sprint: "n/a — held until patch-v0.3.2 is released"             # REQUIRED — the Sprint that selects it (sprint-NNN), or "n/a — <reason>" until one does (methodology/scrum)
-module: "server"             # optional — server | web | contracts (dna.yaml modules)
+module: "governance"             # optional — server | web | contracts (dna.yaml modules)
 priority: "medium"           # optional — high | medium | low
 tags: ["v0.3.3", "dependencies"]               # optional — additional labels, e.g. [today, a11y]
 ref: "GOV"                # optional — backlog item ID, e.g. "TASK-001"
