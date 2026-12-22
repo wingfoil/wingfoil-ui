@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-sprint-004/sprint-planning/8 -->
 ### N-153 · 2026-12-22 · trunk:sprint-004
 
-- **Status:** open
+- **Status:** closed 2026-12-22T08:06:10Z — approved by the approver: Approved: the 24 tasks are in backlog and the 4 bugs planned. Submit patch-v0.3.3 and run step 8.
 - **Kind:** decision
 - **Opened:** 2026-12-22T08:03:42Z
 - **Line:** trunk
 - **Element:** trunk:sprint-004
 - **Reason:** decision (run sprint-004/sprint-planning/8): Do you approve step 7 (commit-backlog) of `sprint-planning-rel-v0.3.3-plan`, as Session 8 records it? This means approving from your console the 24 tasks task-120 … task-143 from `pending` to `backlog` (`npx --no-install wingfoil memory approve <task id>`), and the four bugs bug-065, bug-066, bug-067 and bug-068 from `triaged` to `planned` (`memory approve <bug id>`, W-26). The tasks stay held until `patch-v0.3.2` is released (N-145). Approve = the next launch runs `memory submit patch-v0.3.3` twice and then step 8 (the independent review); reject = the next launch reworks what your reason names.
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-153 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-sprint-004/sprint-planning/7 -->
 ### N-152 · 2026-12-22 · trunk:sprint-004
