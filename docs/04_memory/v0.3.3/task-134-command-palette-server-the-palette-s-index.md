@@ -5,10 +5,10 @@ title: "Command palette, server: the palette's index"              # REQUIRED �
 status: backlog          # auto-set by wingfoil
 release: "v0.3.3"            # REQUIRED — target release version, e.g. "v0.1"
 sprint: "n/a — held until patch-v0.3.2 is released"             # REQUIRED — the Sprint that selects it (sprint-NNN), or "n/a — <reason>" until one does (methodology/scrum)
-module: "server"             # optional — server | web | contracts (dna.yaml modules)
+module: "governance"             # optional — server | web | contracts (dna.yaml modules)
 priority: "high"           # optional — high | medium | low
 tags: ["v0.3.3", "palette"]               # optional — additional labels, e.g. [today, a11y]
-ref: "US-S-20"                # optional — backlog item ID, e.g. "TASK-001"
+ref: "GOV"                # optional — backlog item ID, e.g. "TASK-001"
 bug: []                # optional — LIST of bug ids this task closes. Two cases: a fix task derived from a bug
                        # by release-planning, and a bug ABSORBED into an existing task's Acceptance Criteria because that
                        # task already owns the ground. Each bug listed moves with its own verbs (`.wingfoil/memory.yaml`):
@@ -28,7 +28,8 @@ ids, titles), its pages, and its pending actions. The web part is task-135. Star
 from the palette waits for ingestion (v0.4 and later). Planned in
 `sprint-planning-rel-v0.3.3-plan` (Sprint `sprint-004`).
 
-**Backlog items:** US-S-20 (S6)
+**Backlog items:** GOV (governance — the palette's index, the server part of US-S-20's `@v0.3.3`
+scenarios S-20.1 … S-20.5; the story is listed by task-135, so that one task lists it)
 
 ## Acceptance Criteria
 
