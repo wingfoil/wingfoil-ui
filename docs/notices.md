@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-sprint-004/sprint-planning/9 -->
 ### N-154 · 2026-12-22 · trunk:sprint-004
 
-- **Status:** open
+- **Status:** closed 2026-12-22T08:54:48Z — approved by the approver: Approved: amended task-134, 136, 138 and 140 to governance tasks, task-135, 137, 139 and 141 with story blocks, task-123 AC-3 to the unit-test repeat, and the nine ref GOV tasks to module governance (beyond N-154's list); check_tasks.py v0.3.3 passes on a simulated task-132. Rerun step 8.
 - **Kind:** decision
 - **Opened:** 2026-12-22T08:20:49Z
 - **Line:** trunk
 - **Element:** trunk:sprint-004
 - **Reason:** decision (run sprint-004/sprint-planning/9): Do you approve amending, with `memory amend`, task-134, task-136, task-138 and task-140 to `module: governance`, `ref: GOV` with a `**Backlog items:** GOV` line, as v0.3.2 did? This also amends task-135, task-137, task-139 and task-141 to list their stories without the `(S6)`-style suffix, each with a `- **US-…**` block citing the `@v0.3.3` scenarios task-132 writes. It also changes task-123 AC-3 to 20 runs of `npm test -- test/server/reads/alias-bound.test.ts` (`sprint-planning-rel-v0.3.3-plan` Session 9). Approve = after your amendments, the next launch runs step 8 again and then asks for step 9's final OK. Reject = the next launch reworks what your reason names.
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-154 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-sprint-004/sprint-planning/8 -->
 ### N-153 · 2026-12-22 · trunk:sprint-004
