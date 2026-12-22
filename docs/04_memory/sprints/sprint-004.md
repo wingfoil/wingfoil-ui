@@ -22,7 +22,8 @@ from, and the *Configuration › Identity* tab. When WingFoil v0.4 is released, 
 closes v0.3.3 and the rest moves to v0.4.1 (Decision 5). Also to be placed by the
 release-planning of v0.3.3, as `dl-041-retrospective-sprint-3` *Actions* lists them: TypeScript 7
 and js-yaml 5 (open since `dl-020-retrospective-sprint-1` action 3), and bug-065, bug-066,
-bug-067 and bug-068 where not ruled into v0.3.2. No release element exists for v0.3.3 yet.
+bug-067 and bug-068 where not ruled into v0.3.2. The release element is `patch-v0.3.3`, added at
+this Sprint's planning (ruling N-146, `sprint-planning-rel-v0.3.3-plan` Session 2).
 
 The Sprint Backlog is the tasks of the release v0.3.3 whose `sprint` names this Sprint, set at its
 `sprint-planning` by the release-planning of v0.3.3 (directive `release-planning`), which confirms
@@ -36,7 +37,8 @@ Before this Sprint's planning:
   started. Whether it is carried into this Sprint, as `patch-v0.3.1` was carried into Sprint 3
   (ruling N-072), and its `sprint` rewritten, is the approver's ruling; this record does not
   rewrite it. Its validation waits on the approver's ruling on bug-066
-  (`dl-041-retrospective-sprint-3` *Actions*).
+  (`dl-041-retrospective-sprint-3` *Actions*). Ruled at N-145: `patch-v0.3.2` is carried into
+  this Sprint, its `sprint` rewritten to `sprint-004` (`265c3179`), its `pre-release-checks` first.
 - Points AP-1 … AP-3 and P-1 … P-6 of `dl-041-retrospective-sprint-3` go to their own
   `governance-evolution` runs (facilitator); they are not items of this Sprint Backlog, and this
   record rules none of their options.
