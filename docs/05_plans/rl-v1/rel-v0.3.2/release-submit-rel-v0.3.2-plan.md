@@ -193,3 +193,41 @@ the main checkout.
   load 12.09; 11 min), with `--coverage.reportOnFailure`: 5724 passed, 3 skipped, 1 failed
   (`check-releases.test.ts`, RS32-8); statements 96.85 % (10302/10637), branches 92.23 %, functions
   97.68 %, lines 98.44 % — the bar of 80 % met.
+- **The approver's inspection** (2026-12-22, a console the approver restarted on a fresh build of
+  `main`, this repository open, both themes, against `docs/00_reference/ux-reference.md`): the home
+  page, *Traceability*, the Memory list's filter, the Today badge, the element document (the
+  *Fields* box; Escape from *Open document* opened in the side panel), DNA's icons, Directives'
+  badges and the *Configuration* tabs at 1280 px and 400 px (task-119 AC-2) — OK; nothing blocks
+  the release (the approver). Observations:
+  1. Home page: a coloured progress bar, icons for the actions required, projects grouped in
+     collapsible boxes, groups and projects reordered, a text filter on the project's name — an input
+     of the next release's planning.
+  2. *Traceability*: the order of the rows and how a reference is verified are not clear — an input
+     of the next release's planning.
+  3. The element panel's UI categories and missing reference warning: not inspected, the approver
+     did not find what to look at (the guide's *Element panel*; a `requires` gap shows only on an
+     element missing a required category) — recorded as *not verified* by inspection; its e2e
+     scenarios are green.
+  4. The document dialog: a button to enlarge it — an input of the next release's planning.
+  5. DNA: a long card pushes the next row's cards far down — bug-070 (`38a29a98`, `1d22f7a4`); an
+     item's description beside or below its name by its length — bug-071 (`ea2853e0`, `17c6c3ed`);
+     both `open`, low, for the approver's triage; the cards restructured into levels (L1 cards:
+     Modules, Stack, Paths…; L2 collapsible subtitles: Source code, Technologies, Methodologies,
+     Members, Agents, Sources, Tests, Docs…; L3 items, *Members* leaner) — an input of the next
+     release's planning.
+- **Step 8 — exit criteria of `patch-v0.3.2`:**
+
+  | Criterion | Result | Evidence |
+  |---|---|---|
+  | items 1 … 9: the `@v0.3.2` e2e scenarios on three engines, unit and server tests, the approver's inspection | met (item 6's panel *not verified* by inspection, observation 3) | `e2e-wave` of run 51076311889, 1633 passed; `test:coverage` (step 6); the inspection above |
+  | item 3: each percentage with and without bugs, the Traceability contract | met | task-104's server tests in `test:coverage`; `contract` 545 passed |
+  | item 1: the home page's figures, a test per figure | met | task-105 and task-107's tests in `test:coverage` and `e2e-wave` |
+  | bug-054: `repeat` runs the engine given; M-02.2 20 runs on Firefox | met | task-100's record (420 of 420 on Firefox through `repeat`, the approver's ruling at its approve) |
+  | bug-057: unparsable `.git/config` → 200, no identity, read-only, cold and warm; contract | met | task-101's server tests in `test:coverage`; `contract` |
+  | bug-058: a body at the budget leaves the page responsive, through `test:timing` | not met, accepted (RS32-4) | `test:timing` run 2: `distributed-star` 440–491 ms against 200 ms (bug-066, `788a57f5`) |
+  | bug-059: the tooltip click leaves `aria-expanded` `false`, three engines | met | `e2e-wave` of run 51076311889 |
+  | each bug `closed` through the approver | bug-054, bug-057, bug-059, bug-062, bug-063, bug-064: below; bug-058 not met, accepted (RS32-3) | the approver's approves |
+  | `check_releases.py` with `patch-v0.3.2`, `check_tasks.py v0.3.2` | met (RS32-7) | step 5 |
+  | the common bars | met but `test:timing` (bug-066, RS32-4) and the `coverage` job's `check-releases.test.ts` (RS32-8) | steps 6 and 7; `npm audit --omit=dev` 0 |
+  | axe 0 serious/critical on the screens touched, both themes; the screens against the UX reference | met | `accessibility.spec.ts` within `e2e-wave`; the inspection above |
+  | dogfooding (REQ-SEC-10, ≥ 80 %) | measured: 0 % (RS32-6) | 0 of the 76 approve/reject commits in `v0.3.1..979cd38f` (`git log v0.3.1..979cd38f --format=%s \| grep -cE '^wf\([a-z-]+\): (approve\|reject) '`) are in the console's `actionLog` (`state.json` in the user configuration folder); the WingFoil repository has no checkout on this machine, not measured |
