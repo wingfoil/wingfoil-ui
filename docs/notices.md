@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-sprint-004/sprint-review/1 -->
 ### N-157 · 2026-12-22 · trunk:sprint-004
 
-- **Status:** open
+- **Status:** closed 2026-12-22T11:54:52Z — approved by the approver: Approved: sprint.sprint-review held in launch.stop_before (8cb68059), as 1ab60b13 for sprint-003, until patch-v0.3.2 is released and the v0.3.3 tasks are moved into sprint-004.
 - **Kind:** decision
 - **Opened:** 2026-12-22T11:38:02Z
 - **Line:** trunk
 - **Element:** trunk:sprint-004
 - **Reason:** decision (run sprint-004/sprint-review/1): Do you approve holding `sprint.sprint-review@sprint:sprint-004` by adding `sprint.sprint-review` to `launch.stop_before` in `config/runner.yaml`, as `1ab60b13` did for Sprint 3, until `patch-v0.3.2` is released and the v0.3.3 tasks are moved into `sprint-004`, instead of writing the review of a Sprint whose work has not started?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-157 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-sprint-004/sprint-planning/11 -->
 ### N-156 · 2026-12-22 · trunk:sprint-004
