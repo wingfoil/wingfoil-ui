@@ -15,7 +15,7 @@ tmpl_version: 260703   # Orignal template version
 
 ## Context
 
-**Version:** 0.2 · **Date:** 2026-12-22 (0.1: plan created — steps, decisions RS32-1 … RS32-7; 0.2:
+**Version:** 0.3 · **Date:** 2026-12-22 (0.1: plan created — steps, decisions RS32-1 … RS32-7; 0.2:
 steps 2–7, decisions RS32-8 … RS32-10, bug-069; 0.3: steps 8–12, release patch-v0.3.2 approved)
 **Branch:** `main` (directive `release-conventions` › `pre-release-checks`); the CLI verbs and the
 docs commits in the main checkout, the local checks in the worktree `.worktrees/release-v0.3.2`
