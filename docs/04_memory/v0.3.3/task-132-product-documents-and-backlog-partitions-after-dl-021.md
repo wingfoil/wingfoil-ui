@@ -42,9 +42,12 @@ wave 1 so the feature tasks of wave 2 find their scenarios and partitions in pla
   `patch-v0.3.3`'s `requirements` names) with the four features' backlog items and the governance
   items of this release; `v0.4`'s partition loses them; `python3
   docs/03_backlog/X_tools/build_backlog.py` regenerates the generated backlog with no other change.
-- **AC-3 — The scenarios.** `docs/02_requirements/` carries `@v0.3.3` scenarios for items 8 … 14
-  (task-128, task-129, task-130/131, the palette, files, timeline, git tree), each citable by the
-  task that implements it; `docs/02_requirements/X_checks/check_bdd.py` passes.
+- **AC-3 — The scenarios.** `docs/02_requirements/` carries `@v0.3.3` scenarios for items 8, 9
+  and 11 … 14, each citable by the task that implements it: M-01.8 under `@US-M-01` (task-128),
+  S-12.4 under `@US-S-12` and S-13.4 under `@US-S-13` (task-129), and the existing scenarios of
+  US-S-20, US-R-10, US-R-11, US-R-02, US-R-03 and US-R-04 retagged (task-135, task-137, task-139,
+  task-141). Item 10 (task-130/131) has none: its e2e checks are task-131's own specs (N-155).
+  `docs/02_requirements/X_checks/check_bdd.py` passes.
 - **AC-4 — The checks.** `check_backlog.py`, `check_releases.py` (with `patch-v0.3.3` present, an
   exit criterion of `sprint-planning-rel-v0.3.3-plan` Session 1) and `check_tasks.py v0.3.3`
   pass; their output in the Execution Notes.
