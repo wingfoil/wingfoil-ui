@@ -5,10 +5,10 @@ title: "Files, server: the working tree's files API confined to the repository" 
 status: backlog          # auto-set by wingfoil
 release: "v0.3.3"            # REQUIRED — target release version, e.g. "v0.1"
 sprint: "n/a — held until patch-v0.3.2 is released"             # REQUIRED — the Sprint that selects it (sprint-NNN), or "n/a — <reason>" until one does (methodology/scrum)
-module: "server"             # optional — server | web | contracts (dna.yaml modules)
+module: "governance"             # optional — server | web | contracts (dna.yaml modules)
 priority: "high"           # optional — high | medium | low
 tags: ["v0.3.3", "files", "security"]               # optional — additional labels, e.g. [today, a11y]
-ref: "US-R-11"                # optional — backlog item ID, e.g. "TASK-001"
+ref: "GOV"                # optional — backlog item ID, e.g. "TASK-001"
 bug: []                # optional — LIST of bug ids this task closes. Two cases: a fix task derived from a bug
                        # by release-planning, and a bug ABSORBED into an existing task's Acceptance Criteria because that
                        # task already owns the ground. Each bug listed moves with its own verbs (`.wingfoil/memory.yaml`):
@@ -27,7 +27,9 @@ the project's **working tree** with the files that differ from HEAD marked, and 
 for the viewer, with **no path outside the repository**. The web part is task-137. Planned in
 `sprint-planning-rel-v0.3.3-plan` (Sprint `sprint-004`).
 
-**Backlog items:** US-R-10, US-R-11 (R8)
+**Backlog items:** GOV (governance — the files API, the server part of US-R-10's and US-R-11's
+`@v0.3.3` scenarios R-10.1 … R-10.4, R-11.1 and R-11.2; the stories are listed by task-137, so
+that one task lists each)
 
 ## Acceptance Criteria
 
