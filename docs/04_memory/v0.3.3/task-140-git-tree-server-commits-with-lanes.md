@@ -5,10 +5,10 @@ title: "Git tree, server: commits with lanes"              # REQUIRED — e.g. "
 status: backlog          # auto-set by wingfoil
 release: "v0.3.3"            # REQUIRED — target release version, e.g. "v0.1"
 sprint: "n/a — held until patch-v0.3.2 is released"             # REQUIRED — the Sprint that selects it (sprint-NNN), or "n/a — <reason>" until one does (methodology/scrum)
-module: "server"             # optional — server | web | contracts (dna.yaml modules)
+module: "governance"             # optional — server | web | contracts (dna.yaml modules)
 priority: "medium"           # optional — high | medium | low
 tags: ["v0.3.3", "timeline", "security"]               # optional — additional labels, e.g. [today, a11y]
-ref: "US-R-04"                # optional — backlog item ID, e.g. "TASK-001"
+ref: "GOV"                # optional — backlog item ID, e.g. "TASK-001"
 bug: []                # optional — LIST of bug ids this task closes. Two cases: a fix task derived from a bug
                        # by release-planning, and a bug ABSORBED into an existing task's Acceptance Criteria because that
                        # task already owns the ground. Each bug listed moves with its own verbs (`.wingfoil/memory.yaml`):
@@ -27,7 +27,8 @@ with their lanes, the Memory commits marked, and for one commit its files and th
 touched. It reuses task-138's commit parsing. The web part is task-141. Planned in
 `sprint-planning-rel-v0.3.3-plan` (Sprint `sprint-004`).
 
-**Backlog items:** US-R-04 (R7)
+**Backlog items:** GOV (governance — the git commits API, the server part of US-R-04's `@v0.3.3`
+scenarios R-04.1 … R-04.3; the story is listed by task-141, so that one task lists it)
 
 ## Acceptance Criteria
 
