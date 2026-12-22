@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-sprint-004/sprint-planning/10 -->
+### N-155 · 2026-12-22 · trunk:sprint-004
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-22T08:58:52Z
+- **Line:** trunk
+- **Element:** trunk:sprint-004
+- **Reason:** decision (run sprint-004/sprint-planning/10): Do you approve amending, with `memory amend`, task-128, task-129 and task-131 so that each lists one story (no feature suffix) with a `- **US-…**` block naming the `@v0.3.3` scenarios task-132 writes for it? Suggested stories: `US-M-01` for task-128, an identity story such as `US-S-12` for task-129, `US-S-06` for task-131. The alternative is to amend task-132 AC-3 so that items 8–10 get no `@v0.3.3` scenarios. Approve = after your amendments the next launch reruns step 8 and then asks for step 9's final OK; reject = the next launch reworks what your reason names.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-155 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
