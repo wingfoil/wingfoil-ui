@@ -248,3 +248,8 @@ the main checkout.
   - `gate`: every step green — these results, with the local checks, `test:coverage` and
     `test:timing` of step 6 (the accepted bound, RS32-4) and the `coverage` job's one accepted
     failure (RS32-8), for the approver's decision at `approve-release`.
+  The step recorded with `workflow finalize sw-life-cycle-1-plan --step
+  release-submit.pre-release-checks@release:patch-v0.3.2` (`7bb9f3ac`).
+- **Step 10 — enter-releasing:** `memory submit patch-v0.3.2` (`6803e110`, `in-development →
+  releasing`); `check_releases.py` — the one failure on `patch-v0.3.3` (RS32-7); `workflow next`
+  lists `release-submit.approve-release@release:patch-v0.3.2`, routed to the approver.
