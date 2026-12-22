@@ -5,10 +5,10 @@ title: "Configuration › Identity tab"              # REQUIRED — e.g. "Today 
 status: backlog          # auto-set by wingfoil
 release: "v0.3.3"            # REQUIRED — target release version, e.g. "v0.1"
 sprint: "n/a — held until patch-v0.3.2 is released"             # REQUIRED — the Sprint that selects it (sprint-NNN), or "n/a — <reason>" until one does (methodology/scrum)
-module: "governance"             # optional — server | web | contracts (dna.yaml modules)
+module: "web"             # optional — server | web | contracts (dna.yaml modules)
 priority: "medium"           # optional — high | medium | low
 tags: ["v0.3.3", "configuration"]               # optional — additional labels, e.g. [today, a11y]
-ref: "GOV"                # optional — backlog item ID, e.g. "TASK-001"
+ref: "US-S-12"                # optional — backlog item ID, e.g. "TASK-001"
 bug: []                # optional — LIST of bug ids this task closes. Two cases: a fix task derived from a bug
                        # by release-planning, and a bug ABSORBED into an existing task's Acceptance Criteria because that
                        # task already owns the ground. Each bug listed moves with its own verbs (`.wingfoil/memory.yaml`):
@@ -29,10 +29,17 @@ the effect of an unregistered email, the available views; permissions follow all
 and *How to join* (task-035). This task adds the read-only tab. Planned in
 `sprint-planning-rel-v0.3.3-plan` (Sprint `sprint-004`).
 
-**Backlog items:** GOV (governance — dl-021 Decision 5, ux-reference *Configuration › Identity*)
+**Backlog items:** US-S-12, US-S-13
 
 ## Acceptance Criteria
 
+- **US-S-12** — scenario S-12.4 (the *Identity* tab of a member: the git email with its source,
+  the matched member and the roles), in `docs/02_requirements/02_bdd/features/s/identity.feature`, written
+  under `@US-S-12 @v0.3.3` by task-132 (N-155): an e2e test titled with the scenario id, red first
+  (AC-3).
+- **US-S-13** — scenario S-13.4 (the *Identity* tab of a user who is not in the team: the effect
+  and the link to *How to join*), in the same file, written under `@US-S-13 @v0.3.3` by task-132
+  (N-155): an e2e test titled with the scenario id, red first (AC-3).
 - **AC-1 — The tab.** `/p/<id>/configuration/identity` is a sub-tab link of *Configuration*
   showing: the git email the console reads for this project (with its source: repository or global
   configuration), the `dna.team` member it matches with that member's roles, or "not in the team"
