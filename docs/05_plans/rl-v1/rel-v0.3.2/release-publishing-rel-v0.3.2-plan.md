@@ -135,3 +135,5 @@ whether `v0.3.2` is tagged again on the fixed commit or a patch follows (`docs/p
   RP32P-5: kept); minor: `ux-reference.md` untouched with no record (recorded above); nits: the user
   guide's intro wrap, `CLAUDE.md`'s "once v0.3.2 is released", the Execution Notes' "governance
   files only" for bug-069's fix and "design re-run three times" — fixed in the round-1 commit.
+  Round 2 **PASS** (one nit not applied: `sprint-003`'s dates in the Execution Notes are those of
+  v0.3.2's development, worded as for `patch-v0.3.1`).
