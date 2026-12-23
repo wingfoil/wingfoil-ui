@@ -13,7 +13,7 @@ import json, pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 REQ = ROOT / "docs" / "02_requirements"
 OUT = ROOT / "docs" / "03_backlog" / "04_backlog"
-WINGFOIL_MIN = {"v0.1": "0.2.2", "v0.2": "0.2.2", "v0.3": "0.2.2", "v0.3.1": "0.2.2", "v0.3.2": "0.2.2",
+WINGFOIL_MIN = {"v0.1": "0.2.2", "v0.2": "0.2.2", "v0.3": "0.2.2", "v0.3.1": "0.2.2", "v0.3.2": "0.2.2", "v0.3.3": "0.2.2",
                 "v0.4": "0.3", "v1.0": "1.0"}
 RELEASES = list(WINGFOIL_MIN)
 

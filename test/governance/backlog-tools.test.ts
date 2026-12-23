@@ -112,7 +112,7 @@ describe('backlog and requirement tools and the patches after v0.3.1', () => {
     const backlog = await py(root, 'check_backlog.py');
     expect(backlog.code, backlog.stdout + backlog.stderr).toBe(0);
     const order = [...backlog.stdout.matchAll(/^(v[\d.]+):/gm)].map((m) => m[1]);
-    expect(order).toEqual(['v0.1', 'v0.2', 'v0.3', 'v0.3.1', 'v0.3.2', 'v0.3.9', 'v0.4', 'v1.0']);
+    expect(order).toEqual(['v0.1', 'v0.2', 'v0.3', 'v0.3.1', 'v0.3.2', 'v0.3.3', 'v0.3.9', 'v0.4', 'v1.0']);
   });
 
   it('check_tasks.py runs to its verdict on the v0.3.2 tasks of this repository', async () => {
