@@ -5,7 +5,7 @@ title: "The default suite fails on check_releases.py until the v0.3.3 backlog pa
 status: triaged          # auto-set by wingfoil; memory.submit → open
 severity: "high"           # REQUIRED — critical | high | medium | low
 release-origin: "v0.3.3"     # introduced by the planning of v0.3.3, found at the release validation of v0.3.2
-release: ""            # optional — fix/implementation release, stamped by release-planning/build-backlog; required once closed, unless closed by a reject
+release: "v0.3.2"            # optional — fix/implementation release, stamped by release-planning/build-backlog; required once closed, unless closed by a reject
 feature: ""            # optional — related feature ID from docs/01_vision/06_features.md
 module: ""             # optional — server | web | contracts
 wingfoil_version: ""   # optional — `wingfoil --version` of the OBSERVED project (the UI drives its CLI)
