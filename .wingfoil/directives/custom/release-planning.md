@@ -9,7 +9,8 @@ tags: [custom, release, planning, scrum]
 
 # Directive — Release planning of WingFoil UI
 
-**Version:** 1.6 · **Date:** 2026-11-25 (1.0: this repository's `release-planning` procedure folded
+**Version:** 1.7 · **Date:** 2026-12-23 (1.7: the backlog partition written with the release, when
+governance and the runner change — `governance-evolution-24-plan`, dl-042; 1.0: this repository's `release-planning` procedure folded
 into a directive, its file removed — task-049, adoption decision 2, RP3-13; 1.1: review round 1 of
 task-049: the release's submits are `plan-release`'s (product-owner), `plan-sprint` adds only the
 first Sprint, the stage plan names a sub workflow, the `memory add --type … --title` forms; 1.2:
@@ -125,6 +126,17 @@ are `memory.yaml`'s (`sprint` among them); its `submit` waits for *commit-backlo
 Each exit criterion of the release names here the check that verifies it: a test, a command, a
 measure, or an inspection and who makes it (dl-020 action 1). `pre-release-checks` records each
 result (`release-conventions`).
+
+The change that fills the release's element also writes its by-release partition,
+`docs/03_backlog/04_backlog/by-release/<version>.json`, with no item when none is known yet
+(dl-042): without it `check_releases.py` fails, and with it the default suite and `publish.yml`'s
+`gate` (bug-069).
+
+## When governance and the runner change
+
+A `governance-evolution` run, a runner update included, is applied between two Sprints, before a
+Sprint's first task, or right after a retrospective; at any other time only for a defect that stops
+the line (dl-042).
 
 ## triage-bugs (tech-lead)
 
