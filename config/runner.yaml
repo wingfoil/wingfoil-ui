@@ -83,6 +83,8 @@ permissions:
   extra:
   - Bash(npm ci:*)
   - Bash(node scripts/checks/:*)
+  # The wave gate's audit, in this form only (governance-evolution-24).
+  - Bash(npm audit --omit=dev)
   # dl-042: since runner 1.2.31 a launched Claude agent does not read .claude/settings.json; the
   # runner's own denies do not name these three verbs, and the CLI lets any identity deprecate.
   deny:
@@ -124,6 +126,20 @@ permissions:
   - Bash(node ./node_modules/wingfoil/dist/cli.js workflow rekey:*)
   - Read(**/runner.local.yaml)
   - Read(//**/runner.local.yaml)
+  # governance-evolution-24, the approver's ruling of 2026-12-23: a launched agent does not change the
+  # runner, read outside the repository through git, publish, or rewrite commits (the task branch is
+  # updated by merge, and the runner adds the pair). git stash stays: the runner asks for it on a resume.
+  - Edit(/scripts/runner/**)
+  - Write(/scripts/runner/**)
+  - Bash(git diff --no-index*)
+  - Bash(git diff * --no-index*)
+  - Bash(git grep --no-index*)
+  - Bash(git grep * --no-index*)
+  - Bash(npm run publish*)
+  - Bash(npm run -s publish*)
+  - Bash(git rebase:*)
+  - Bash(git commit --amend:*)
+  - Bash(git commit * --amend*)
 journal:
   stream: summary
 # dl-040: a halt pauses the line and a failed run makes the loop sleep a round; the loop stays up
