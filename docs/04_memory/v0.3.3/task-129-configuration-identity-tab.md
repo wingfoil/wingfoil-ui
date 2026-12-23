@@ -4,7 +4,7 @@ type: task
 title: "Configuration › Identity tab"              # REQUIRED — e.g. "Today view: pending gates list (REQ-UI-03)"
 status: backlog          # auto-set by wingfoil
 release: "v0.3.3"            # REQUIRED — target release version, e.g. "v0.1"
-sprint: "n/a — held until patch-v0.3.2 is released"             # REQUIRED — the Sprint that selects it (sprint-NNN), or "n/a — <reason>" until one does (methodology/scrum)
+sprint: "sprint-004"             # REQUIRED — the Sprint that selects it (sprint-NNN), or "n/a — <reason>" until one does (methodology/scrum)
 module: "web"             # optional — server | web | contracts (dna.yaml modules)
 priority: "medium"           # optional — high | medium | low
 tags: ["v0.3.3", "configuration"]               # optional — additional labels, e.g. [today, a11y]
