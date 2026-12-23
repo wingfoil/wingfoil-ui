@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Bound checks tests-red / tests-green of `backlog-item` (dl-028, `.wingfoil/workflows/bindings.yaml`).
+// The bound check tests-red of `backlog-item` (dl-028, `.wingfoil/workflows/bindings.yaml`), and the local form of
+// tests-green, run by hand only: the bound tests-green waits for gates.yml (dl-044).
 // This repository's own check, outside the script runner's manifest: the runner's common
 // `scripts/checks/tests.mjs` runs `npm test` (vitest) only, while a red-first criterion here is often
 // a Playwright spec. Run in the task's worktree with the variables the runner gives (lib.checkEnv).
