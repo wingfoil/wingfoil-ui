@@ -94,3 +94,10 @@ record each check with its evidence.
   was fast-forwarded to `main` first and carries the same commit.
 - **AC-3, AC-4 open.** They need the approver's push, the green run and the line switch; not done
   in this step.
+
+### Refactor
+
+- Nothing to clean: the task's only code change is the one line of `.github/workflows/gates.yml`
+  (`PHASE_BRANCH: design/dev-loop_v0.3.3`, commit `d47e74b2`, 1 insertion, 1 deletion). No product
+  code, docs or characterization test changed, and no document names the branch this task changes.
+  AC-3 and AC-4 stay open for the approver (push, green run, line switch).
