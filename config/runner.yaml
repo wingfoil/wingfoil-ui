@@ -157,7 +157,7 @@ loop:
 lines:
   trunk:
     release_line: rl-v1
-    branch: main
+    branch: design/dev-loop_v0.3.3
     agent: Claude Code
     weekly_token_budget: 45000000
     tiers:
