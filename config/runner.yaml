@@ -56,7 +56,6 @@ launch:
   - backlog-item.red
   stop_before:
   - end-of-life
-  - sprint.sprint-review
 phases:
   integrate:
   - backlog-item.done
