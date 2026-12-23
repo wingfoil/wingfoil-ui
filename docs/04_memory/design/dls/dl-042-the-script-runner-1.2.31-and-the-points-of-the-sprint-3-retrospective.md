@@ -3,7 +3,7 @@ id: dl-042-the-script-runner-1.2.31-and-the-points-of-the-sprint-3-retrospective
 type: decision-log
 title: "The script runner 1.2.31 and the points of the Sprint 3 retrospective"              # REQUIRED — e.g. "Retrospective v0.1" or "Initialise WingFoil before inception"
 status: draft          # auto-set by wingfoil
-context: ""            # optional — short label for the context, e.g. "retrospective", "planning", "ad-hoc"
+context: "governance-evolution"            # optional — short label for the context, e.g. "retrospective", "planning", "ad-hoc"
 release: ""            # optional — implementation release this DL is assigned to (stamped at release-planning/build-backlog), e.g. "v0.1"
 contributor: ""        # optional — who originated this contribution, if not the git author; credited for AI-generated work derived from it
 credit: ""             # optional — free-text credit note
@@ -12,20 +12,101 @@ tmpl_version: 260703   # Orignal template version
 
 ## Context
 
-<!-- The situation or question that prompted this decision. -->
+The script runner is at 1.2.30 (dl-040); 1.2.31 is published. `trunk:dl-041-retrospective-sprint-3`
+left nine points to a `governance-evolution` run (AP-1 … AP-3, P-1 … P-6), and the validation and
+publishing of `patch-v0.3.2` added nine more (R-1 … R-9, `retrospective-rel-v0.3.2-plan` *Points of
+the release*). The approver asked for one run for all of them, before the runner's loop resumes on
+`sprint-004` (2026-12-23). The evidence — the trial of the patch, the security read, each point
+against the rules in force — is in `governance-evolution-24-plan`, *Assessment*.
 
 ## Decision
 
-<!-- What was decided. State it directly, in the present tense.
-     Do NOT mark the body as unratified (no "proposed, not yet ratified" preamble): `status:` already
-     says whether the decision is `in-discussion` or `ready`, and `memory approve` changes only
-     `status`, so a body marker would stay wrong. Where options are still open, present them as
-     options; the approver's choice is recorded in the approve commit's `Reason:`. -->
+1. **Runner 1.2.31 (R-9),** by the approver's `run.mjs --update` with
+   `from-1.2.30-to-1.2.31.patch` and the digest
+   `sha256:b4a4edcb73c8699b827356abf7c1b18ff65f07dbbbc46ce53f6ba8ed8143a727`. No machine patch.
+   In `config/runner.yaml`: `loop.on_approver: wait`, `loop.on_line_notice: wait`,
+   `launch.identity: gitconfig`. `elements`, `launch.wait_for_gates` and the reboot service are not
+   used.
+2. **The launched agents' denies.** From 1.2.31 a launched Claude agent does not read
+   `.claude/settings.json`. `permissions.deny` of `config/runner.yaml` denies `memory amend`,
+   `memory deprecate` and `workflow rekey` in every form of the CLI the project's settings name, and
+   the read of `runner.local.yaml`.
+3. **Approval packets (AP-1, option a).** A packet gives only the commands to run now. A later
+   command is named with the step that opens it, and not written out.
+4. **The signature on CLI commits (AP-2 option a, R-5).** For the runner's steps the runner adds the
+   pair (1.2.31). A session adds it to its own unpushed CLI commit with `git commit --amend`
+   (`--allow-empty` for a `workflow finalize`). Approval acts carry none, as dl-040 says.
+5. **The retrospective's text (AP-3).** `release-conventions` › `retrospective` says that `explore`
+   produces nothing and that its evidence is the run's record (R-12). It adds: one decision-log
+   tagged `retrospective` per retrospective; points found after its approval go in the
+   retrospective's plan, and the next `governance-evolution` run takes them.
+6. **Shared headers and the changelog (P-1, option a).** A task leaves the `Version`/`Date` line of
+   `docs/00_reference/ux-reference.md` and `docs/user-guide.md` as it is; the wave's gate task bumps
+   each once for the wave, naming its tasks. This is an exception to the directive `doc-versioning`,
+   recorded in `.wingfoil/README.md`. `CHANGELOG.md` gets `merge=union` in `.gitattributes`, only
+   if a trial merge keeps both sides' entries whole; otherwise it stays as it is, and the plan says
+   so.
+7. **The phase branch at review (P-2, option b).** No change for one Sprint: the runner makes the
+   asked merge since dl-040, and no task has run on it yet. The next retrospective judges it.
+8. **Work deferred past review (P-3, option a, as a rule).** The last step before the review lists
+   in the Execution Notes each Acceptance Criterion with its evidence. One that cannot be met there
+   ends the step with `RESULT: blocked decision`; it is not left for later. No automatic check.
+9. **Timing failures at a gate (P-4, option a).** A failure of `test:timing` is accepted as a
+   deviation only when a second run, alone in the machine-free slot, fails the same way, an open bug
+   names the bound, and the approver rules it. Any other failure is a finding.
+10. **Estimates (P-5, option a).** The Sprint Review compares each task's estimate with the
+    durations of its runs in `docs/runs/`.
+11. **When governance and the runner change (P-6).** Between two Sprints, before a Sprint's first
+    task, or right after a retrospective; at any time only for a defect that stops the line. It
+    answers dl-036 P-3 too.
+12. **The release's points.**
+    - R-1: a release's by-release backlog partition is written in the change that fills the release,
+      with no item if none is known yet.
+    - R-2: `npm test -- test/docs test/governance` passes before a push that changes documents.
+    - R-3: a `gh release` command names its repository, `-R wingfoil/wingfoil-ui`.
+    - R-4: `docs/publishing.md` names the approval of a stage on npmjs.com beside `npm stage
+      approve`; both are the approver's.
+    - R-6: `wingfoil-cli` says that the console shows the runner line's clone, so a commit on `main`
+      shows there once pushed and the clone is fast-forwarded.
+13. **W-58 is a WingFoil gap:** a note in `docs/wingfoil-feedback/`, linked from the entry.
+
+Not ruled here: R-7 and the runner test that needs a machine file (reports to the runner); R-8
+(input to the next release's planning).
 
 ## Rationale
 
-<!-- Why this option was chosen over alternatives. Include the key trade-offs considered. -->
+- One run keeps the update and the rules it changes together, while no task is in progress; the
+  runner's files stay a merge of their own, so they can be taken back alone.
+- Item 1's waits remove two causes of a loop that ends with work still ahead of it: an approval
+  outside `launch.allow` and a spent budget. Halts already wait (dl-040).
+- Item 2: the CLI refuses `amend` and `rekey` to an author who is no approver, but lets anyone
+  `deprecate`; without the project's settings nothing else would stop a launched agent.
+- Item 5: `retrospective.approve` selects its decision-log by the tag, and dl-041's one approval
+  also closed the steps reopened for two past Sprints. A second tagged log could close the next
+  retrospective before it is held.
+- Item 6: 7 of 12 blocked notices of Sprint 3 were merge or rebase conflicts, mostly on these lines
+  (dl-041 P-1, a count not verified again).
+- Item 8 is a rule and not a check because the finished notes of v0.3.2 already name nearly every
+  criterion: a check on names would pass the notes a review rejects.
+- Item 11 is the approver's wording: the points of a retrospective are applied while they are fresh,
+  even when the next Sprint has already begun.
+
+Alternatives considered:
+
+- **Two runs,** the runner first and the rules later: two approvals and two stops of the line for
+  changes that touch the same directives.
+- **Staying on 1.2.30:** the loop would keep ending on a pending approval and on the budget.
+- **Version numbers assigned by a script at integration (P-1):** more machinery than one bump per
+  wave.
 
 ## Actions
 
-<!-- Optional: follow-up actions that result from this decision, with owners and deadlines. -->
+1. **Facilitator,** with the loop stopped, on `design/governance-evolution-24` from `main`: the
+   files of `governance-evolution-24-plan` assessment item 6 (but `scripts/runner/`); the probes; the
+   merge `--no-ff` into `main`; `workflow end`.
+2. **Approver:** `run.mjs --update` on its own branch, before the probes; `--check-config` and
+   `--doctor`; the push of `main`; the home and the line's clone fast-forwarded; the loop restarted.
+3. **Facilitator, after the restart:** the live probes of the plan; the report to the runner (R-7,
+   the test that needs a machine file, the denies of item 2).
+4. **Next retrospective** (facilitator): judge item 7, and check items 3, 6, 8, 9 and 10 against the
+   Sprint's records.
