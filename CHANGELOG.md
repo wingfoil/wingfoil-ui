@@ -5,12 +5,12 @@ All notable changes to WingFoil UI are recorded in this file. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html); release `v0.1` is the git tag `v0.1.0`,
 release `v0.2` the git tag `v0.2.0` and the npm version `wingfoil-ui@0.2.0`, release `v0.3` the git
 tag `v0.3.0` and the npm version `wingfoil-ui@0.3.0`, its patch `v0.3.1` the git tag `v0.3.1` and
-the npm version `wingfoil-ui@0.3.1`; its patch `v0.3.2`, in release validation, will be the git tag
-`v0.3.2` and the npm version `wingfoil-ui@0.3.2`.
+the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and the npm version
+`wingfoil-ui@0.3.2`.
 
 ## [Unreleased]
 
-## [0.3.2] - unreleased
+## [0.3.2] - 2026-12-23
 
 **New features on the screens already shipped.** A patch of v0.3 that carries features, a
 deviation from semantic versioning the approver accepted (dl-021 Decision 2): a home page with one
@@ -18,7 +18,8 @@ card per project, *Traceability* rows of one height and a *Show bugs* checkbox, 
 Memory list, a count badge on Today's sidebar entry, UI categories and the missing reference
 warning on an element, a *Fields* box before its document, icons on the DNA cards, built-in and
 custom badges on Directives; and the fixes of seven bugs. Supports WingFoil **0.2.2 to 0.3.x**
-(contract-tested: 0.2.2 and 0.3.2). In release validation: not tagged, not on npm.
+(contract-tested: 0.2.2 and 0.3.2). On npm as `wingfoil-ui@0.3.2`, staged by the npm trusted
+publisher and approved by the approver with 2FA (`docs/publishing.md`).
 
 ### Added
 
@@ -942,7 +943,8 @@ bin/wingfoil-ui.cjs` ([README](README.md#install-and-run)), or `npm pack` it and
 
 Details: [user guide — Known limitations](docs/user-guide.md#known-limitations).
 
-[Unreleased]: https://github.com/wingfoil/wingfoil-ui/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/wingfoil/wingfoil-ui/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/wingfoil/wingfoil-ui/releases/tag/v0.3.2
 [0.3.1]: https://github.com/wingfoil/wingfoil-ui/releases/tag/v0.3.1
 [0.3.0]: https://github.com/wingfoil/wingfoil-ui/releases/tag/v0.3.0
 [0.2.0]: https://github.com/wingfoil/wingfoil-ui/releases/tag/v0.2.0

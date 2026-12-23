@@ -3,12 +3,11 @@
 Local web UI for [WingFoil](https://github.com/wingfoil/wingfoil)-governed projects, served by a
 local server that drives the `wingfoil` CLI.
 
-> **Status: v0.3 — Project state, released as `0.3.0`, with its patch v0.3.1 — Corrections, released
-> as `0.3.1`** (git tag `v0.3.1`, npm `wingfoil-ui@0.3.1`; security, display and layout fixes:
-> [CHANGELOG](CHANGELOG.md) *[0.3.1]*; the previous release `v0.2.0` was *Unblock*); its patch
-> **v0.3.2 — New features on the screens already shipped** is in release validation, not tagged yet
-> (a home page, *Traceability* and Memory list additions, badges, fixes: [CHANGELOG](CHANGELOG.md)
-> *[0.3.2]*). See on *Today* what requires you, where the project stands and what happened last,
+> **Status: v0.3 — Project state, released as `0.3.0`, with its patches v0.3.1 — Corrections,
+> released as `0.3.1`, and v0.3.2 — New features on the screens already shipped, released as
+> `0.3.2`** (git tag `v0.3.2`, npm `wingfoil-ui@0.3.2`; a home page, *Traceability* and Memory list
+> additions, badges, fixes: [CHANGELOG](CHANGELOG.md) *[0.3.2]*; the previous release `v0.2.0` was
+> *Unblock*). See on *Today* what requires you, where the project stands and what happened last,
 > decide gates and submit work through the project's own WingFoil CLI, follow every reference on
 > *Traceability*, read the project's `.wingfoil/ui.yaml` or apply a preset, and keep your copy in
 > sync with its remote. No editing, no workflow views and no agents yet (see [What v0.3 does not
@@ -59,8 +58,9 @@ What v0.3 offers:
 
 ## Install and run
 
-Each release is a git tag (`v0.1.0`, `v0.2.0`, `v0.3.0`, `v0.3.1`); from `0.2.0` on, each is also published on
-npm as `wingfoil-ui` ([Publishing to npm](docs/publishing.md)). Three ways to run it:
+Each release is a git tag (`v0.1.0`, `v0.2.0`, `v0.3.0`, `v0.3.1`, `v0.3.2`); from `0.2.0` on, each
+is also published on npm as `wingfoil-ui` ([Publishing to npm](docs/publishing.md)). Three ways to
+run it:
 
 ### From npm
 
@@ -82,7 +82,7 @@ npx wingfoil-ui
 ```bash
 git clone https://github.com/wingfoil/wingfoil-ui.git
 cd wingfoil-ui
-git checkout v0.3.1           # the release tag
+git checkout v0.3.2           # the release tag
 npm ci
 npm run build                 # server (tsc) and browser app (vite)
 node bin/wingfoil-ui.cjs      # prints the URL and opens the browser
@@ -141,8 +141,8 @@ the matrix lists it. A project outside the range, or whose `wingfoil --version` 
 version (WingFoil 0.3 adds its build, e.g. `0.3.1 (870bd44…)`, which is accepted), opens read-only
 with the range in the reason.
 
-Support matrix (contract-tested versions): `0.2.2`, `0.3.2`, unchanged on `main` for v0.3.2, not
-tagged yet (`0.3.0` was tested on `0.2.2` and `0.3.1`).
+Support matrix (contract-tested versions): `0.2.2`, `0.3.2`, the same for `0.3.1` and `0.3.2`
+(`0.3.0` was tested on `0.2.2` and `0.3.1`).
 
 Capabilities (`contracts/capabilities.json`): a capability is read-only below its minimum version
 and hidden when a project condition it needs does not hold. A capability this release does not use

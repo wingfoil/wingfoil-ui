@@ -1,6 +1,6 @@
 # CLAUDE.md — agent entry point
 
-**Version:** 0.36 · **Date:** 2026-12-22 (0.1: release v0.1, `user-docs` `align-agent-docs`; 0.2: v0.1.0 released, release submit; 0.3: `test:smoke` wave gate — task-026; 0.4: e2e on three engines, inner-loop Chromium run — task-027; 0.5: `test:publish-smoke`, the publishing guide — task-029; 0.6: release v0.2 user-docs — v0.2 in release validation; 0.7: v0.2.0 released — git tag and npm, the first version by hand; 0.8: the GitHub Release of v0.2.0 made; 0.9: the pin on `wingfoil@0.3.1` — task-046; 0.10: the packs `base`, `software`, `methodology/scrum` adopted, `AGENTS.md` — governance-alignment-rel-v0.3-plan step 3; 0.11: BOOTSTRAP.md marked historical — its review round 1; 0.12: W-20, W-25, W-26 already superseded — round 2; 0.13: `wingfoil-cli` re-checked against 0.3.1 — step 4; 0.14: the next step and the directive version after the v0.3 pre-step — its step 7 review; 0.15: v0.3 in development in Sprint 1, directive 1.20 — release-planning-rel-v0.3-plan step 9; 0.16: the procedures folded into directives, `test:timing` at the wave gate and before a release — task-049; 0.17: the draft GitHub Release job — task-052; 0.18: the agents' own git identity (`WingFoil UI Agent <352896614+wingfoil-dev@users.noreply.github.com>`, the machine account `wingfoil-dev`), its reach and self-check, approvals from the approver's console — task-050; 0.19: the self-check stops on any identity but the agent's — its review round 2; 0.20: the heavy gates on `.github/workflows/gates.yml` — task-071, dl-016; 0.21: v0.3 in release validation, its surface on `main` not released — release-submit-rel-v0.3-plan step 4; 0.22: 38 tasks with task-083 — its review round 1; 0.23: v0.3.0 released — release-publishing-rel-v0.3-plan step 3; 0.24: the status rewrapped — its review; 0.25: the next step after Sprint 1, the release order — dl-021-scope-and-order-of-the-releases-from-v0.3.1-to-v0.4.1; 0.26: five deviations from the packs — dl-022; 0.27: the script runner and the pin `wingfoil@0.3.2` — `governance-evolution-8-plan`; 0.28: six deviations — dl-025; 0.29: targeted runs through `npm test -- <files>` — dl-026; 0.30: seven deviations, design, red, green and refactor as steps — dl-028; 0.31: v0.3.1 in release validation, its surface on `main` not released — release-submit-rel-v0.3.1-plan step 3; 0.32: bug-063 among the open bugs — release-submit-rel-v0.3.1-plan step 8; 0.33: v0.3.1 released — release-publishing-rel-v0.3.1-plan step 3; 0.34: eight deviations, R-12 — dl-039; 0.35: the commit signature common to every project, the agent identity of task-050 ended, the checked-in permissions — dl-040; 0.36: v0.3.2 in release validation, its surface on `main` not released — release-submit-rel-v0.3.2-plan step 3)
+**Version:** 0.37 · **Date:** 2026-12-23 (0.1: release v0.1, `user-docs` `align-agent-docs`; 0.2: v0.1.0 released, release submit; 0.3: `test:smoke` wave gate — task-026; 0.4: e2e on three engines, inner-loop Chromium run — task-027; 0.5: `test:publish-smoke`, the publishing guide — task-029; 0.6: release v0.2 user-docs — v0.2 in release validation; 0.7: v0.2.0 released — git tag and npm, the first version by hand; 0.8: the GitHub Release of v0.2.0 made; 0.9: the pin on `wingfoil@0.3.1` — task-046; 0.10: the packs `base`, `software`, `methodology/scrum` adopted, `AGENTS.md` — governance-alignment-rel-v0.3-plan step 3; 0.11: BOOTSTRAP.md marked historical — its review round 1; 0.12: W-20, W-25, W-26 already superseded — round 2; 0.13: `wingfoil-cli` re-checked against 0.3.1 — step 4; 0.14: the next step and the directive version after the v0.3 pre-step — its step 7 review; 0.15: v0.3 in development in Sprint 1, directive 1.20 — release-planning-rel-v0.3-plan step 9; 0.16: the procedures folded into directives, `test:timing` at the wave gate and before a release — task-049; 0.17: the draft GitHub Release job — task-052; 0.18: the agents' own git identity (`WingFoil UI Agent <352896614+wingfoil-dev@users.noreply.github.com>`, the machine account `wingfoil-dev`), its reach and self-check, approvals from the approver's console — task-050; 0.19: the self-check stops on any identity but the agent's — its review round 2; 0.20: the heavy gates on `.github/workflows/gates.yml` — task-071, dl-016; 0.21: v0.3 in release validation, its surface on `main` not released — release-submit-rel-v0.3-plan step 4; 0.22: 38 tasks with task-083 — its review round 1; 0.23: v0.3.0 released — release-publishing-rel-v0.3-plan step 3; 0.24: the status rewrapped — its review; 0.25: the next step after Sprint 1, the release order — dl-021-scope-and-order-of-the-releases-from-v0.3.1-to-v0.4.1; 0.26: five deviations from the packs — dl-022; 0.27: the script runner and the pin `wingfoil@0.3.2` — `governance-evolution-8-plan`; 0.28: six deviations — dl-025; 0.29: targeted runs through `npm test -- <files>` — dl-026; 0.30: seven deviations, design, red, green and refactor as steps — dl-028; 0.31: v0.3.1 in release validation, its surface on `main` not released — release-submit-rel-v0.3.1-plan step 3; 0.32: bug-063 among the open bugs — release-submit-rel-v0.3.1-plan step 8; 0.33: v0.3.1 released — release-publishing-rel-v0.3.1-plan step 3; 0.34: eight deviations, R-12 — dl-039; 0.35: the commit signature common to every project, the agent identity of task-050 ended, the checked-in permissions — dl-040; 0.36: v0.3.2 in release validation, its surface on `main` not released — release-submit-rel-v0.3.2-plan step 3; 0.37: v0.3.2 released — release-publishing-rel-v0.3.2-plan step 4)
 
 WingFoil UI: a local web UI for WingFoil-governed projects. A Node.js server (`server/`) drives
 each project's pinned `wingfoil` CLI and reads git; a React app (`web/`) shows the result;
@@ -9,24 +9,23 @@ is itself governed by WingFoil (`.wingfoil/`).
 
 ## Project status
 
-Latest release: **v0.3.1 — Corrections** (`docs/04_memory/planning/v1/patch-v0.3.1.md`), the patch
-of **v0.3 — Project state**: git tag `v0.3.1` (`package.json` version `0.3.1`) and npm
-`wingfoil-ui@0.3.1`, through `.github/workflows/publish.yml` — `gate`, `stage`, then `promote` to
-the npm stage queue through the trusted publisher, live after the approver's `npm stage approve`;
-the workflow's `release` job creates a draft GitHub Release after `promote`, made public by the
-approver after `npm stage approve` (task-052; [`docs/publishing.md`](docs/publishing.md)). v0.3
-(git tag `v0.3.0`, npm `wingfoil-ui@0.3.0`) was the first version through that pipeline. **v0.2 —
-Unblock** (git tag `v0.2.0`) was the first version on npm, `wingfoil-ui@0.2.0`, published **by
-hand** by the approver with 2FA (npmjs.com offers no trusted publisher for a name with no version):
-that version has no provenance statement, and its GitHub Release was made by hand (2026-10-20).
-**v0.1 — Read-only console** (git tag `v0.1.0`) was not published on npm (dl-004). Next:
-**v0.3.2 — New features on the screens already shipped** (`patch-v0.3.2`, still `in-development`)
-is in release validation in `sprint-004` (run `sw-life-cycle-1-plan`): its 21 tasks (task-098 …
-task-119 but task-116) are `done`, and `release-submit` › `pre-release-checks` runs by hand in
-`release-submit-rel-v0.3.2-plan`, the runner's loop held before `sprint.sprint-review`; v0.3.3 is
-planned (`sprint-planning-rel-v0.3.3-plan`), its tasks held out of `sprint-004` until v0.3.2 is
-released. The v0.3.2 surface is on `main` but **not released** (no tag, no npm version). The order
-of the releases up to v0.4.1 is `dl-021-scope-and-order-of-the-releases-from-v0.3.1-to-v0.4.1`.
+Latest release: **v0.3.2 — New features on the screens already shipped**
+(`docs/04_memory/planning/v1/patch-v0.3.2.md`), the second patch of **v0.3 — Project state**: git
+tag `v0.3.2` (`package.json` version `0.3.2`) and npm `wingfoil-ui@0.3.2`, through
+`.github/workflows/publish.yml` — `gate`, `stage`, then `promote` to the npm stage queue through the
+trusted publisher, live after the approver's `npm stage approve`; the workflow's `release` job
+creates a draft GitHub Release after `promote`, made public by the approver after `npm stage
+approve` (task-052; [`docs/publishing.md`](docs/publishing.md)). Its first patch **v0.3.1 —
+Corrections** (git tag `v0.3.1`, npm `wingfoil-ui@0.3.1`) went the same way; v0.3 (git tag `v0.3.0`,
+npm `wingfoil-ui@0.3.0`) was the first version through that pipeline. **v0.2 — Unblock** (git tag
+`v0.2.0`) was the first version on npm, `wingfoil-ui@0.2.0`, published **by hand** by the approver
+with 2FA (npmjs.com offers no trusted publisher for a name with no version): that version has no
+provenance statement, and its GitHub Release was made by hand (2026-10-20). **v0.1 — Read-only
+console** (git tag `v0.1.0`) was not published on npm (dl-004). Next: **v0.3.3 — Work that does not
+depend on WingFoil v0.4** (`patch-v0.3.3`, planned in `sprint-planning-rel-v0.3.3-plan`): its tasks
+join `sprint-004` (run `sw-life-cycle-1-plan`) once v0.3.2 is released, and the runner's loop, held
+before `sprint.sprint-review`, resumes. The order of the releases up to v0.4.1 is
+`dl-021-scope-and-order-of-the-releases-from-v0.3.1-to-v0.4.1`.
 
 Released in `v0.1.0`:
 
@@ -56,10 +55,10 @@ commit and element, hoverable chip tooltips, no sideways scroll at a narrow widt
 configuration read as no identity, the development dependencies refreshed, the dependencies at
 the fixed versions `npm audit` names, WingFoil 0.3.2 contract-tested.
 
-On `main`, not released (v0.3.2, `CHANGELOG.md` *[0.3.2]*): the home page with one card per
-project, *Traceability* rows of one height and *Show bugs* (the figures with and without bugs in
-the API), the Memory list's text filter, the count badge on Today's sidebar entry, UI categories and
-the missing reference warning on an element, the *Fields* box, icons on the DNA cards, built-in and
+Released in `v0.3.2` (`CHANGELOG.md` *[0.3.2]*): the home page with one card per project,
+*Traceability* rows of one height and *Show bugs* (the figures with and without bugs in the API),
+the Memory list's text filter, the count badge on Today's sidebar entry, UI categories and the
+missing reference warning on an element, the *Fields* box, icons on the DNA cards, built-in and
 custom badges on Directives; the fixes of bug-054, bug-057, bug-058, bug-059, bug-062, bug-063 and
 bug-064. Open, planned for v0.3.3: bug-058's timing check with bug-066, and bug-065 (*Known
 limitations*).
