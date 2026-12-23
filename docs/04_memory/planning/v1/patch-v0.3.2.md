@@ -120,6 +120,25 @@ Each criterion names its check (dl-020 action 1); `pre-release-checks` records e
 <!-- Recurring blockers across tasks, tech-specs revised mid-release, review rejections and why,
      anything that deviated from the plan in Scope/Pillar Focus above. -->
 
+- 2026-12-09 – 2026-12-19 — Sprint `sprint-003` (`docs/04_memory/sprints/sprint-003.md`, *Wave
+  gates* and *Sprint Review*), run by the script runner on the phase branch `design/dev-loop_v0.3.2`
+  (task-098 `done` `1c4fc7ff`; the line switched there by `e5fc713b`, back on `main` by `1d693945`).
+- Wave 1 (tools and documents, four bug fixes, two server parts), `done`: task-099 `dfc12ad0`,
+  task-100 `01cf0f82`, task-101 `190f708a`, task-102 `23d428bc`, task-103 `a0e1ef9a`, task-104
+  `862ddd24`, task-105 `679065d3`, task-117 `6a3587fc` (bug-064's read bound, added after
+  planning); 15 review verdicts, 7 rejected. Gate task-106 (`3e3cb07e`): `gates.yml` wave run
+  48784899123 green; `test:timing` failed three times on task-102 AC-1's distributed shapes —
+  bug-066 and bug-067 opened, bug-058 kept `resolved` (N-100); merged into `main` `db394b31`.
+- Wave 2 (the web features), `done`: task-107 `589bbbb8`, task-108 `1da4171c`, task-109 `df07941c`,
+  task-110 `4478e40a`, task-111 `3e190c63`, task-112 `9f1766ba`, task-113 `56efc7fc`, task-114
+  `75f2ac87`, task-118 `e6da52f0` and task-119 `f5f5d2f9` (bug-062 and bug-063, added after
+  planning); 18 review verdicts, 8 rejected, plus 6 runner errors. Gate task-115 (`8d48d4ff`): wave
+  run 50346942682 green; the same timing deviation, accepted as in Wave 1 (N-100); merged into
+  `main` `d6106321`.
+- Deviations: red amendments on task-105 (N-095: two post checks of a phase merge could not both
+  pass) and task-117; task-117's design re-run three times (rulings N-096 (b), N-098); bug-065 (the
+  cause of bug-064's stall) left `open`, bounded by task-117.
+
 ### Submit & Publishing
 
 <!-- pre-release-checks failures and fixes, approve-release rejections, publishing issues. -->
@@ -135,3 +154,8 @@ Each criterion names its check (dl-020 action 1); `pre-release-checks` records e
   found bug-070 and bug-071 (DNA, since v0.1) and inputs for the next planning. Bugs closed by the
   approver; `pre-release-checks` finalized `7bb9f3ac`; `releasing` `6803e110`; `approve-release` by
   the approver `54944390`.
+- 2026-12-23 — `release-publishing-rel-v0.3.2-plan` opened (`e7694eff`, `7271b342`). Found before
+  it: `publish.yml`'s `gate` runs `test:coverage`, so bug-069 (accepted as RS32-8 at the release
+  validation) would have stopped the tag run; the approver chose to fix it first: triaged
+  `cabd5896`, planned `aacc1981`, fix `c99eaed3` (the empty `v0.3.3` partition, governance files
+  only), `in-review` `df053a22`.
