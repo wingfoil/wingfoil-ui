@@ -66,6 +66,11 @@ Decided by the approver on 2026-12-14 (dl-039), with the script runner 1.2.24:
 | # | Workflow | Pack's | Here | Why |
 |---|----------|--------|------|-----|
 | R-12 | `retrospective` | `explore` produces `docs/05_plans/` | `explore` produces nothing: its evidence is the run's record | the folder always exists, so WingFoil counts the phase complete as soon as it is reached and the runner never launches it (runner `--check-config`, 1.2.21) |
+
+Decided by the approver on 2026-12-23 (dl-043), with the script runner 1.2.31:
+
+| # | Workflow | Pack's | Here | Why |
+|---|----------|--------|------|-----|
 | R-13 | `backlog-item` | `start` moves the task with `element.set_state(in-progress)` | `start` moves it with `memory.submit` | the script runner (1.2.29 to 1.2.31) launches a start only when it sees that the agent can move the task, and does not see it in the action as WingFoil 0.3.2 reports it (`manual`); same move, same verb; temporary, removed with the runner's fix (dl-043) |
 
 **Accepted limits** (not deviations; the adoption design §11, the review round 1):
