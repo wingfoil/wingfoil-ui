@@ -82,3 +82,57 @@ record each check with its evidence.
     fast-forwards the home, runs `--dry-run`; the commit is recorded here.
 - **Order and risk.** AC-3 and AC-4 need the approver; one question per stop. No new tests or docs
   are expected; `CLAUDE.md` and `docs/` mention no phase-branch name that this task changes.
+
+### Green
+
+- **AC-1 done.** `main` at `47a1f5f5`; `git show main:docs/04_memory/planning/v1/patch-v0.3.2.md`
+  reads `status: released`. Branch `design/dev-loop_v0.3.3` created locally; its first commit's
+  parent is `47a1f5f5` (`git rev-parse design/dev-loop_v0.3.3~1`).
+- **AC-2 done.** One commit (`d47e74b2`) on top of `main`, `git diff --stat main
+  design/dev-loop_v0.3.3`: `.github/workflows/gates.yml`, 1 insertion, 1 deletion
+  (`PHASE_BRANCH: design/dev-loop_v0.3.3`). The task branch (`task/task-120-phase-branch-v0.3.3`)
+  was fast-forwarded to `main` first and carries the same commit.
+- **AC-3, AC-4 open.** They need the approver's push, the green run and the line switch; not done
+  in this step.
+
+### Refactor
+
+- Nothing to clean: the task's only code change is the one line of `.github/workflows/gates.yml`
+  (`PHASE_BRANCH: design/dev-loop_v0.3.3`, commit `d47e74b2`, 1 insertion, 1 deletion). No product
+  code, docs or characterization test changed, and no document names the branch this task changes.
+  AC-3 and AC-4 stay open for the approver (push, green run, line switch).
+
+### Review (2026-12-23)
+
+- **AC-1 verified.** `git rev-parse design/dev-loop_v0.3.3^` returns
+  `47a1f5f5f84f9ad749f9f84bfab8a85e58dc22a5`; `git show
+  47a1f5f5:docs/04_memory/planning/v1/patch-v0.3.2.md` reads `status: released`.
+- **AC-2 verified.** `git show d47e74b2 -- .github/workflows/gates.yml` and
+  `git show --format=fuller --stat d47e74b2` establish a single-file, single-line replacement
+  of `PHASE_BRANCH` with `design/dev-loop_v0.3.3`. `git diff --name-only
+  HEAD...design/dev-loop_v0.3.3` is empty at reviewed head
+  `dcb9787ddf449c13592e183679c19c264b86c597`.
+- **Local checks passed:** `npm run typecheck`, `npm run lint`, `npm run format:check`;
+  `npm test -- test/docs test/governance` (9 files, 130 tests);
+  `npm test -- test/package/gates-workflow.test.ts` (1 file, 49 tests). No product or UI
+  change requires new behaviour or accessibility tests. `bug: []` leaves no bugs to sync.
+- **Resume stash left intact.** `git stash show -p stash@{0}` and `git stash show --stat
+  stash@{0}` identify task-108 traceability changes and task-109/task-110 records, unrelated
+  to this phase-branch review.
+- **AC-3 unverified; AC-4 unmet.** The current task notes contain no phase-tip CI run id,
+  SHA or job results; `git ls-remote --heads origin design/dev-loop_v0.3.3` failed with
+  `fatal: transport 'ssh' not allowed`, so the remote branch was not verified. Reading
+  `config/runner.yaml` shows `lines.trunk.branch: main`, with no recorded switch commit.
+  This is incomplete acceptance evidence, across both external-action criteria. The structural
+  remedy is the task's explicit approver checkpoint before acceptance, followed by verification
+  and one evidence entry per criterion (dl-025; `definition-of-done`, *The criteria before the
+  review*). No task submit or park was run: Implementation Notes require `blocked decision`
+  for these phase-branch actions.
+- **First checkpoint (AC-3 only).** From the approver's own terminal in `<runner home>`, review
+  the phase commit, then run `git fetch <trunk checkout> design/dev-loop_v0.3.3`, followed by
+  `git push origin FETCH_HEAD:refs/heads/design/dev-loop_v0.3.3`. The push starts `gates.yml`
+  (its `design/**` push filter). Follow it with `gh run list --workflow gates.yml --branch
+  design/dev-loop_v0.3.3`, `gh run watch <run-id>`, and `gh run view <run-id> --json
+  headSha,conclusion,jobs`; supply the run id, head SHA and every job result. AC-4 remains
+  the next checkpoint, after AC-3 is verified; no line switch is requested during this step.
+- CI: pending for dcb9787ddf449c13592e183679c19c264b86c597 (task head; no remote CI result verified).

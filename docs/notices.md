@@ -15,6 +15,17 @@ command it names.
 
 <!-- runner:closed -->
 
+<!-- key:decision-trunk-task-120-phase-branch-v0.3.3/review/1 -->
+### N-159 · 2026-12-23 · trunk:task-120-phase-branch-v0.3.3
+
+- **Status:** closed 2026-12-23T21:48:26Z — approved by the approver: Approved. AC-3: design/dev-loop_v0.3.3 pushed at d47e74b243b1bf81d57ff990e802346b1608c637; gates.yml run 51385796412 (push, same head SHA) success: checks, coverage, contract, e2e-chromium (1) and (2), own-specs firefox and webkit, smoke, publish-smoke; e2e-wave and repeat skipped (task scope). AC-4: the line trunk is switched with the loop stopped, before the next launch; verify lines.trunk.branch in config/runner.yaml and record its commit.
+- **Kind:** decision
+- **Opened:** 2026-12-23T16:14:31Z
+- **Line:** trunk
+- **Element:** trunk:task-120-phase-branch-v0.3.3
+- **Reason:** decision (run task-120-phase-branch-v0.3.3/review/1): Will the approver push design/dev-loop_v0.3.3 at d47e74b2 using the recorded commands and provide the gates.yml run ID, SHA and every job result for AC-3?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-159 --reason "<ruling>" [--reject]`
+
 <!-- key:state-trunk-sw-life-cycle-1-plan-backlog-item.start@task:task-120-phase-branch-v0.3.3 -->
 ### N-158 · 2026-12-23 · trunk:task-120-phase-branch-v0.3.3
 

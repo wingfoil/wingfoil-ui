@@ -1,6 +1,6 @@
 # `.wingfoil/` — WingFoil configuration of WingFoil UI
 
-**Version:** 0.21 · **Date:** 2026-12-23 (0.21: deviation R-13, `backlog-item` › `start` with `memory.submit` — `governance-evolution-25-plan`, dl-043; 0.20: the exception to `doc-versioning` — dl-042; 0.1: release v0.1, `user-docs` `align-agent-docs`; 0.2:
+**Version:** 0.22 · **Date:** 2026-12-23 (0.22: `tests-green` bound to the CI alone — `governance-evolution-26-plan`, dl-044; 0.21: deviation R-13, `backlog-item` › `start` with `memory.submit` — `governance-evolution-25-plan`, dl-043; 0.20: the exception to `doc-versioning` — dl-042; 0.1: release v0.1, `user-docs` `align-agent-docs`; 0.2:
 W-25, W-26 — dl-007; 0.3: `release-submit`, `release-publishing`, `retrospective` tailored — dl-008;
 0.4: the packs `base@2.0.1`, `software@1.0.0`, `methodology/scrum@1.0.0` adopted —
 governance-alignment-rel-v0.3-plan step 3; 0.5: the deviations from the packs — GA3-11; 0.6: their residuals, the accepted limits, `traceability-chain`, `release-conventions` on facilitator — the adoption's review round 1; 0.7: the deprecate rule for every role — round 2; 0.8: R-3 cites the `wingfoil-cli` deprecate rule
@@ -106,7 +106,7 @@ Also this repository's own, not a pack's change: its templates, the custom `defi
 | `memory/templates/` | this repository's templates (`adr`, `bug`, `decision-log`, `plan`, `release-line`, `release`, `service`, `task`, `tech-spec`); `built-in/` the packs' (only `sprint` is in use) |
 | `workflows.yaml` | the main workflow configuration: the `include` list of the workflow files |
 | `workflows/built-in/` | the 16 workflows of the packs, unchanged but for `delivery`, `sprint`, `sw-life-cycle` (R-8, R-9), `backlog-item` (R-10, R-11, R-13) and `retrospective` (R-12) |
-| `workflows/bindings.yaml` | the check tokens of `backlog-item` bound to scripts (`flow-tdd`, `tests-red`, `tests-green`, `red-tests-untouched`, `commit-trailers`, dl-028; `phase-merged`, `phase-merged-direct`, dl-038); validated by WingFoil 0.3.2, run by the script runner from its home's copy — `tests-green` on the CI through its `ci:` (`gates.yml`, dl-040), its `run:` kept for WingFoil 0.3.2's validation and a run by hand |
+| `workflows/bindings.yaml` | the check tokens of `backlog-item` bound to scripts (`flow-tdd`, `tests-red`, `tests-green`, `red-tests-untouched`, `commit-trailers`, dl-028; `phase-merged`, `phase-merged-direct`, dl-038); validated by WingFoil 0.3.2, run by the script runner from its home's copy — `tests-green` on the CI through its `ci:` (`gates.yml`, dl-040), with `manual: true` for WingFoil 0.3.2's validation and no `run:`, which the runner would take first (dl-044) |
 | `workflows/custom/` | this repository's one workflow, `service-ingest` |
 | `roles.yaml` | role → directive bindings and the global directives |
 | `ui.yaml` | the console's configuration (spec-005): taxonomy, progress, holds, artifacts; written by *Use preset* or by hand; ignored by the CLI (`wingfoil-cli` W-11) |
