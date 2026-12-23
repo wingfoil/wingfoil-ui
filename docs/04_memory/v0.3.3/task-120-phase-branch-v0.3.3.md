@@ -82,3 +82,15 @@ record each check with its evidence.
     fast-forwards the home, runs `--dry-run`; the commit is recorded here.
 - **Order and risk.** AC-3 and AC-4 need the approver; one question per stop. No new tests or docs
   are expected; `CLAUDE.md` and `docs/` mention no phase-branch name that this task changes.
+
+### Green
+
+- **AC-1 done.** `main` at `47a1f5f5`; `git show main:docs/04_memory/planning/v1/patch-v0.3.2.md`
+  reads `status: released`. Branch `design/dev-loop_v0.3.3` created locally; its first commit's
+  parent is `47a1f5f5` (`git rev-parse design/dev-loop_v0.3.3~1`).
+- **AC-2 done.** One commit (`d47e74b2`) on top of `main`, `git diff --stat main
+  design/dev-loop_v0.3.3`: `.github/workflows/gates.yml`, 1 insertion, 1 deletion
+  (`PHASE_BRANCH: design/dev-loop_v0.3.3`). The task branch (`task/task-120-phase-branch-v0.3.3`)
+  was fast-forwarded to `main` first and carries the same commit.
+- **AC-3, AC-4 open.** They need the approver's push, the green run and the line switch; not done
+  in this step.
