@@ -149,3 +149,10 @@ whether `v0.3.2` is tagged again on the fixed commit or a patch follows (`docs/p
   `test:smoke` passed, `npm pack` `wingfoil-ui-0.3.2.tgz` (774.0 kB, 193 files); `stage` on Node
   22.12.0 — `test:publish-smoke` 11/11 (`npm ci` warns `EBADENGINE` for development dependencies
   that ask for a newer Node, as for v0.3.1); `promote` and `release` skipped (a dispatch).
+  The step finalized (`5f41e579`).
+- **Step 7 — tag** `v0.3.2`, annotated ("WingFoil UI v0.3.2 — New features on the screens already
+  shipped"), on `5f41e579` (after the release commit only documents, the plan and the finalizes:
+  `git diff --name-only 93224210 5f41e579` → `CLAUDE.md`, `patch-v0.3.2.md`, the plan, the user
+  guide): `node scripts/check-release-tag.mjs v0.3.2 5f41e579…` → the versions of `package.json`,
+  its 3 workspaces and `package-lock.json` match, the tag is annotated and points at the commit, the
+  commit is on `origin/main` (pushed by the approver).
