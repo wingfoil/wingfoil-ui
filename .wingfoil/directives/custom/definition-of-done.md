@@ -9,7 +9,8 @@ tags: [custom, scrum, testing, review]
 
 # Directive — Definition of Done of WingFoil UI
 
-**Version:** 1.16 · **Date:** 2026-12-21 (1.0: replaces `methodology/scrum`'s generic
+**Version:** 1.17 · **Date:** 2026-12-23 (1.17: the criteria before the review, the shared headers,
+timing failures, the docs tests before a push — `governance-evolution-24-plan`, dl-042; 1.0: replaces `methodology/scrum`'s generic
 `definition-of-done` with this repository's, at the packs' adoption —
 governance-alignment-rel-v0.3-plan step 3; 1.1: the bugs' moves after GA3-11 R-3, the source of
 `docs:api` — the adoption's review round 1, m2; 1.2: the gates of the former `dev-loop` procedure,
@@ -139,6 +140,16 @@ With the tests green, on the task's branch, the characterization tests of the de
   1.2.27 (dl-040) the runner performs the merge that verdict asks before the next attempt; a
   conflict opens a `merge-trunk-…` notice, and the step resolves it on the task branch.
 
+**The criteria before the review** (dl-042). The last step before `review` — refactor, or green on
+the `direct` path — ends its Execution Notes with one line per Acceptance Criterion and its
+evidence. Nothing is left for later: a criterion that cannot be met there ends the step with
+`RESULT: blocked decision`.
+
+**Shared headers** (dl-042). A task does not touch the `Version`/`Date` line of
+`docs/00_reference/ux-reference.md` and `docs/user-guide.md`: parallel tasks would take the same
+number. The wave's gate task bumps each once for the wave, naming its tasks (an exception to
+`doc-versioning`, `.wingfoil/README.md`).
+
 **Where the gates run** (dl-016). Where `.github/workflows/gates.yml` exists on the branch, the
 heavy gates — `test:coverage`, `test:contract`, `test:e2e:chromium`, the task's own specs on Firefox
 and WebKit, `test:smoke`, `test:publish-smoke` — run there, on the run a push of the branch starts
@@ -147,7 +158,8 @@ and WebKit, `test:smoke`, `test:publish-smoke` — run there, on the run a push 
 is the run id, its commit and its result (for a task, at `approve`: `wingfoil-cli` rule 12,
 dl-035). Before the push: the suites that touch git green under
 the strict-identity recipe of `test/README.md` (dl-011), and the public-text check (`npm test --
-test/docs/public-text.test.ts`). Local, always: `typecheck`, `lint`, `format:check`, `docs:api`,
+test/docs/public-text.test.ts`); before a push that changes documents, `npm test -- test/docs
+test/governance` (dl-042). Local, always: `typecheck`, `lint`, `format:check`, `docs:api`,
 targeted `npm test -- <files>` (the same `vitest run <files>`; under the script runner `npx`
 and the tools called directly are refused, dl-026). Where the workflow does not exist on the branch, the heavy gates
 (Playwright, `test:coverage`, the smokes) run through the machine-free slot, one at a time; there,
@@ -219,7 +231,11 @@ test for the finding (a red amendment when it changes red's tests); its bugs are
   `npm run test:timing` runs alone, locally, through the slot, whatever the diff since its last run
   (dl-009 action 6); then the push of `main` with the approver's OK and dl-011's
   `workflow_dispatch` of `publish.yml` on `main`.
-- **At every wave gate:** `npm audit --omit=dev` runs and the phase plan records its result (dl-020
+- **Timing failures** (dl-042), at a wave gate and at `pre-release-checks`: a failure of
+  `test:timing` is accepted as a deviation only when a second run, alone in the machine-free slot,
+  fails the same way, an open bug names the bound, and the approver rules it. Any other failure is
+  a finding.
+- **At every wave gate:** the gate task bumps the *Shared headers*; `npm audit --omit=dev` runs and the phase plan records its result (dl-020
   action 3), so a task can still absorb a finding: the audit must report 0 at release validation
   (`release-conventions`). A finding of the development dependencies outside the accepted list of
   `docs/publishing.md` is the approver's decision at release validation, as that document says. The

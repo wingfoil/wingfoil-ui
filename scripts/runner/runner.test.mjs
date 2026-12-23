@@ -3018,7 +3018,7 @@ test('1.2.20: loop.stop_on none waits on a halt and on a notice that holds the l
   assert.deepEqual(lib.configProblems(config('none')).problems, []);
   assert.match(lib.configProblems(config('never')).problems[0], /one of line, open, new, none/);
   const run = readFileSync(new URL('scripts/runner/run.mjs', root), 'utf8');
-  assert.match(run, /quickReruns: l\.quick, stopOn, onHalt: loop\.onHalt, onFailure: loop\.onFailure \}\)/);
+  assert.match(run, /quickReruns: l\.quick, stopOn, onHalt: loop\.onHalt, onFailure: loop\.onFailure, onLineNotice: loop\.onLineNotice, onApprover: loop\.onApprover \}\)/);
   assert.match(run, /'line', 'none'\]\.includes\(process\.env\.WINGFOIL_RUNNER_LOOP_STOP_ON\)/);
 });
 
@@ -3510,7 +3510,7 @@ test('1.2.23: a home behind only in the project version is brought level by the 
   assert.match(run, /if \(g\(\['status', '--porcelain', '--untracked-files=all', '--', \.\.\.lib\.HOME_PATHS\]\)\.stdout\.trim\(\)\) return null;/, 'a home with changes of its own is never moved');
   assert.match(run, /if \(g\(\['merge-base', '--is-ancestor', 'HEAD', ref\]\)\.status !== 0\) return null;/);
   assert.match(run, /if \(behindOnly && LOOP_CHILD\) \{/);
-  assert.match(run, /process\.exit\(10\);\n {6}\}\n {6}process\.exit\(2\);/, 'a home that differs still stops');
+  assert.match(run, /process\.exit\(10\);\n {6}\}\n[^]*?stopped: problems\.join\('; '\)[^]*?\n {6}process\.exit\(2\);/, 'a home that differs still stops, and says why (1.2.31)');
 });
 
 test('1.2.24: a red amendment held in place of the step status named accounts for that step (R5)', () => {
@@ -3969,7 +3969,7 @@ test('1.2.26: the Claude token comes from credentials.claude_token_file, for a c
   assert.match(run, /const env = \{ \.\.\.process\.env, \.\.\.INHERITED_CREDENTIALS, WINGFOIL_RUNNER_LOOP_CHILD: '1' \};/, 'the loop\'s own runs keep them');
   assert.match(run, /\}\), lib\.claudeCredentials\(\{ command: scripted \? null : manifest\.command, token: claudeToken, inherited: INHERITED_CREDENTIALS \}\)\);/, 'agentEnv\'s extra, after the strip');
   assert.match(run, /\.\.\.\(tokenFileOf\(config\) \? \[`Read\(\/\$\{tokenFileOf\(config\)\}\)`\] : \[\]\)/, 'a Read deny on the file');
-  assert.equal((run.match(/tokenFile: tokenFileOf\(config\) \}\);/g) ?? []).length, 2, 'both halt checks name the file');
+  assert.equal((run.match(/tokenFile: tokenFileOf\(config\)(?:, lineHead: [^}]+)? \}\);/g) ?? []).length, 2, 'both halt checks name the file');
 });
 
 test('1.2.27: environment: counts only when no failing test comes before it', () => {
@@ -4048,7 +4048,8 @@ test('1.2.27: a phase with approval: is rejected with memory reject on its eleme
   assert.deepEqual(lib.gateArgv(step, 'redo it', { reject: true }), [['memory', 'reject', 'task-7', '--reason', 'redo it']]);
   assert.deepEqual(lib.gateArgv(step, 'ok'), [['workflow', 'finalize', 'd1', '--step', 'dev-loop.design', '--reason', 'ok']]);
   assert.throws(() => lib.gateArgv({ ...step, approvalDue: false }, 'no', { reject: true }), /has no reject/);
-  assert.throws(() => lib.gateArgv({ key: 'p.approve', instance: 'p1', approvalDue: true }, 'no', { reject: true }), /no element to reject/);
+  // 1.2.31: a plan's approval is rejected on the plan element; WingFoil judges it.
+  assert.deepEqual(lib.gateArgv({ key: 'p.approve', instance: 'p1', approvalDue: true }, 'no', { reject: true }), [['memory', 'reject', 'p1', '--reason', 'no']]);
 });
 
 test('1.2.27: the merge a failed check asks for, merged by the runner before the next attempt', () => {
@@ -4402,7 +4403,7 @@ test('1.2.30: a halt pauses the line and a failure sleeps or holds one step (loo
   const run = readFileSync(new URL('./run.mjs', import.meta.url), 'utf8');
   assert.match(run, /if \(ctx\.loop\.onFailure !== 'step' \|\| ctx\.launched \|\| error instanceof UnsafeLock \|\| error instanceof UnsafeCheckout \|\| error instanceof NetworkDown\) throw error;/);
   assert.match(run, /l\.haltWait && l\.due > Date\.now\(\) && !lib\.loopOpenNotices\(readLedger\(\), l\.name\)\.some\(\(n\) => lib\.noticeKind\(n\.key\) === 'halt'\)/);
-  assert.match(run, /onHalt: loop\.onHalt, onFailure: loop\.onFailure \}\);/);
+  assert.match(run, /onHalt: loop\.onHalt, onFailure: loop\.onFailure, onLineNotice: loop\.onLineNotice, onApprover: loop\.onApprover \}\);/);
 });
 
 test('1.2.30: a rejected confirmation waits for a change; a step that cannot launch is not asked; the review rejects by the fallback', () => {
@@ -4432,4 +4433,240 @@ test('1.2.30: a rejected confirmation waits for a change; a step that cannot lau
   assert.match(run, /lib\.rejectsByFallback\(ctx\.config, step\) && elementStatus\(line\.checkout, element\) === statusBefore\)/);
   assert.ok(run.indexOf("wingfoil(line.checkout, ['memory', 'park', element.id, '--reason', why], lineEnv)") > run.indexOf("const submitted = wingfoil(line.checkout, ['memory', 'submit', element.id], identityEnv(identity));\n    if (submitted.status !== 0) {\n      notice(ctx, { key: `review-reject-"), 'submit, then park');
   assert.match(run, /\(reject\|park\) /, 'a park counts as a reject for launch_after and {reject}');
+});
+
+test('1.2.31: the small requests (stop file, home, load, dead lock, help, usage limit, budget, doctor, settings, identity)', () => {
+  const run = readFileSync(new URL('./run.mjs', import.meta.url), 'utf8');
+  const sync = readFileSync(new URL('./sync.mjs', import.meta.url), 'utf8');
+  // (3) an interrupted loop removes its lines' stop files; one already there is said at the start.
+  assert.match(run, /if \(interrupted\) for \(const l of state\) rmSync\(lineStop\(l\), \{ force: true \}\);/);
+  assert.match(run, /a stop file is already there/);
+  // (4) a loop's step stopped by the home says why.
+  const base = { watch: true, launches: 0, maxSteps: 0, startedMs: 0, nowMs: 1, maxHours: 0, pollMinutes: 1 };
+  assert.match(lib.watchNext({ ...base, run: { exit: 2, stopped: 'the runner home /h is behind origin/main' } }).why, /exit 2: the runner home \/h is behind/);
+  assert.equal(lib.watchNext({ ...base, run: { exit: 2 } }).why, 'the run ended with exit 2');
+  assert.match(run, /stopped: problems\.join\('; '\)/);
+  // (6) the load's wait: the same text while it lasts, the load in the journal.
+  assert.equal(lib.loadWaitText(16, 0.8), 'the machine is busy (1-minute load over limits.max_load 0.8 × 16 CPU(s) = 12.8)');
+  assert.match(run, /kind: 'load', load:/);
+  // (7) a dead process's lock is taken over; the stale notice names the lock's own pid.
+  assert.match(run, /takeOverDeadLock\(file, lock\)/);
+  assert.match(lib.staleLockCommand('/c/.git/x.lock', 42), /^check the lock's process \(ps -o pid,etime,args -p 42\).*rm \/c\/\.git\/x\.lock$/);
+  assert.doesNotMatch(run, /pgrep -af/);
+  // (22) an approver's verb asked for its help only.
+  assert.deepEqual(lib.forbiddenCommands(['npx wingfoil memory approve --help', 'npx --no-install wingfoil workflow finalize -h']), []);
+  assert.equal(lib.forbiddenCommands(['npx wingfoil memory approve t-1 --help']).length, 1, 'with an id it is no help request');
+  assert.equal(lib.forbiddenCommands(['npx wingfoil memory approve']).length, 1);
+  // (23) the usage limit first in the record's reason.
+  assert.match(run, /reason = `usage limit: \$\{reason\}`/);
+  // (25) the budget notice names the machine's own file.
+  const spent = lib.budgetStop({ line: { name: 'l', weekly_token_budget: 1 }, records: [{ tokens: { input: 10, output: 10 }, notes: 'line=l week=2026-W52' }], week: '2026-W52' });
+  assert.match(spent.command, /runner home's config\/runner\.local\.yaml \(it overrides config\/runner\.yaml, no governance-evolution/);
+  // (27, 28) what --doctor and --check-config read.
+  assert.equal(lib.configFilesLine('/h/config/runner.yaml', true), 'configuration read from /h/config/runner.yaml and /h/config/runner.local.yaml');
+  assert.match(lib.configFilesLine('/h/config/runner.yaml', false), /\/h\/config\/runner\.local\.yaml is not there/);
+  assert.equal(lib.wingfoilDriftLine({ checkout: '/c', home: '/h', checkoutTree: 'a', homeTree: 'a', homeHead: 'h1' }), null);
+  assert.match(lib.wingfoilDriftLine({ checkout: '/c', home: '/h', checkoutTree: 'a', homeTree: 'b', homeHead: 'h1' }), /bring the clone to the home's commit \(git -C \/c pull --ff-only\)/);
+  assert.match(run, /read: \$\{lib\.localConfigFile\(configFile\)\}/);
+  // (29) a Claude launch reads the user's settings only.
+  assert.deepEqual(lib.settingSourcesArgs('claude'), ['--setting-sources', 'user']);
+  assert.deepEqual(lib.settingSourcesArgs('codex'), []);
+  assert.match(run, /\.\.\.toolArgs, \.\.\.lib\.settingSourcesArgs\(manifest\.command\)/);
+  // (11) launch.identity: gitconfig.
+  assert.equal(lib.settings({}).identity, 'env');
+  assert.equal(lib.settings({ launch: { identity: 'gitconfig' } }).identity, 'gitconfig');
+  assert.equal(lib.identityGitconfig({ identity: { name: 'dev "a"', email: 'd@x' }, includes: ['/h/.gitconfig'] }), '[include]\n\tpath = "/h/.gitconfig"\n[user]\n\tname = "dev \\"a\\""\n\temail = "d@x"\n');
+  assert.match(run, /agentEnvironment\.GIT_CONFIG_GLOBAL = file;/);
+  // (9, 12) sync.mjs --checkout, and the CI dispatch after the push's run.
+  assert.match(sync, /--checkout without --line needs --branch/);
+  assert.match(sync, /start it once the run of this push has started/);
+});
+
+test('1.2.31: the loop waits on the approver\'s steps, on line notices, and a stall goes on once something moved', () => {
+  const base = { watch: true, launches: 0, maxSteps: 0, startedMs: 0, nowMs: 1, maxHours: 0, pollMinutes: 5, stopOn: 'line' };
+  // (1) on_approver: wait.
+  const leftOut = { exit: 10, wait: 'none', classes: [{ step: 'plan.approve', kind: 'left-out', why: 'outside launch.allow' }] };
+  assert.equal(lib.watchNext({ ...base, run: leftOut }).why, 'nothing left to do');
+  assert.deepEqual(lib.watchNext({ ...base, run: leftOut, onApprover: 'wait' }), { action: 'sleep', ms: 300000, why: 'approver', exit: 0 });
+  assert.equal(lib.watchNext({ ...base, run: { ...leftOut, classes: [{ kind: 'left-out', why: 'optional, passed over (launch.optional)' }] }, onApprover: 'wait' }).why, 'nothing left to do');
+  assert.equal(lib.loopSettings({ loop: { on_approver: 'wait', on_line_notice: 'wait' } }).onApprover, 'wait');
+  assert.equal(lib.loopSettings({}).onLineNotice, 'end');
+  assert.ok(lib.configProblems({ loop: { on_line_notice: 'sleep' } }).problems.some((p) => /loop\.on_line_notice/.test(p)));
+  // (2) on_line_notice: wait.
+  const budget = [{ id: 'N-3', key: 'budget-l-2026-W52' }];
+  assert.match(lib.noticeStop({ open: budget, stopOn: 'line' }), /N-3 open/);
+  assert.equal(lib.noticeStop({ open: budget, stopOn: 'line', onLineNotice: 'wait' }), null);
+  assert.match(lib.noticeStop({ open: [{ id: 'N-4', key: 'halt-l-errors' }], stopOn: 'line', onLineNotice: 'wait' }), /N-4 open/, 'a halt is on_halt\'s');
+  assert.equal(lib.stopsAfterNotice({ stopOn: 'line', noticed: true, open: budget, onLineNotice: 'wait' }), null);
+  assert.equal(lib.watchNext({ ...base, run: { exit: 10, wait: 'line' } }).exit, 13);
+  assert.equal(lib.watchNext({ ...base, run: { exit: 10, wait: 'line' }, onLineNotice: 'wait' }).action, 'sleep');
+  const run = readFileSync(new URL('./run.mjs', import.meta.url), 'utf8');
+  assert.match(run, /the notices that held the line are closed: the line goes on/);
+  // (5, 8) a stall goes on by itself once the element's branch or the line moved (on_halt: wait).
+  const line = { name: 'l', branch: 'main' };
+  const rec = (at) => ({ element: 'task:t', phase: 'green', result: 'check-failed', notes: `line=l at=${at} step=dev-loop.green head=abcdef1234 reason=phase_not_merged` });
+  const halt = lib.haltReason({ line, records: [rec('1'), rec('2')], limits: {}, repo: '/r', lineHead: '99887766aa' });
+  assert.match(halt.reason, /head unchanged \(abcdef12\), line main at 99887766: /);
+  const text = `### N-9\n- **Element:** l:t\n- **Reason:** ${halt.reason}`;
+  assert.equal(lib.stallMoved({ text, taskHead: 'abcdef1234', lineHead: '99887766aa' }), false);
+  assert.equal(lib.stallMoved({ text, taskHead: '1234567890', lineHead: '99887766aa' }), true);
+  assert.equal(lib.stallMoved({ text, taskHead: 'abcdef1234', lineHead: '0000000000' }), true);
+  assert.equal(lib.stallMoved({ text: 'no heads', taskHead: '1', lineHead: '2' }), false);
+  assert.match(run, /if \(lib\.stallMoved\(\{ text: stall\.text, taskHead, lineHead \}\)\) closeNotices/);
+});
+
+test('1.2.31: the --watch loop as a user service a reboot starts again, installed disabled', () => {
+  const unit = readFileSync(new URL('./systemd/runner-watch@.service', import.meta.url), 'utf8');
+  assert.match(unit, /^ExecStart=@NODE@ @REPO@\/scripts\/runner\/run\.mjs --line %i --watch$/m);
+  assert.match(unit, /^Restart=on-abnormal$/m, 'an end the loop chose is not restarted');
+  assert.match(unit, /^KillSignal=SIGINT$/m, 'stopped as a Ctrl-C: the loop waits for its step and ends cleanly');
+  assert.match(unit, /^WantedBy=default\.target$/m);
+  const install = readFileSync(new URL('./install-schedule.sh', import.meta.url), 'utf8');
+  assert.match(install, /runner-watch@\.service" > "\$units\/\$project-runner-watch@\.service"/);
+  assert.doesNotMatch(install, /enable[^\n]*runner-watch[^\n]*\n[^e]*systemctl --user enable/, 'never enabled by the script');
+});
+
+test('1.2.31: a switch of the line\'s branch carries its notices and run records over', () => {
+  const entry = (key, id, open = true, how = '') => `<!-- key:${key} -->\n### ${id} · 2026-12-20 · l:t\n\n- **Status:** ${open ? 'open' : `closed 2026-12-20T10:00:00Z — ${how}`}\n- **Reason:** r ${id}\n- **Unblock:** \`gate ${id}\`\n`;
+  const file = (open, closed) => `# Notices\n\n## Open\n<!-- runner:open -->\n\n${open.join('\n')}\n## Closed\n<!-- runner:closed -->\n\n${closed.join('\n')}\n`;
+  const main = file([entry('budget-l-w1', 'N-001'), entry('gate-l-x', 'N-002')], []);
+  const phase = file([entry('confirm-l-y', 'N-002')], [entry('gate-l-x', 'N-001', false, 'approved: use (b)')]);
+  const r = lib.carryNotices(main, phase);
+  const after = lib.notices(r.text);
+  assert.deepEqual(r.carried.sort(), ['confirm-l-y', 'gate-l-x']);
+  assert.equal(after.find((n) => n.key === 'gate-l-x').open, false, 'the ruling made on the phase branch closes it here');
+  assert.match(after.find((n) => n.key === 'gate-l-x').text, /— approved: use \(b\)/);
+  const carried = after.find((n) => n.key === 'confirm-l-y');
+  assert.equal(carried.open, true);
+  assert.equal(carried.id, 'N-003', 'N-002 was taken on main');
+  assert.match(carried.text, /`gate N-003`/);
+  assert.deepEqual(r.renumbered.map((n) => [n.from, n.id]), [['N-002', 'N-003']]);
+  assert.equal(lib.nextNoticeId(r.text), 'N-004');
+  assert.deepEqual(lib.carryNotices(r.text, phase).carried, [], 'carried once');
+  // Run records: by id, in order, once.
+  const rec = (id) => JSON.stringify({ id, element: 'task:t' });
+  const out = lib.carryRunLines(`${rec('t/green/1')}\n`, `${rec('t/green/1')}\n${rec('t/green/2')}\n${rec('t/refactor/1')}\n`);
+  assert.equal(out.added, 2);
+  assert.equal(out.text, `${rec('t/green/1')}\n${rec('t/green/2')}\n${rec('t/refactor/1')}\n`);
+  assert.equal(lib.carryRunLines(out.text, out.text).added, 0);
+  assert.equal(lib.carryRunLines('', `${rec('a/b/1')}`).text, `${rec('a/b/1')}\n`);
+  const run = readFileSync(new URL('./run.mjs', import.meta.url), 'utf8');
+  assert.match(run, /log\(ctx, `switched the checkout from[^\n]*\n {2}carryLineRecords\(ctx, current\);/);
+});
+
+test('1.2.31: a safety refusal goes to the stand-in, a red amendment\'s block holds its step, every ruling reaches the step', () => {
+  // (14) refusal.
+  assert.equal(lib.safetyRefusal({ reason: 'refusal: the tests write an exploit' }), true);
+  assert.equal(lib.safetyRefusal({ refusal: true }), true);
+  assert.equal(lib.safetyRefusal({ errorText: 'API Error: Claude Code is unable to respond to this request, which appears to violate our Usage Policy' }), true);
+  assert.equal(lib.safetyRefusal({ reason: 'needs task-12 first' }), false);
+  assert.equal(lib.parseOutput(JSON.stringify({ type: 'result', result: 'x', stop_reason: 'refusal' })).refusal, true);
+  assert.equal(lib.parseOutput(JSON.stringify({ type: 'result', result: 'x' })).refusal, false);
+  const rec = (agent, notes, phase = 'red') => ({ element: 'task:t', phase, agent, result: 'blocked', notes: `line=l ${notes}` });
+  assert.deepEqual(lib.refusedAgents([rec('Codex', 'refusal=1'), rec('Codex', 'refusal=1')], 'task:t', 'red'), ['Codex']);
+  assert.deepEqual(lib.refusedAgents([rec('Codex', 'refusal=1'), rec('Codex', '')], 'task:t', 'red'), [], 'a later run that did not refuse clears it');
+  assert.deepEqual(lib.refusedAgents([rec('Codex', 'refusal=1'), rec('Opus', 'refusal=1')], 'task:t', 'red'), ['Opus', 'Codex']);
+  assert.deepEqual(lib.refusedAgents([rec('Codex', 'refusal=1', 'green')], 'task:t', 'red'), []);
+  const team = { agents: [{ name: 'Codex', adapter: 'codex-sol', executes_as: ['qa'] }, { name: 'Opus', adapter: 'claude-opus', executes_as: ['qa', 'developer'] }] };
+  assert.deepEqual(lib.refusalStandIn({ agent: 'Codex', role: 'qa', team, fallbackAgents: { Codex: 'Opus' }, refused: ['Codex'] }), { agent: 'Opus', adapter: 'claude-opus' });
+  assert.equal(lib.refusalStandIn({ agent: 'Codex', role: 'qa', team, fallbackAgents: { Codex: 'Opus' }, refused: ['Codex', 'Opus'] }), null);
+  assert.equal(lib.refusalStandIn({ agent: 'Codex', role: 'qa', team, fallbackAgents: {} }), null);
+  assert.equal(lib.refusalStandIn({ agent: 'Codex', role: 'reviewer', team, fallbackAgents: { Codex: 'Opus' } }), null);
+  const prompt = lib.buildPrompt({ project: 'p', step: { key: 'dev-loop.red@task:t', workflow: 'dev-loop', phase: 'red', role: 'qa', actions: [] }, element: { id: 't', ref: 'task:t', type: 'task' }, line: { name: 'l' }, worktree: '/w', checkout: '/c', branch: 'b', stateRef: 's' });
+  assert.match(prompt, /RESULT: blocked refusal: <why>/);
+  const run = readFileSync(new URL('./run.mjs', import.meta.url), 'utf8');
+  assert.match(run, /refusal: refusedNow \? 1 : undefined/);
+  assert.match(run, /key = `refusal-\$\{line\.name\}-\$\{step\.instance\}-\$\{step\.key\}`/);
+  // (15) a red amendment's block holds the green or refactor step it runs on.
+  const green = { key: 'dev-loop.green@task:t', phase: 'green', instance: 'i', scope: { element: { type: 'task', id: 't' } } };
+  assert.equal(lib.blockedNotice(green, ['blocked-l-t/red/3'], 'l'), 'blocked-l-t/red/3');
+  assert.equal(lib.blockedNotice({ ...green, phase: 'review' }, ['blocked-l-t/red/3'], 'l'), null);
+  // (16) every block closed since the last launch.
+  const runs = [{ id: 't/green/1', element: 'task:t', phase: 'green', result: 'blocked', notes: 'at=2026-12-20T10:00:00Z' },
+    { id: 't/green/2', element: 'task:t', phase: 'green', result: 'blocked', notes: 'started=2026-12-20T11:00:00Z at=2026-12-20T11:30:00Z' }];
+  const ledger = [{ kind: 'close', line: 'l', key: 'blocked-l-t/green/1', notice: 'N-1', how: 'use (a)', at: '2026-12-20T11:10:00Z' },
+    { kind: 'close', line: 'l', key: 'blocked-l-t/green/2', notice: 'N-2', how: 'and (b)', at: '2026-12-20T12:00:00Z' }];
+  assert.deepEqual(lib.blockRulings(ledger, runs, { line: 'l', element: 'task:t', phase: 'green', since: '2026-12-20T11:00:00Z' }), [{ id: 'N-1', how: 'use (a)' }, { id: 'N-2', how: 'and (b)' }]);
+  assert.deepEqual(lib.blockRulings([{ ...ledger[0], at: '2026-12-20T10:30:00Z' }, ledger[1]], runs, { line: 'l', element: 'task:t', phase: 'green', since: '2026-12-20T11:00:00Z' }), [{ id: 'N-2', how: 'and (b)' }], 'a how the last launch already had');
+});
+
+test('1.2.31: an element names its own agent for a phase, or holds a phase for the approver (elements)', () => {
+  const team = { agents: [{ name: 'Codex', adapter: 'codex-sol', executes_as: ['qa', 'developer'] }, { name: 'Opus', adapter: 'claude-opus', executes_as: ['qa'] }] };
+  const config = { agents: 'team', elements: { 'task-12': { hold: ['red'], agents: { red: 'Opus' } } } };
+  assert.deepEqual(lib.elementSettings(config, 'task-12'), { hold: ['red'], agents: { red: 'Opus' } });
+  assert.deepEqual(lib.elementSettings(config, 'task-13'), { hold: [], agents: {} });
+  assert.deepEqual(lib.elementAgent(config, team, { elementId: 'task-12', phase: 'red', role: 'qa' }), { agent: 'Opus', adapter: 'claude-opus', tier: null });
+  assert.equal(lib.elementAgent(config, team, { elementId: 'task-12', phase: 'green', role: 'developer' }), null);
+  assert.throws(() => lib.elementAgent({ ...config, elements: { 'task-12': { agents: { green: 'Opus' } } } }, team, { elementId: 'task-12', phase: 'green', role: 'developer' }), /does not execute as developer/);
+  assert.deepEqual(lib.configProblems({ ...config, lines: {} }).problems.filter((p) => /^elements/.test(p)), []);
+  assert.ok(lib.configProblems({ elements: { 'task-12': { agents: { red: 'Opus' } } } }).problems.some((p) => /elements\.task-12\.agents needs agents: team/.test(p)));
+  assert.ok(lib.configProblems({ elements: { 'task-12': { hold: 'red' } } }).problems.some((p) => /elements\.task-12\.hold is not a list/.test(p)));
+  assert.ok(lib.CONFIG_KEYS.includes('elements'));
+  const run = readFileSync(new URL('./run.mjs', import.meta.url), 'utf8');
+  assert.match(run, /const key = `hold-\$\{line\.name\}-\$\{candidate\.instance\}-\$\{candidate\.key\}`;/);
+  assert.match(run, /lib\.elementAgent\(config, ctx\.team, \{ elementId: element\.id, phase: step\.phase, role: step\.role \}\) \?\? lib\.pickAdapter/);
+});
+
+test('1.2.31: test counts in the record, the element\'s own file in the scopes, an interrupted run that only lacks its notes', () => {
+  assert.deepEqual(lib.testCounts('TAP version 13\nok 1 - a\n# tests 12\n# pass 11\n# fail 1\n'), { total: 12, passed: 11 });
+  assert.deepEqual(lib.testCounts('ℹ tests 240\nℹ suites 0\nℹ pass 240\n'), { total: 240, passed: 240 });
+  assert.deepEqual(lib.testCounts(' Test Files  3 passed (3)\n      Tests  1 failed | 41 passed (42)\n'), { total: 42, passed: 41 });
+  assert.deepEqual(lib.testCounts('      Tests  42 passed (42)\n'), { total: 42, passed: 42 });
+  assert.deepEqual(lib.testCounts('Tests:       2 failed, 10 passed, 12 total\n'), { total: 12, passed: 10 });
+  assert.equal(lib.testCounts('no summary'), null);
+  assert.equal(lib.testsNote([{ token: 'a', tests: { total: 12, passed: 11 } }, { token: 'b' }, { token: 'c', tests: { total: 3, passed: 3 } }]), '14/15');
+  assert.equal(lib.testsNote([{ token: 'a' }]), undefined);
+  assert.match(lib.interruptedNote([{ ref: 'stash@{0}' }]), /only its notes \(Execution Notes\) are missing, write and commit those: do not write the code again/);
+  const run = readFileSync(new URL('./run.mjs', import.meta.url), 'utf8');
+  assert.match(run, /tests: lib\.testsNote\(checks\),/);
+  assert.match(run, /\[\.\.\.scope\.allow, \.\.\.\(ownPath \? \[ownPath\] : \[\]\)\]/);
+  assert.match(run, /\[\.\.\.amend\.files, \.\.\.\(own \? \[relative\(line\.checkout, own\)\] : \[\]\)\]/);
+});
+
+test('1.2.31: a plan\'s approval rejects, gates on one element say so, launch.wait_for_gates', () => {
+  const plan = { key: 'governance-evolution.approve@plan:ge-3', instance: 'ge-3', approvalDue: true };
+  assert.deepEqual(lib.gateArgv(plan, 'propose again', { reject: true }), [['memory', 'reject', 'ge-3', '--reason', 'propose again']]);
+  const text = lib.sharedGateText([{ key: 'retrospective.approve', instance: 'sprint-1' }]);
+  assert.match(text, /awaited by retrospective\.approve \(sprint-1\): one ruling of it counts for all of them/);
+  assert.match(text, /npx --no-install wingfoil workflow finalize sprint-1 --step retrospective\.approve --reason/);
+  assert.deepEqual(lib.settings({ launch: { wait_for_gates: ['governance-evolution'] } }).waitForGates, ['governance-evolution']);
+  assert.deepEqual(lib.settings({}).waitForGates, []);
+  assert.ok(lib.configProblems({ launch: { allow: ['x'], wait_for_gates: 'governance-evolution' } }).problems.some((p) => /launch\.wait_for_gates/.test(p)));
+  const run = readFileSync(new URL('./run.mjs', import.meta.url), 'utf8');
+  assert.match(run, /all\.steps\.filter\(lib\.waitsForApprover\)\.find\(\(g\) => lib\.stepMatches\(ctx\.set\.waitForGates, g\)\)/);
+  assert.match(run, /const shared = sharing\.length \? `; \$\{lib\.sharedGateText\(sharing, CLI\)\}` : '';/);
+});
+
+test('1.2.31: the agent\'s WingFoil CLI commits get the attribution pair (co_author.runner_commits)', () => {
+  assert.equal(lib.cliCommitWithoutPair('memory: add plan-3\n\nWingFoil-Verb: memory add\nWingFoil-Element: plan-3\n'), true);
+  assert.equal(lib.cliCommitWithoutPair('memory: add plan-3\n\nWingFoil-Verb: memory add\nCo-Authored-By: Codex <c@x>\nAI-Model: m\n'), false);
+  assert.equal(lib.cliCommitWithoutPair('docs(task-1): notes\n'), false, 'not a CLI commit');
+  const run = readFileSync(new URL('./run.mjs', import.meta.url), 'utf8');
+  assert.match(run, /attributeAgentCliCommits\(ctx, line\.checkout, checkoutBase\);/);
+  assert.match(run, /'commit-tree', `\$\{sha\}\^\{tree\}`, '-p', parent/);
+  assert.match(run, /'rev-list', '--count', `\$\{base\}\.\.HEAD`, '--not', '--remotes'/, 'never a pushed commit');
+  // The rewrite itself, on a scratch repository: same tree, same dates, the pair added only where it lacks.
+  const dir = mkdtempSync(join(tmpdir(), 'pair-'));
+  const g = (...a) => execFileSync('git', ['-C', dir, ...a], { encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 'a', GIT_AUTHOR_EMAIL: 'a@x', GIT_COMMITTER_NAME: 'a', GIT_COMMITTER_EMAIL: 'a@x' } }).trim();
+  try {
+    g('init', '-q', '-b', 'main');
+    g('commit', '-q', '--allow-empty', '-m', 'base');
+    const base = g('rev-parse', 'HEAD');
+    g('commit', '-q', '--allow-empty', '-m', 'memory: add dl-4\n\nWingFoil-Verb: memory add');
+    g('commit', '-q', '--allow-empty', '-m', 'docs: notes');
+    const before = g('log', '--format=%ad|%T', `${base}..HEAD`);
+    // The same steps as attributeAgentCliCommits.
+    const range = g('rev-list', '--reverse', '--parents', `${base}..HEAD`).split('\n').map((l) => l.split(' '));
+    let parent = range[0][1];
+    for (const [sha] of range) {
+      const message = g('log', '-1', '--format=%B', sha);
+      const text = lib.cliCommitWithoutPair(message) ? execFileSync('git', ['interpret-trailers', '--trailer', 'Co-Authored-By: Codex <c@x>', '--trailer', 'AI-Model: m'], { input: message, encoding: 'utf8' }) : message;
+      const [an, ae, ad, cn, ce, cd] = g('log', '-1', '--format=%an%x00%ae%x00%ad%x00%cn%x00%ce%x00%cd', '--date=raw', sha).split('\0');
+      parent = execFileSync('git', ['-C', dir, 'commit-tree', `${sha}^{tree}`, '-p', parent], { input: text, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: an, GIT_AUTHOR_EMAIL: ae, GIT_AUTHOR_DATE: ad, GIT_COMMITTER_NAME: cn, GIT_COMMITTER_EMAIL: ce, GIT_COMMITTER_DATE: cd } }).trim();
+    }
+    g('update-ref', 'HEAD', parent);
+    assert.equal(g('log', '--format=%ad|%T', `${base}..HEAD`), before);
+    assert.match(g('log', '-1', '--format=%B', 'HEAD~1'), /WingFoil-Verb: memory add\nCo-Authored-By: Codex <c@x>\nAI-Model: m/);
+    assert.doesNotMatch(g('log', '-1', '--format=%B', 'HEAD'), /Co-Authored-By/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

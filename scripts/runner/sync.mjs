@@ -4,6 +4,8 @@
 // the push: without a yes nothing is pushed), pushes from the runner home what the line's checkout holds, then
 // fast-forwards the home to the trusted ref and installs its dependencies when the lock changed. Never run by an agent.
 // Usage: node scripts/runner/sync.mjs --line <line> [--branch <branch>] [--config <file>]
+//        node scripts/runner/sync.mjs --checkout <path> --branch <branch> [--line <line>] [--config <file>]
+// --checkout (1.2.31): the push comes from another clone of the project (the approver's own), with the same guards.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -19,20 +21,24 @@ const arg = (name) => { const at = process.argv.indexOf(name); return at === -1 
 const stop = (message) => { console.error(`sync: ${message}`); process.exit(2); };
 const say = (message) => console.log(`sync: ${message}`);
 const lineName = arg('--line');
-if (!lineName) stop('usage: sync.mjs --line <line> [--branch <branch>] [--config <file>]');
+const otherCheckout = arg('--checkout');
+const USAGE = 'usage: sync.mjs --line <line> [--branch <branch>] [--config <file>], or sync.mjs --checkout <path> --branch <branch> [--line <line>]';
+if (!lineName && !otherCheckout) stop(USAGE);
+if (otherCheckout && !lineName && !arg('--branch')) stop(`--checkout without --line needs --branch: ${USAGE}`);
 const marker = lib.AGENT_MARKERS.find((name) => process.env[name]);
 if (marker) stop(`${marker} is set: a push is confirmed from the approver's own terminal, never from an agent`);
 // The question is the approver's OK: only a terminal answers it, never a pipe, a file or a flag.
 if (!process.stdin.isTTY || !process.stdout.isTTY) stop("the push is confirmed in the approver's own terminal: run sync.mjs in an interactive terminal, with no pipe and no redirection");
 
 const config = lib.readConfig(arg('--config') ?? join(REPO, 'config/runner.yaml'));
-let line;
-try { line = lib.lineConfig(config, lineName); } catch (error) { stop(error.message); }
+let line = null;
+if (lineName) { try { line = lib.lineConfig(config, lineName); } catch (error) { stop(error.message); } }
 const branch = arg('--branch') ?? line.branch;
 if (!lib.safeRef(branch)) stop(`${branch} is not a plain branch name`);
 const HOME = lib.expandHome(config.paths?.runner) ?? REPO;
 const ref = config.paths?.trusted_ref ?? 'origin/main';
-const co = line.checkout;
+const co = otherCheckout ? resolve(lib.expandHome(otherCheckout)) : line.checkout;
+if (otherCheckout && resolve(co) === resolve(HOME)) stop('--checkout is the runner home itself: give the clone the commits are in');
 // The checkout is written by agents, and this command runs as the approver: git runs without hooks or fsmonitor.
 Object.assign(process.env, lib.safeGitEnv(process.env));
 const NET_MS = 120000;
@@ -44,7 +50,7 @@ const first = (r) => String(r.stderr || r.stdout || r.error?.message || `exit ${
 const problems = lib.homeTrustProblems({ config, home: HOME, repo: REPO, git: (args) => g(HOME, args), fetch: true, onFetch: (f) => { if (f.error) stop(`could not fetch ${f.remote} in the runner home (${f.error}): nothing pushed`); } });
 const blocking = problems.filter((p) => !p.includes('(clean, a fast-forward brings it level)'));
 if (blocking.length) stop(blocking.join('\nsync: '));
-if (!existsSync(join(co, '.git'))) stop(`the checkout of line ${lineName} is not at ${co}`);
+if (!existsSync(join(co, '.git'))) stop(otherCheckout ? `${co} is not a git clone (no .git)` : `the checkout of line ${lineName} is not at ${co}`);
 const unsafe = lib.unsafeGitConfig(g(co, lib.GIT_CONFIG_LIST).stdout);
 if (unsafe.length) stop(unsafe.map((l) => lib.gitConfigProblem("the checkout's git config", l)).join('\nsync: '));
 
@@ -62,7 +68,7 @@ if (base === sha) say(`origin/${branch} already has ${sha.slice(0, 12)}: nothing
 else if (base && g(HOME, ['merge-base', '--is-ancestor', sha, base]).status === 0) say(`origin/${branch} is ahead of the checkout's ${branch}: nothing to push`);
 else {
   if (base && g(HOME, ['merge-base', '--is-ancestor', base, sha]).status !== 0) {
-    stop(`origin/${branch} has commits the checkout's ${branch} lacks: a push would not be a fast-forward. Merge origin into the checkout first: ${lib.approverGit({ home: HOME, line: lineName, checkout: co, commands: [['fetch', 'origin'], ['merge', `origin/${branch}`]] })}; then run sync.mjs again`);
+    stop(`origin/${branch} has commits the checkout's ${branch} lacks: a push would not be a fast-forward. Merge origin into the checkout first: ${otherCheckout ? `cd ${lib.shellWord(co)} && git fetch origin && git merge origin/${branch}` : lib.approverGit({ home: HOME, line: lineName, checkout: co, commands: [['fetch', 'origin'], ['merge', `origin/${branch}`]] })}; then run sync.mjs again`);
   }
   const range = base ? `${base}..${sha}` : sha;
   const count = Number(g(HOME, ['rev-list', '--count', range]).stdout.trim()) || 0;
@@ -96,6 +102,9 @@ else {
   if (push.status !== 0) stop(`git push to origin/${branch} failed (exit ${push.status ?? push.error?.code}): the home is not touched`);
   pushed = true;
   say(`pushed ${sha.slice(0, 12)} to origin/${branch}`);
+  // 1.2.31 (a product project): a CI workflow dispatched by hand goes after the push's own run has started, or the
+  // CI's concurrency may cancel one of the two.
+  say(`if you dispatch a CI workflow by hand (workflow_dispatch), start it once the run of this push has started (gh run list --branch ${branch} --limit 3)`);
 }
 
 // 2b. The checkout's tags on what origin now holds, origin lacks (1.2.29, a project's report: a release tag needed a push
@@ -152,6 +161,7 @@ else {
 }
 
 // 4. The line's loop: whether it goes on by itself, or the one command that starts it again.
+if (!lineName) process.exit(0);
 let lastRun = null;
 try {
   const project = JSON.parse(readFileSync(join(HOME, 'package.json'), 'utf8')).name;

@@ -1,6 +1,6 @@
 # `.wingfoil/` — WingFoil configuration of WingFoil UI
 
-**Version:** 0.19 · **Date:** 2026-12-22 (0.1: release v0.1, `user-docs` `align-agent-docs`; 0.2:
+**Version:** 0.20 · **Date:** 2026-12-23 (0.20: the exception to `doc-versioning` — dl-042; 0.1: release v0.1, `user-docs` `align-agent-docs`; 0.2:
 W-25, W-26 — dl-007; 0.3: `release-submit`, `release-publishing`, `retrospective` tailored — dl-008;
 0.4: the packs `base@2.0.1`, `software@1.0.0`, `methodology/scrum@1.0.0` adopted —
 governance-alignment-rel-v0.3-plan step 3; 0.5: the deviations from the packs — GA3-11; 0.6: their residuals, the accepted limits, `traceability-chain`, `release-conventions` on facilitator — the adoption's review round 1; 0.7: the deprecate rule for every role — round 2; 0.8: R-3 cites the `wingfoil-cli` deprecate rule
@@ -80,6 +80,9 @@ Decided by the approver on 2026-12-14 (dl-039), with the script runner 1.2.24:
 - A release (or task) whose `sprint` names a Sprint that does not exist is accepted at `submit`:
   check the id against `docs/04_memory/sprints/` before submitting (directive `wingfoil-cli`
   W-40).
+- An exception to the directive `doc-versioning` (dl-042): a task leaves the `Version`/`Date` line of
+  `docs/00_reference/ux-reference.md` and `docs/user-guide.md` as it is; the wave's gate task bumps
+  each once for the wave (`definition-of-done` › *Shared headers*).
 - The composer's region of `AGENTS.md` names four agent roles, the `bug` gates of the pack and `close`
   right after the retrospective; its *This repository* section corrects all three (the DNA's seven
   roles, R-3, R-8).

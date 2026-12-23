@@ -1,6 +1,6 @@
 # Publishing to npm
 
-**Version:** 0.16 · **Date:** 2026-12-22 (0.16: `semver` through `verdaccio` accepted, 19 findings — release-submit-rel-v0.3.2-plan step 6; 0.15: the kept pin `@playwright/test` 1.63.0 — task-092; 0.14: the EBADENGINE result scoped to the Node version run — task-092; 0.13: the accepted dev-only findings after the refresh, `verdaccio` 6.11.3, `engines.node` kept at 22.12.0 — task-092; 0.1: the publish pipeline, the approver's checklist, the
+**Version:** 0.17 · **Date:** 2026-12-23 (0.17: the approval on npmjs.com, the repository named in the `gh release` commands — dl-042; 0.16: `semver` through `verdaccio` accepted, 19 findings — release-submit-rel-v0.3.2-plan step 6; 0.15: the kept pin `@playwright/test` 1.63.0 — task-092; 0.14: the EBADENGINE result scoped to the Node version run — task-092; 0.13: the accepted dev-only findings after the refresh, `verdaccio` 6.11.3, `engines.node` kept at 22.12.0 — task-092; 0.1: the publish pipeline, the approver's checklist, the
 local staging smoke, the differences from WingFoil's pipeline — task-029; 0.2: review round 1 — a
 dispatch never promotes, the guard's limit, the dev-only audit findings, what is not verified yet;
 0.3: release v0.2.0 — the first version by hand, `stage` verified on Node 22.12.0, the GitHub
@@ -160,7 +160,8 @@ ships as a git tag only and a decision-log records it, as dl-004 did for v0.1 (R
    npm view wingfoil-ui dist-tags      # after: `latest` names this version
    ```
 
-   On npmjs.com the stage queue is under the account menu → *Staged Packages*; a freshly staged
+   The approval can also be given on npmjs.com, as for v0.3.2: the stage queue is under the account
+   menu → *Staged Packages*. A freshly staged
    version may first show an automated review, during which *Approve* is not available (WingFoil's
    runbook, v0.2.2). A bad staged version is discarded with `npm stage reject <stage-id>`: it never
    goes live.
@@ -173,17 +174,18 @@ ships as a git tag only and a decision-log records it, as dl-004 did for v0.1 (R
 
    ```bash
    npm view wingfoil-ui@X.Y.Z dist.integrity
-   echo "sha512-$(gh release download vX.Y.Z -p 'wingfoil-ui-X.Y.Z.tgz' -O - | openssl dgst -sha512 -binary | openssl base64 -A)"
+   echo "sha512-$(gh release download vX.Y.Z -R wingfoil/wingfoil-ui -p 'wingfoil-ui-X.Y.Z.tgz' -O - | openssl dgst -sha512 -binary | openssl base64 -A)"
    ```
 
    Then publish it:
 
    ```bash
-   npm view wingfoil-ui@X.Y.Z version && gh release edit vX.Y.Z --draft=false --latest
+   npm view wingfoil-ui@X.Y.Z version && gh release edit vX.Y.Z -R wingfoil/wingfoil-ui --draft=false --latest
    ```
 
    The `&&` publishes only when npm answers the version.
-   After a **rejected** stage, delete the draft: `gh release delete vX.Y.Z --yes` (the tag stays).
+   After a **rejected** stage, delete the draft (the tag stays):
+   `gh release delete vX.Y.Z -R wingfoil/wingfoil-ui --yes`.
    If the `release` job failed (nothing created), *Re-run failed jobs* re-runs it alone; if it
    failed after creating the draft, delete the draft first.
 6. `release-publishing` `publish` post-check: `npm view wingfoil-ui@X.Y.Z version` answers the

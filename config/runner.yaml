@@ -56,6 +56,8 @@ launch:
   - backlog-item.red
   stop_before:
   - end-of-life
+  # dl-042: the agent's git identity comes from a config file, so a test fixture keeps its own.
+  identity: gitconfig
 phases:
   integrate:
   - backlog-item.done
@@ -81,6 +83,63 @@ permissions:
   extra:
   - Bash(npm ci:*)
   - Bash(node scripts/checks/:*)
+  # The wave gate's audit, in this form only (governance-evolution-24).
+  - Bash(npm audit --omit=dev)
+  # dl-042: since runner 1.2.31 a launched Claude agent does not read .claude/settings.json; the
+  # runner's own denies do not name these three verbs, and the CLI lets any identity deprecate.
+  deny:
+  - Bash(npx wingfoil memory amend:*)
+  - Bash(npx --no-install wingfoil memory amend:*)
+  - Bash(npm run wingfoil -- memory amend:*)
+  - Bash(npm run -s wingfoil -- memory amend:*)
+  - Bash(npm run --silent wingfoil -- memory amend:*)
+  - Bash(npm run-script wingfoil -- memory amend:*)
+  - Bash(npm run wingfoil memory amend:*)
+  - Bash(npm run -s wingfoil memory amend:*)
+  - Bash(node_modules/.bin/wingfoil memory amend:*)
+  - Bash(./node_modules/.bin/wingfoil memory amend:*)
+  - Bash(node node_modules/wingfoil/dist/cli.js memory amend:*)
+  - Bash(node ./node_modules/wingfoil/dist/cli.js memory amend:*)
+  - Bash(npx wingfoil memory deprecate:*)
+  - Bash(npx --no-install wingfoil memory deprecate:*)
+  - Bash(npm run wingfoil -- memory deprecate:*)
+  - Bash(npm run -s wingfoil -- memory deprecate:*)
+  - Bash(npm run --silent wingfoil -- memory deprecate:*)
+  - Bash(npm run-script wingfoil -- memory deprecate:*)
+  - Bash(npm run wingfoil memory deprecate:*)
+  - Bash(npm run -s wingfoil memory deprecate:*)
+  - Bash(node_modules/.bin/wingfoil memory deprecate:*)
+  - Bash(./node_modules/.bin/wingfoil memory deprecate:*)
+  - Bash(node node_modules/wingfoil/dist/cli.js memory deprecate:*)
+  - Bash(node ./node_modules/wingfoil/dist/cli.js memory deprecate:*)
+  - Bash(npx wingfoil workflow rekey:*)
+  - Bash(npx --no-install wingfoil workflow rekey:*)
+  - Bash(npm run wingfoil -- workflow rekey:*)
+  - Bash(npm run -s wingfoil -- workflow rekey:*)
+  - Bash(npm run --silent wingfoil -- workflow rekey:*)
+  - Bash(npm run-script wingfoil -- workflow rekey:*)
+  - Bash(npm run wingfoil workflow rekey:*)
+  - Bash(npm run -s wingfoil workflow rekey:*)
+  - Bash(node_modules/.bin/wingfoil workflow rekey:*)
+  - Bash(./node_modules/.bin/wingfoil workflow rekey:*)
+  - Bash(node node_modules/wingfoil/dist/cli.js workflow rekey:*)
+  - Bash(node ./node_modules/wingfoil/dist/cli.js workflow rekey:*)
+  - Read(**/runner.local.yaml)
+  - Read(//**/runner.local.yaml)
+  # governance-evolution-24, the approver's ruling of 2026-12-23: a launched agent does not change the
+  # runner, read outside the repository through git, publish, or rewrite commits (the task branch is
+  # updated by merge, and the runner adds the pair). git stash stays: the runner asks for it on a resume.
+  - Edit(/scripts/runner/**)
+  - Write(/scripts/runner/**)
+  - Bash(git diff --no-index*)
+  - Bash(git diff * --no-index*)
+  - Bash(git grep --no-index*)
+  - Bash(git grep * --no-index*)
+  - Bash(npm run publish*)
+  - Bash(npm run -s publish*)
+  - Bash(git rebase:*)
+  - Bash(git commit --amend:*)
+  - Bash(git commit * --amend*)
 journal:
   stream: summary
 # dl-040: a halt pauses the line and a failed run makes the loop sleep a round; the loop stays up
@@ -91,6 +150,10 @@ loop:
   stop_on: line
   on_halt: wait
   on_failure: wait
+  # dl-042: an approval outside launch.allow, or a notice that holds the line (budget, lock), pauses
+  # the loop instead of ending it.
+  on_approver: wait
+  on_line_notice: wait
 lines:
   trunk:
     release_line: rl-v1

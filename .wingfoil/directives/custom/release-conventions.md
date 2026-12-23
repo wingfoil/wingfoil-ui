@@ -9,7 +9,8 @@ tags: [custom, release, git, npm]
 
 # Directive — Release conventions of WingFoil UI
 
-**Version:** 1.11 · **Date:** 2026-12-21 (1.0: dl-008's tailoring of `release-submit`,
+**Version:** 1.12 · **Date:** 2026-12-23 (1.12: `sprint-review`, the evidence of `explore`, one
+tagged decision-log per retrospective, timing failures — `governance-evolution-24-plan`, dl-042; 1.0: dl-008's tailoring of `release-submit`,
 `release-publishing` and `retrospective`, re-applied on the `software` and `base` packs' workflows
 at their adoption — governance-alignment-rel-v0.3-plan step 3; 1.1: `mark-released` is the
 approver's `approve`, the retrospective's inventory in its plan — GA3-11 R-1, R-5; 1.2: when the
@@ -66,7 +67,8 @@ and the approver's steps are in `docs/publishing.md`.
   - `npm run test:coverage` green (statements at least 80 %), `npm run test:e2e` on Chromium,
     Firefox and WebKit, `npm run test:smoke`; `npm audit --omit=dev` reports 0 vulnerabilities;
   - `npm run test:timing` run alone through the machine-free slot, whatever the diff since its
-    last run, its load recorded (dl-009 action 6);
+    last run, its load recorded (dl-009 action 6); a failure is ruled as `definition-of-done` ›
+    *Timing failures* says (dl-042);
   - **exit criteria** (dl-020 action 1): each exit criterion of the release, by the check
     `release-planning` › *define-scope* named for it, recorded in the `release-submit` plan as *met*,
     *not met* or *not verified*, with its evidence;
@@ -150,19 +152,27 @@ hand, then the verbs (`wingfoil-cli` W-01):
   approved spec — the *Spec review*, `memory submit`, the approver's approve. A release's
   `identify-specs` then covers only what is left.
 
+## `sprint-review`
+
+The review compares each task's estimate with the durations of its runs in `docs/runs/`, in the
+Sprint's *Sprint Review* section (dl-042). A task with no estimate, or whose runs lack a duration,
+is named as such.
+
 ## `retrospective`
 
 - **`explore`**: the friction inventory — every point grouped by theme and citing its source
   (an element's Execution Notes, a plan's Session log, a review round) — is written in the
-  retrospective's own plan under `docs/05_plans/` (`retrospective_path` is `docs/05_plans/`, GA3-11
-  R-5). That directory always holds files, so the step's evidence is always met: the inventory in
-  the plan is what shows the step done; a retrospective with none is not.
+  retrospective's own plan under `docs/05_plans/` (GA3-11 R-5). The step produces nothing for the
+  engine (deviation R-12, dl-039): its evidence is the run's record, and the inventory in the plan
+  shows the work done; a retrospective with none is not.
   The inventory has one line on **changed Acceptance Criteria** (dl-035): how many were narrowed or
   widened in the release or Sprint, each with its task, who proposed it, why and the ruling (from
   the decisions' and the approve commits' reasons).
 - **`capture`**: a decision-log with the type's `dl-{n}-{slug}` id, added with
   `--tags retrospective` (`retrospective` › `approve` selects it by that tag), titled
-  `Retrospective <release or Sprint>`.
+  `Retrospective <release or Sprint>`. One per retrospective (dl-042): `approve` selects by the
+  tag, so a second one could close another Sprint's step. Points found after its approval go in the
+  retrospective's plan, and the next `governance-evolution` run takes them.
 
 ## Governance checks
 
