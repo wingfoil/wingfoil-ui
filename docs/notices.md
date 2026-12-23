@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-120-phase-branch-v0.3.3/review/1 -->
+### N-159 · 2026-12-23 · trunk:task-120-phase-branch-v0.3.3
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-23T16:14:31Z
+- **Line:** trunk
+- **Element:** trunk:task-120-phase-branch-v0.3.3
+- **Reason:** decision (run task-120-phase-branch-v0.3.3/review/1): Will the approver push design/dev-loop_v0.3.3 at d47e74b2 using the recorded commands and provide the gates.yml run ID, SHA and every job result for AC-3?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-159 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
