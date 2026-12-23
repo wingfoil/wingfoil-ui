@@ -1,6 +1,6 @@
 # Publishing to npm
 
-**Version:** 0.15 · **Date:** 2026-11-24 (0.15: the kept pin `@playwright/test` 1.63.0 — task-092; 0.14: the EBADENGINE result scoped to the Node version run — task-092; 0.13: the accepted dev-only findings after the refresh, `verdaccio` 6.11.3, `engines.node` kept at 22.12.0 — task-092; 0.1: the publish pipeline, the approver's checklist, the
+**Version:** 0.16 · **Date:** 2026-12-22 (0.16: `semver` through `verdaccio` accepted, 19 findings — release-submit-rel-v0.3.2-plan step 6; 0.15: the kept pin `@playwright/test` 1.63.0 — task-092; 0.14: the EBADENGINE result scoped to the Node version run — task-092; 0.13: the accepted dev-only findings after the refresh, `verdaccio` 6.11.3, `engines.node` kept at 22.12.0 — task-092; 0.1: the publish pipeline, the approver's checklist, the
 local staging smoke, the differences from WingFoil's pipeline — task-029; 0.2: review round 1 — a
 dispatch never promotes, the guard's limit, the dev-only audit findings, what is not verified yet;
 0.3: release v0.2.0 — the first version by hand, `stage` verified on Node 22.12.0, the GitHub
@@ -219,6 +219,16 @@ through `typedoc` and the `@verdaccio/*` packages of `verdaccio` 6.11.3 (`verdac
 is usable in range (`typedoc`'s, as before) and they run only in the API docs build and the staging
 smoke, on a machine or CI runner, never in the published package. Status: **accepted risk**
 (moderate, dev-only); re-checked at release validation.
+
+**Accepted at the release validation of v0.3.2** (the approver, 2026-12-22,
+`release-submit-rel-v0.3.2-plan` step 6; `npm audit --json` on `main` `4871d266`, Node 24.22.3 /
+npm 11.19.1): `npm audit` reports 19 findings (0 critical, 0 high, 19 moderate), `npm audit
+--omit=dev` reports 0. The 19th is `semver` (Regular Expression Denial of Service in range parsing,
+GHSA-rfgr-cjwv-66j6) through `@verdaccio/core` and `@verdaccio/package-filter` of `verdaccio`
+6.11.3; `minimatch` now also carries GHSA-c859-jr93-m5j4, through the same `typedoc` and
+`@verdaccio/core` paths. Reason they stay: as above, they run only in the API docs build and the
+staging smoke, never in the published package. Status: **accepted risk** (moderate, dev-only);
+re-checked at release validation.
 
 **Kept pin: `@playwright/test`, `playwright` and `playwright-core` at 1.63.0** (task-092,
 `trunk:task-092-development-dependencies-refreshed-and-the-node-engine-aligned`, commit `90fba817`;

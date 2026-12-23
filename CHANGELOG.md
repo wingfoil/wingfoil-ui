@@ -5,11 +5,20 @@ All notable changes to WingFoil UI are recorded in this file. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html); release `v0.1` is the git tag `v0.1.0`,
 release `v0.2` the git tag `v0.2.0` and the npm version `wingfoil-ui@0.2.0`, release `v0.3` the git
 tag `v0.3.0` and the npm version `wingfoil-ui@0.3.0`, its patch `v0.3.1` the git tag `v0.3.1` and
-the npm version `wingfoil-ui@0.3.1`.
+the npm version `wingfoil-ui@0.3.1`; its patch `v0.3.2`, in release validation, will be the git tag
+`v0.3.2` and the npm version `wingfoil-ui@0.3.2`.
 
 ## [Unreleased]
 
 ## [0.3.2] - unreleased
+
+**New features on the screens already shipped.** A patch of v0.3 that carries features, a
+deviation from semantic versioning the approver accepted (dl-021 Decision 2): a home page with one
+card per project, *Traceability* rows of one height and a *Show bugs* checkbox, a text filter on the
+Memory list, a count badge on Today's sidebar entry, UI categories and the missing reference
+warning on an element, a *Fields* box before its document, icons on the DNA cards, built-in and
+custom badges on Directives; and the fixes of seven bugs. Supports WingFoil **0.2.2 to 0.3.x**
+(contract-tested: 0.2.2 and 0.3.2). In release validation: not tagged, not on npm.
 
 ### Added
 
@@ -64,11 +73,12 @@ the npm version `wingfoil-ui@0.3.1`.
   bug-059): on *Traceability* the row toggles only on a click inside the row on screen; a click in
   the chip's tooltip (rendered in a portal) no longer opens or closes its inline detail. A click
   elsewhere on the row and the keyboard paths are unchanged.
-- Scenario M-02.2 of the Memory list e2e spec (bug-054) no longer misses its bucket click on
-  Firefox (task-100). The cause: when the configuration read answers after the element list, the
-  page intro appears above the filters and moves the bucket link down by one line, so a click
-  measured before lands off the link. The scenario now forces that late answer on every run, waits
-  for the intro and clicks the link once.
+- Scenario M-02.2 of the Memory list e2e spec (bug-054) no longer misses its bucket click on Firefox
+  (task-100). The cause: when the configuration read answers after the element list, the page intro
+  appears above the filters and moves the bucket link down by one line, so a click measured before
+  lands off the link. The scenario now forces that late answer on every run, waits for the intro and
+  clicks the link once. The page's one-line shift itself is unchanged (user guide, *Known
+  limitations*).
 - **A repository configuration git cannot read opens the project read-only with no identity**
   (bug-057, task-101): with a line git cannot parse in the project's `.git/config`, `GET /api/p/:pid`
   answers 200 — identity `no-identity`, read-only `not-in-team` and `repository-unavailable`,
@@ -107,6 +117,25 @@ the npm version `wingfoil-ui@0.3.1`.
 
 - The `repeat` input of `gates.yml` runs on the engine the new `engine` input names: Chromium by
   default, Firefox or WebKit selectable (task-100).
+
+### Known limitations
+
+bug-065 and bug-066 are planned for v0.3.3 (`release: "v0.3.3"` in their records under
+`docs/04_memory/bugs/`); bug-058 is fixed in this release (`release: "v0.3.2"`) but stays `resolved`
+until bug-066 is. The limitations of *[0.3.1]* that this release fixes are listed under *Fixed*
+above.
+
+- **The page's responsiveness while a body renders is checked alone, not under the full timing
+  suite** (bug-058 with bug-066): task-102's check — the longest main-thread task under 200 ms for
+  the distributed emphasis shapes — passes when its spec runs alone (105–154 ms) and fails within
+  the whole `npm run test:timing` suite, where the bound has no margin. Accepted at bug-066's
+  triage as a margin of the test, not of the page; bug-058 stays `resolved`, not closed, until
+  bug-066 is fixed.
+- **The cause of a project's stalled read is not located** (bug-065): task-117 bounds the stall
+  (bug-064) — the waiting requests answer 500 `internal` after 120 seconds and the next request
+  reads again, logged at warn — but what leaves the read pending after a write on a long-running
+  console is not reproduced. A view that shows an internal error after a long wait recovers on
+  reload.
 
 ## [0.3.1] - 2026-12-09
 

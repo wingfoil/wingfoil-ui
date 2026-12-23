@@ -5,11 +5,14 @@ local server that drives the `wingfoil` CLI.
 
 > **Status: v0.3 — Project state, released as `0.3.0`, with its patch v0.3.1 — Corrections, released
 > as `0.3.1`** (git tag `v0.3.1`, npm `wingfoil-ui@0.3.1`; security, display and layout fixes:
-> [CHANGELOG](CHANGELOG.md) *[0.3.1]*; the previous release `v0.2.0` was *Unblock*). See on *Today*
-> what requires you, where the project stands and what happened last, decide gates and submit work
-> through the project's own WingFoil CLI, follow every reference on *Traceability*, read the
-> project's `.wingfoil/ui.yaml` or apply a preset, and keep your copy in sync with its remote. No
-> editing, no workflow views and no agents yet (see [What v0.3 does not do](#what-v03-does-not-do)).
+> [CHANGELOG](CHANGELOG.md) *[0.3.1]*; the previous release `v0.2.0` was *Unblock*); its patch
+> **v0.3.2 — New features on the screens already shipped** is in release validation, not tagged yet
+> (a home page, *Traceability* and Memory list additions, badges, fixes: [CHANGELOG](CHANGELOG.md)
+> *[0.3.2]*). See on *Today* what requires you, where the project stands and what happened last,
+> decide gates and submit work through the project's own WingFoil CLI, follow every reference on
+> *Traceability*, read the project's `.wingfoil/ui.yaml` or apply a preset, and keep your copy in
+> sync with its remote. No editing, no workflow views and no agents yet (see [What v0.3 does not
+> do](#what-v03-does-not-do)).
 
 ## What it is
 
@@ -26,13 +29,13 @@ What v0.3 offers:
 
 | Area | What you get |
 |------|--------------|
-| Projects | add a local folder or clone a remote; switch between projects; remove one from the list (its files are not touched); unavailable projects marked with the reason |
+| Projects | add a local folder or clone a remote; switch between projects; remove one from the list (its files are not touched); unavailable projects marked with the reason; *(v0.3.2)* a home page with one card per project, its completion and the items requiring you |
 | Project header | the project's WingFoil version against the supported range, missing capabilities, your identity (the git author email WingFoil authorises), the role view for members with several roles, read-only notices, *How to join* for a user not in the team, the notification bell (what requires you, the last Memory events) |
-| Today | the project's start page: the **progress card** (current scope, project completion, iterated, open defects, pending gates), *Requires you* with one action per item, *Waiting on others* with who must act — each with type and state filters, short ids and entry dates —, *Your roles* as role tags, *Recent activity* |
-| Memory | every element type of `.wingfoil/memory.yaml` with counts, state filters (also the states of a bucket), *Missing required references*, *local changes* markers, live refresh |
-| Traceability | every reference (a pattern of `ui.yaml` or another element's id) with its linked elements and completion, in the current release or the whole project, with filters and an inline detail |
-| Element page and side panel | the element as a page (also by short id) or in a side panel over Today and the bell; state machine, rejection banner, summary rendered as Markdown and the whole document, references (missing required fields flagged), directives, history with commits; the **gate footer** (every outcome side by side, a reason required) and **Submit**, blocked with the reason on local changes or a copy behind its remote; a toast with the `wf(…)` commit after each action |
-| DNA · Directives · Team | the project's DNA; directives with their bound roles and rendered body; team members with roles and pending gates, agents that never approve |
+| Today | the project's start page: the **progress card** (current scope, project completion, iterated, open defects, pending gates), *Requires you* with one action per item, *Waiting on others* with who must act — each with type and state filters, short ids and entry dates —, *Your roles* as role tags, *Recent activity*; *(v0.3.2)* a count badge on its sidebar entry |
+| Memory | every element type of `.wingfoil/memory.yaml` with counts, state filters (also the states of a bucket), *Missing required references*, *local changes* markers, live refresh; *(v0.3.2)* a text filter by title or id |
+| Traceability | every reference (a pattern of `ui.yaml` or another element's id) with its linked elements and completion, in the current release or the whole project, with filters and an inline detail; *(v0.3.2)* rows of one height and a *Show bugs* checkbox |
+| Element page and side panel | the element as a page (also by short id) or in a side panel over Today and the bell; state machine, rejection banner, summary rendered as Markdown and the whole document, references (missing required fields flagged), directives, history with commits; the **gate footer** (every outcome side by side, a reason required) and **Submit**, blocked with the reason on local changes or a copy behind its remote; a toast with the `wf(…)` commit after each action; *(v0.3.2)* a *Fields* box before the document, the UI categories and the missing reference warning |
+| DNA · Directives · Team | the project's DNA (*(v0.3.2)* icons beside the card titles); directives with their bound roles and rendered body (*(v0.3.2)* *Built-in* and *Custom* badges, the overridden one dimmed); team members with roles and pending gates, agents that never approve |
 | Documentation | index of the DNA's `paths.docs` (without Memory and plan files), Markdown rendered inside the UI |
 | Git status and sync | in the sidebar: branch, local changes, ahead/behind; *Fetch*, *Update* (fast-forward only) and *Push*; Auto-fetch (on by default), Auto-update and Auto-push (off by default) |
 | UI settings | *Configuration › UI settings*: the sync settings, the theme (*System*, *Light*, *Dark*), the action log size; kept on this computer, never committed |
@@ -124,8 +127,8 @@ start the published version instead of your tarball.
   reject.
 - No git beyond fetch, fast-forward update and push: no merge, rebase, stash or forced push, no
   push to a `pushRemote`.
-- No workflow views, timeline, git tree, files view or command palette, no agent launch (v0.4); no
-  notification outside the console (`docs/01_vision/07_sequencer.md`).
+- No timeline, git tree, files view or command palette (v0.3.3, not released); no workflow views
+  or agent launch (v0.4); no notification outside the console (`docs/01_vision/07_sequencer.md`).
 - Known limitations, among them the declared risk of *Auto-update*:
   [user guide — Known limitations](docs/user-guide.md#known-limitations).
 
@@ -138,8 +141,8 @@ the matrix lists it. A project outside the range, or whose `wingfoil --version` 
 version (WingFoil 0.3 adds its build, e.g. `0.3.1 (870bd44…)`, which is accepted), opens read-only
 with the range in the reason.
 
-Support matrix (contract-tested versions): `0.2.2`, `0.3.2` (`0.3.0` was tested on `0.2.2` and
-`0.3.1`).
+Support matrix (contract-tested versions): `0.2.2`, `0.3.2`, unchanged on `main` for v0.3.2, not
+tagged yet (`0.3.0` was tested on `0.2.2` and `0.3.1`).
 
 Capabilities (`contracts/capabilities.json`): a capability is read-only below its minimum version
 and hidden when a project condition it needs does not hold. A capability this release does not use
