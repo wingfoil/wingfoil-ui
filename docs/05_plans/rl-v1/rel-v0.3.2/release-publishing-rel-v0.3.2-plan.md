@@ -117,15 +117,20 @@ whether `v0.3.2` is tagged again on the fixed commit or a patch follows (`docs/p
   51288828618 on `df053a22` (push of `design/release-submit_v0.3.2`).
 - Plan added with `memory add --type plan` (`e7694eff`); `parent`, `element`, `release` and
   `version` set by hand before the submit, as for `release-publishing-rel-v0.3.1-plan`.
+- **Step 2** — bug-069: `gates.yml` run 51288828618 on `df053a22` (push of
+  `design/release-submit_v0.3.2`) all green — `coverage` 329 test files passed, 1 skipped, no
+  failure (statements 96.84 %), `e2e-chromium` 279 + 278 passed, `checks`, `contract`, `smoke`,
+  `publish-smoke`, `own-specs` on Firefox and WebKit success; the approver's `in-review → resolved`
+  (`ae0fed97`).
 - **Step 3** — Execution Notes of `patch-v0.3.2` (`f58ca28f`): *Implementation* (Sprint
   `sprint-003` by wave: the tasks' `done` commits from `git log -S'status: done'`, the gates, the
   merges, the deviations) and *Submit & Publishing* up to bug-069's fix.
-- **Step 4 — release-commit** `61caf1ba` `chore(release): v0.3.2`, prepared on
-  `design/release-submit_v0.3.2` and brought to `main` only after bug-069 is `resolved` (RP32P-5):
-  `0.3.2` in `package.json`, `contracts/`, `server/`, `web/` and five `package-lock.json` entries
-  (`npm version 0.3.2 --no-git-tag-version --workspaces --include-workspace-root`); CHANGELOG
-  `[0.3.2] - 2026-12-23`, `[Unreleased]` from `v0.3.2` and the `[0.3.2]` link definition; README
-  (status released, the release tag in the checkout steps, the support matrix); user guide 0.71; CLI
+- **Step 4 — release-commit** `93224210` `chore(release): v0.3.2` (`61caf1ba` on
+  `design/release-submit_v0.3.2`, brought to `main` after bug-069 was `resolved`, RP32P-5): `0.3.2`
+  in `package.json`, `contracts/`, `server/`, `web/` and five `package-lock.json` entries (`npm
+  version 0.3.2 --no-git-tag-version --workspaces --include-workspace-root`); CHANGELOG `[0.3.2] -
+  2026-12-23`, `[Unreleased]` from `v0.3.2` and the `[0.3.2]` link definition; README (status
+  released, the release tag in the checkout steps, the support matrix); user guide 0.71; CLI
   reference 0.13; `CLAUDE.md` 0.37. `docs/00_reference/ux-reference.md` needs no change: its v0.3.2
   entries carry no *unreleased* mark (`grep -ci unreleased` → 0). `node bin/wingfoil-ui.cjs
   --version` → `0.3.2`; `npm run format:check` clean; `npm test -- test/package test/docs
@@ -134,6 +139,6 @@ whether `v0.3.2` is tagged again on the fixed commit or a patch follows (`docs/p
   — major: the release commit made before bug-069 is `resolved` (by design it waits on the branch,
   RP32P-5: kept); minor: `ux-reference.md` untouched with no record (recorded above); nits: the user
   guide's intro wrap, `CLAUDE.md`'s "once v0.3.2 is released", the Execution Notes' "governance
-  files only" for bug-069's fix and "design re-run three times" — fixed in the round-1 commit.
+  files only" for bug-069's fix and "design re-run three times" — fixed in the round-1 commit (`dea89e88`).
   Round 2 **PASS** (one nit not applied: `sprint-003`'s dates in the Execution Notes are those of
   v0.3.2's development, worded as for `patch-v0.3.1`).
