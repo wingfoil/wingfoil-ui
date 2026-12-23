@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:state-trunk-sw-life-cycle-1-plan-backlog-item.start@task:task-120-phase-branch-v0.3.3 -->
 ### N-158 · 2026-12-23 · trunk:task-120-phase-branch-v0.3.3
 
-- **Status:** open
+- **Status:** closed 2026-12-23T14:55:25Z — dl-043: the start phase uses memory.submit; task-120 started
 - **Kind:** state
 - **Opened:** 2026-12-23T14:36:02Z
 - **Line:** trunk
 - **Element:** trunk:task-120-phase-branch-v0.3.3
 - **Reason:** backlog-item.start@task:task-120-phase-branch-v0.3.3 must move task:task-120-phase-branch-v0.3.3 out of backlog, and no action of its phase lets its launch do it (an element.set_state that is no plain submit, no memory.submit): the step is not launched
 - **Unblock:** `give backlog-item.start a memory.submit action, or turn on hand_records.set_state in config/runner.yaml (cd <runner home> && node scripts/runner/run.mjs --check-config lists such phases); then run the line again`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-sprint-004/sprint-review/1 -->
 ### N-157 · 2026-12-22 · trunk:sprint-004
