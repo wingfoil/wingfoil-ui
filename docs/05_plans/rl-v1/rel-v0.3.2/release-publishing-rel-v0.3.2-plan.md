@@ -142,3 +142,10 @@ whether `v0.3.2` is tagged again on the fixed commit or a patch follows (`docs/p
   files only" for bug-069's fix and "design re-run three times" — fixed in the round-1 commit (`dea89e88`).
   Round 2 **PASS** (one nit not applied: `sprint-003`'s dates in the Execution Notes are those of
   v0.3.2's development, worded as for `patch-v0.3.1`).
+- **Step 6 — staging-rehearsal** (RP32P-2; `main` pushed to `b3794b82` on the approver's OK):
+  `gh workflow run publish.yml --ref main` → run **51296904996** on `b3794b82` (the release commit
+  `93224210` plus documents, the plan and the `release-commit` finalize only) **green**: `gate` on
+  Node 22.22.2 — `test:coverage` 329 test files passed, 1 skipped (statements 96.85 %),
+  `test:smoke` passed, `npm pack` `wingfoil-ui-0.3.2.tgz` (774.0 kB, 193 files); `stage` on Node
+  22.12.0 — `test:publish-smoke` 11/11 (`npm ci` warns `EBADENGINE` for development dependencies
+  that ask for a newer Node, as for v0.3.1); `promote` and `release` skipped (a dispatch).
