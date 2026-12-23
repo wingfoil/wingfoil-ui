@@ -23,7 +23,7 @@ with 2FA (npmjs.com offers no trusted publisher for a name with no version): tha
 provenance statement, and its GitHub Release was made by hand (2026-10-20). **v0.1 — Read-only
 console** (git tag `v0.1.0`) was not published on npm (dl-004). Next: **v0.3.3 — Work that does not
 depend on WingFoil v0.4** (`patch-v0.3.3`, planned in `sprint-planning-rel-v0.3.3-plan`): its tasks
-join `sprint-004` (run `sw-life-cycle-1-plan`) once v0.3.2 is released, and the runner's loop, held
+join `sprint-004` (run `sw-life-cycle-1-plan`) after v0.3.2's release, and the runner's loop, held
 before `sprint.sprint-review`, resumes. The order of the releases up to v0.4.1 is
 `dl-021-scope-and-order-of-the-releases-from-v0.3.1-to-v0.4.1`.
 

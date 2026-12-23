@@ -24,8 +24,7 @@ is listed in the [CHANGELOG](../CHANGELOG.md); this guide describes v0.3, releas
 tag `v0.3.0`, npm `wingfoil-ui@0.3.0`), with its patch v0.3.1 (*Corrections*), released as `0.3.1`
 (git tag `v0.3.1`, npm `wingfoil-ui@0.3.1`), and its patch v0.3.2 (*New features on the screens
 already shipped*), released as `0.3.2` (git tag `v0.3.2`, npm `wingfoil-ui@0.3.2`): what v0.3.1
-changes is marked
-*(v0.3.1)*, what v0.3.2 changes *(v0.3.2)*.
+changes is marked *(v0.3.1)*, what v0.3.2 changes *(v0.3.2)*.
 
 Contents: [Launching](#launching) · [Session](#the-session-and-the-browser) ·
 [Projects](#projects) · [Project header](#the-project-header) · [Today](#today) · [Memory](#memory) ·

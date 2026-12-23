@@ -136,8 +136,8 @@ Each criterion names its check (dl-020 action 1); `pre-release-checks` records e
   run 50346942682 green; the same timing deviation, accepted as in Wave 1 (N-100); merged into
   `main` `d6106321`.
 - Deviations: red amendments on task-105 (N-095: two post checks of a phase merge could not both
-  pass) and task-117; task-117's design re-run three times (rulings N-096 (b), N-098); bug-065 (the
-  cause of bug-064's stall) left `open`, bounded by task-117.
+  pass) and task-117; task-117's design run in three sessions (rulings N-096 (b), N-098); bug-065
+  (the cause of bug-064's stall) left `open`, bounded by task-117.
 
 ### Submit & Publishing
 
@@ -157,5 +157,5 @@ Each criterion names its check (dl-020 action 1); `pre-release-checks` records e
 - 2026-12-23 — `release-publishing-rel-v0.3.2-plan` opened (`e7694eff`, `7271b342`). Found before
   it: `publish.yml`'s `gate` runs `test:coverage`, so bug-069 (accepted as RS32-8 at the release
   validation) would have stopped the tag run; the approver chose to fix it first: triaged
-  `cabd5896`, planned `aacc1981`, fix `c99eaed3` (the empty `v0.3.3` partition, governance files
-  only), `in-review` `df053a22`.
+  `cabd5896`, planned `aacc1981`, fix `c99eaed3` (the empty `v0.3.3` partition: the backlog tool,
+  its test and the partition, no file of the npm package), `in-review` `df053a22`.
