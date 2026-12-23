@@ -60,3 +60,25 @@ record each check with its evidence.
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### Design
+
+- **Read first.** `flow` is `direct`: no red-first criterion, so no red step; the checks run in
+  green (`definition-of-done` › *The `direct` path*). No product code and no spec changes: no spec
+  in `docs/04_memory/design/specs/` governs the branch name or `PHASE_BRANCH`; dl-018 and dl-025 do.
+- **Facts found** (`git branch -a --list '*dev-loop*'`, `grep -n PHASE_BRANCH
+  .github/workflows/gates.yml`, `grep -n status docs/04_memory/planning/v1/patch-v0.3.2.md`):
+  `design/dev-loop_v0.3.3` does not exist yet (only `_v0.3.1`, `_v0.3.2`); `gates.yml` line 71 sets
+  `PHASE_BRANCH: design/dev-loop_v0.3.2`; `patch-v0.3.2` is `released` (N-145, N-146 satisfied).
+- **Classification** — all four are characterization (verification of a repository and runner
+  state, none red-first):
+  - AC-1 the branch: green creates `design/dev-loop_v0.3.3` from `main`, then checks
+    `git show <sha>:docs/04_memory/planning/v1/patch-v0.3.2.md` reads `released`.
+  - AC-2 `PHASE_BRANCH`: one first commit on the new branch changing only line 71 of `gates.yml`;
+    checked with `git diff --stat` (one file, one line).
+  - AC-3 green and pushed: the approver pushes (agent asks with `blocked decision`); then
+    `gh run list`/`gh run view` record run id, SHA and each job's result here.
+  - AC-4 the line switched: the approver edits `lines.trunk.branch` (`wingfoil-cli` rule 13),
+    fast-forwards the home, runs `--dry-run`; the commit is recorded here.
+- **Order and risk.** AC-3 and AC-4 need the approver; one question per stop. No new tests or docs
+  are expected; `CLAUDE.md` and `docs/` mention no phase-branch name that this task changes.
