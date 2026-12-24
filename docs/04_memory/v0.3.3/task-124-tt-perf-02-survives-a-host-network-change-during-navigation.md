@@ -60,3 +60,40 @@ G-10.1 of `test:timing` (`test/e2e/performance.spec.ts`) failed once with `page.
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### Design (developer, as architect)
+
+Read: `test/e2e/support/perf.ts`, `test/e2e/support/console.ts` (`openConsole`, one `page.goto`),
+`test/e2e/performance.spec.ts` (TT-PERF-02 at its `page.goto` of each element after the first;
+`openConsole` for the first), `test/README.md` *Timing suite*. No spec constrains this task (test
+infrastructure only); no tech-spec is missing or needs revision. The stash of this worktree belongs
+to task-108 and is left as it is.
+
+- **Shape.** A new module `test/e2e/support/navigation-retry.ts`, with no import (so Vitest loads it
+  without Playwright): `isNetworkChanged(error)` (the message contains `net::ERR_NETWORK_CHANGED`),
+  and `retryNetworkChange(navigate, log = console.warn)`, which runs `navigate()`; on that error
+  alone it logs one line `navigation retried after net::ERR_NETWORK_CHANGED: <message>` and runs
+  `navigate()` once more, whose result or error is the call's. Any other error, and the second
+  failure, propagate unchanged. The retry wraps the navigation only, never the timed
+  `timeWrite` / `timeNavigation`, so the retry is not in a measured time (AC-1).
+- **Scope.** Used in `performance.spec.ts` only: the TT-PERF-02 `page.goto` and its first
+  `openConsole`, and the other `@perf` navigations that go through `page.goto` / `openConsole`.
+  `openConsole` itself and the other specs stay as they are.
+- **Test (AC-2).** `test/harness/navigation-retry.test.ts` (Vitest, no browser): once → resolves, one
+  log line naming the error, two calls; twice → rejects with the error, two calls; another error →
+  rejects, one call, no log; success → one call, no log.
+- **AC-3** is a gate run, not a test: `gates.yml` `repeat` with TT-PERF-02's spec, 20 runs, at the
+  review/green evidence.
+- **AC-4**: `test/README.md` *Timing suite* (the retry and its log line, version bump) and
+  `CHANGELOG.md` *Unreleased* (*Fixed*, bug-067).
+
+Classification of the acceptance criteria:
+
+| AC | Class | Why |
+|----|-------|-----|
+| AC-1 | red-first | the helper does not exist; its unit test fails first |
+| AC-2 | red-first | the same test: red on the phase branch's head, green after |
+| AC-3 | characterization | a repeat run of the gate on the finished change, no new behaviour to fail first |
+| AC-4 | characterization | documents the behaviour; checked by review and the public-text test |
+
+Size: under one active day. Security probes: none (test code only).
