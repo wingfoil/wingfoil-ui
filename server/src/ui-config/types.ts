@@ -85,5 +85,5 @@ export interface EffectiveUiConfig {
   holds: Valued<ReadonlyMap<string, ReadonlyMap<string, HoldCondition>>>;
   artifacts: Valued<readonly { path: string; phase: string }[]>;
   /** spec-013 §3: `git.baseBranch` of a valid file, else `null`. */
-  baseBranch: string | null;
+  baseBranch?: string | null;
 }

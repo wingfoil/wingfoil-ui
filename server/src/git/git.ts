@@ -726,6 +726,13 @@ export class GitReads {
     return (await this.read(args)).stdout !== '';
   }
 
+  /** spec-013 §7: the blob of `file` (relative to the project folder) at HEAD, or `undefined`. */
+  async blobOf(file: string): Promise<string | undefined> {
+    const result = await this.run(['--no-optional-locks', 'rev-parse', '--verify', '--quiet', `HEAD:./${file}`]);
+    if (result.ended === 'exit' && result.exitCode !== 0) return undefined;
+    return this.check(result).stdout.trim() || undefined;
+  }
+
   /** spec-013 §7: the committer time of the last commit of HEAD that touches `file`, or `undefined`. */
   async lastCommitTime(file: string): Promise<number | undefined> {
     const args = ['--no-optional-locks', '--literal-pathspecs', '-c', 'log.showSignature=false', 'log', '-1', '--format=%ct', 'HEAD', '--', file];
