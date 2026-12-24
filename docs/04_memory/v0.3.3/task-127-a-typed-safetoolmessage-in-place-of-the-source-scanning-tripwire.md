@@ -233,6 +233,9 @@ outside the type boundary. The park reason is the tracked finding and required s
 - `git stash show -p stash@{0}` showed unrelated work; left untouched.
 - `git diff --name-only HEAD...design/dev-loop_v0.3.3` was empty; `git diff --check` passed.
 - `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` passed.
+- `npm run test -- test/server/tool-messages.test.ts test/types test/server/http test/server/writes
+  test/server/cli test/docs test/governance`: 58 files and 1 087 tests passed. The heavy contract
+  gate was not rerun locally (CI policy).
 - An adversarial temporary `test/types/review-127-probe.types.ts` assigned raw strings containing
   a path, ESC and U+202E to `ApiError` with `code: 'local-changes-in-the-way'`, `detail.files`, and
   to `ApiError` with `code: 'cli-refused'`, `detail.reasons`. It also assigned raw `detail.files`
