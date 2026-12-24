@@ -55,17 +55,6 @@ command it names.
 - **Reason:** decision (run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/start/2): Please run `gates.yml` `repeat` (spec `test/e2e/performance.spec.ts`, 20 runs) on the task-124 branch head and record the run id, SHA and outcome, or rule on how AC-3 is evidenced. I cannot push or run `gh`, so I could not obtain it.
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-166 --reason "<ruling>" [--reject]`
 
-<!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.refactor@task:task-123-the-alias-bound-test-passes-under-external-load -->
-### N-165 · 2026-12-24 · trunk:task-123-the-alias-bound-test-passes-under-external-load
-
-- **Status:** open
-- **Kind:** merge
-- **Opened:** 2026-12-24T13:06:09Z
-- **Line:** trunk
-- **Element:** trunk:task-123-the-alias-bound-test-passes-under-external-load
-- **Reason:** backlog-item.refactor@task:task-123-the-alias-bound-test-passes-under-external-load: a check asked to merge design/dev-loop_v0.3.3 into task/task-123-the-alias-bound-test-passes-under-external-load, and the merge stopped (Auto-merging CHANGELOG.md); the runner undid it: merge it by hand in the worktree, then --resume
-- **Unblock:** `cd <trunk worktrees>/task-123-the-alias-bound-test-passes-under-external-load && git merge --no-ff design/dev-loop_v0.3.3`
-
 <!-- key:decision-trunk-task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/start/2 -->
 ### N-164 · 2026-12-24 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
 
@@ -80,6 +69,17 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.refactor@task:task-123-the-alias-bound-test-passes-under-external-load -->
+### N-165 · 2026-12-24 · trunk:task-123-the-alias-bound-test-passes-under-external-load
+
+- **Status:** closed 2026-12-24T16:11:35Z — phase branch merged by hand into the task branch (db10e266), both CHANGELOG entries kept
+- **Kind:** merge
+- **Opened:** 2026-12-24T13:06:09Z
+- **Line:** trunk
+- **Element:** trunk:task-123-the-alias-bound-test-passes-under-external-load
+- **Reason:** backlog-item.refactor@task:task-123-the-alias-bound-test-passes-under-external-load: a check asked to merge design/dev-loop_v0.3.3 into task/task-123-the-alias-bound-test-passes-under-external-load, and the merge stopped (Auto-merging CHANGELOG.md); the runner undid it: merge it by hand in the worktree, then --resume
+- **Unblock:** `cd <trunk worktrees>/task-123-the-alias-bound-test-passes-under-external-load && git merge --no-ff design/dev-loop_v0.3.3`
 
 <!-- key:halt-trunk-environment -->
 ### N-169 · 2026-12-24 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
