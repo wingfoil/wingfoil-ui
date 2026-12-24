@@ -153,3 +153,22 @@ Reviewed `trunk:task-124-tt-perf-02-survives-a-host-network-change-during-naviga
   No product UI or governed write implementation changed. No bug is moved on rejection.
 - CI: pending for 2225959ca4af47536f61426d36265c8d5fd90fed (no remote head result independently
   fetched in this headless review; prior runner check results are recorded separately above).
+
+### start, after the review rejection (2026-12-24, developer)
+
+`trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation`
+
+- **F2 done** (`<worktree>`, commit `a0a7dddf`): `setupNavigation` in
+  `test/e2e/support/navigation-retry.ts` is the one boundary; `performance.spec.ts` reaches
+  `openConsole` and `page.goto` only through `openSetupConsole` / `gotoSetup` (`run` for
+  TT-PERF-01/04, `presetConsole` for TT-PERF-03/04, TT-PERF-02's first open and later goto).
+  `timeNavigation` and `timeWrite` stay outside. Other specs unchanged. Tests added to
+  `test/harness/navigation-retry.test.ts` (boundary behaviour; a source scan that fails on any raw
+  call and on a wrapped measurement). `test/README.md` 0.116 and `CHANGELOG.md` name the verified
+  coverage. Evidence: `npm run test -- test/harness/navigation-retry.test.ts test/docs/public-text.test.ts`:
+  2 files, 79 passed; `npm run typecheck`, `npm run lint`, `npm run format:check`: clean.
+- **F1 not done: AC-3.** The 20 consecutive TT-PERF-02 runs need `gates.yml` `repeat` on the pushed
+  branch. This step may not push and may not run `gh` (refused), so no run id, SHA or outcome exists.
+  Nothing is claimed for AC-3. Asked of the approver: run the `repeat` job (spec
+  `test/e2e/performance.spec.ts`, 20 runs) on the branch head and record the result, or rule on
+  how AC-3 is evidenced.
