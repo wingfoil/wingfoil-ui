@@ -718,7 +718,10 @@ export class ProjectSnapshot {
       // And the mark of ui.yaml whatever git says of it: an ignored file is in no status entry
       // (task-068 AC-2, spec-001 §4.4). File reads only, no process.
       const [measured, uiMark] = await Promise.all([
-        step('fingerprint', this.fingerprints.measure(status.entries, () => !dropped)),
+        step(
+          'fingerprint',
+          this.fingerprints.measure(status.entries, () => !dropped),
+        ),
         step('uiMark', uiYamlMark(this.root)),
       ]);
       alive();

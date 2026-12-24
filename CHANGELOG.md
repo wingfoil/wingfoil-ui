@@ -13,9 +13,11 @@ the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and
 ### Fixed
 
 - **A project's check is bounded like its reads** (task-121, bug-065): the check of a project's
-  state (the git reads, the file fingerprint, the CLI discovery) and the watcher's set-up at its
-  opening now answer an internal error after 120 seconds instead of waiting for ever, free the
-  project for the next request, and a write whose check stalls releases its lock. The warn entry
+  state (the git reads, the file fingerprint, the CLI discovery) now rejects after 120 seconds
+  instead of waiting for ever, frees the project for the next request, and a write whose check
+  stalls releases its lock; a check dropped at its bound stores and publishes nothing when it
+  settles late. The watcher's set-up at the project's opening is bounded too: past the bound the
+  project goes on opening without it and the stall is logged. The warn entry
   `read pending past its bound: dropped` names the `step` still pending. This is a gap found by
   reading the code, not the proven cause of bug-065, which stays open until an entry names the read.
 
