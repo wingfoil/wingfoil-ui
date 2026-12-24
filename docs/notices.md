@@ -11,20 +11,45 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/start/2 -->
+### N-164 · 2026-12-24 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-24T10:01:51Z
+- **Line:** trunk
+- **Element:** trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+- **Reason:** decision (run task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/start/2): May the approver run in their own terminal, in the machine-free slot, the strict `WFUI_STRICT_REFRESH=1 npm run test:timing` measurements of AC-2 (red on the phase head, then green on this branch) and AC-3 (three consecutive runs with start time, load and per-shape longest task), so I can record them and submit task-122?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-164 --reason "<ruling>" [--reject]`
+
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it -->
+### N-163 · 2026-12-24 · trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it
+
+- **Status:** closed 2026-12-24T11:42:30Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-24T09:57:59Z
+- **Line:** trunk
+- **Element:** trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it
+- **Reason:** backlog-item.approve@task:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it waits for the approver
+- **Ready:** yes
+- **Head:** 9c54a7bb
+- **Evidence:** run task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it/review/2 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-163 --reason 'Approved backlog-item.approve@task:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it at 9c54a7bb: run task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it/review/2 completed'`
+
 <!-- key:failure-trunk-pre-git_fetch_-q_origin_Received_disconnect_from_140.82.121.3_p -->
 ### N-162 · 2026-12-24 · trunk:runner
 
-- **Status:** open
+- **Status:** closed 2026-12-24T09:54:07Z — the run got past the point where the line failed before
 - **Kind:** failure
 - **Opened:** 2026-12-24T09:48:58Z
 - **Line:** trunk
 - **Element:** trunk:runner
 - **Reason:** runner failure: git fetch -q origin: Received disconnect from 140.82.121.3 port 22:11: Bye Bye (the notice closes by itself once the line runs again without a failure)
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --dry-run`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it/design/1 -->
 ### N-161 · 2026-12-24 · trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it
