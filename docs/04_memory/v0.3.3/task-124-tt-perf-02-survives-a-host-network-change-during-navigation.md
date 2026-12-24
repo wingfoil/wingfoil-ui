@@ -110,3 +110,15 @@ wrapped the TT-PERF-02 navigations of `test/e2e/performance.spec.ts` (first `ope
 **Evidence** (in `<worktree>`): `npm run test -- test/harness/navigation-retry.test.ts`: 1 file,
 7 tests passed. `npm run typecheck`, `npm run lint`: clean. `npm run format:check`: only red's test
 file is flagged. Not run: AC-3 (20 runs through `gates.yml`), AC-4 docs (refactor).
+
+### refactor (2026-12-24, developer)
+
+`trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation`
+
+The code needed no cleaning (one small module, no import, the call sites read plainly). AC-4 done in
+`<worktree>`: `test/README.md` *Timing suite* names `retryNetworkChange`, the log line
+`navigation retried after net::ERR_NETWORK_CHANGED: <message>` and the unit test (version 0.115);
+`CHANGELOG.md` *Unreleased* › *Fixed* names the fix.
+
+**Evidence**: `npm run -s format:check`: all files formatted; `npm run test -- test/harness/navigation-retry.test.ts`:
+7 passed. Not run here: AC-3 (20 runs through `gates.yml` `repeat`, a gate run at review).
