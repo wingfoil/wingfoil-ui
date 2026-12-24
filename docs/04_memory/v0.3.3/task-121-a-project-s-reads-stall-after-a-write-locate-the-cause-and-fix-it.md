@@ -126,3 +126,48 @@ Which of these do you rule?
 
 Recommendation: **(a)** — the bound is cheap, it cannot change a read that is slow for other
 reasons, and without it a stalled check is the one state a restart is still the only cure for.
+
+### design (2026-12-24) — session 2: ruling N-161 (a), AC-3: the design as ruled
+
+The approver ruled (a) under AC-3, no amend: the unbounded check path is accepted as a located gap,
+not as the proven cause. **AC-2 is replaced by** the five items below; bug-065 stays open (not
+submitted at review); `CHANGELOG.md` *Unreleased* names "the bound on the check", not a fix of
+bug-065. The finding is recorded on bug-065 *Notes*, with the evidence: a console with the task-117
+bound, 22 hours and 3 active projects on 2026-12-23 and 24, logged no dropped read.
+
+**The design (one active day, no split; security probes: none, no git or CLI call changes):**
+
+1. `ProjectSnapshot.runCheck()`'s run is wrapped in `bounded()` (label `memo: 'check'`, `kind:
+   'check'`, `state` the last key or `none`), `cliFoundAgain()`'s `discover()` inside it; the
+   existing `clear` frees `running` at the bound, so the next `check()` starts fresh. `Snapshots.start`
+   races `entry.watcher?.started` against the same bound (label `memo: 'watcher'`) and goes on with
+   the watcher unstarted, logged. Test: `test/server/snapshot/check-bound.test.ts` (new), red-first
+   (fails by timeout on the phase head): a `GitReads`/`ReadFs` stand-in that never settles once;
+   `check()` rejects with `ReadStalledError` within the test bound (`readBoundMs`), then the next
+   `check()` and `view()` answer.
+2. The warn entry carries `step`, the one still pending: `status` | `email` | `remotes` |
+   `branchRemote` | `fingerprint` | `uiMark` | `discovery` | `watcher`; `runCheck()` sets a local
+   `step` before each await and `StallLabel` gains an optional `step` (read at the timer, so it is
+   the step pending at the bound). Test: the entry's `step` for each stand-in that stalls one step.
+3. A check dropped at its bound that settles late neither replaces a newer state nor publishes: the
+   run holds a `dropped` flag set by `bounded()`'s new optional `onDrop`; after every await a dropped
+   run returns before `this.last = next`, `marksOf.set`, `isUnavailable` and `onChange`. Test: a
+   stand-in released after the bound, with a newer check already settled — `state()` stays the newer
+   one and `onChange` is not called for the late one.
+4. A write whose check is dropped releases the lock, and runs no CLI verb when it is the check
+   *before* the verb: `governed.ts`'s `await snapshot.check()` rejects with `ReadStalledError`, the
+   lock's `finally` releases, and the pre-verb call (270) propagates the error before the verb spawns
+   (a refused write answered as the existing stalled-read error); the checks after the verb (431,
+   442, 469) release the lock and report the verb's result as today. Tests in
+   `test/server/writes/` (stand-in CLI counting spawns): the pre-verb stall spawns zero verbs and
+   the next write of the lock key runs; a post-verb stall releases the lock.
+5. Reads slow for other reasons are unchanged: characterization, the snapshot suites,
+   `element-writes.test.ts` and task-117's read-bound tests pass unchanged; a check slower than the
+   process timeout but under the bound is not cut (test).
+
+**Classification:** AC-1 — design finding (ruled), recorded on bug-065; AC-2 — items 1, 2, 3, 4
+red-first, item 5 characterization; AC-4 — spec-012 *Process Notes* (dated: the check path is
+bounded, the `step` of the entry; no cause claimed) and `CHANGELOG.md` *Unreleased*; the user guide's
+mention of the warn entry names `step`. Red-first tests are written by the red step; this step wrote
+no code. The stash `stash@{0}` of the interrupted run holds task-108's documents, not this step's:
+left as it is.
