@@ -135,3 +135,32 @@ rule of the Implementation Notes does not fire: the parse is far inside its budg
   API unreachable, `curl: (6) Could not resolve host`), not a test failure. No code changed;
   `npm run -s test -- test/harness/child.test.ts test/server/reads/alias-bound.test.ts` again: 2 files,
   8 tests passed.
+
+### Review (2026-12-24)
+
+- Reviewed `trunk:task-123-the-alias-bound-test-passes-under-external-load` at
+  `11e8bc5fe669c304f33aabefade348e1bab72d74`. `git show dc9e03bd`, `git show a797e2f0`,
+  `git show 322e3683` and the current helper, alias tests and timing test establish the change.
+  `git diff --name-only HEAD...design/dev-loop_v0.3.3` is empty. The unrelated task-108 stash
+  inspected with `git stash show -p stash@{0}` remains untouched.
+- Local checks: `npm run test -- test/harness/child.test.ts test/server/reads/alias-bound.test.ts`
+  passed (2 files, 8 tests); `npm run typecheck`, `npm run lint`, `npm run format:check` passed.
+  No product or UI code changed. The refactor notes supply AC-3's 20-run record; this review did
+  not repeat it. AC-4's README and changelog changes are in `322e3683`.
+- **F1 — incomplete acceptance evidence / unapproved criterion narrowing.** AC-1 requires
+  separate startup, input-construction and parse measurements under load. Design instead records
+  a whole-file duration at load 4.56 and explicitly says the split was not measured. Reading
+  `test/timing/alias-bound.timing.test.ts` shows instrumentation exists, but is not a measurement
+  result. `git show 7b49258b` records only a quiet-machine split. The Design claim that the parse
+  is inside budget therefore does not settle the task's under-load checkpoint. Across the same
+  acceptance-evidence class, Design explicitly says AC-2's parse-duration half is not done,
+  substituting the timing suite without a recorded approver ruling; Refactor does not reconcile
+  this or provide the required criterion-by-criterion closure.
+- Structural remedy: measure and record AC-1's split under load, apply the Implementation Notes'
+  stop-and-ruling rule if the parse exceeds its budget, and resolve AC-2's conflict with the
+  existing timing-suite separation through the approver before claiming it complete. Then record
+  one evidence entry per accepted criterion, as `definition-of-done` requires. Do not silently
+  reintroduce a default-suite parse-time assertion. This finding is inside this task's work and
+  is tracked by its park reason; no separate bug and no bug-state sync on rejection.
+- Verdict: rejected. CI: pending for 11e8bc5fe669c304f33aabefade348e1bab72d74
+  (no remote CI result verified in this review).
