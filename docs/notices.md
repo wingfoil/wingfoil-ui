@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it/design/1 -->
 ### N-161 · 2026-12-24 · trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it
 
-- **Status:** open
+- **Status:** closed 2026-12-24T07:45:30Z — approved by the approver: Ruling (a), under AC-3, no amend: the unbounded check path is accepted as a located gap, not as the proven cause. AC-2 is replaced by: (1) bound runCheck, cliFoundAgain included, and the watcher start awaited by Snapshots.open, with the existing read bound; red-first test in test/server/snapshot/check-bound.test.ts as designed; (2) the warn entry names the step still pending (status, email, remotes, branch remote, fingerprint, ui mark, discovery, watcher start), so the next occurrence locates the cause; (3) a check dropped at its bound that settles late neither replaces a newer state nor publishes, with a test; (4) a write whose check is dropped releases the lock, and runs no CLI verb when it is the check before the verb, with a test; (5) reads slow for other reasons are unchanged. Record the finding on bug-065 Notes, with this evidence: a console with the task-117 bound, 22 hours and 3 active projects on 2026-12-23 and 24, logged no dropped read. bug-065 stays open: do not submit it at review. CHANGELOG names the bound on the check, not a fix of bug-065.
 - **Kind:** decision
 - **Opened:** 2026-12-24T06:57:52Z
 - **Line:** trunk
 - **Element:** trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it
 - **Reason:** decision (run task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it/design/1): Which ruling on AC-1 — (a) accept the unbounded check path (`runCheck`, the write's `check()` under the lock, `open`'s watcher start) as the located gap, bound it with a red test, and keep bug-065 open until an occurrence; (b) require a probe session first; or (c) wait for an occurrence's log line?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-161 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-120-phase-branch-v0.3.3 -->
 ### N-160 · 2026-12-23 · trunk:task-120-phase-branch-v0.3.3
