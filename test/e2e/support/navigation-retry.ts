@@ -21,3 +21,15 @@ export async function retryNetworkChange<T>(
     return navigate();
   }
 }
+
+/**
+ * The timing suite's one setup-navigation boundary (task-124, AC-1): wraps a navigation function so
+ * every call retries once on `net::ERR_NETWORK_CHANGED`. Only navigations that precede a measurement
+ * go through it; a measurement and a write (`timeNavigation`, `timeWrite`) never do.
+ */
+export function setupNavigation<A extends unknown[], R>(
+  navigate: (...args: A) => Promise<R>,
+  log?: (line: string) => void,
+): (...args: A) => Promise<R> {
+  return (...args) => retryNetworkChange(() => navigate(...args), log);
+}

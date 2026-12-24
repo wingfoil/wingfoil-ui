@@ -15,7 +15,7 @@ import { COLD_READ_MS, REFRESH_BUDGET_MS } from './support/cold-read.js';
 import { openConsole, type RunningConsole } from './support/console.js';
 import { expect, test as base } from './support/fixtures.js';
 import { actAs } from './support/identity.js';
-import { retryNetworkChange } from './support/navigation-retry.js';
+import { setupNavigation } from './support/navigation-retry.js';
 import {
   PERF_BUDGET_MS,
   PERF_RUNS,
@@ -30,6 +30,13 @@ import {
 } from './support/perf.js';
 import { expectSettled } from './support/screens.js';
 import { openSwitcher, rows } from './support/switcher.js';
+
+/**
+ * The setup navigations of this suite, the only ones: each retries once on
+ * `net::ERR_NETWORK_CHANGED` (task-124, bug-067). Timed reads and writes stay outside.
+ */
+const openSetupConsole = setupNavigation(openConsole);
+const gotoSetup = setupNavigation((page: Page, url: string, timeout: number) => page.goto(url, { timeout }));
 
 /** The large fixture, built once per worker (perf only, not a fixture kind). */
 const test = base.extend<object, { large: LargeFixture }>({
@@ -155,7 +162,7 @@ async function run(page: Page, c: RunningConsole, view: View): Promise<number> {
         // the page closed meanwhile: not an answer
       });
   });
-  await openConsole(page, c, { path: view.from(pid) });
+  await openSetupConsole(page, c, { path: view.from(pid) });
   if (view.prepare) await view.prepare(page);
   await expect(view.target(page)).toBeVisible({ timeout: COLD_READ_MS });
   await expectSettled(page);
@@ -349,9 +356,9 @@ test.describe(`TT-PERF-02 — gate and submit latency ${PERF_TAG}`, () => {
       let warmUp = 0;
       for (const [i, element] of elements.entries()) {
         if (i === 0) {
-          await retryNetworkChange(() => openConsole(page, c, { path: `/p/${pid}/e/${element.id}` }));
+          await openSetupConsole(page, c, { path: `/p/${pid}/e/${element.id}` });
         } else {
-          await retryNetworkChange(() => page.goto(`${c.origin}/p/${pid}/e/${element.id}`, { timeout: COLD_READ_MS }));
+          await gotoSetup(page, `${c.origin}/p/${pid}/e/${element.id}`, COLD_READ_MS);
         }
         const button = page.locator('[data-element-view]').getByRole('button', { name: series.button });
         const ms = await timeWrite(page, button, element.id);
@@ -390,7 +397,7 @@ test.describe(`TT-PERF-03, TT-PERF-04 — progress and missing references ${PERF
     const c = await consoles.start({ projects: [copy] });
     const context = await browser.newContext();
     const page = await context.newPage();
-    await openConsole(page, c, { path: `/p/${c.pids[0]}/docs` });
+    await openSetupConsole(page, c, { path: `/p/${c.pids[0]}/docs` });
     const get = async <T = ElementList & Progress>(route: string): Promise<{ ms: number; body: T }> => {
       const start = performance.now();
       const res = await page.request.get(`${c.origin}/api/p/${c.pids[0]}${route}`, { timeout: COLD_READ_MS });
