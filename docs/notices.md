@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it -->
+### N-163 · 2026-12-24 · trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-24T09:57:59Z
+- **Line:** trunk
+- **Element:** trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it
+- **Reason:** backlog-item.approve@task:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it waits for the approver
+- **Ready:** yes
+- **Head:** 9c54a7bb
+- **Evidence:** run task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it/review/2 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-163 --reason 'Approved backlog-item.approve@task:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it at 9c54a7bb: run task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it/review/2 completed'`
+
 ## Closed
 
 <!-- runner:closed -->
