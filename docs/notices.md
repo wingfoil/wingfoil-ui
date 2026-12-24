@@ -33,17 +33,6 @@ command it names.
 - **Reason:** decision (run task-128-memory-a-note-on-where-the-selected-type-s-elements-come-from/red/1): Should task-128's design be amended to add a server and contract change that serves the workflow steps' `actions` per type from `/config` on WingFoil 0.3.x, where `workflow list` carries no phases, or should the scope be reduced?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-168 --reason "<ruling>" [--reject]`
 
-<!-- key:decision-trunk-task-125-move-to-typescript-7/design/1 -->
-### N-167 · 2026-12-24 · trunk:task-125-move-to-typescript-7
-
-- **Status:** open
-- **Kind:** decision
-- **Opened:** 2026-12-24T14:07:02Z
-- **Line:** trunk
-- **Element:** trunk:task-125-move-to-typescript-7
-- **Reason:** decision (run task-125-move-to-typescript-7/design/1): Can task-125 be re-run with npm registry read access (`npm view typescript versions --json`, `typescript-eslint` and `typedoc` peer ranges) to settle AC-1? The installed `typescript-eslint` and `typedoc` accept TypeScript only up to 6.0.x.
-- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-167 --reason "<ruling>" [--reject]`
-
 <!-- key:decision-trunk-task-124-tt-perf-02-survives-a-host-network-change-during-navigation/start/2 -->
 ### N-166 · 2026-12-24 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
 
@@ -69,6 +58,17 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:decision-trunk-task-125-move-to-typescript-7/design/1 -->
+### N-167 · 2026-12-24 · trunk:task-125-move-to-typescript-7
+
+- **Status:** closed 2026-12-24T16:35:03Z — task-125 deferred to the release-planning of v0.4: typescript-eslint and typedoc do not accept TypeScript 7 yet
+- **Kind:** decision
+- **Opened:** 2026-12-24T14:07:02Z
+- **Line:** trunk
+- **Element:** trunk:task-125-move-to-typescript-7
+- **Reason:** decision (run task-125-move-to-typescript-7/design/1): Can task-125 be re-run with npm registry read access (`npm view typescript versions --json`, `typescript-eslint` and `typedoc` peer ranges) to settle AC-1? The installed `typescript-eslint` and `typedoc` accept TypeScript only up to 6.0.x.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-167 --reason "<ruling>" [--reject]`
 
 <!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.refactor@task:task-123-the-alias-bound-test-passes-under-external-load -->
 ### N-165 · 2026-12-24 · trunk:task-123-the-alias-bound-test-passes-under-external-load
