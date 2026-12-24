@@ -88,6 +88,19 @@ export class Fingerprinter {
 
   /** The fingerprint (hex SHA-256) of the content of `entries` under the project folder. */
   async fingerprint(entries: readonly StatusEntry[]): Promise<string> {
+    return (await this.measure(entries)).hash;
+  }
+
+  /**
+   * {@link fingerprint} with the marks of this call returned, not only left in `lastMarks`. When
+   * `live` answers false once the reads are done (the check that asked was dropped at its bound,
+   * task-121), the shared cache and `last*` figures are left as they were: a late call cannot
+   * overwrite what a newer check stored.
+   */
+  async measure(
+    entries: readonly StatusEntry[],
+    live: () => boolean = () => true,
+  ): Promise<{ hash: string; marks: ReadonlyMap<string, string> }> {
     const listed = entries.filter((e) => e.path.startsWith(this.prefix));
     const parts = new Array<string>(listed.length);
     const marks = new Map<string, string>();
@@ -164,11 +177,13 @@ export class Fingerprinter {
     };
     await Promise.all(Array.from({ length: Math.min(FINGERPRINT_CONCURRENCY, listed.length) }, worker));
     // Only the entries still listed stay cached.
-    this.cache = next;
-    this.lastReads = reads;
-    this.lastAncestorChecks = folders.size;
-    this.lastMarks = marks;
-    return createHash('sha256').update(parts.join('\0')).digest('hex');
+    if (live()) {
+      this.cache = next;
+      this.lastReads = reads;
+      this.lastAncestorChecks = folders.size;
+      this.lastMarks = marks;
+    }
+    return { hash: createHash('sha256').update(parts.join('\0')).digest('hex'), marks };
   }
 }
 
