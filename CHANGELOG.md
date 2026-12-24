@@ -13,9 +13,11 @@ the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and
 ### Changed
 
 - **Tool messages are typed** (task-127): a branded `SafeToolMessage`, produced only by the sanitiser
-  `redactLocalPaths`, is required by the API fields that carry git and CLI text, so the compiler
-  refuses an unsanitised producer. The source scan of `tool-messages.test.ts` stays as a second line
-  for commit text. The API's output does not change.
+  `redactLocalPaths` (its forms `message`, `line`, `file-name`), is required by the API fields that
+  carry git and CLI text — the `git-refused` and `cli-refused` messages, every `warnings` list, the
+  sync status and a write's `push` — so the compiler refuses an unsanitised producer there. The
+  `workflow list` diagnostics and the commit text of the history stay typed `string` and keep the
+  source scan of `tool-messages.test.ts` as their second line. The API's output does not change.
 
 ### Fixed
 

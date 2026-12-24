@@ -586,6 +586,11 @@ Rows 7–9 do not apply (no element).
   and §8. The arguments, environment and guards of §6 apply to them unchanged.
 - 2026-12-24 — v0.3.3, trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire:
   §4 the sanitiser's result is the type `SafeToolMessage`, required by the tool-text fields of the API
-  (`SyncError.message`, `UpdateSyncError`, a write's `push.message`, the CLI `warnings`); the source
-  scan of `test/server/tool-messages.test.ts` stays as a second line for the commit text the contract
-  types as `string`. No output changes.
+  (`SyncError.message`, `UpdateSyncError`, a write's `push.message`, the `message` of a `git-refused`
+  or `cli-refused` body — `ApiError` is a union of the tool codes with a `SafeToolMessage` and a closed
+  set of fixed-message codes —, `ProjectRefusalBody`'s `git-refused`, the CLI `warnings` and the
+  `message` of the element list, the directive list and the config sections); `redactLocalPaths` is
+  the one constructor, with the forms `message`, `line` and `file-name`. Not typed: the `workflow list`
+  diagnostics and the commit text of the history, the Memory events and the descriptor (the contract
+  types them `string`); the source scan of `test/server/tool-messages.test.ts` stays as a second line
+  for them. No output changes.
