@@ -152,3 +152,74 @@ the worktree (task-109, task-091) is not this task's and was left as it is.
   check, so it stays whole; the `neutraliseFileName` rename from green is the one change to it.
 - **Gates (worktree):** `npm run typecheck`, `npm run lint`, `npm run format:check` clean;
   `npm run test -- test/server/tool-messages.test.ts test/types` 19 passed. The heavy gates run on CI.
+
+### review (2026-12-24, reviewer)
+
+Reviewed `trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire` at
+`c43d9e29`. Rejected; the tracked findings and required structural fixes are in the park reason.
+
+- `git stash show -p stash@{0}` showed unrelated traceability/Memory-list work; left untouched.
+- `git diff --name-only HEAD...design/dev-loop_v0.3.3` was empty: the phase branch is included.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` passed.
+  `npm run test -- test/server/tool-messages.test.ts test/types`: 2 files, 19 tests passed.
+- Adversarial compile probe: a temporary `test/types/review-127-probe.types.ts` assigned raw strings
+  to `ApiError` with `cli-refused`, `ProjectRefusalBody` with `git-refused`, `ElementList.warnings`,
+  `DirectiveList.warnings`, `DirectivesList.warnings` and `ConfigSection.warnings`, called
+  `envelope('git-refused', raw)`, and called `neutraliseFileName` with an absolute path.
+  `npm run typecheck` passed (exit 0). The probe was removed; the worktree is clean.
+- AC-1 fails: warnings/refusal fields and their producers remain string-typed; the second brand
+  constructor does not apply the full sanitiser. AC-2 only covers four fields and misses these
+  cases. AC-4's revised scan comment and AC-5's docs overstate compiler coverage. AC-3's targeted
+  behavioural suite passes; this review did not rerun the heavy contract gate.
+- The pre-review Execution Notes lack the required per-AC evidence and red/green entries. Rework
+  must supply the complete acceptance evidence and correct the coverage claims before resubmission.
+
+CI: pending for c43d9e29.
+
+### rework after the review (2026-12-24, developer)
+
+`trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire`. Commits in
+<worktree>: the type boundary, then the docs. The stash found there (task-109, task-091) is not this
+task's and was left as it is.
+
+**R1 — the whole class of tool-text sinks.** `ApiError` is now `ApiToolError | ApiFixedError`:
+`code: 'git-refused' | 'cli-refused'` takes a `SafeToolMessage`; every other code is the closed
+`FixedRefusalCode` (the codes of the project, write, git and preset catalogues plus `ambiguous-id`,
+`forbidden`, `precondition-failed`, `range-not-satisfiable`, `client-error`, `fetch-timeout`,
+`config-in-worktree`, `merge-not-fast-forward`, `internal`) with a plain `string`. There is no string
+fallback: an unlisted code, or a tool code with a raw message, does not compile. Typed through the
+class: `ProjectRefusalBody` (a union on `git-refused`), `ConfigSection.warnings`, `ElementList`
+`warnings` and `message`, `DirectiveList.warnings`, `DirectivesList<W>` and `MemorySearch<M>`
+(generic: the CLI's own JSON is `<string>`, the adapter's result the default `SafeToolMessage`),
+`ErrorEnvelope` and `envelope()` (overloads), `refuse()` of `governed.ts` and `preset.ts` (overloads),
+`CliOutput.warnings`, `WarningParts`, `toolLines`, `mergeToolLines`, `CliRefusedError.cliMessage` and
+`.reasons`, the adapter's `redact` option and `sanitise`, the snapshot's `ElementList`. The count lines
+(`N more warnings omitted`, `N more reasons omitted`) go through the sanitiser, no cast. Left typed
+`string` and said so (CHANGELOG, spec-010): the `workflow list` diagnostics and the commit text of
+`serialise.ts`; the scan stays their second line.
+
+**R2 — one constructor.** `neutraliseFileName` is removed. `redactLocalPaths(raw, roots, form)` is the
+only brand source and the only cast in `server/src`; `form` is `message` (default), `line` (the
+adapter's one-line dropped-match text: newline, CR, tab as escapes, capped again) or `file-name` (a
+repository-relative name: neutralised and capped, no folder or userinfo rule — `user:pw@host.txt`
+stays as written, as before). `relativeToProject` uses `'file-name'`.
+
+**Evidence per acceptance criterion**
+
+| AC | Evidence |
+|----|----------|
+| AC-1 | `npm run typecheck` clean; `test/types/safe-tool-message-boundary.types.ts` (new) — `@ts-expect-error` on `ApiError` with `cli-refused`/`git-refused`/an unlisted code, `ProjectRefusalBody`, `ConfigSection`, `ElementList` (warnings, message), `DirectiveList`, `DirectivesList`, `MemorySearch`, `envelope(...)` ×2, `redact.neutraliseFileName`, a raw `SafeToolMessage`; positive lines for the sanitiser's result. Run by `test/types/safe-tool-message-boundary.test.ts`. |
+| AC-2 | the red fixture `safe-tool-message.types.ts` (red-owned, untouched) and the new boundary fixture: an unused directive is TS2578, so a raw assignment that compiles fails `npm run typecheck`. |
+| AC-3 | `npm test` — 337 files passed, 1 skipped, 5 752 tests passed, 3 skipped (the worktree, this rework). `test/server/tool-messages.test.ts` behavioural cases unchanged; only its source-scan regexes follow the renamed call and the wrapped `stderrWarnings(` line. The new `safe-tool-message-boundary.test.ts` pins the `file-name` and `line` forms (`\x1b[31m\u202e` escaped; `user:pw@host.txt` kept; one line; cap). `npm run test:contract` not run here (heavy gate, CI). |
+| AC-4 | the scan is kept as a second line for the fields still typed `string`; its header comment (R3-3) and spec-010 now name exactly those (commit text, `workflow list` diagnostics) — no claim of compiler protection there. The `PRODUCERS` table is whole (deviation from design point 4, recorded in the refactor entry). |
+| AC-5 | spec-010 §4 and its changelog entry, `CHANGELOG.md` *Unreleased*, the header of `server/src/git/redact.ts` name the type and the forms, with the untyped remainder. |
+
+**Security probes** (control `ESC[31m` and bidi U+202E): each producer's escaped output is asserted in
+`test/server/tool-messages.test.ts` (transport message, adapter `cli-refused`, CLI `warnings`,
+`detail.files`) and `test/server/http/projects.test.ts` (add/clone `git-refused`) — all pass in
+`npm test`; the new test adds the `file-name` and `line` forms.
+
+**Gates (worktree):** `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`
+clean; `npm test` as above. Test fixtures that built bodies by hand follow the types
+(`safe('…')` from `test/harness/safe-tool-message.ts`, `as const` codes, `internal` for the invented
+codes `x`, `cli-failed`, `git-failed`); no assertion changed.
