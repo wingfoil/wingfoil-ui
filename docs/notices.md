@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-125-move-to-typescript-7/design/1 -->
+### N-167 · 2026-12-24 · trunk:task-125-move-to-typescript-7
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-24T14:07:02Z
+- **Line:** trunk
+- **Element:** trunk:task-125-move-to-typescript-7
+- **Reason:** decision (run task-125-move-to-typescript-7/design/1): Can task-125 be re-run with npm registry read access (`npm view typescript versions --json`, `typescript-eslint` and `typedoc` peer ranges) to settle AC-1? The installed `typescript-eslint` and `typedoc` accept TypeScript only up to 6.0.x.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-167 --reason "<ruling>" [--reject]`
+
 <!-- key:decision-trunk-task-124-tt-perf-02-survives-a-host-network-change-during-navigation/start/2 -->
 ### N-166 · 2026-12-24 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
 
