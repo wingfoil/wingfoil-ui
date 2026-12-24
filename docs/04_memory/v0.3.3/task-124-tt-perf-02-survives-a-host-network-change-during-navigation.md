@@ -97,3 +97,16 @@ Classification of the acceptance criteria:
 | AC-4 | characterization | documents the behaviour; checked by review and the public-text test |
 
 Size: under one active day. Security probes: none (test code only).
+
+### green (2026-12-24, developer)
+
+`trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation`
+
+Added `test/e2e/support/navigation-retry.ts` (`isNetworkChanged`, `retryNetworkChange`, no import) and
+wrapped the TT-PERF-02 navigations of `test/e2e/performance.spec.ts` (first `openConsole`, later
+`page.goto`) in it; the timed `timeWrite` stays outside the retry. Red's test is untouched
+(`prettier --check` flags it, not reformatted by this step).
+
+**Evidence** (in `<worktree>`): `npm run test -- test/harness/navigation-retry.test.ts`: 1 file,
+7 tests passed. `npm run typecheck`, `npm run lint`: clean. `npm run format:check`: only red's test
+file is flagged. Not run: AC-3 (20 runs through `gates.yml`), AC-4 docs (refactor).
