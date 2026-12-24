@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-128-memory-a-note-on-where-the-selected-type-s-elements-come-from/red/1 -->
+### N-168 · 2026-12-24 · trunk:task-128-memory-a-note-on-where-the-selected-type-s-elements-come-from
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-24T14:09:37Z
+- **Line:** trunk
+- **Element:** trunk:task-128-memory-a-note-on-where-the-selected-type-s-elements-come-from
+- **Reason:** decision (run task-128-memory-a-note-on-where-the-selected-type-s-elements-come-from/red/1): Should task-128's design be amended to add a server and contract change that serves the workflow steps' `actions` per type from `/config` on WingFoil 0.3.x, where `workflow list` carries no phases, or should the scope be reduced?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-168 --reason "<ruling>" [--reject]`
+
 <!-- key:decision-trunk-task-125-move-to-typescript-7/design/1 -->
 ### N-167 · 2026-12-24 · trunk:task-125-move-to-typescript-7
 
