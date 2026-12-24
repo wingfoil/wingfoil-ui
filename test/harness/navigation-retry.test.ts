@@ -28,10 +28,7 @@ describe('retryNetworkChange', () => {
   });
 
   it('retries once after net::ERR_NETWORK_CHANGED and logs the error', async () => {
-    const navigate = vi
-      .fn()
-      .mockRejectedValueOnce(new Error(NETWORK_CHANGED))
-      .mockResolvedValueOnce('ok');
+    const navigate = vi.fn().mockRejectedValueOnce(new Error(NETWORK_CHANGED)).mockResolvedValueOnce('ok');
     const log = vi.fn();
     await expect(retryNetworkChange(navigate, log)).resolves.toBe('ok');
     expect(navigate).toHaveBeenCalledTimes(2);
