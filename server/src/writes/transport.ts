@@ -28,7 +28,7 @@ import { fetchTarget, isMergeRef } from '../git/copy.js';
 import type { ProcessResult } from '../process/runner.js';
 import type { GitReadError } from '../git/git.js';
 import { localPathOf, localRemoteProblem } from '../git/local-remote.js';
-import { neutralise, redactLocalPaths } from '../git/redact.js';
+import { neutraliseFileName, redactLocalPaths, type SafeToolMessage } from '../git/redact.js';
 import { repositoryStatus } from '../git/sync-status.js';
 import {
   fetchArgs,
@@ -65,7 +65,7 @@ export type GitOutcome = { status: 200; body: GitResponse } | { status: number; 
 /** A transport refusal of spec-010 §5. */
 export interface Refusal {
   code: GitTransportRefusalCode;
-  detail?: { files: string[] };
+  detail?: { files: SafeToolMessage[] };
 }
 
 /**
@@ -98,9 +98,9 @@ const notInTeam = (): GitOutcome => ({
  * may hold a bidi control) — the one place `detail.files` of `local-changes-in-the-way` is built, for
  * the route and for the sync status.
  */
-export function relativeToProject(files: readonly string[], prefix: string): string[] {
+export function relativeToProject(files: readonly string[], prefix: string): SafeToolMessage[] {
   const base = prefix.replace(/\/$/, '');
-  return files.map((f) => neutralise(base === '' ? f : path.posix.relative(base, f)));
+  return files.map((f) => neutraliseFileName(base === '' ? f : path.posix.relative(base, f)));
 }
 
 /** The git routes' transport. */
@@ -213,7 +213,7 @@ export class GitTransport {
    * §6, RP-41) instead of the manual `pull --ff-only`, with the same checks.
    */
   async plan(snapshot: ProjectSnapshot, state: RepoState, op: GitOperation, automatic = false): Promise<TransportPlan> {
-    const refuse = (code: GitTransportRefusalCode, detail?: { files: string[] }) => ({
+    const refuse = (code: GitTransportRefusalCode, detail?: { files: SafeToolMessage[] }) => ({
       refusal: { code, ...(detail ? { detail } : {}) },
     });
     if (state.remotes.length === 0) return refuse('no-remote');
@@ -299,7 +299,7 @@ export class GitTransport {
    * Git's standard error, local folders and URL userinfo removed (D33-5); a local remote's path,
    * wherever it is, shown as `<remote>` (review round 1 R1).
    */
-  message(snapshot: ProjectSnapshot, result: ProcessResult, urls: readonly string[]): string {
+  message(snapshot: ProjectSnapshot, result: ProcessResult, urls: readonly string[]): SafeToolMessage {
     const text =
       result.stderr.trim() ||
       (result.ended === 'exit' ? `git exited with status ${String(result.exitCode)}` : `git ended: ${result.ended}`);

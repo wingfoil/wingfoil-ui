@@ -7,6 +7,7 @@
  *
  * @packageDocumentation
  */
+export type { SafeToolMessage } from './tool-message.js';
 export type {
   DirectiveEntry,
   DirectiveFrontmatter,

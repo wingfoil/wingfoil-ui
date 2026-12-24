@@ -43,7 +43,7 @@ const PRODUCER =
  * with a fixed or a catalogue code only (no tool text) is listed as such.
  */
 const PRODUCERS: Record<string, readonly RegExp[]> = {
-  'server/src/writes/transport.ts': [/redactLocalPaths\(/, /neutralise\(/],
+  'server/src/writes/transport.ts': [/redactLocalPaths\(/, /neutraliseFileName\(/],
   'server/src/sync/auto-sync.ts': [/transport\.message\(/],
   'server/src/writes/auto-push.ts': [/transport\.message\(/],
   'server/src/writes/governed.ts': [/redactLocalPaths\(/],

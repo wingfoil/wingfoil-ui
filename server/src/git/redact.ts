@@ -43,6 +43,9 @@
 import { realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
+import type { SafeToolMessage } from '@wingfoil-ui/contracts';
+
+export type { SafeToolMessage };
 
 /** Most characters of a tool message the API sends. */
 export const MAX_MESSAGE = 4_000;
@@ -78,11 +81,12 @@ function inside(child: string, parent: string): boolean {
 }
 
 /** `text` with the local folders of `roots` replaced, URL userinfo removed, capped (D33-5). */
-export function redactLocalPaths(raw: string, roots: LocalRoots): string {
+export function redactLocalPaths(raw: string, roots: LocalRoots): SafeToolMessage {
   const bounded = boundParts(raw);
-  if (bounded === undefined) return cap(sanitise(raw, roots));
+  // The one cast of `server/src` (task-127): the sanitiser's result is the brand's only source.
+  if (bounded === undefined) return cap(sanitise(raw, roots)) as SafeToolMessage;
   // Each side on its own (the cuts are line breaks: no path or URL spans them), one omission line.
-  return joinCapped(sanitise(bounded.head, roots), bounded.marker, sanitise(bounded.tail, roots));
+  return joinCapped(sanitise(bounded.head, roots), bounded.marker, sanitise(bounded.tail, roots)) as SafeToolMessage;
 }
 
 /** `text` with the folders of `roots` and URL userinfo redacted, then neutralised (no cap). */
@@ -154,6 +158,14 @@ export function neutralise(text: string): string {
   return text
     .replace(/\r\n/g, '\n')
     .replace(new RegExp(`\\\\|${ESCAPED.source}`, 'gu'), (ch) => (ch === '\\' ? '\\\\' : visibleEscape(ch)));
+}
+
+/**
+ * {@link neutralise} as a {@link SafeToolMessage}: a file name git reports (`detail.files`), which
+ * holds no folder of this machine, only the escapes (task-127). The brand's second and last source.
+ */
+export function neutraliseFileName(name: string): SafeToolMessage {
+  return neutralise(name) as SafeToolMessage;
 }
 
 /** The visible escape of one unsafe character: `\x1b`, `\u202e`, `\u{e0001}`. */
