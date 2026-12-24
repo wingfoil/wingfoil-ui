@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:failure-trunk-pre-git_fetch_-q_origin_Received_disconnect_from_140.82.121.3_p -->
+### N-162 · 2026-12-24 · trunk:runner
+
+- **Status:** open
+- **Kind:** failure
+- **Opened:** 2026-12-24T09:48:58Z
+- **Line:** trunk
+- **Element:** trunk:runner
+- **Reason:** runner failure: git fetch -q origin: Received disconnect from 140.82.121.3 port 22:11: Bye Bye (the notice closes by itself once the line runs again without a failure)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --dry-run`
+
 ## Closed
 
 <!-- runner:closed -->
