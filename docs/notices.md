@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it/design/1 -->
+### N-161 · 2026-12-24 · trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-24T06:57:52Z
+- **Line:** trunk
+- **Element:** trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it
+- **Reason:** decision (run task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it/design/1): Which ruling on AC-1 — (a) accept the unbounded check path (`runCheck`, the write's `check()` under the lock, `open`'s watcher start) as the located gap, bound it with a red test, and keep bug-065 open until an occurrence; (b) require a probe session first; or (c) wait for an occurrence's log line?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-161 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
