@@ -120,3 +120,14 @@ rule of the Implementation Notes does not fire: the parse is far inside its budg
   so the cause is not established; the second run adds the AC-4 docs (`test/README.md` 0.115,
   `CHANGELOG.md` *Unreleased*) as a new commit for a fresh CI run.
 - AC-3 (20 consecutive runs) is not recorded here.
+
+### Refactor (developer)
+
+- `test/harness/child.ts` re-read: one function, one interface, no duplication with
+  `alias-bound.test.ts`; nothing to clean. Docs (`test/README.md`, `CHANGELOG.md` *Unreleased*) were
+  committed in `322e3683`.
+- Gates in the worktree: `npm run typecheck`, `npm run lint`, `npm run format:check` clean.
+- AC-3: 20 consecutive runs of `npm run -s test -- test/server/reads/alias-bound.test.ts`
+  (two batches of 10 chained with `&&`), all passed, 6 tests each, 3.2 s to 3.5 s a run, load average
+  0.88 at the start (`uptime`). Not run under artificial external load.
+- The stash `stash@{0}` of the earlier run holds task-108 documents, not this step's work: left as is.
