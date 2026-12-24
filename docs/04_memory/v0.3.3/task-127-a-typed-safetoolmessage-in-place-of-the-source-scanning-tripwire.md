@@ -223,3 +223,31 @@ stays as written, as before). `relativeToProject` uses `'file-name'`.
 clean; `npm test` as above. Test fixtures that built bodies by hand follow the types
 (`safe('…')` from `test/harness/safe-tool-message.ts`, `as const` codes, `internal` for the invented
 codes `x`, `cli-failed`, `git-failed`); no assertion changed.
+
+### review, round 2 (2026-12-24, reviewer)
+
+Reviewed `trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire` at
+`27e99bc7`, including rework `39c8bb22` and `ce68b1a5`. Rejected: the public refusal detail remains
+outside the type boundary. The park reason is the tracked finding and required structural fix.
+
+- `git stash show -p stash@{0}` showed unrelated work; left untouched.
+- `git diff --name-only HEAD...design/dev-loop_v0.3.3` was empty; `git diff --check` passed.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` passed.
+- An adversarial temporary `test/types/review-127-probe.types.ts` assigned raw strings containing
+  a path, ESC and U+202E to `ApiError` with `code: 'local-changes-in-the-way'`, `detail.files`, and
+  to `ApiError` with `code: 'cli-refused'`, `detail.reasons`. It also assigned raw `detail.files`
+  through the result of `envelope()`. `npm run typecheck` passed (exit 0), with no casts or
+  suppression directives in the probe. The probe was removed; the worktree is clean.
+- Class search: `git grep -n 'detail?: unknown' -- contracts/src` found both `ApiToolError`
+  and `ApiFixedError` in `contracts/src/api.ts`. Searches for `detail.*files` and `detail.*reasons`
+  across `server/src` and `contracts/src` found the transport's branded internal `Refusal`,
+  `UpdateSyncError.detail.files`, and the CLI adapter's reasons producer. The public `GitOutcome`,
+  `WriteOutcome` and `ErrorEnvelope` all use `ApiError`, losing that constraint at the API boundary.
+- AC-1 and AC-2 remain incomplete for these nested tool-text sinks. Require code-discriminated
+  public detail variants with `SafeToolMessage[]` for files and reasons, without an overlapping
+  `unknown` fallback for those codes, and add new rework type tests (red-owned files stay untouched).
+  The existing producers sanitise the values; this finding is the missing compiler enforcement
+  that the task is meant to provide, not an observed runtime leak. AC-4/AC-5 claims and acceptance
+  evidence must reflect the complete boundary after the fix.
+
+CI: pending for 27e99bc7.
