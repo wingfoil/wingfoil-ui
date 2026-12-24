@@ -278,6 +278,24 @@ const RULES: readonly Rule[] = [
     cls: 'c',
   },
   { pattern: /^traceability \.(?:figures\.phaseCompletion\.reason\..+|eventsError\.code)$/, cls: 'e' },
+  // `/copies` and `/elements/:eid/copies` (task-130, spec-013 §5, §7): a label and the base branch
+  // are repository texts escaped by spec-004 §5; a key is `default` or `w` and 16 hex digits; a head
+  // is a hex object name.
+  { pattern: /^(?:copies \.copies\[\]\.label|copies \.base\.branch|element-copies \.copies\[\]\.label)$/, cls: 'b' },
+  { pattern: /^(?:copies|element-copies) \.copies\[\]\.key$/, cls: 'c' },
+  { pattern: /^copies \.copies\[\]\.head$/, cls: 'e' },
+  // The copy parameter's echo and the branch label of a row (task-130, spec-013 §4, §6).
+  {
+    pattern: /^(?:element\.refusal \.error\.detail\.copy|elements? \.copy)\.label$/,
+    cls: 'b',
+    note: 'the label of the copy read (spec-013 §6)',
+  },
+  { pattern: /^(?:element\.refusal \.error\.detail\.copy|elements? \.copy)\.key$/, cls: 'c' },
+  {
+    pattern: /^(?:element \.branch|elements \.elements\[\]\.branch)\.branch$/,
+    cls: 'b',
+    note: 'a branch label (spec-013 §4)',
+  },
 ];
 
 /** The class of `key` (`<schema> <path>`), or `undefined`. */
@@ -393,6 +411,8 @@ const SWEPT_ROUTES: Readonly<Record<string, string>> = {
   '/api/p/:pid/progress': 'progress',
   '/api/projects': 'projects.list.response',
   '/api/p/:pid/traceability': 'traceability',
+  '/api/p/:pid/copies': 'copies',
+  '/api/p/:pid/elements/:eid/copies': 'element-copies',
 };
 
 /** The GET routes not swept, and why. */
@@ -441,6 +461,15 @@ const REACHED_ELSEWHERE: Readonly<Record<string, string>> = {
   // elements, reached by this sweep as `traceability .figures.completion.references[].id`.
   'traceability .figures.withoutBugs.completion.references[].id':
     'this sweep › traceability .figures.completion.references[].id (the same completionFigure)',
+  // task-130 (spec-013 §2): git refuses a control character in a ref name, and a label is the
+  // branch (or the detached head's short name): the hostile fixture has no such ref.
+  'copies .base.branch': 'git refuses a control character in a ref name: server/worktrees/copies',
+  'copies .copies[].label': 'as the branch: server/worktrees/copies',
+  'element-copies .copies[].label': 'as the branch: server/worktrees/copies',
+  'element .copy.label': 'as the branch: server/worktrees/copies',
+  'elements .copy.label': 'as the branch: server/worktrees/copies',
+  'element .branch.branch': 'as the branch: server/worktrees/copies',
+  'elements .elements[].branch.branch': 'as the branch: server/worktrees/copies',
 };
 
 /** `.a.<key>[]` → a pattern matching `.a.<any key>[]` of a body. */
@@ -701,6 +730,8 @@ describe('the sweep of AC-4 (one hostile fixture, every GET route of the project
       ['progress', '/progress'],
       ['traceability', '/traceability'],
       ['traceability', '/traceability?scope=project'],
+      ['copies', '/copies'],
+      ['element-copies', `${detail}/copies`],
     ];
     // Today in every role view of the identified user (task-072): each list holds rows.
     for (const view of (await get('')).roleViews as string[]) routes.push(['today', `/today?view=${view}`]);
