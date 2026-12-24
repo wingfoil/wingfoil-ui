@@ -199,3 +199,50 @@ cleanly, nothing to simplify without changing behaviour. Docs done (AC-4): spec-
 Evidence: `npm run typecheck`, `npm run lint`, `npm run format:check` clean; full `npm test`: 5732
 passed, 1 failed — `test/governance/workflow-diagnostics.test.ts` (`.wingfoil/` diagnostics baseline,
 a file this task does not touch; not investigated further). Not run: e2e (no UI change).
+
+### review (2026-12-24, reviewer) — rejected
+
+Reviewed `trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it`
+at `913384e8`, against N-161 (`2bdedc5b`), its design and spec-012. The session resource and the
+current element in `<trunk checkout>` agree. `git stash show -p stash@{0}` contains task-108's
+work, left untouched. `git diff --name-only HEAD...design/dev-loop_v0.3.3` was empty.
+
+Findings, tracked by this review's `memory park --reason`:
+
+1. **Correctness / incomplete cancellation (high).** `runCheck()` stores `marksOf`, `last` and
+   `isUnavailable` before awaiting discovery. If discovery stalls, the rejected check has already
+   committed its state. `cliFoundAgain()` also increments `generationId` when its discovery
+   settles late, before the outer `alive()` guard runs. The new review regression
+   `test/server/snapshot/check-discovery-review.test.ts`, committed at `c925e455` in `<worktree>`,
+   fails on both effects and observes a third discovery call after late settlement. Structural
+   solution: collect results locally and commit shared snapshot state only after the final await
+   and a live-run check; propagate cancellation into helpers that mutate shared state. The audit
+   included the git failure handler (guarded), discovery (unguarded generation write), and
+   `Fingerprinter` (shared cache/marks, whose previous no-overlap assumption the timeout removes).
+   Audit late helper completion too, rather than guarding only the outer continuation.
+2. **Acceptance coverage (medium).** Reading the two original `check-bound.test.ts` files and
+   `rg 'watcher|branchRemote|fingerprint|uiMark|discovery|post-verb|process timeout'
+   test/server/snapshot/check-bound.test.ts test/server/writes/check-bound.test.ts` shows the
+   missing N-161 design cases: watcher timeout/recovery, pending-step entries for email,
+   branchRemote, fingerprint, uiMark and discovery, and a post-verb stalled check releasing the
+   lock. The supposed slower-than-process-timeout characterization holds for 1,500 ms, below
+   the 30,000 ms process timeout, and its 10,000 ms bound cannot establish that claim. Add
+   tests in separate files (original red files unchanged), using controlled completion and an
+   injected clock where appropriate, including late discovery after a newer check. End the
+   rework notes with each Acceptance Criterion and evidence, as definition-of-done requires.
+3. **Documentation accuracy / shared headers (medium).** `git show 2b0e493d` shows a user-guide
+   header bump reserved for the wave gate by definition-of-done. Restore the header while
+   retaining the content update. The new changelog says watcher setup answers an internal error,
+   but `Snapshots.start()` resolves its timeout and continues opening. Distinguish the rejecting
+   check from the watcher fallback; mark the user-guide addition as unreleased v0.3.3 instead of
+   leaving it in the v0.3.2 behaviour without a version qualifier.
+
+Evidence run in `<worktree>`: `npm test -- test/server/snapshot test/server/writes` (before the
+review regression was added): 17 files, 141 tests passed. `npm test --
+test/server/snapshot/check-discovery-review.test.ts`: 1 test failed, three assertions (state stored,
+late generation changed, third discovery call). `npm run typecheck`, `npm run lint` and
+`npm run format:check` passed. No product code or original red test changed. Full suite and e2e
+not rerun; this rejection does not rely on the earlier governance-baseline failure. No bug move:
+N-161 explicitly keeps bug-065 open and unsubmitted at review.
+
+CI: pending for c925e455
