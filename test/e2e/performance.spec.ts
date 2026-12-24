@@ -15,6 +15,7 @@ import { COLD_READ_MS, REFRESH_BUDGET_MS } from './support/cold-read.js';
 import { openConsole, type RunningConsole } from './support/console.js';
 import { expect, test as base } from './support/fixtures.js';
 import { actAs } from './support/identity.js';
+import { retryNetworkChange } from './support/navigation-retry.js';
 import {
   PERF_BUDGET_MS,
   PERF_RUNS,
@@ -347,8 +348,11 @@ test.describe(`TT-PERF-02 — gate and submit latency ${PERF_TAG}`, () => {
       const times: number[] = [];
       let warmUp = 0;
       for (const [i, element] of elements.entries()) {
-        if (i === 0) await openConsole(page, c, { path: `/p/${pid}/e/${element.id}` });
-        else await page.goto(`${c.origin}/p/${pid}/e/${element.id}`, { timeout: COLD_READ_MS });
+        if (i === 0) {
+          await retryNetworkChange(() => openConsole(page, c, { path: `/p/${pid}/e/${element.id}` }));
+        } else {
+          await retryNetworkChange(() => page.goto(`${c.origin}/p/${pid}/e/${element.id}`, { timeout: COLD_READ_MS }));
+        }
         const button = page.locator('[data-element-view]').getByRole('button', { name: series.button });
         const ms = await timeWrite(page, button, element.id);
         if (i === 0) warmUp = ms;
