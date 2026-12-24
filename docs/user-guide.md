@@ -1018,7 +1018,10 @@ New in v0.3.2:
   v0.3.2 (task-117, bug-064) the requests waiting on it answer an internal error after 120 seconds
   and the next request reads again, with no restart. The cause of the stall is not located: if a
   view shows an internal error after a long wait, reload it. The console's log names the read
-  (`read pending past its bound: dropped`).
+  (`read pending past its bound: dropped`). *(Unreleased v0.3.3, task-121)* The entry also names
+  the `step` still pending, and the project's check is bounded the same way (it rejects at the
+  bound and the next request checks again); the watcher's set-up at the project's opening is
+  bounded too, and past the bound the project opens without waiting for it.
 - **A click on a state bucket while the page's intro is still loading can land one line lower**
   (task-100's observation, not filed as a bug): when the project's configuration answers after the
   Memory list, the intro appears above the filters and moves the buckets down by one line, so a

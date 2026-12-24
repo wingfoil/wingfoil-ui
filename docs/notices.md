@@ -11,6 +11,50 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-128-memory-a-note-on-where-the-selected-type-s-elements-come-from/red/1 -->
+### N-168 · 2026-12-24 · trunk:task-128-memory-a-note-on-where-the-selected-type-s-elements-come-from
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-24T14:09:37Z
+- **Line:** trunk
+- **Element:** trunk:task-128-memory-a-note-on-where-the-selected-type-s-elements-come-from
+- **Reason:** decision (run task-128-memory-a-note-on-where-the-selected-type-s-elements-come-from/red/1): Should task-128's design be amended to add a server and contract change that serves the workflow steps' `actions` per type from `/config` on WingFoil 0.3.x, where `workflow list` carries no phases, or should the scope be reduced?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-168 --reason "<ruling>" [--reject]`
+
+<!-- key:decision-trunk-task-125-move-to-typescript-7/design/1 -->
+### N-167 · 2026-12-24 · trunk:task-125-move-to-typescript-7
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-24T14:07:02Z
+- **Line:** trunk
+- **Element:** trunk:task-125-move-to-typescript-7
+- **Reason:** decision (run task-125-move-to-typescript-7/design/1): Can task-125 be re-run with npm registry read access (`npm view typescript versions --json`, `typescript-eslint` and `typedoc` peer ranges) to settle AC-1? The installed `typescript-eslint` and `typedoc` accept TypeScript only up to 6.0.x.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-167 --reason "<ruling>" [--reject]`
+
+<!-- key:decision-trunk-task-124-tt-perf-02-survives-a-host-network-change-during-navigation/start/2 -->
+### N-166 · 2026-12-24 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-24T14:05:45Z
+- **Line:** trunk
+- **Element:** trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+- **Reason:** decision (run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/start/2): Please run `gates.yml` `repeat` (spec `test/e2e/performance.spec.ts`, 20 runs) on the task-124 branch head and record the run id, SHA and outcome, or rule on how AC-3 is evidenced. I cannot push or run `gh`, so I could not obtain it.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-166 --reason "<ruling>" [--reject]`
+
+<!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.refactor@task:task-123-the-alias-bound-test-passes-under-external-load -->
+### N-165 · 2026-12-24 · trunk:task-123-the-alias-bound-test-passes-under-external-load
+
+- **Status:** open
+- **Kind:** merge
+- **Opened:** 2026-12-24T13:06:09Z
+- **Line:** trunk
+- **Element:** trunk:task-123-the-alias-bound-test-passes-under-external-load
+- **Reason:** backlog-item.refactor@task:task-123-the-alias-bound-test-passes-under-external-load: a check asked to merge design/dev-loop_v0.3.3 into task/task-123-the-alias-bound-test-passes-under-external-load, and the merge stopped (Auto-merging CHANGELOG.md); the runner undid it: merge it by hand in the worktree, then --resume
+- **Unblock:** `cd <trunk worktrees>/task-123-the-alias-bound-test-passes-under-external-load && git merge --no-ff design/dev-loop_v0.3.3`
+
 <!-- key:decision-trunk-task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/start/2 -->
 ### N-164 · 2026-12-24 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
 
@@ -22,10 +66,25 @@ command it names.
 - **Reason:** decision (run task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/start/2): May the approver run in their own terminal, in the machine-free slot, the strict `WFUI_STRICT_REFRESH=1 npm run test:timing` measurements of AC-2 (red on the phase head, then green on this branch) and AC-3 (three consecutive runs with start time, load and per-shape longest task), so I can record them and submit task-122?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-164 --reason "<ruling>" [--reject]`
 
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:halt-trunk-environment -->
+### N-169 · 2026-12-24 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+
+- **Status:** closed 2026-12-24T15:53:06Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-24T14:57:30Z
+- **Line:** trunk
+- **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+- **Reason:** a check reported a fault of the machine, not of the code (tests-green: environment: check tests-green: the GitHub API cannot be reached (curl exit 6: curl: (6) Could not resolve host: api.github.com)): fix the environment (for example reinstall what the check needs), then --resume; the step runs again
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it -->
 ### N-163 · 2026-12-24 · trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it
 
-- **Status:** open
+- **Status:** closed 2026-12-24T11:42:30Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-24T09:57:59Z
 - **Line:** trunk
@@ -35,10 +94,6 @@ command it names.
 - **Head:** 9c54a7bb
 - **Evidence:** run task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it/review/2 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-163 --reason 'Approved backlog-item.approve@task:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it at 9c54a7bb: run task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it/review/2 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:failure-trunk-pre-git_fetch_-q_origin_Received_disconnect_from_140.82.121.3_p -->
 ### N-162 · 2026-12-24 · trunk:runner

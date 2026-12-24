@@ -60,3 +60,115 @@ G-10.1 of `test:timing` (`test/e2e/performance.spec.ts`) failed once with `page.
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### Design (developer, as architect)
+
+Read: `test/e2e/support/perf.ts`, `test/e2e/support/console.ts` (`openConsole`, one `page.goto`),
+`test/e2e/performance.spec.ts` (TT-PERF-02 at its `page.goto` of each element after the first;
+`openConsole` for the first), `test/README.md` *Timing suite*. No spec constrains this task (test
+infrastructure only); no tech-spec is missing or needs revision. The stash of this worktree belongs
+to task-108 and is left as it is.
+
+- **Shape.** A new module `test/e2e/support/navigation-retry.ts`, with no import (so Vitest loads it
+  without Playwright): `isNetworkChanged(error)` (the message contains `net::ERR_NETWORK_CHANGED`),
+  and `retryNetworkChange(navigate, log = console.warn)`, which runs `navigate()`; on that error
+  alone it logs one line `navigation retried after net::ERR_NETWORK_CHANGED: <message>` and runs
+  `navigate()` once more, whose result or error is the call's. Any other error, and the second
+  failure, propagate unchanged. The retry wraps the navigation only, never the timed
+  `timeWrite` / `timeNavigation`, so the retry is not in a measured time (AC-1).
+- **Scope.** Used in `performance.spec.ts` only: the TT-PERF-02 `page.goto` and its first
+  `openConsole`, and the other `@perf` navigations that go through `page.goto` / `openConsole`.
+  `openConsole` itself and the other specs stay as they are.
+- **Test (AC-2).** `test/harness/navigation-retry.test.ts` (Vitest, no browser): once → resolves, one
+  log line naming the error, two calls; twice → rejects with the error, two calls; another error →
+  rejects, one call, no log; success → one call, no log.
+- **AC-3** is a gate run, not a test: `gates.yml` `repeat` with TT-PERF-02's spec, 20 runs, at the
+  review/green evidence.
+- **AC-4**: `test/README.md` *Timing suite* (the retry and its log line, version bump) and
+  `CHANGELOG.md` *Unreleased* (*Fixed*, bug-067).
+
+Classification of the acceptance criteria:
+
+| AC | Class | Why |
+|----|-------|-----|
+| AC-1 | red-first | the helper does not exist; its unit test fails first |
+| AC-2 | red-first | the same test: red on the phase branch's head, green after |
+| AC-3 | characterization | a repeat run of the gate on the finished change, no new behaviour to fail first |
+| AC-4 | characterization | documents the behaviour; checked by review and the public-text test |
+
+Size: under one active day. Security probes: none (test code only).
+
+### green (2026-12-24, developer)
+
+`trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation`
+
+Added `test/e2e/support/navigation-retry.ts` (`isNetworkChanged`, `retryNetworkChange`, no import) and
+wrapped the TT-PERF-02 navigations of `test/e2e/performance.spec.ts` (first `openConsole`, later
+`page.goto`) in it; the timed `timeWrite` stays outside the retry. Red's test is untouched
+(`prettier --check` flags it, not reformatted by this step).
+
+**Evidence** (in `<worktree>`): `npm run test -- test/harness/navigation-retry.test.ts`: 1 file,
+7 tests passed. `npm run typecheck`, `npm run lint`: clean. `npm run format:check`: only red's test
+file is flagged. Not run: AC-3 (20 runs through `gates.yml`), AC-4 docs (refactor).
+
+### refactor (2026-12-24, developer)
+
+`trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation`
+
+The code needed no cleaning (one small module, no import, the call sites read plainly). AC-4 done in
+`<worktree>`: `test/README.md` *Timing suite* names `retryNetworkChange`, the log line
+`navigation retried after net::ERR_NETWORK_CHANGED: <message>` and the unit test (version 0.115);
+`CHANGELOG.md` *Unreleased* › *Fixed* names the fix.
+
+**Evidence**: `npm run -s format:check`: all files formatted; `npm run test -- test/harness/navigation-retry.test.ts`:
+7 passed. Not run here: AC-3 (20 runs through `gates.yml` `repeat`, a gate run at review).
+
+### review (2026-12-24, reviewer)
+
+Reviewed `trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation` at
+`2225959ca4af47536f61426d36265c8d5fd90fed`. Verdict: reject; findings are tracked in the park reason.
+
+- **Acceptance evidence incomplete (AC-3).** The green and refactor notes explicitly say the
+  required 20 consecutive TT-PERF-02 runs through `gates.yml` `repeat` were not run. The run
+  records in `docs/runs/task-124-tt-perf-02-survives-a-host-network-change-during-navigation.jsonl`
+  record ordinary `tests-green` passes, not the required repeat result. Before resubmission,
+  obtain and verify that result and record the run id, tested SHA, inputs and outcome. Apply
+  `definition-of-done`'s pre-review evidence checkpoint to every AC; none may be deferred to review.
+- **Incomplete navigation coverage (AC-1) and documentation overclaim.** `git diff
+  design/dev-loop_v0.3.3...HEAD -- test/e2e/performance.spec.ts` and
+  `rg retryNetworkChange test` show wrappers only in TT-PERF-02. Reading the whole spec also
+  finds unwrapped `openConsole` calls in `run` (TT-PERF-01/04) and `presetConsole`
+  (TT-PERF-03/04). AC-1 and Design's Scope cover timing-suite navigations, and the new
+  CHANGELOG entry claims the `@perf` navigations retry. Route these setup navigations through
+  one timing-scoped navigation boundary, with integration coverage for the call sites, keeping
+  measurement and writes outside the retry. Keep non-timing specs unchanged and align the docs
+  with the verified coverage. No red amendment is needed: the helper's existing tests agree
+  with the accepted criteria.
+- **Checks passed in `<worktree>`:** `npm run test -- test/harness/navigation-retry.test.ts
+  test/docs/public-text.test.ts` (2 files, 75 tests), `npm run typecheck`, `npm run lint`,
+  `npm run format:check`. The helper tests verify one logged retry, no retry for other errors,
+  and propagation of a second failure; reading the call sites places TT-PERF-02's retry before
+  `timeWrite`. `git diff --name-only HEAD...design/dev-loop_v0.3.3` is empty.
+- `git stash show -p stash@{0}` identifies unrelated task-108 traceability work; left intact.
+  No product UI or governed write implementation changed. No bug is moved on rejection.
+- CI: pending for 2225959ca4af47536f61426d36265c8d5fd90fed (no remote head result independently
+  fetched in this headless review; prior runner check results are recorded separately above).
+
+### start, after the review rejection (2026-12-24, developer)
+
+`trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation`
+
+- **F2 done** (`<worktree>`, commit `a0a7dddf`): `setupNavigation` in
+  `test/e2e/support/navigation-retry.ts` is the one boundary; `performance.spec.ts` reaches
+  `openConsole` and `page.goto` only through `openSetupConsole` / `gotoSetup` (`run` for
+  TT-PERF-01/04, `presetConsole` for TT-PERF-03/04, TT-PERF-02's first open and later goto).
+  `timeNavigation` and `timeWrite` stay outside. Other specs unchanged. Tests added to
+  `test/harness/navigation-retry.test.ts` (boundary behaviour; a source scan that fails on any raw
+  call and on a wrapped measurement). `test/README.md` 0.116 and `CHANGELOG.md` name the verified
+  coverage. Evidence: `npm run test -- test/harness/navigation-retry.test.ts test/docs/public-text.test.ts`:
+  2 files, 79 passed; `npm run typecheck`, `npm run lint`, `npm run format:check`: clean.
+- **F1 not done: AC-3.** The 20 consecutive TT-PERF-02 runs need `gates.yml` `repeat` on the pushed
+  branch. This step may not push and may not run `gh` (refused), so no run id, SHA or outcome exists.
+  Nothing is claimed for AC-3. Asked of the approver: run the `repeat` job (spec
+  `test/e2e/performance.spec.ts`, 20 runs) on the branch head and record the result, or rule on
+  how AC-3 is evidenced.

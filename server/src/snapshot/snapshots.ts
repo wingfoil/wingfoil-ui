@@ -19,7 +19,7 @@ import { redactLocalPaths, type LocalRoots } from '../git/redact.js';
 import { SyncStatus } from '../git/sync-status.js';
 import type { ProcessRunner } from '../process/runner.js';
 import type { ReadFs } from '../reads/confine.js';
-import { ProjectSnapshot } from './snapshot.js';
+import { ProjectSnapshot, READ_BOUND_MS } from './snapshot.js';
 import { globalConfigFiles, watchRepository, type RepositoryWatcher, type WatchRepository } from './watcher.js';
 
 /** Interval of the periodic check (fallback of file watching), in milliseconds. */
@@ -303,7 +303,28 @@ export class Snapshots {
     }
     scheduleFallback();
     // Watching before the first view: an edit made right after the open is not missed.
-    await entry.watcher?.started;
+    // task-121 item 1: the set-up is bounded like the reads; past the bound the watcher goes on
+    // unstarted (the fallback check still runs) and the stall is logged.
+    const started = entry.watcher?.started;
+    if (started) {
+      const boundMs = this.options.readBoundMs ?? READ_BOUND_MS;
+      let timer: NodeJS.Timeout | undefined;
+      const late = new Promise<void>((resolve) => {
+        timer = setTimeout(() => {
+          logger?.warn(
+            { pid, memo: 'watcher', kind: 'watcher', state: 'none', step: 'watcher', boundMs },
+            'read pending past its bound: dropped',
+          );
+          resolve();
+        }, boundMs);
+        timer.unref();
+      });
+      try {
+        await Promise.race([started, late]);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
     return snapshot;
   }
 }
