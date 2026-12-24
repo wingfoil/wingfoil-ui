@@ -131,3 +131,7 @@ rule of the Implementation Notes does not fire: the parse is far inside its budg
   (two batches of 10 chained with `&&`), all passed, 6 tests each, 3.2 s to 3.5 s a run, load average
   0.88 at the start (`uptime`). Not run under artificial external load.
 - The stash `stash@{0}` of the earlier run holds task-108 documents, not this step's work: left as is.
+- Run 3 of this step: the previous failure of the `tests-green` check was environmental (the GitHub
+  API unreachable, `curl: (6) Could not resolve host`), not a test failure. No code changed;
+  `npm run -s test -- test/harness/child.test.ts test/server/reads/alias-bound.test.ts` again: 2 files,
+  8 tests passed.

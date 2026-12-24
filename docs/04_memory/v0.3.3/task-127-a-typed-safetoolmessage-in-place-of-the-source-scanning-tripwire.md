@@ -14,7 +14,7 @@ bug: []                # optional — LIST of bug ids this task closes. Two case
                        # task already owns the ground. Each bug listed moves with its own verbs (`.wingfoil/memory.yaml`):
                        # the approver's `memory approve` triaged -> planned, `memory submit` planned -> in-progress when
                        # this task starts and in-progress -> in-review at its review (`bug.sync_state`, R-10, dl-025), then the approver's approves
-depends_on: ["task-120-phase-branch-v0.3.3", "task-125-move-to-typescript-7"]         # optional — ids of tasks whose Execution Notes constrain this one; authored at planning time, may be appended during design
+depends_on: ["task-120-phase-branch-v0.3.3"]         # optional — ids of tasks whose Execution Notes constrain this one; authored at planning time, may be appended during design
 flow: ""               # optional — "direct — <reason>" for a task with no red-first criterion (a gate task, a characterization-only task): the runner skips its red (dl-028); empty = test-first
 tmpl_version: 260703   # Orignal template version
 ---
@@ -53,7 +53,8 @@ Planned in `sprint-planning-rel-v0.3.3-plan` (Sprint `sprint-004`).
 
 - Where: `server/src/git/redact.ts`, `server/src/http/serialise.ts` (`toolTextSanitiser`), the
   CLI adapter's and the write transport's error types.
-- Depends on task-125 so that the brand is written once, against TypeScript 7.
+- The brand is written against the installed TypeScript 6: task-125 (TypeScript 7) is deferred
+  (N-167) and no longer a dependency.
 - Size check (`definition-of-done` › *design*): about one active day.
 - Security probes (`definition-of-done` › *design*): the change touches what the console sends
   back from git and the CLI — each producer is fed a control and bidi marker and the escaped output
