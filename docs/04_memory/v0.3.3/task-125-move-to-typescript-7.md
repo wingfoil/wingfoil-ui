@@ -61,3 +61,16 @@ v0.3.1 refresh (dl-021 *Content of v0.3.1*: "without the major versions TypeScri
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+**Design, attempt 1 (AC-1 not settled).** The registry could not be read from this headless run:
+`npm view typescript versions --json` is refused (only the `wingfoil` version checks are allowed)
+and a fetch of `registry.npmjs.org` was denied. So the TypeScript 7 version to take, and the release
+notes' breaking changes, are not established. What the worktree does show (`package.json`,
+`package-lock.json`): `typescript` is `6.0.3`; the installed `@typescript-eslint/typescript-estree`
+declares the peer range `typescript >=4.8.4 <6.1.0` and the installed `typedoc` declares
+`5.0.x … 6.0.x`, so neither accepts 7 at the versions installed. The configurations that load
+TypeScript are `tsconfig.base.json` (`module`/`moduleResolution` `NodeNext`, `composite`,
+`verbatimModuleSyntax`, `isolatedModules`, `esModuleInterop`), the project references of
+`tsconfig.json`, `web/tsconfig.json` (`Bundler`, `jsx`), `test/tsconfig.json` and
+`tsconfig.typedoc.json`. AC-1 says to stop and ask when a tool of the chain does not support 7, or
+no stable 7.x is published.
