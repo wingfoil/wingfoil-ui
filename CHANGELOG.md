@@ -10,6 +10,13 @@ the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and
 
 ## [Unreleased]
 
+### Fixed
+
+- **The shapes' 200 ms render bound has a margin under `test:timing`** (task-122, bug-066): the
+  `distributed-star` and `distributed-underscore` checks of `render-responsive.spec.ts` run first
+  and alone, in their own Playwright invocation, so earlier `@perf` runs no longer share their
+  process; the bound is unchanged.
+
 ## [0.3.2] - 2026-12-23
 
 **New features on the screens already shipped.** A patch of v0.3 that carries features, a
