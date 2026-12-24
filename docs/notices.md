@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:failure-trunk-pre-git_fetch_-q_origin_Received_disconnect_from_140.82.121.3_p -->
 ### N-162 · 2026-12-24 · trunk:runner
 
-- **Status:** open
+- **Status:** closed 2026-12-24T09:54:07Z — the run got past the point where the line failed before
 - **Kind:** failure
 - **Opened:** 2026-12-24T09:48:58Z
 - **Line:** trunk
 - **Element:** trunk:runner
 - **Reason:** runner failure: git fetch -q origin: Received disconnect from 140.82.121.3 port 22:11: Bye Bye (the notice closes by itself once the line runs again without a failure)
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --dry-run`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it/design/1 -->
 ### N-161 · 2026-12-24 · trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it
