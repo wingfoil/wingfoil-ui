@@ -160,6 +160,9 @@ export const GIT_ALLOWED_SUBCOMMANDS: readonly string[] = [
   'ls-tree',
   'ls-files',
   'diff-tree',
+  // task-130 (spec-013 §9, REQ-INT-06): `merge-base`, and `worktree` with `list` only.
+  'merge-base',
+  'worktree',
   // task-034 (SARD REQ-INT-06 v0.10, RP-41): the automatic update, `merge --ff-only` only.
   'merge',
 ];
@@ -412,6 +415,17 @@ export interface GitReadsOptions {
   env?: NodeJS.ProcessEnv;
 }
 
+/** One entry of `git worktree list --porcelain -z` (spec-013 §2). */
+export interface WorktreeEntry {
+  path: string;
+  head?: string;
+  /** `refs/heads/<name>`. */
+  branch?: string;
+  detached?: boolean;
+  bare: boolean;
+  prunable: boolean;
+}
+
 /** The git reads of one project. */
 export class GitReads {
   /** The reads' environment: {@link base} with {@link READ_GIT_ENV} (no transport, D46-7). */
@@ -650,6 +664,73 @@ export class GitReads {
   /** The paths the commit `sha` changes (against its first parent), relative to the repository's top level. */
   async changedPaths(sha: string): Promise<string[]> {
     return splitNul((await this.read([...GIT_READ_ARGS.changedPaths, commitArg(sha)])).stdout);
+  }
+
+  /**
+   * spec-013 §2: the worktrees `git worktree list --porcelain -z` reports, in its order (git >= 2.36).
+   * `worktree list` is the only form of `worktree` the server runs (REQ-INT-06).
+   */
+  async worktreeList(): Promise<WorktreeEntry[]> {
+    const fields = (await this.read(['--no-optional-locks', 'worktree', 'list', '--porcelain', '-z'])).stdout.split('\0');
+    const entries: WorktreeEntry[] = [];
+    let current: WorktreeEntry | undefined;
+    for (const field of fields) {
+      if (field === '') {
+        if (current) entries.push(current);
+        current = undefined;
+      } else if (field.startsWith('worktree ')) {
+        current = { path: field.slice('worktree '.length), bare: false, prunable: false };
+      } else if (current) {
+        if (field.startsWith('HEAD ')) current.head = field.slice('HEAD '.length);
+        else if (field.startsWith('branch ')) current.branch = field.slice('branch '.length);
+        else if (field === 'bare') current.bare = true;
+        else if (field === 'detached') current.detached = true;
+        else if (field === 'prunable' || field.startsWith('prunable ')) current.prunable = true;
+      }
+    }
+    if (current) entries.push(current);
+    return entries;
+  }
+
+  /** The commit `ref` names (`rev-parse --verify --quiet`), or `undefined`. `ref` is the server's own. */
+  async commitOf(ref: string): Promise<string | undefined> {
+    const result = await this.run(['--no-optional-locks', 'rev-parse', '--verify', '--quiet', '--end-of-options', `${ref}^{commit}`]);
+    if (result.ended === 'exit' && result.exitCode !== 0) return undefined;
+    return this.check(result).stdout.trim() || undefined;
+  }
+
+  /** The full name `refs/remotes/origin/HEAD` points to, or `undefined` (absent or not symbolic). */
+  async originHeadTarget(): Promise<string | undefined> {
+    const result = await this.run(['--no-optional-locks', 'rev-parse', '--symbolic-full-name', 'refs/remotes/origin/HEAD']);
+    if (result.ended === 'exit' && result.exitCode !== 0) return undefined;
+    const name = this.check(result).stdout.trim();
+    return name.startsWith('refs/remotes/origin/') && name !== 'refs/remotes/origin/HEAD' ? name : undefined;
+  }
+
+  /** `git merge-base a b` of two commits, or `undefined` when they share none. */
+  async mergeBase(a: string, b: string): Promise<string | undefined> {
+    const result = await this.run(['--no-optional-locks', 'merge-base', commitArg(a), commitArg(b)]);
+    if (result.ended === 'exit' && result.exitCode !== 0) return undefined;
+    return this.check(result).stdout.trim() || undefined;
+  }
+
+  /** spec-013 §4: the paths changed from `from` to `to`, relative to the top level. */
+  async changedBetween(from: string, to: string): Promise<Set<string>> {
+    const args = ['--no-optional-locks', 'diff-tree', '-r', '--name-only', '-z', '--no-renames', commitArg(from), commitArg(to)];
+    return new Set(splitNul((await this.read(args)).stdout));
+  }
+
+  /** spec-013 §7: whether `file` (relative to the project folder) has uncommitted changes (`status --porcelain`). */
+  async hasUncommitted(file: string): Promise<boolean> {
+    const args = ['--no-optional-locks', '--literal-pathspecs', 'status', '--porcelain', '-z', '--', file];
+    return (await this.read(args)).stdout !== '';
+  }
+
+  /** spec-013 §7: the committer time of the last commit of HEAD that touches `file`, or `undefined`. */
+  async lastCommitTime(file: string): Promise<number | undefined> {
+    const args = ['--no-optional-locks', '--literal-pathspecs', '-c', 'log.showSignature=false', 'log', '-1', '--format=%ct', 'HEAD', '--', file];
+    const out = (await this.read(args)).stdout.trim();
+    return out === '' ? undefined : Number(out);
   }
 
   /** `core.fileMode` (default `true`): whether git tracks the executable bit. */

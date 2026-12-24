@@ -25,6 +25,8 @@ export interface UiPatternEntry {
 /** A valid `ui.yaml` (it passed the schema and the semantic checks). */
 export interface UiYaml {
   version: 1;
+  /** spec-013 §3: the project's base branch. */
+  git?: { baseBranch?: string };
   taxonomy?: {
     categories?: Record<string, UiCategory>;
     patterns?: UiPatternEntry[];
@@ -82,4 +84,6 @@ export interface EffectiveUiConfig {
   /** Type → state → condition, as written; a state that is not a gate of its type has no effect. */
   holds: Valued<ReadonlyMap<string, ReadonlyMap<string, HoldCondition>>>;
   artifacts: Valued<readonly { path: string; phase: string }[]>;
+  /** spec-013 §3: `git.baseBranch` of a valid file, else `null`. */
+  baseBranch: string | null;
 }

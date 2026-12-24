@@ -191,6 +191,8 @@ export interface ListedElement extends MemoryMatch {
   shortId?: string;
   /** Absent when `memory.yaml` cannot be read (`typesError`). */
   descriptor?: ActionDescriptor;
+  /** The branch label (spec-013 §4); absent when the element's file did not change on the branch. */
+  branch?: BranchLabel;
   /**
    * The categories `taxonomy.requires` names for the element's type that it carries no reference
    * of, in `requires` order (spec-012 §5, v0.3); absent when none is missing or not computed.
@@ -211,6 +213,10 @@ export interface ElementList {
   eventsError?: ApiError;
   /** The missing-reference filter (spec-012 §5, v0.3); absent with `typesError`. */
   missingReferences?: MissingReferences;
+  /** The other copy read (spec-013 §5); absent for the default copy. */
+  copy?: CopyRef;
+  /** True for an other copy: no write action. */
+  readOnly?: true;
 }
 
 /** A required field of the element's type (`template.frontmatter.required`, G-01.3). */
@@ -229,6 +235,12 @@ export interface ElementDetail {
   body: string;
   /** Absent when `memory.yaml` cannot be read. */
   descriptor?: ActionDescriptor;
+  /** The other copy the element is read from (spec-013 §5, §7); absent for the default copy. */
+  copy?: CopyRef;
+  /** The branch label (spec-013 §4). */
+  branch?: BranchLabel;
+  /** True for an other copy. */
+  readOnly?: true;
   /** Absent when `memory.yaml` cannot be read. */
   required?: RequiredField[];
   /**
@@ -329,4 +341,15 @@ export interface FileContent {
   size: number;
   /** UTF-8 text. */
   content: string;
+}
+
+/** A copy of the project's repository, as a body names it (`copies.schema.json`; spec-013 §1). */
+export interface CopyRef {
+  key: string;
+  label: string;
+}
+
+/** The branch label of an element (spec-013 §4). */
+export interface BranchLabel {
+  branch: string;
 }

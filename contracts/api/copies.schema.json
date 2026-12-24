@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://wingfoil-ui.local/contracts/api/copies.schema.json",
+  "title": "GET /api/p/:pid/copies",
+  "description": "The copies of the project's repository (spec-013 §2, §5): the default copy first, then the other worktrees by label; the base branch (spec-013 §3). No path in the body; a label is a repository text (spec-004 §5).",
+  "type": "object",
+  "required": ["base", "copies", "more"],
+  "additionalProperties": false,
+  "properties": {
+    "base": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["branch", "origin"],
+          "additionalProperties": false,
+          "properties": {
+            "branch": { "type": "string" },
+            "origin": { "enum": ["ui.yaml", "remote-head"] }
+          }
+        }
+      ]
+    },
+    "baseReason": { "enum": ["no-base-branch", "base-branch-missing"] },
+    "copies": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/copy" }
+    },
+    "more": { "type": "integer", "minimum": 0 }
+  },
+  "definitions": {
+    "key": { "type": "string", "pattern": "^(default|w[0-9a-f]{16})$" },
+    "ref": {
+      "type": "object",
+      "required": ["key", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "key": { "$ref": "#/definitions/key" },
+        "label": { "type": "string" }
+      }
+    },
+    "branchLabel": {
+      "type": "object",
+      "required": ["branch"],
+      "additionalProperties": false,
+      "properties": { "branch": { "type": "string" } }
+    },
+    "copy": {
+      "type": "object",
+      "required": ["key", "label", "default", "readable"],
+      "additionalProperties": false,
+      "properties": {
+        "key": { "$ref": "#/definitions/key" },
+        "label": { "type": "string" },
+        "default": { "type": "boolean" },
+        "readable": { "type": "boolean" },
+        "reason": { "enum": ["not-owned", "gitdir-outside", "not-wingfoil", "config-in-worktree", "unreadable"] },
+        "head": { "type": "string", "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$" },
+        "labelReason": { "const": "no-merge-base" }
+      }
+    }
+  }
+}

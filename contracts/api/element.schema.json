@@ -51,6 +51,15 @@
     "descriptor": {
       "$ref": "descriptor.schema.json"
     },
+    "copy": {
+      "$ref": "copies.schema.json#/definitions/ref"
+    },
+    "branch": {
+      "$ref": "copies.schema.json#/definitions/branchLabel"
+    },
+    "readOnly": {
+      "const": true
+    },
     "required": {
       "type": "array",
       "items": {

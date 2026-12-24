@@ -73,6 +73,10 @@ export function registerElementWriteRoutes(app: FastifyInstance, options: Elemen
         // spec-004 §4 row 3 before row 4: the project is looked up before the body is parsed.
         onRequest: async (request, reply) => {
           if (store.get(request.params.pid) === undefined) return notFound(reply);
+          // spec-013 §5 (AC-5): a write acts on the default copy only; `copy` is refused before any read.
+          if ((request.query as Record<string, unknown>)['copy'] !== undefined) {
+            return reply.code(400).send(envelope('invalid-request', 'Invalid request'));
+          }
         },
         handler: async (request, reply) => {
           const entry = store.get(request.params.pid);
