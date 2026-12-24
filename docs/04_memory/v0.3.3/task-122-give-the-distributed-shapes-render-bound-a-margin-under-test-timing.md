@@ -116,3 +116,14 @@ red/green steps:
 
 **Specs:** no tech-spec revision found missing; task-102's design (N-087 point 4) is unchanged.
 Size: about one active day, as planned. Security probes: none.
+
+### Refactor (session 1)
+
+Code from red/green kept as is: `playwright.timing-shapes.config.ts` (one worker, fresh process),
+`playwright.timing.config.ts` ignoring `render-responsive.spec.ts`, the `test:timing` script running the
+shapes invocation first. Docs added: `test/README.md` *Timing suite* (the isolation, the unchanged 200 ms
+bound; version 0.115) and `CHANGELOG.md` *Unreleased* › Fixed. Checks run: `npm run typecheck`, `lint`,
+`format:check` clean; `npm run test -- test/harness/playwright-config.test.ts test/docs/public-text.test.ts`
+75 passed. The stash `stash@{0}` of an earlier run holds task-108 docs, not this step's work: left alone.
+AC-3 (three `test:timing` runs through the slot) and the removal of bug-058's *Known limitations* entry
+remain for the approver's slot and the release notes.
