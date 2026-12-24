@@ -245,4 +245,11 @@ late generation changed, third discovery call). `npm run typecheck`, `npm run li
 not rerun; this rejection does not rely on the earlier governance-baseline failure. No bug move:
 N-161 explicitly keeps bug-065 open and unsubmitted at review.
 
+The pinned CLI parked the task `in-progress → backlog` at `2041767d`, with the findings in its
+reason. Its dry-run refused trailers inside the reason (known behaviour W-29). Adding the pair
+afterwards with `git commit --amend --no-edit --trailer ...`, as wingfoil-cli rule 17 requires,
+was refused by the headless command policy: approval required, approval mode Never. The CLI's
+park commit therefore has its WingFoil-Version trailer only; the review's own commits carry the
+required pair. No alternate history rewrite attempted.
+
 CI: pending for c925e455
