@@ -10,6 +10,12 @@ the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and
 
 ## [Unreleased]
 
+### Fixed
+
+- The default alias-bound test (`test/server/reads/alias-bound.test.ts`) runs its child through a
+  helper, `runInChild`, whose own test shows that a non-terminating child is killed by the watchdog
+  and that a slow start inside it is not (bug-068, task-123).
+
 ## [0.3.2] - 2026-12-23
 
 **New features on the screens already shipped.** A patch of v0.3 that carries features, a
