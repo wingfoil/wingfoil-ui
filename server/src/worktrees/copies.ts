@@ -47,8 +47,7 @@ export interface BaseBranch {
 }
 
 export type BaseResult =
-  | { base: BaseBranch; reason?: undefined }
-  | { base: null; reason: 'no-base-branch' | 'base-branch-missing' };
+  { base: BaseBranch; reason?: undefined } | { base: null; reason: 'no-base-branch' | 'base-branch-missing' };
 
 /** The base branch (spec-013 §3): `ui.yaml`'s valid key decides, else `origin/HEAD`, else none. */
 export async function resolveBase(git: GitReads, uiBaseBranch: string | null): Promise<BaseResult> {
@@ -97,8 +96,7 @@ const branchOf = (ref: string | undefined): string | null =>
   ref?.startsWith('refs/heads/') ? ref.slice('refs/heads/'.length) : null;
 
 /** The copy key of a resolved copy folder (§1). */
-export const copyKey = (folder: string): string =>
-  `w${createHash('sha256').update(folder).digest('hex').slice(0, 16)}`;
+export const copyKey = (folder: string): string => `w${createHash('sha256').update(folder).digest('hex').slice(0, 16)}`;
 
 const real = (file: string): Promise<string | undefined> => realpath(file).catch(() => undefined);
 
@@ -205,7 +203,14 @@ export async function listCopies(options: ListOptions): Promise<{ copies: Copy[]
   for (const c of others) if (c.branch === null && counts.get(c.label)! > 1) c.label += ` · ${c.key.slice(0, 5)}`;
   others.sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
   const shown = others.slice(0, MAX_OTHER_COPIES);
-  const first: Copy = defaultCopy ?? { key: 'default', label: 'default', default: true, readable: true, branch: null, root: defaultRoot };
+  const first: Copy = defaultCopy ?? {
+    key: 'default',
+    label: 'default',
+    default: true,
+    readable: true,
+    branch: null,
+    root: defaultRoot,
+  };
   for (const c of [first, ...shown]) c.label = repositoryText(c.label);
   return { copies: [first, ...shown], more: others.length - shown.length };
 }

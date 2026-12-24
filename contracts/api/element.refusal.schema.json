@@ -45,7 +45,9 @@
               "required": ["reason"],
               "additionalProperties": false,
               "properties": {
-                "reason": { "enum": ["not-owned", "gitdir-outside", "not-wingfoil", "config-in-worktree", "unreadable"] }
+                "reason": {
+                  "enum": ["not-owned", "gitdir-outside", "not-wingfoil", "config-in-worktree", "unreadable"]
+                }
               }
             }
           },

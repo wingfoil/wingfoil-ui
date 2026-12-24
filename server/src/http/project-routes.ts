@@ -71,6 +71,8 @@ import type {
   TraceabilityScope,
   UnavailableProjectHeader,
 } from '@wingfoil-ui/contracts';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { CliError, cliErrorEnvelope, type CliOutput, type WingfoilCli } from '../cli/adapter.js';
 import { evaluateCapabilities } from '../cli/capabilities.js';
 import { mergeToolLines, type WarningParts } from '../cli/commands.js';
@@ -1146,13 +1148,37 @@ function baseOf(read: ProjectRead): Promise<BaseResult> {
   });
 }
 
+/** The base branch's name read from `ui.yaml` or the `origin/HEAD` file, no process (`undefined`: unknown here). */
+async function baseNameOf(read: ProjectRead): Promise<string | undefined> {
+  try {
+    const key = (await read.view.uiConfig()).baseBranch;
+    if (key !== undefined && key !== null) return key;
+  } catch {
+    // memory.yaml unreadable: the file's key is not available.
+  }
+  const prefix = 'ref: refs/remotes/origin/';
+  const text = await readFile(path.join(read.snapshot.commonDir, 'refs', 'remotes', 'origin', 'HEAD'), 'utf8').catch(
+    () => '',
+  );
+  return text.startsWith(prefix) ? text.slice(prefix.length).trim() : undefined;
+}
+
 /** The default copy's target (once per state: the base and the changed paths). */
 async function defaultTarget(read: ProjectRead): Promise<Target> {
   const { view } = read;
   const current = view.state;
   const label = current.branch ?? `detached at ${current.head.slice(0, 7)}`;
-  const changed = await view.derived('branch labels', async () =>
-    (await branchLabels(read.snapshot.git, await baseOf(read), { branch: current.branch, head: current.head })).paths,
+  // The usual case without a process (REQ-PERF-05): the copy is on the base branch, named by the
+  // `ui.yaml` key or by the symbolic `origin/HEAD` file.
+  // No base named by either (§3 case 5): no label either, and no process.
+  const named = await baseNameOf(read);
+  if (named === undefined || (current.branch !== null && named === current.branch)) {
+    return { label: repositoryText(label), prefix: read.snapshot.prefix };
+  }
+  const changed = await view.derived(
+    'branch labels',
+    async () =>
+      (await branchLabels(read.snapshot.git, await baseOf(read), { branch: current.branch, head: current.head })).paths,
   );
   return { label: repositoryText(label), prefix: read.snapshot.prefix, ...(changed ? { changed } : {}) };
 }
@@ -1219,7 +1245,9 @@ async function holdersOf(read: ProjectRead, eid: string): Promise<Holder[]> {
     const target = copy.default ? read : (await readOfCopy(read, copy)).read;
     try {
       const found = await target.findMatch(await target.resolve(eid));
-      holders.push(found ? { copy, state: 'present', read: target, file: found.match.path } : { copy, state: 'absent' });
+      holders.push(
+        found ? { copy, state: 'present', read: target, file: found.match.path } : { copy, state: 'absent' },
+      );
     } catch (error) {
       if (!isPlainNotFound(error)) throw error;
       holders.push({ copy, state: 'absent' });
@@ -1272,7 +1300,12 @@ async function elementCopiesOf(read: ProjectRead, eid: string): Promise<unknown>
   if (!holders.some((h) => h.state === 'present')) throw notFound();
   const recent = await mostRecent(holders);
   return {
-    copies: holders.map((h) => ({ key: h.copy.key, label: h.copy.label, state: h.state, recent: h.copy.key === recent })),
+    copies: holders.map((h) => ({
+      key: h.copy.key,
+      label: h.copy.label,
+      state: h.state,
+      recent: h.copy.key === recent,
+    })),
   };
 }
 
