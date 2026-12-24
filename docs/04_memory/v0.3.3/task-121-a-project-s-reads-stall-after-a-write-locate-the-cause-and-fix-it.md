@@ -253,3 +253,38 @@ park commit therefore has its WingFoil-Version trailer only; the review's own co
 required pair. No alternate history rewrite attempted.
 
 CI: pending for c925e455
+
+### rework after review (2026-12-24, developer)
+
+`trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it`, code in `<worktree>`
+(commits `2701261d`, `18b55877`).
+
+- **Finding 1 (cancellation).** `runCheck()` now collects its results locally and commits `marksOf`,
+  `last`, `isUnavailable` and the CLI generation after its last await, behind `alive()`. `cliFoundAgain()`
+  only returns the generation to replace; the check bumps it at its commit, only when live and the
+  generation is unchanged. `Fingerprinter.measure(entries, live)` returns its marks and writes the
+  shared cache and `last*` only while `live()`; `fingerprint()` keeps its contract through it. The
+  class audited: git failure handler (guarded), discovery (now local), fingerprint (guarded), uiMark
+  (a pure read). The review regression `check-discovery-review.test.ts` passes, unchanged.
+- **Finding 2 (coverage).** New files, original red files unchanged: `test/server/snapshot/check-steps.test.ts`
+  (steps `email`, `branchRemote`, `fingerprint`, `uiMark`, `discovery`; a late discovery after a newer
+  check; a late fingerprint leaves cache and marks; a status read of twice the 30 s process timeout under
+  the 120 s bound, injected clock), `check-watcher.test.ts` (watcher timeout, late start, start in time),
+  `test/server/writes/check-post-verb.test.ts` (the check after the verb stalls: verb ran once, write
+  answers, next write runs).
+- **Finding 3 (docs).** User guide header restored to 0.71 (bump reserved for the wave gate); its text
+  marked *(Unreleased v0.3.3, task-121)*; `CHANGELOG.md` says the check rejects at its bound and the
+  watcher set-up continues opening.
+
+Acceptance Criteria and evidence:
+
+- **AC-1** — ruled design finding (N-161 (a)), recorded on bug-065; no code. Evidence: design session 2.
+- **AC-2 (as replaced by AC-3's ruling)** — items 1–3: `check-bound.test.ts`, `check-steps.test.ts`,
+  `check-watcher.test.ts`, `check-discovery-review.test.ts`; item 4: `writes/check-bound.test.ts`,
+  `writes/check-post-verb.test.ts`; item 5: slower-than-timeout test, `element-writes.test.ts` and
+  task-117's tests unchanged. `npm test -- test/server/snapshot test/server/writes`: 21 files, 154 tests passed.
+- **AC-3** — ruled N-161 (a); bug-065 stays open, not submitted.
+- **AC-4** — spec-012 *Process Notes* (earlier entry), `CHANGELOG.md` *Unreleased*, user guide text.
+
+`npm run typecheck`, `npm run lint`, `npm run format:check` clean (after `npm run format`). Not run: full
+`npm test`, e2e (no UI change).
