@@ -22,10 +22,14 @@ command it names.
 - **Reason:** decision (run task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/start/2): May the approver run in their own terminal, in the machine-free slot, the strict `WFUI_STRICT_REFRESH=1 npm run test:timing` measurements of AC-2 (red on the phase head, then green on this branch) and AC-3 (three consecutive runs with start time, load and per-shape longest task), so I can record them and submit task-122?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-164 --reason "<ruling>" [--reject]`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it -->
 ### N-163 · 2026-12-24 · trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it
 
-- **Status:** open
+- **Status:** closed 2026-12-24T11:42:30Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-24T09:57:59Z
 - **Line:** trunk
@@ -35,10 +39,6 @@ command it names.
 - **Head:** 9c54a7bb
 - **Evidence:** run task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it/review/2 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-163 --reason 'Approved backlog-item.approve@task:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it at 9c54a7bb: run task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it/review/2 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:failure-trunk-pre-git_fetch_-q_origin_Received_disconnect_from_140.82.121.3_p -->
 ### N-162 · 2026-12-24 · trunk:runner
