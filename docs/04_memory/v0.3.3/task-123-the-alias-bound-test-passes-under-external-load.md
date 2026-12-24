@@ -136,6 +136,37 @@ rule of the Implementation Notes does not fire: the parse is far inside its budg
   `npm run -s test -- test/harness/child.test.ts test/server/reads/alias-bound.test.ts` again: 2 files,
   8 tests passed.
 
+### Developer, after the review's park (2026-12-24) — F1
+
+**AC-1 measured under load.** `npm run -s test -- --config vitest.timing.config.ts
+test/timing/alias-bound.timing.test.ts` (the 5 MiB child test prints the three parts; startup =
+child − input − parse), run while `npm run -s test` (the full default suite, parallel workers) ran
+on the same 12-core machine. Artificial load generators (`yes`, busy loops) were refused in this run,
+so the load is the suite's own, not "near 40" as in bug-068's *Evidence*:
+
+| Run | Load average (printed) | Child total | Input construction | Parse | Startup (derived) |
+|-----|------------------------|-------------|--------------------|-------|-------------------|
+| 1 | 7.74 | 6 195 ms | 123 ms | 5 753 ms | about 319 ms |
+| 2 | 12.78 | 10 338 ms | 274 ms | 9 557 ms | about 507 ms |
+
+The parse is what grows with load (about 5.8 s to 9.6 s, against the 20 s budget of bug-042); startup
+and input construction stay under 0.6 s together. The parse is within its budget at both loads, so
+the Implementation Notes' stop rule ("the parse itself over its budget") does not fire. What bug-042's
+criterion binds is the parse alone; startup and input construction are not bound by it.
+Headroom at a load of about 13 is about 2 times; at bug-068's load of about 40 it is not measured.
+
+**Evidence per criterion.**
+- AC-1 — met: the table above, `npm run` command named, load printed per line.
+- AC-2 — half met, half awaiting a ruling. Met: a non-terminating child is killed and fails, and
+  startup delay is not killed (`test/harness/child.test.ts`, `npm run -s test --
+  test/harness/child.test.ts test/server/reads/alias-bound.test.ts`: 8 tests passed). Not done in the
+  default suite: the assertion on the parse's own duration, which stays in
+  `test/timing/alias-bound.timing.test.ts` (`expect(result.ms).toBeLessThan(20_000)`, passed in both
+  runs above) by task-118's separation (`7b49258b`, `determinism`). The approver's ruling is asked;
+  no default-suite parse-time assertion is restored meanwhile.
+- AC-3 — met: 20 consecutive runs, in the Refactor notes above (quiet machine, load 0.88).
+- AC-4 — met: `test/README.md` 0.115 and `CHANGELOG.md` *Unreleased*, `322e3683`.
+
 ### Review (2026-12-24)
 
 - Reviewed `trunk:task-123-the-alias-bound-test-passes-under-external-load` at
