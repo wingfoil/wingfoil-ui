@@ -68,6 +68,11 @@ export async function outcome<T>(
   }
 }
 
+/** Whether `args` ends with `tail` (a git read's arguments follow the server's `-c` settings, task-046). */
+export function endsWith(args: readonly string[], tail: readonly string[]): boolean {
+  return args.length >= tail.length && tail.every((a, i) => args[args.length - tail.length + i] === a);
+}
+
 /** A capturing logger: the warn entries with their messages. */
 export function capturingLogger() {
   const warns: { object: Record<string, unknown>; message: string }[] = [];
