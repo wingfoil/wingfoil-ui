@@ -168,8 +168,8 @@ describe('AC-1 — the checks of an other copy (spec-013 §2, §8)', () => {
     expect(evil.head).toBeUndefined();
     const read = await c.get(`/api/p/${c.pid}/elements?copy=${evil.key}`);
     expect(read.status).toBe(409);
-    expect(read.body.code).toBe('copy-unreadable');
-    expect(read.body.detail).toEqual({ reason: 'gitdir-outside' });
+    expect(read.body.error.code).toBe('copy-unreadable');
+    expect(read.body.error.detail).toEqual({ reason: 'gitdir-outside' });
   });
 
   it('a worktree whose folder has no .wingfoil → not-wingfoil', async () => {
@@ -195,7 +195,7 @@ describe('AC-1 — the checks of an other copy (spec-013 §2, §8)', () => {
     expect((await c.get(`/api/p/${c.pid}/copies`)).body.copies).toHaveLength(1);
     const gone = await c.get(`/api/p/${c.pid}/elements?copy=${key}`);
     expect(gone.status).toBe(404);
-    expect(gone.body.code).toBe('unknown-copy');
+    expect(gone.body.error.code).toBe('unknown-copy');
   });
 });
 
@@ -205,11 +205,11 @@ describe('§5 — the refusals of `copy`, in order', () => {
     for (const bad of ['x', 'W0123456789abcdef', 'w123', '../etc', 'default%00']) {
       const r = await c.get(`/api/p/${c.pid}/elements?copy=${encodeURIComponent(bad)}`);
       expect(r.status, bad).toBe(400);
-      expect(r.body.code, bad).toBe('invalid-request');
+      expect(r.body.error.code, bad).toBe('invalid-request');
     }
     const unknown = await c.get(`/api/p/${c.pid}/elements?copy=w0123456789abcdef`);
     expect(unknown.status).toBe(404);
-    expect(unknown.body.code).toBe('unknown-copy');
+    expect(unknown.body.error.code).toBe('unknown-copy');
   });
 
   it('submit, approve and reject with `copy` → 400 invalid-request, before any read (AC-5)', async () => {
@@ -226,7 +226,7 @@ describe('§5 — the refusals of `copy`, in order', () => {
           payload: '{}',
         });
         expect(r.statusCode, verb).toBe(400);
-        expect(r.json().code, verb).toBe('invalid-request');
+        expect(r.json().error.code, verb).toBe('invalid-request');
       });
       expect(p.wingfoil, verb).toBe(0);
     }
@@ -270,8 +270,8 @@ describe('AC-3 — one element across copies (spec-013 §7)', () => {
     const r = await c.get(`/api/p/${c.pid}/elements/${id}?copy=${key}`);
     expect(r.status).toBe(404);
     expectSchema('element.refusal.schema.json', r.body);
-    expect(r.body.code).toBe('not-found');
-    expect(r.body.detail.copy).toEqual({ key, label: 'feature-p' });
+    expect(r.body.error.code).toBe('not-found');
+    expect(r.body.error.detail.copy).toEqual({ key, label: 'feature-p' });
   });
 
   it('the most recent copy: the same blob in two copies → none; a newer commit → that one', async () => {
