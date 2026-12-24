@@ -137,3 +137,18 @@ their generics; the web's fixtures are plain `string` and keep compiling because
 fields as `string` (the brand widens). TypeScript 7 (task-125) is deferred; nothing here depends on it.
 
 No specification is missing or wrong: spec-010 and spec-004 only gain the name of the type.
+
+### refactor (2026-12-24, developer)
+
+`trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire`. The stash found in
+the worktree (task-109, task-091) is not this task's and was left as it is.
+
+- **AC-5 docs:** `SafeToolMessage` named in spec-010 §4 and its changelog entry, in the header of
+  `server/src/git/redact.ts`, and `CHANGELOG.md` *Unreleased* › *Changed*.
+- **AC-4:** the source scan is kept as a second line; its header comment (limit R3-3) now says the typed
+  fields are proved by the compiler and the limit holds for the commit text still typed `string`.
+  Deviation from design point 4: the `PRODUCERS` table was **not** reduced. Entries are tied to the
+  `PRODUCER` line regex and the found-equals-listed assertion, and a smaller table would only lose a
+  check, so it stays whole; the `neutraliseFileName` rename from green is the one change to it.
+- **Gates (worktree):** `npm run typecheck`, `npm run lint`, `npm run format:check` clean;
+  `npm run test -- test/server/tool-messages.test.ts test/types` 19 passed. The heavy gates run on CI.
