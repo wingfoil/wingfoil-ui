@@ -108,3 +108,15 @@ permitted in this run).
 rule of the Implementation Notes does not fire: the parse is far inside its budget.
 
 **Size.** Under half an active day: one test file, README, CHANGELOG.
+
+### Green (developer)
+
+- `test/harness/child.ts` `runInChild` added; `alias-bound.test.ts` uses it. `npm run test --
+  test/harness/child.test.ts test/server/reads/alias-bound.test.ts`: 2 files, 8 tests passed;
+  typecheck, lint, format:check clean.
+- The first green run was rejected on the CI of `a797e2f0`: job `e2e-chromium (2)` failed. The
+  commit touches only `test/harness/` and `alias-bound.test.ts`; no e2e, web or server file, and
+  nothing in them imports `harness/child`. The job log was not readable in this run (`gh` refused),
+  so the cause is not established; the second run adds the AC-4 docs (`test/README.md` 0.115,
+  `CHANGELOG.md` *Unreleased*) as a new commit for a fresh CI run.
+- AC-3 (20 consecutive runs) is not recorded here.
