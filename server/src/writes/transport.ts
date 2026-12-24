@@ -28,7 +28,7 @@ import { fetchTarget, isMergeRef } from '../git/copy.js';
 import type { ProcessResult } from '../process/runner.js';
 import type { GitReadError } from '../git/git.js';
 import { localPathOf, localRemoteProblem } from '../git/local-remote.js';
-import { neutraliseFileName, redactLocalPaths, type SafeToolMessage } from '../git/redact.js';
+import { redactLocalPaths, type SafeToolMessage } from '../git/redact.js';
 import { repositoryStatus } from '../git/sync-status.js';
 import {
   fetchArgs,
@@ -100,7 +100,7 @@ const notInTeam = (): GitOutcome => ({
  */
 export function relativeToProject(files: readonly string[], prefix: string): SafeToolMessage[] {
   const base = prefix.replace(/\/$/, '');
-  return files.map((f) => neutraliseFileName(base === '' ? f : path.posix.relative(base, f)));
+  return files.map((f) => redactLocalPaths(base === '' ? f : path.posix.relative(base, f), {}, 'file-name'));
 }
 
 /** The git routes' transport. */

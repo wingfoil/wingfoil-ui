@@ -1,10 +1,11 @@
 // task-016 — the pure part of the project header: who the user is (W4-17, W4-22), the read-only
 // notices (W4-19), the version and its range (W4-18).
 import { describe, expect, it } from 'vitest';
+import { safe } from '../../harness/safe-tool-message.js';
 import { initials, readOnlyNotices, supportedRange, userView, versionOf } from '../../../web/src/project/model.js';
 import { header, morgan, outOfRange, riley, unavailable } from './header-data.js';
 
-const DNA_ERROR = { code: 'cli-refused', message: 'invalid dna.yaml' };
+const DNA_ERROR = { code: 'cli-refused' as const, message: safe('invalid dna.yaml') };
 
 describe('initials', () => {
   it.each([

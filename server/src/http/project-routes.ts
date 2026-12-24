@@ -38,6 +38,7 @@ import type {
   ActionDescriptor,
   ApiCapabilityReason,
   ApiError,
+  ConfigSection,
   DirectiveDetail,
   DirectiveList,
   DocumentationIndex,
@@ -625,7 +626,7 @@ function wingfoilOf(detected: DetectedVersion): ProjectHeader['wingfoil'] {
 function section<T>(
   settled: { ok: true; value: CliOutput<T> } | { ok: false; refusal: Refusal },
   body: (data: T) => T = (data) => data,
-): { data: T; warnings?: string[] } | { error: ApiError } {
+): ConfigSection<T> {
   if (!settled.ok) return { error: settled.refusal.error };
   const { warnings } = settled.value;
   const data = body(settled.value.data);

@@ -45,7 +45,7 @@ const PRODUCER =
  * with a fixed or a catalogue code only (no tool text) is listed as such.
  */
 const PRODUCERS: Record<string, readonly RegExp[]> = {
-  'server/src/writes/transport.ts': [/redactLocalPaths\(/, /neutraliseFileName\(/],
+  'server/src/writes/transport.ts': [/redactLocalPaths\(/, /\{\}, 'file-name'\)/],
   'server/src/sync/auto-sync.ts': [/transport\.message\(/],
   'server/src/writes/auto-push.ts': [/transport\.message\(/],
   'server/src/writes/governed.ts': [/redactLocalPaths\(/],
@@ -54,7 +54,7 @@ const PRODUCERS: Record<string, readonly RegExp[]> = {
   'server/src/cli/adapter.ts': [
     /redactLocalPaths\(/,
     // task-070 review round 2: the warnings in their parts, merged by `mergeToolLines`.
-    /const parts = stderrWarnings\(result\.stderr, \(w\) => this\.redact\(/,
+    /const parts = stderrWarnings\(\s*result\.stderr,\s*\(w, form\) => this\.redact\(/,
     /toolText\(name, data/,
   ],
   'server/src/projects/project-list.ts': [/redactLocalPaths\(/],

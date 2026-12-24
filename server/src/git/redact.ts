@@ -81,13 +81,34 @@ function inside(child: string, parent: string): boolean {
   return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
 }
 
-/** `text` with the local folders of `roots` replaced, URL userinfo removed, capped (D33-5). */
-export function redactLocalPaths(raw: string, roots: LocalRoots): SafeToolMessage {
+/**
+ * What the text is: a `message` (git's or the CLI's own text: folders and userinfo redacted,
+ * neutralised, capped); a `line` (a message written on one line — a newline, carriage return or tab
+ * as `\x0a`, `\x0d`, `\x09`, after the sanitiser so the escape keeps its one backslash —, capped
+ * again, the cap's own omission line set off by spaces); a `file-name` (a path relative to the
+ * repository, as git reports it: no folder of this machine to redact and no userinfo to remove —
+ * a name like `a:b@c` stays as written —, neutralised and capped).
+ */
+export type ToolTextForm = 'message' | 'line' | 'file-name';
+
+/**
+ * `text` made safe to send, as a {@link SafeToolMessage} (D33-5): the one constructor of the brand
+ * (task-127) and the one cast of `server/src`; every form passes through the neutraliser and the cap.
+ */
+export function redactLocalPaths(raw: string, roots: LocalRoots, form: ToolTextForm = 'message'): SafeToolMessage {
+  if (form === 'file-name') return cap(neutralise(raw)) as SafeToolMessage;
   const bounded = boundParts(raw);
-  // The one cast of `server/src` (task-127): the sanitiser's result is the brand's only source.
-  if (bounded === undefined) return cap(sanitise(raw, roots)) as SafeToolMessage;
-  // Each side on its own (the cuts are line breaks: no path or URL spans them), one omission line.
-  return joinCapped(sanitise(bounded.head, roots), bounded.marker, sanitise(bounded.tail, roots)) as SafeToolMessage;
+  const text =
+    bounded === undefined
+      ? cap(sanitise(raw, roots))
+      : // Each side on its own (the cuts are line breaks: no path or URL spans them), one omission line.
+        joinCapped(sanitise(bounded.head, roots), bounded.marker, sanitise(bounded.tail, roots));
+  return (form === 'line' ? cap(oneLine(text)).replace(/\n/g, ' ') : text) as SafeToolMessage;
+}
+
+/** `text` on one line: newline, carriage return and tab as `\x0a`, `\x0d`, `\x09` (review round 1 F1). */
+function oneLine(text: string): string {
+  return text.replace(/[\n\r\t]/g, (ch) => `\\x${ch.charCodeAt(0).toString(16).padStart(2, '0')}`);
 }
 
 /** `text` with the folders of `roots` and URL userinfo redacted, then neutralised (no cap). */
@@ -159,14 +180,6 @@ export function neutralise(text: string): string {
   return text
     .replace(/\r\n/g, '\n')
     .replace(new RegExp(`\\\\|${ESCAPED.source}`, 'gu'), (ch) => (ch === '\\' ? '\\\\' : visibleEscape(ch)));
-}
-
-/**
- * {@link neutralise} as a {@link SafeToolMessage}: a file name git reports (`detail.files`), which
- * holds no folder of this machine, only the escapes (task-127). The brand's second and last source.
- */
-export function neutraliseFileName(name: string): SafeToolMessage {
-  return neutralise(name) as SafeToolMessage;
 }
 
 /** The visible escape of one unsafe character: `\x1b`, `\u202e`, `\u{e0001}`. */

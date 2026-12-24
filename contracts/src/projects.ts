@@ -3,6 +3,7 @@
  * `contracts/api/` (`projects.item.schema.json`, `projects.*.schema.json`; checked by
  * `test/contracts/api-projects-schema.test.ts`).
  */
+import type { SafeToolMessage } from './tool-message.js';
 
 /**
  * Whether a listed project can be opened, computed on every read of the list (spec-006 §2):
@@ -50,9 +51,14 @@ export type ProjectRefusalCode =
   | 'remote-unreadable';
 
 /** The envelope of a refused add or clone (spec-004 §5); `detail` holds the catalogue arguments. */
-export interface ProjectRefusalBody {
-  error: { code: ProjectRefusalCode; message: string; detail?: Record<string, unknown> };
-}
+export type ProjectRefusalBody =
+  | {
+      /** git's message, sanitised (task-127). */
+      error: { code: 'git-refused'; message: SafeToolMessage; detail?: Record<string, unknown> };
+    }
+  | {
+      error: { code: Exclude<ProjectRefusalCode, 'git-refused'>; message: string; detail?: Record<string, unknown> };
+    };
 
 /** Body of `GET /api/projects`. */
 export interface ProjectListResponse {

@@ -29,7 +29,10 @@
 import path from 'node:path';
 import type {
   ApiError,
+  FixedRefusalCode,
   MemoryMatch,
+  SafeToolMessage,
+  ToolRefusalCode,
   ProjectEntry,
   WriteCommit,
   WritePush,
@@ -109,10 +112,12 @@ export interface GovernedWritesOptions {
 /** The outcome of a write: the HTTP status and body. */
 export type WriteOutcome = { status: 200; body: WriteResponse } | { status: number; body: { error: ApiError } };
 
-const refuse = (status: number, code: string, message: string): WriteOutcome => ({
-  status,
-  body: { error: { code, message } },
-});
+/** A refusal: a tool code takes only a sanitised message (task-127), the others a fixed text. */
+function refuse(status: number, code: ToolRefusalCode, message: SafeToolMessage): WriteOutcome;
+function refuse(status: number, code: FixedRefusalCode, message: string): WriteOutcome;
+function refuse(status: number, code: string, message: string): WriteOutcome {
+  return { status, body: { error: { code, message } as ApiError } };
+}
 
 /**
  * The message of a CLI usage error (exit 2) caused by the reason (D32-5): WingFoil reports a reason
