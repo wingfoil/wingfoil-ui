@@ -22,17 +22,6 @@ command it names.
 - **Reason:** a check reported a fault of the machine, not of the code (tests-green: environment: check tests-green: the GitHub API cannot be reached (curl exit 6: curl: (6) Could not resolve host: api.github.com)): fix the environment (for example reinstall what the check needs), then --resume; the step runs again
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
 
-<!-- key:decision-trunk-task-124-tt-perf-02-survives-a-host-network-change-during-navigation/start/2 -->
-### N-166 · 2026-12-24 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
-
-- **Status:** open
-- **Kind:** decision
-- **Opened:** 2026-12-24T14:05:45Z
-- **Line:** trunk
-- **Element:** trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
-- **Reason:** decision (run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/start/2): Please run `gates.yml` `repeat` (spec `test/e2e/performance.spec.ts`, 20 runs) on the task-124 branch head and record the run id, SHA and outcome, or rule on how AC-3 is evidenced. I cannot push or run `gh`, so I could not obtain it.
-- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-166 --reason "<ruling>" [--reject]`
-
 <!-- key:decision-trunk-task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/start/2 -->
 ### N-164 · 2026-12-24 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
 
@@ -47,6 +36,17 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:decision-trunk-task-124-tt-perf-02-survives-a-host-network-change-during-navigation/start/2 -->
+### N-166 · 2026-12-24 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+
+- **Status:** closed 2026-12-24T16:35:19Z — approved by the approver: AC-3 met: gates.yml run 51619058482 (workflow_dispatch, scope=task, specs=test/e2e/performance.spec.ts, engine chromium, repeat=20) on a0a7dddfe4fe6ead45d45f96d16917d15a6adb6c, job repeat success: 320 passed in 14.7 min, TT-PERF-02 approve and submit 20 times each, no navigation retried. Record it and submit task-124.
+- **Kind:** decision
+- **Opened:** 2026-12-24T14:05:45Z
+- **Line:** trunk
+- **Element:** trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+- **Reason:** decision (run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/start/2): Please run `gates.yml` `repeat` (spec `test/e2e/performance.spec.ts`, 20 runs) on the task-124 branch head and record the run id, SHA and outcome, or rule on how AC-3 is evidenced. I cannot push or run `gh`, so I could not obtain it.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-166 --reason "<ruling>" [--reject]`
 
 <!-- key:decision-trunk-task-128-memory-a-note-on-where-the-selected-type-s-elements-come-from/red/1 -->
 ### N-168 · 2026-12-24 · trunk:task-128-memory-a-note-on-where-the-selected-type-s-elements-come-from
