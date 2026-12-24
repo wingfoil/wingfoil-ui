@@ -172,3 +172,18 @@ Reviewed `trunk:task-124-tt-perf-02-survives-a-host-network-change-during-naviga
   Nothing is claimed for AC-3. Asked of the approver: run the `repeat` job (spec
   `test/e2e/performance.spec.ts`, 20 runs) on the branch head and record the result, or rule on
   how AC-3 is evidenced.
+
+### start, after the approver's ruling N-166 (2026-12-24, developer)
+
+`trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation`
+
+- **F1 / AC-3 met, per the approver's ruling (N-166).** `gates.yml` run `51619058482`
+  (`workflow_dispatch`, scope `task`, specs `test/e2e/performance.spec.ts`, engine `chromium`,
+  `repeat` 20) on `a0a7dddfe4fe6ead45d45f96d16917d15a6adb6c`; job `repeat` succeeded: 320 passed in
+  14.7 min, TT-PERF-02 approve and submit 20 times each, no navigation retried. Taken from the
+  approver's ruling, not fetched here (`gh` is refused to this step).
+- **F2 / AC-1** was done in `a0a7dddf` (previous entry): one `setupNavigation` boundary for every
+  setup navigation of `performance.spec.ts`.
+- **Evidence per AC:** AC-1 `a0a7dddf` and its source-scan test; AC-2 `test/harness/navigation-retry.test.ts`
+  (79 passed with `test/docs/public-text.test.ts`); AC-3 run `51619058482`; AC-4 `test/README.md` 0.116
+  and `CHANGELOG.md` *Unreleased*.
