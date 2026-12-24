@@ -186,3 +186,16 @@ released by `finally`. Red's tests untouched.
 Evidence: `npm test -- test/server/snapshot test/server/writes`: 17 files, 141 tests passed;
 `npm run typecheck`, `npm run lint`, `npm run format` clean. Docs (spec-012, `CHANGELOG.md`, user
 guide) left to the next phase; not run: full `npm test`, e2e.
+
+### refactor (2026-12-24, developer)
+
+`trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it`, code in `<worktree>`.
+
+No code change: the green diff (`runCheck()` under `bounded()`, the `step` set, the watcher race) read
+cleanly, nothing to simplify without changing behaviour. Docs done (AC-4): spec-012 *Process Notes*
+(2026-12-24 entry, the bound on the check and the `step` of the warn entry, no cause claimed),
+`CHANGELOG.md` *Unreleased* › Fixed (a gap, bug-065 stays open), `docs/user-guide.md` 0.72.
+
+Evidence: `npm run typecheck`, `npm run lint`, `npm run format:check` clean; full `npm test`: 5732
+passed, 1 failed — `test/governance/workflow-diagnostics.test.ts` (`.wingfoil/` diagnostics baseline,
+a file this task does not touch; not investigated further). Not run: e2e (no UI change).
