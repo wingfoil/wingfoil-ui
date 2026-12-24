@@ -11,16 +11,16 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.refactor@task:task-123-the-alias-bound-test-passes-under-external-load -->
-### N-165 · 2026-12-24 · trunk:task-123-the-alias-bound-test-passes-under-external-load
+<!-- key:decision-trunk-task-123-the-alias-bound-test-passes-under-external-load/start/2 -->
+### N-171 · 2026-12-24 · trunk:task-123-the-alias-bound-test-passes-under-external-load
 
 - **Status:** open
-- **Kind:** merge
-- **Opened:** 2026-12-24T13:06:09Z
+- **Kind:** decision
+- **Opened:** 2026-12-24T17:32:06Z
 - **Line:** trunk
 - **Element:** trunk:task-123-the-alias-bound-test-passes-under-external-load
-- **Reason:** backlog-item.refactor@task:task-123-the-alias-bound-test-passes-under-external-load: a check asked to merge design/dev-loop_v0.3.3 into task/task-123-the-alias-bound-test-passes-under-external-load, and the merge stopped (Auto-merging CHANGELOG.md); the runner undid it: merge it by hand in the worktree, then --resume
-- **Unblock:** `cd <trunk worktrees>/task-123-the-alias-bound-test-passes-under-external-load && git merge --no-ff design/dev-loop_v0.3.3`
+- **Reason:** decision (run task-123-the-alias-bound-test-passes-under-external-load/start/2): Do you accept that AC-2's "bound the parse's own duration" half is satisfied by the existing timing suite (`test/timing/alias-bound.timing.test.ts`, 20 s budget, passed at load 7.7 and 12.8) instead of a default-suite assertion, since task-118 and `determinism` moved wall-clock budgets out of the default gate on purpose? Approve to close AC-2 on that basis. Reject to require a default-suite parse-duration assertion.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-171 --reason "<ruling>" [--reject]`
 
 <!-- key:decision-trunk-task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/start/2 -->
 ### N-164 · 2026-12-24 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
@@ -36,6 +36,72 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:halt-trunk-environment -->
+### N-170 · 2026-12-24 · trunk:task-123-the-alias-bound-test-passes-under-external-load
+
+- **Status:** closed 2026-12-24T16:35:27Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-24T16:11:33Z
+- **Line:** trunk
+- **Element:** trunk:task-123-the-alias-bound-test-passes-under-external-load
+- **Reason:** a check reported a fault of the machine, not of the code (tests-green: environment: check tests-green: the GitHub API cannot be reached (curl exit 6: curl: (6) Could not resolve host: api.github.com)): fix the environment (for example reinstall what the check needs), then --resume; the step runs again
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:decision-trunk-task-124-tt-perf-02-survives-a-host-network-change-during-navigation/start/2 -->
+### N-166 · 2026-12-24 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+
+- **Status:** closed 2026-12-24T16:35:19Z — approved by the approver: AC-3 met: gates.yml run 51619058482 (workflow_dispatch, scope=task, specs=test/e2e/performance.spec.ts, engine chromium, repeat=20) on a0a7dddfe4fe6ead45d45f96d16917d15a6adb6c, job repeat success: 320 passed in 14.7 min, TT-PERF-02 approve and submit 20 times each, no navigation retried. Record it and submit task-124.
+- **Kind:** decision
+- **Opened:** 2026-12-24T14:05:45Z
+- **Line:** trunk
+- **Element:** trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+- **Reason:** decision (run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/start/2): Please run `gates.yml` `repeat` (spec `test/e2e/performance.spec.ts`, 20 runs) on the task-124 branch head and record the run id, SHA and outcome, or rule on how AC-3 is evidenced. I cannot push or run `gh`, so I could not obtain it.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-166 --reason "<ruling>" [--reject]`
+
+<!-- key:decision-trunk-task-128-memory-a-note-on-where-the-selected-type-s-elements-come-from/red/1 -->
+### N-168 · 2026-12-24 · trunk:task-128-memory-a-note-on-where-the-selected-type-s-elements-come-from
+
+- **Status:** closed 2026-12-24T16:35:11Z — task-128 deferred to the release-planning of v0.4: workflow list carries no phases on WingFoil 0.3.x
+- **Kind:** decision
+- **Opened:** 2026-12-24T14:09:37Z
+- **Line:** trunk
+- **Element:** trunk:task-128-memory-a-note-on-where-the-selected-type-s-elements-come-from
+- **Reason:** decision (run task-128-memory-a-note-on-where-the-selected-type-s-elements-come-from/red/1): Should task-128's design be amended to add a server and contract change that serves the workflow steps' `actions` per type from `/config` on WingFoil 0.3.x, where `workflow list` carries no phases, or should the scope be reduced?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-168 --reason "<ruling>" [--reject]`
+
+<!-- key:decision-trunk-task-125-move-to-typescript-7/design/1 -->
+### N-167 · 2026-12-24 · trunk:task-125-move-to-typescript-7
+
+- **Status:** closed 2026-12-24T16:35:03Z — task-125 deferred to the release-planning of v0.4: typescript-eslint and typedoc do not accept TypeScript 7 yet
+- **Kind:** decision
+- **Opened:** 2026-12-24T14:07:02Z
+- **Line:** trunk
+- **Element:** trunk:task-125-move-to-typescript-7
+- **Reason:** decision (run task-125-move-to-typescript-7/design/1): Can task-125 be re-run with npm registry read access (`npm view typescript versions --json`, `typescript-eslint` and `typedoc` peer ranges) to settle AC-1? The installed `typescript-eslint` and `typedoc` accept TypeScript only up to 6.0.x.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-167 --reason "<ruling>" [--reject]`
+
+<!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.refactor@task:task-123-the-alias-bound-test-passes-under-external-load -->
+### N-165 · 2026-12-24 · trunk:task-123-the-alias-bound-test-passes-under-external-load
+
+- **Status:** closed 2026-12-24T16:11:35Z — phase branch merged by hand into the task branch (db10e266), both CHANGELOG entries kept
+- **Kind:** merge
+- **Opened:** 2026-12-24T13:06:09Z
+- **Line:** trunk
+- **Element:** trunk:task-123-the-alias-bound-test-passes-under-external-load
+- **Reason:** backlog-item.refactor@task:task-123-the-alias-bound-test-passes-under-external-load: a check asked to merge design/dev-loop_v0.3.3 into task/task-123-the-alias-bound-test-passes-under-external-load, and the merge stopped (Auto-merging CHANGELOG.md); the runner undid it: merge it by hand in the worktree, then --resume
+- **Unblock:** `cd <trunk worktrees>/task-123-the-alias-bound-test-passes-under-external-load && git merge --no-ff design/dev-loop_v0.3.3`
+
+<!-- key:halt-trunk-environment -->
+### N-169 · 2026-12-24 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+
+- **Status:** closed 2026-12-24T15:53:06Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-24T14:57:30Z
+- **Line:** trunk
+- **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+- **Reason:** a check reported a fault of the machine, not of the code (tests-green: environment: check tests-green: the GitHub API cannot be reached (curl exit 6: curl: (6) Could not resolve host: api.github.com)): fix the environment (for example reinstall what the check needs), then --resume; the step runs again
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it -->
 ### N-163 · 2026-12-24 · trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it

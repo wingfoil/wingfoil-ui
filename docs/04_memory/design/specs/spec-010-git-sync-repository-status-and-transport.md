@@ -575,3 +575,10 @@ Rows 7–9 do not apply (no element).
   (Process Note of 2026-11-28): a zero width (non-)joiner U+200C / U+200D between two letters or
   marks is no longer written as an escape in a tool message or a quoted git name; every other
   Cc, Cf, Cs, Zl, Zp character stays an escape, and the redaction boundaries keep the strict class.
+- 2026-12-24 — v0.3.3, trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+  design: the git reads of other worktrees (`worktree list --porcelain -z`, `merge-base`,
+  `diff-tree`, the per-file `status` and `log` of the most recent copy) and the checks made before
+  an other copy is read (ownership, `.git` examined with `lstat`, `.wingfoil/`, the configuration
+  check of §6 over any copy's working tree) are defined by
+  `spec-013-worktrees-of-a-repository-copies-branch-labels-and-an-element-across-copies` §2, §4, §7
+  and §8. The arguments, environment and guards of §6 apply to them unchanged.

@@ -122,3 +122,68 @@ The code needed no cleaning (one small module, no import, the call sites read pl
 
 **Evidence**: `npm run -s format:check`: all files formatted; `npm run test -- test/harness/navigation-retry.test.ts`:
 7 passed. Not run here: AC-3 (20 runs through `gates.yml` `repeat`, a gate run at review).
+
+### review (2026-12-24, reviewer)
+
+Reviewed `trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation` at
+`2225959ca4af47536f61426d36265c8d5fd90fed`. Verdict: reject; findings are tracked in the park reason.
+
+- **Acceptance evidence incomplete (AC-3).** The green and refactor notes explicitly say the
+  required 20 consecutive TT-PERF-02 runs through `gates.yml` `repeat` were not run. The run
+  records in `docs/runs/task-124-tt-perf-02-survives-a-host-network-change-during-navigation.jsonl`
+  record ordinary `tests-green` passes, not the required repeat result. Before resubmission,
+  obtain and verify that result and record the run id, tested SHA, inputs and outcome. Apply
+  `definition-of-done`'s pre-review evidence checkpoint to every AC; none may be deferred to review.
+- **Incomplete navigation coverage (AC-1) and documentation overclaim.** `git diff
+  design/dev-loop_v0.3.3...HEAD -- test/e2e/performance.spec.ts` and
+  `rg retryNetworkChange test` show wrappers only in TT-PERF-02. Reading the whole spec also
+  finds unwrapped `openConsole` calls in `run` (TT-PERF-01/04) and `presetConsole`
+  (TT-PERF-03/04). AC-1 and Design's Scope cover timing-suite navigations, and the new
+  CHANGELOG entry claims the `@perf` navigations retry. Route these setup navigations through
+  one timing-scoped navigation boundary, with integration coverage for the call sites, keeping
+  measurement and writes outside the retry. Keep non-timing specs unchanged and align the docs
+  with the verified coverage. No red amendment is needed: the helper's existing tests agree
+  with the accepted criteria.
+- **Checks passed in `<worktree>`:** `npm run test -- test/harness/navigation-retry.test.ts
+  test/docs/public-text.test.ts` (2 files, 75 tests), `npm run typecheck`, `npm run lint`,
+  `npm run format:check`. The helper tests verify one logged retry, no retry for other errors,
+  and propagation of a second failure; reading the call sites places TT-PERF-02's retry before
+  `timeWrite`. `git diff --name-only HEAD...design/dev-loop_v0.3.3` is empty.
+- `git stash show -p stash@{0}` identifies unrelated task-108 traceability work; left intact.
+  No product UI or governed write implementation changed. No bug is moved on rejection.
+- CI: pending for 2225959ca4af47536f61426d36265c8d5fd90fed (no remote head result independently
+  fetched in this headless review; prior runner check results are recorded separately above).
+
+### start, after the review rejection (2026-12-24, developer)
+
+`trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation`
+
+- **F2 done** (`<worktree>`, commit `a0a7dddf`): `setupNavigation` in
+  `test/e2e/support/navigation-retry.ts` is the one boundary; `performance.spec.ts` reaches
+  `openConsole` and `page.goto` only through `openSetupConsole` / `gotoSetup` (`run` for
+  TT-PERF-01/04, `presetConsole` for TT-PERF-03/04, TT-PERF-02's first open and later goto).
+  `timeNavigation` and `timeWrite` stay outside. Other specs unchanged. Tests added to
+  `test/harness/navigation-retry.test.ts` (boundary behaviour; a source scan that fails on any raw
+  call and on a wrapped measurement). `test/README.md` 0.116 and `CHANGELOG.md` name the verified
+  coverage. Evidence: `npm run test -- test/harness/navigation-retry.test.ts test/docs/public-text.test.ts`:
+  2 files, 79 passed; `npm run typecheck`, `npm run lint`, `npm run format:check`: clean.
+- **F1 not done: AC-3.** The 20 consecutive TT-PERF-02 runs need `gates.yml` `repeat` on the pushed
+  branch. This step may not push and may not run `gh` (refused), so no run id, SHA or outcome exists.
+  Nothing is claimed for AC-3. Asked of the approver: run the `repeat` job (spec
+  `test/e2e/performance.spec.ts`, 20 runs) on the branch head and record the result, or rule on
+  how AC-3 is evidenced.
+
+### start, after the approver's ruling N-166 (2026-12-24, developer)
+
+`trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation`
+
+- **F1 / AC-3 met, per the approver's ruling (N-166).** `gates.yml` run `51619058482`
+  (`workflow_dispatch`, scope `task`, specs `test/e2e/performance.spec.ts`, engine `chromium`,
+  `repeat` 20) on `a0a7dddfe4fe6ead45d45f96d16917d15a6adb6c`; job `repeat` succeeded: 320 passed in
+  14.7 min, TT-PERF-02 approve and submit 20 times each, no navigation retried. Taken from the
+  approver's ruling, not fetched here (`gh` is refused to this step).
+- **F2 / AC-1** was done in `a0a7dddf` (previous entry): one `setupNavigation` boundary for every
+  setup navigation of `performance.spec.ts`.
+- **Evidence per AC:** AC-1 `a0a7dddf` and its source-scan test; AC-2 `test/harness/navigation-retry.test.ts`
+  (79 passed with `test/docs/public-text.test.ts`); AC-3 run `51619058482`; AC-4 `test/README.md` 0.116
+  and `CHANGELOG.md` *Unreleased*.
