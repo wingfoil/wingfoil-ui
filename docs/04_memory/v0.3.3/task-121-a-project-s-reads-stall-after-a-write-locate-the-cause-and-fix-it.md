@@ -65,3 +65,64 @@ what the fix needs. Planned in `sprint-planning-rel-v0.3.3-plan` (Sprint `sprint
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### design (2026-12-24) — session 1: no occurrence, one unbounded path found by reading: blocked decision
+
+**Read:** this task; bug-065 and bug-064 (*Evidence*, *Notes*); task-117 *Execution Notes* (design
+sessions 1–3, review); `server/src/snapshot/snapshot.ts` (`state()`, `check()`, `runCheck()`,
+`markUnavailable()`, `cliFoundAgain()`, `view()`'s `memo`, `bounded()`), `snapshots.ts` (`open()`,
+`start()`), `fingerprint.ts`, `watcher.ts` (`started`), `server/src/process/runner.ts` (timeout,
+kill, drain), `server/src/process/write-lock.ts`, `server/src/writes/governed.ts` (the `check()`
+calls under the lock). The `depends_on` task-120 is the phase branch: no constraint.
+
+**AC-1, the evidence available:** none from an occurrence. `grep` for `read pending past its bound`
+outside task-117's notes, the user guide and the two bugs finds no attached log line, so bug-065 has
+no `pid` / `memo` / `kind` / `state` to start from. The probes task-117 ran (snapshot level, HTTP
+level, 3 × 5 minutes) found no stall; this session ran no new probe (design writes no code and the
+step has 45 minutes). What follows is read from the code, not observed.
+
+**What task-117's bound does not cover** (it wraps the memo's stored value, `events`, `blobs`,
+`origin` and `tools`):
+
+| Path | Unbounded part | What it would hang |
+|------|----------------|--------------------|
+| `ProjectSnapshot.runCheck()` (`snapshot.ts` 673–741) | `git.status()`, `email()`, `remotes()` (each bounded by the runner's 30 s timeout and kill), then `fingerprints.fingerprint()` (file `lstat` / `readFile` of the status entries) and `uiYamlMark()` — plain file reads with no timer | `running` never clears; `check()` chains its `queued` on it (`this.running.then(start, start)`), so **every later `check()` of the project never settles** — the watcher's, the fallback's, `drop()`'s, and the ones a write awaits |
+| `state()` | waits on `queued ?? running ?? check()` only when `last` is unset: the first view, or after `markUnavailable()` (a `GitReadError` in a check) | every `view()` of the project, so every read route and `governed.run`'s first step (`snapshot.view()`, `governed.ts` 242) |
+| a write under the lock (`governed.ts` 270, 431, 442, 469) | `await snapshot.check()` | the lock is held until the check settles: every later write of the repository (its lock key) queues behind it — matching bug-064's "an approve `POST` unanswered before its lock" |
+| `cliFoundAgain()` | `await this.options.discover()` after a missing CLI | the same check |
+| `Snapshots.open()` / `start()` | `await entry.watcher?.started` (`watcher.ts` 138, 156: the initial recursive watch set-up), `git.layout()` | `opening` keeps the pending promise: every request of that `pid` that calls `open` waits on it |
+
+The stalled check is the one gap that explains the whole signature of bug-064 (all of one project's
+reads, an approve's `POST`, the other projects answering, the auto-fetch's git process ending with
+exit 0): it needs a stuck file read or an unsettled step inside `runCheck()` after a `GitReadError`
+or on a first view. It is **not confirmed**: nothing in the repository shows which step, and
+`lstat` before `readFile` (`fingerprint.ts` 133–153) already keeps a FIFO or socket out of the read.
+The hazard of a plain file read that never returns (a network or FUSE mount, a stale handle) is
+real but unobserved.
+
+**Classification (if the approver's ruling is (a) below):**
+
+| AC | Class | Test |
+|----|-------|------|
+| AC-1 | design finding, not an occurrence | this note; bug-065 stays open until an occurrence names the read |
+| AC-2 | red-first | `test/server/snapshot/check-bound.test.ts` (new): a `GitReads`/`ReadFs` stand-in whose `fingerprint` read (or `status`) never settles, once: (1) `check()` rejects with `ReadStalledError` within the test bound and logs `memo: 'check'`; (2) a following `check()` and `view()` run again once the stand-in is released; (3) a write's `check()` under the write lock settles, so the next write of the lock key runs. Fails (times out) on the phase head, since nothing bounds `runCheck()`. Characterization: the snapshot suites and `element-writes.test.ts` unchanged; a check slower than the process timeout but under the bound is not cut |
+| AC-4 | docs | spec-012 *Process Notes* (dated), `CHANGELOG.md` *Unreleased* |
+
+The fix would be small: the same `bounded()` on `runCheck()`'s run (label `check`, `kind` `check`),
+the entry cleared by the existing `clear`, `cliFoundAgain()`'s `discover()` inside it, and the
+`started` of `Snapshots.start` raced against the same bound. One active day; no split. Security
+probes: none (no git or CLI call changes).
+
+**Decision asked of the approver:** AC-1 asks for the cause with its evidence, and there is none.
+Which of these do you rule?
+
+- **(a)** Accept the unbounded check path as the located *gap* (code-reading evidence, the signature
+  fits), fix it by the bound above with the red test of AC-2, and keep bug-065 open until an
+  occurrence names the read — `memory amend` of AC-1 to say so (the approver's verb).
+- **(b)** Not accept it without evidence: first a probe session that makes a check hang in the
+  running console (a stalled mount, a `GitReadError` then a check) and a long-run, several-repository
+  probe (the cases task-117 left uncovered), AC-1 unchanged.
+- **(c)** Leave the task and wait for an occurrence's log line (AC-3), the bound being in place.
+
+Recommendation: **(a)** — the bound is cheap, it cannot change a read that is slow for other
+reasons, and without it a stalled check is the one state a restart is still the only cure for.
