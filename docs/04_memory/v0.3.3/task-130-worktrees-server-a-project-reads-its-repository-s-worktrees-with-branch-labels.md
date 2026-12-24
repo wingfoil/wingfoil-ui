@@ -79,3 +79,68 @@ web part is task-131. Planned in `sprint-planning-rel-v0.3.3-plan` (Sprint `spri
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### Design (developer as architect)
+
+Read: `spec-013-worktrees-of-a-repository-copies-branch-labels-and-an-element-across-copies` (approved,
+the one definition of the surface: §2 listing and checks, §3 base branch, §4 label, §5 routes, §6
+cost and caching, §7 element across copies, §8 security, §9 schemas, §10 verification), `dl-013`,
+`dl-030`, `server/src/git/git.ts` (`GIT_ALLOWED_SUBCOMMANDS` at line 145: `diff-tree` is allowed,
+`merge-base` and `worktree` are not), `server/src/snapshot/snapshots.ts` (one `ProjectSnapshot` per
+project folder, opened and watched by `Snapshots.open`), `server/src/projects/project-list.ts`
+(`refuseSameRemote`).
+
+**Specs.** spec-013 already covers every rule of the task, so no revision is submitted. What its
+*Consequences* ask of this design is done: a dated *Process Note* naming spec-013 as the source of
+the additions in spec-004 (§3, §5 routes and refusals), spec-005 (§1 `git.baseBranch`), spec-010
+(the git reads and the checks before an other copy is read) and spec-011 (the `copy` parameter and
+*not on `<branch>`*). Their approved rules for the default copy are unchanged. Still for the green
+phase (AC-6, spec-013 §9): REQ-INT-06 in `docs/02_requirements/` and `GIT_ALLOWED_SUBCOMMANDS` gain
+`merge-base` and `worktree` (`list` only, the process audit refuses every other form).
+
+**Design.**
+- A new module `server/src/worktrees/` (copy list and checks, base branch, branch label, most
+  recent copy) on top of `GitReads`; routes in `server/src/http/` for `/copies`,
+  `/elements/:eid/copies` and the `copy` parameter. The project registry and `Snapshots` keep the
+  default copy only (one snapshot, one watcher, the event stream): an other copy is never opened as a
+  project, never watched and never listed in `GET /api/projects`, so `refuseSameRemote` is untouched.
+- An other copy is read lazily, on a request that names it, through a reader keyed by the copy's
+  repository-state key (spec-010 §2) and discarded with it; nothing is read at project load, on
+  Today or on the default copy's views (the laziness test of spec-013 §10 pins it).
+- The copy list is never cached; the copy key is `w` + 16 hex of SHA-256 of the resolved copy folder
+  and only ever compared with the current list (no path in a body, a command line or a pattern).
+- The `copy` parameter on `submit`, `approve` and `reject` is refused with 400 `invalid-request`
+  before any read; an element read from an other copy carries `readOnly: true`.
+- Order of work, so a split stays cheap: AC-4's exit test with AC-1 and AC-2 first, then AC-5 and the
+  security probes, then AC-3, then the contracts and docs (AC-6).
+
+**Size check.** spec-013 settles the rules, so the work is the module, six routes' changes, two new
+and four changed schemas and the probes. Estimate for the server part: about one and a half active
+days, at the limit of the budget. Decision: no split now. The trigger is stated: if AC-1, AC-2, AC-4
+and AC-5 are not green after one day, AC-3 (§7: the fallback, `/elements/:eid/copies`, the most
+recent copy) moves to a task of its own, planned by the approver.
+
+**Acceptance criteria, classified** (`definition-of-done` › *design*):
+
+| AC | Class | Red / guard |
+|----|-------|-------------|
+| AC-1 | red-first | no `git worktree` call exists in `server/src` today: `/copies` lists the default and two other copies; a failing check lists the copy unreadable with its reason and reads nothing from it |
+| AC-2 | red-first | the base branch of each case of spec-013 §3 (key, invalid key, `origin/HEAD` to `trunk`, dangling, neither, key naming no branch); the label only for a file changed after the merge-base; the default copy off the base branch labelled by the same rule |
+| AC-3 | red-first | the fallback for an element only in an other copy; explicit copy without it, 404 with `detail.copy`; the most recent copy (same blob, newer commit, one or two uncommitted changes); a file name with `*` and `:(` read literally |
+| AC-4 | red-first | the exit test of spec-013 §10 (repository, `main`, two worktrees); the first red, written before any other |
+| AC-5 | mixed | red-first: `copy` on a write route answers 400, an other copy's element is `readOnly`, the timing bound per read set. Characterization (green from the start, a guard): the default copy's reads, events and writes unchanged, laziness (no CLI call in the default views with two worktrees), the 50 copies bound |
+| AC-6 | mixed | red-first: `npm run test:contract` on the two new and four changed schemas. Not testable first: spec notes (done here), REQ-INT-06, `CHANGELOG.md` *Unreleased*, the user guide |
+
+The task keeps `flow` empty: it is test-first.
+
+**Security probes** (spec-013 §8, one test each, the copy listed unreadable or its text escaped, and
+never read): a path with control or bidi characters (through the sanitiser of tool-sourced text, no
+path in any body); a worktree owned by another user (`not-owned`; run where a second user's folder
+can be built, else skipped with its reason); a `.git` file pointing outside the common directory
+(`gitdir-outside`); a symbolic link in place of `.git`; a hostile `core.fsmonitor` or hooks
+configuration (`config-in-worktree`; no program runs); a symbolic link in the reported path
+(`realpath` first); the process audit with `worktree list` allowed and `worktree add` refused.
+
+**Findings.** None that change the specs. One caution for the red: the repository the tests build
+needs git ≥ 2.36 for `worktree list --porcelain -z`; the test helper skips with its reason below it
+(spec-013 §2 states the minimum), and the reads fail closed on an older git.
