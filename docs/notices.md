@@ -11,20 +11,45 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it -->
+### N-163 · 2026-12-24 · trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-24T09:57:59Z
+- **Line:** trunk
+- **Element:** trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it
+- **Reason:** backlog-item.approve@task:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it waits for the approver
+- **Ready:** yes
+- **Head:** 9c54a7bb
+- **Evidence:** run task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it/review/2 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-163 --reason 'Approved backlog-item.approve@task:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it at 9c54a7bb: run task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it/review/2 completed'`
+
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:failure-trunk-pre-git_fetch_-q_origin_Received_disconnect_from_140.82.121.3_p -->
+### N-162 · 2026-12-24 · trunk:runner
+
+- **Status:** closed 2026-12-24T09:54:07Z — the run got past the point where the line failed before
+- **Kind:** failure
+- **Opened:** 2026-12-24T09:48:58Z
+- **Line:** trunk
+- **Element:** trunk:runner
+- **Reason:** runner failure: git fetch -q origin: Received disconnect from 140.82.121.3 port 22:11: Bye Bye (the notice closes by itself once the line runs again without a failure)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --dry-run`
+
 <!-- key:decision-trunk-task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it/design/1 -->
 ### N-161 · 2026-12-24 · trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it
 
-- **Status:** open
+- **Status:** closed 2026-12-24T07:45:30Z — approved by the approver: Ruling (a), under AC-3, no amend: the unbounded check path is accepted as a located gap, not as the proven cause. AC-2 is replaced by: (1) bound runCheck, cliFoundAgain included, and the watcher start awaited by Snapshots.open, with the existing read bound; red-first test in test/server/snapshot/check-bound.test.ts as designed; (2) the warn entry names the step still pending (status, email, remotes, branch remote, fingerprint, ui mark, discovery, watcher start), so the next occurrence locates the cause; (3) a check dropped at its bound that settles late neither replaces a newer state nor publishes, with a test; (4) a write whose check is dropped releases the lock, and runs no CLI verb when it is the check before the verb, with a test; (5) reads slow for other reasons are unchanged. Record the finding on bug-065 Notes, with this evidence: a console with the task-117 bound, 22 hours and 3 active projects on 2026-12-23 and 24, logged no dropped read. bug-065 stays open: do not submit it at review. CHANGELOG names the bound on the check, not a fix of bug-065.
 - **Kind:** decision
 - **Opened:** 2026-12-24T06:57:52Z
 - **Line:** trunk
 - **Element:** trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it
 - **Reason:** decision (run task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it/design/1): Which ruling on AC-1 — (a) accept the unbounded check path (`runCheck`, the write's `check()` under the lock, `open`'s watcher start) as the located gap, bound it with a red test, and keep bug-065 open until an occurrence; (b) require a probe session first; or (c) wait for an occurrence's log line?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-161 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-120-phase-branch-v0.3.3 -->
 ### N-160 · 2026-12-23 · trunk:task-120-phase-branch-v0.3.3
