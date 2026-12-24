@@ -171,3 +171,18 @@ bounded, the `step` of the entry; no cause claimed) and `CHANGELOG.md` *Unreleas
 mention of the warn entry names `step`. Red-first tests are written by the red step; this step wrote
 no code. The stash `stash@{0}` of the interrupted run holds task-108's documents, not this step's:
 left as it is.
+
+### green (2026-12-24, developer)
+
+`trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it`, code in `<worktree>`.
+
+`ProjectSnapshot.runCheck()` now runs under `bounded()` (`memo`/`kind` `check`, `step` read at the
+timer from the set of pending steps: `status`, `email`, `remotes`, `branchRemote`, `fingerprint`,
+`uiMark`, `discovery`); a run dropped at the bound throws at its next step and stores or publishes
+nothing. `Snapshots.open` races the watcher's `started` against the same bound (`step` `watcher`).
+Item 4 needed no code: `governed.ts` already propagates the rejected `check()` and its lock is
+released by `finally`. Red's tests untouched.
+
+Evidence: `npm test -- test/server/snapshot test/server/writes`: 17 files, 141 tests passed;
+`npm run typecheck`, `npm run lint`, `npm run format` clean. Docs (spec-012, `CHANGELOG.md`, user
+guide) left to the next phase; not run: full `npm test`, e2e.
