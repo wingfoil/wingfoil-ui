@@ -152,3 +152,26 @@ the worktree (task-109, task-091) is not this task's and was left as it is.
   check, so it stays whole; the `neutraliseFileName` rename from green is the one change to it.
 - **Gates (worktree):** `npm run typecheck`, `npm run lint`, `npm run format:check` clean;
   `npm run test -- test/server/tool-messages.test.ts test/types` 19 passed. The heavy gates run on CI.
+
+### review (2026-12-24, reviewer)
+
+Reviewed `trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire` at
+`c43d9e29`. Rejected; the tracked findings and required structural fixes are in the park reason.
+
+- `git stash show -p stash@{0}` showed unrelated traceability/Memory-list work; left untouched.
+- `git diff --name-only HEAD...design/dev-loop_v0.3.3` was empty: the phase branch is included.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` passed.
+  `npm run test -- test/server/tool-messages.test.ts test/types`: 2 files, 19 tests passed.
+- Adversarial compile probe: a temporary `test/types/review-127-probe.types.ts` assigned raw strings
+  to `ApiError` with `cli-refused`, `ProjectRefusalBody` with `git-refused`, `ElementList.warnings`,
+  `DirectiveList.warnings`, `DirectivesList.warnings` and `ConfigSection.warnings`, called
+  `envelope('git-refused', raw)`, and called `neutraliseFileName` with an absolute path.
+  `npm run typecheck` passed (exit 0). The probe was removed; the worktree is clean.
+- AC-1 fails: warnings/refusal fields and their producers remain string-typed; the second brand
+  constructor does not apply the full sanitiser. AC-2 only covers four fields and misses these
+  cases. AC-4's revised scan comment and AC-5's docs overstate compiler coverage. AC-3's targeted
+  behavioural suite passes; this review did not rerun the heavy contract gate.
+- The pre-review Execution Notes lack the required per-AC evidence and red/green entries. Rework
+  must supply the complete acceptance evidence and correct the coverage claims before resubmission.
+
+CI: pending for c43d9e29.
