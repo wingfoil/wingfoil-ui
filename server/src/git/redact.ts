@@ -3,6 +3,7 @@
  * refusal (`cli-refused`, REQ-INT-04) and git's error (`git-refused`, `sync.*.lastError`,
  * REQ-INT-06) stay verbatim except for the folders of this machine they quote — the pinned CLI
  * wraps a failed git command as `Command failed: git -C <root> …`, git names `<root>/.git/index.lock`.
+ * The result is a `SafeToolMessage` (task-127): the type API fields that carry tool text require.
  *
  * | Found | Becomes |
  * |-------|---------|
