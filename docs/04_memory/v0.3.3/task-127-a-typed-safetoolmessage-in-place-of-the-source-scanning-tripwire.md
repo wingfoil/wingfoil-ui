@@ -69,3 +69,71 @@ Planned in `sprint-planning-rel-v0.3.3-plan` (Sprint `sprint-004`).
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### design (2026-12-24, developer as architect)
+
+`trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire`. No code in this step.
+
+**Read:** `server/src/git/redact.ts` (`redactLocalPaths(raw, roots): string`, the one sanitiser),
+`server/src/http/serialise.ts` (`TextSanitiser = (text) => string`, `toolTextSanitiser`),
+`test/server/tool-messages.test.ts` (the source scan: a `PRODUCER` line regex and a `PRODUCERS` table
+of reviewed files), `contracts/src/{git,writes,projects,api,cli}.ts` (the fields that carry tool
+text), spec-010 §4 and spec-004 §5 (both name the sanitiser). The stash found in the worktree
+(task-108/109 edits) is not this step's work and was left as it is.
+
+**Design points**
+
+1. **The type** lives in `contracts/src/tool-message.ts` as a type only (no runtime code, so `web/`
+   still builds): `declare const safe: unique symbol` and
+   `export type SafeToolMessage = string & { readonly [safe]: true }`. It is exported from
+   `contracts/src/index.ts` and re-exported by `server/src/git/redact.ts` (next to the sanitiser).
+   It is assignable to `string`, so the web and every reader are unchanged.
+2. **One constructor.** `redactLocalPaths` returns `SafeToolMessage`; its single cast, on the result
+   of `cap`/`joinCapped`, is the only one in `server/src`. `TextSanitiser` and `toolTextSanitiser`
+   return `SafeToolMessage`; the CLI adapter's `redact` and `toolText` and `GitTransport.message`
+   pass the type through. No `asSafe()` helper is exported.
+3. **Fields that take it** (contracts): `SyncError.message`, `UpdateSyncError.message` and
+   `UpdateSyncError.detail.files` (`git.ts`); the write result's `push.message` (`writes.ts:37`) and
+   the preset refusal's message (`writes.ts:101`); the `error.message` of the `git-refused` and
+   `cli-refused` refusal bodies; the CLI `warnings: string[]` lists (`api.ts:205,293`, `cli.ts:96`)
+   as `SafeToolMessage[]`. A refusal whose message is a fixed catalogue text (not tool text) stays
+   `string`: where one envelope carries both, it becomes a union discriminated by `code`, settled in
+   red against what `tsc` reports. An empty fixed message (`fetch-timeout`, `message: ''`) is built
+   with the sanitiser, not cast.
+4. **The tripwire (AC-4): kept as a second line, reduced.** The type now proves every typed field, so
+   the `PRODUCERS` entries for them are removed. The scan stays for what the type does not reach: the
+   commit text of `serialise.ts` (history `subject`, `reason`, `author`, the Memory event, the
+   descriptor's `rejection`, the frontmatter's `rejection_reason`), which the contract types as plain
+   `string` (changing those types is outside this task). Its header comment (R3-3) is rewritten: "a
+   message passed through a variable built elsewhere is not seen" now holds only for those fields; for
+   the typed ones the compiler refuses it. The behavioural tests stay as they are.
+5. **Docs (AC-5):** spec-010 §4 and spec-004 §5 (and the headers of `redact.ts` and `serialise.ts`)
+   name `SafeToolMessage`; `CHANGELOG.md` *Unreleased* gets an entry; versions bumped per
+   `doc-versioning`.
+
+**Classification of the acceptance criteria**
+
+| AC | Kind | How it is shown |
+|----|------|-----------------|
+| AC-1 | red-first (through AC-2) | the contract and server types change; no separate test |
+| AC-2 | red-first | `test/types/safe-tool-message.types.ts`, in `tsc -p test`: for each typed field, a `@ts-expect-error` over `const x: SyncError['message'] = 'raw'` (and the others of point 3). It compiles on the phase head, so the directive is unused and `npm run typecheck` fails (TS2578): red. After the change the assignment is refused and typecheck passes. A positive line (`redactLocalPaths(...)` assigned to the field) goes in with green, so red fails only for the right reason. |
+| AC-3 | characterization | `test/server/tool-messages.test.ts` (behavioural cases) and the route suites run unchanged, green before and after; `npm run test:contract`. The cast is type-only: no output changes. |
+| AC-4 | review | point 4; the scan test passes with its reduced table. |
+| AC-5 | docs | point 5, checked at review. |
+
+**Size check:** about one active day (one new type file, return types through five producers, a
+reduced test table, three docs). One task.
+
+**Security probes (green and refactor):** feed each producer a control and a bidi marker (`ESC[31m`
+and U+202E, the file's `MARKER`) and record the escaped output (`SAFE`): the transport's `message`
+(route, sync `lastError`, auto-push), the adapter's `cli-refused`, a CLI `warnings` list, `detail.files`
+of a refused update, the project list's `git-refused`, the preset write's `git-refused`. The existing
+cases in `tool-messages.test.ts` and `test/server/http/projects.test.ts` cover most; the missing ones
+(`detail.files`, the preset refusal) are added in red as characterization and must pass on the phase
+head.
+
+**Risks:** the `warnings` lists built by `mergeToolLines` and `stderrWarnings` need the brand through
+their generics; the web's fixtures are plain `string` and keep compiling because the web reads the
+fields as `string` (the brand widens). TypeScript 7 (task-125) is deferred; nothing here depends on it.
+
+No specification is missing or wrong: spec-010 and spec-004 only gain the name of the type.
