@@ -11,21 +11,61 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:refresh-trunk-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
-### N-184 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+<!-- key:blocked-trunk-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels/done/1 -->
+### N-191 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
 
 - **Status:** open
-- **Kind:** refresh
-- **Opened:** 2026-12-25T13:59:19Z
+- **Kind:** blocked
+- **Opened:** 2026-12-25T22:19:44Z
 - **Line:** trunk
 - **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
-- **Reason:** task/task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels not updated with design/dev-loop_v0.3.3 before backlog-item.review@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels: merging design/dev-loop_v0.3.3 into it conflicts (Auto-merging CHANGELOG.md), and backlog-item.review@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels would see a stale branch; the step waits
-- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --check-git && cd <trunk worktrees>/task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.ext.allow=never -c protocol.fd.allow=never merge refs/heads/design/dev-loop_v0.3.3 (solve the conflict and commit in the task's worktree; the next run brings it level and launches backlog-item.review@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels)`
+- **Reason:** blocked (run task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels/done/1): `npm test` on the merged integration branch hung with no output for about 15 minutes, so it was stopped and the integration was rolled back
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-191 --how "<what solved it>"`
+
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
+### N-189 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+
+- **Status:** closed 2026-12-25T22:02:39Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-25T18:29:10Z
+- **Line:** trunk
+- **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+- **Reason:** backlog-item.approve@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels waits for the approver
+- **Ready:** yes
+- **Head:** 4c7b8acf
+- **Evidence:** run task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels/review/5 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-189 --reason 'Approved backlog-item.approve@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels at 4c7b8acf: run task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels/review/5 completed'`
+
+<!-- key:blocked-trunk-task-132-product-documents-and-backlog-partitions-after-dl-021/green/1 -->
+### N-190 · 2026-12-25 · trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
+
+- **Status:** closed 2026-12-25T20:44:03Z — the seven Python tools allowed by name in config/runner.yaml at 621d36ac: run the tools and build AC-2 to AC-4
+- **Kind:** blocked
+- **Opened:** 2026-12-25T18:39:53Z
+- **Line:** trunk
+- **Element:** trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
+- **Reason:** blocked (run task-132-product-documents-and-backlog-partitions-after-dl-021/green/1): cannot run build_backlog.py or the check_*.py tools in a headless run (python3 refused, no npm script wraps them); AC-2 to AC-4 cannot be built or verified. Nothing was changed or committed.
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-190 --how "<what solved it>"`
+
+<!-- key:decision-trunk-task-126-move-to-js-yaml-5/design/1 -->
+### N-188 · 2026-12-25 · trunk:task-126-move-to-js-yaml-5
+
+- **Status:** closed 2026-12-25T20:43:59Z — task-126 deferred to the release-planning of v0.4: the script runner does not start on js-yaml 5
+- **Kind:** decision
+- **Opened:** 2026-12-25T18:21:46Z
+- **Line:** trunk
+- **Element:** trunk:task-126-move-to-js-yaml-5
+- **Reason:** decision (run task-126-move-to-js-yaml-5/design/1): Can the task proceed on js-yaml 5.x? The registry check for AC-1 is refused in this headless run, so please run `npm view js-yaml versions --json`, name the stable 5.x to take, and confirm that AC-2 and AC-3 should be reframed. js-yaml is a devDependency used by the key-rule oracle test and by the scripts, and the server parses with `yaml`.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-188 --reason "<ruling>" [--reject]`
 
 <!-- key:blocked-trunk-task-124-tt-perf-02-survives-a-host-network-change-during-navigation/done/1 -->
 ### N-183 · 2026-12-25 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
 
-- **Status:** open
+- **Status:** closed 2026-12-25T20:29:28Z — merged design/dev-loop_v0.3.3 into the branch of task-124 at 46724fc9a5bca3c0360eba8da399970d91a9ed3c: test/README.md header 0.119, the approved code unchanged; format, typecheck and 93 targeted tests passed
 - **Kind:** blocked
 - **Opened:** 2026-12-25T13:28:56Z
 - **Line:** trunk
@@ -33,10 +73,21 @@ command it names.
 - **Reason:** blocked (run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/done/1): merge conflict in test/README.md when merging design/dev-loop_v0.3.3 into the task branch; the task branch needs those changes reconciled first
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-183 --how "<what solved it>"`
 
+<!-- key:halt-trunk-rejected-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
+### N-187 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+
+- **Status:** closed 2026-12-25T18:04:51Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-25T14:19:20Z
+- **Line:** trunk
+- **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+- **Reason:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels rejected 2 times in review: rule it first (npx wingfoil memory history task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 <!-- key:blocked-trunk-task-123-the-alias-bound-test-passes-under-external-load/done/1 -->
 ### N-182 · 2026-12-25 · trunk:task-123-the-alias-bound-test-passes-under-external-load
 
-- **Status:** open
+- **Status:** closed 2026-12-25T17:49:52Z — merged design/dev-loop_v0.3.3 into the branch of task-123 at 4f7ab5c22f0438f56e9db3137b085d12b2ccbcc3: both CHANGELOG entries kept, test/README.md header 0.118; format, typecheck and 83 targeted tests passed
 - **Kind:** blocked
 - **Opened:** 2026-12-25T13:28:22Z
 - **Line:** trunk
@@ -44,9 +95,38 @@ command it names.
 - **Reason:** blocked (run task-123-the-alias-bound-test-passes-under-external-load/done/1): merge conflict in CHANGELOG.md and test/README.md when merging design/dev-loop_v0.3.3 into the task-123 integration branch
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-182 --how "<what solved it>"`
 
-## Closed
+<!-- key:failure-trunk-pre-git_stash_push_-u_-q_-m_wingfoil-runner_interrupted_2026-12- -->
+### N-186 · 2026-12-25 · trunk:runner
 
-<!-- runner:closed -->
+- **Status:** closed 2026-12-25T14:13:42Z — the run got past the point where the line failed before
+- **Kind:** failure
+- **Opened:** 2026-12-25T14:08:32Z
+- **Line:** trunk
+- **Element:** trunk:runner
+- **Reason:** runner failure: git stash push -u -q -m wingfoil-runner interrupted 2026-12-25T14:08:32.034Z:  (the notice closes by itself once the line runs again without a failure)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --dry-run`
+
+<!-- key:refresh-trunk-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
+### N-184 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+
+- **Status:** closed 2026-12-25T14:13:42Z — task/task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels merged with design/dev-loop_v0.3.3
+- **Kind:** refresh
+- **Opened:** 2026-12-25T13:59:19Z
+- **Line:** trunk
+- **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+- **Reason:** task/task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels not updated with design/dev-loop_v0.3.3 before backlog-item.review@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels: merging design/dev-loop_v0.3.3 into it conflicts (Auto-merging CHANGELOG.md), and backlog-item.review@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels would see a stale branch; the step waits
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --check-git && cd <trunk worktrees>/task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.ext.allow=never -c protocol.fd.allow=never merge refs/heads/design/dev-loop_v0.3.3 (solve the conflict and commit in the task's worktree; the next run brings it level and launches backlog-item.review@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels)`
+
+<!-- key:failure-trunk-pre-git_stash_push_-u_-q_-m_wingfoil-runner_interrupted_2026-12- -->
+### N-185 · 2026-12-25 · trunk:runner
+
+- **Status:** closed 2026-12-25T14:05:01Z — the line ran again without a failure
+- **Kind:** failure
+- **Opened:** 2026-12-25T13:59:51Z
+- **Line:** trunk
+- **Element:** trunk:runner
+- **Reason:** runner failure: git stash push -u -q -m wingfoil-runner interrupted 2026-12-25T13:59:51.931Z:  (the notice closes by itself once the line runs again without a failure)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --dry-run`
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-123-the-alias-bound-test-passes-under-external-load -->
 ### N-178 · 2026-12-25 · trunk:task-123-the-alias-bound-test-passes-under-external-load
