@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:refresh-trunk-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
+### N-184 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+
+- **Status:** open
+- **Kind:** refresh
+- **Opened:** 2026-12-25T13:59:19Z
+- **Line:** trunk
+- **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+- **Reason:** task/task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels not updated with design/dev-loop_v0.3.3 before backlog-item.review@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels: merging design/dev-loop_v0.3.3 into it conflicts (Auto-merging CHANGELOG.md), and backlog-item.review@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels would see a stale branch; the step waits
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --check-git && cd <trunk worktrees>/task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.ext.allow=never -c protocol.fd.allow=never merge refs/heads/design/dev-loop_v0.3.3 (solve the conflict and commit in the task's worktree; the next run brings it level and launches backlog-item.review@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels)`
+
 <!-- key:blocked-trunk-task-124-tt-perf-02-survives-a-host-network-change-during-navigation/done/1 -->
 ### N-183 · 2026-12-25 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
 
