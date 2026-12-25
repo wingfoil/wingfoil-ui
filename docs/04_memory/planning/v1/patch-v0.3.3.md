@@ -46,9 +46,10 @@ smallest first:
 14. R7 — Timeline, git tree (commits with lanes and filters);
 15. the automatic update spike (dl-009 action 3): findings recorded, no shipped behaviour change.
 
-**Deferred** (2026-12-24) to the release-planning of v0.4, which takes them as inputs: item 5
-(task-125, N-167: `typescript-eslint` and `typedoc` do not accept TypeScript 7 yet) and item 8
-(task-128, N-168: WingFoil 0.3.x's `workflow list` carries no phases).
+**Deferred** (2026-12-24, item 6 on 2026-12-25) to the release-planning of v0.4, which takes them
+as inputs: item 5 (task-125, N-167: `typescript-eslint` and `typedoc` do not accept TypeScript 7
+yet), item 6 (task-126, N-188: the script runner does not start on js-yaml 5) and item 8 (task-128,
+N-168: WingFoil 0.3.x's `workflow list` carries no phases).
 
 Not in scope: dl-021 Decisions 6 … 8 (v0.4, v0.4.1, later); the points AP-1 … AP-3 and P-1 … P-6
 of dl-041, which go to their own `governance-evolution` runs. Budget: 22 active days, release
@@ -83,8 +84,6 @@ Each criterion names its check (dl-020 action 1); `pre-release-checks` records e
 - bug-066: `test:timing` passes three runs in a row through the machine-free slot (dl-009 action
   6) with the bound the task's design chooses;
 - bug-067, bug-068: the named test passes 20 runs in a row (`gates.yml` `repeat`);
-- item 6: `npm run typecheck`, `npm test` and `npm run test:contract` pass on the new major
-  version, with no behaviour change;
 - item 15: the spike's findings recorded in a decision-log or a note the task names;
 - each bug reaches `closed` through the approver;
 - `python3 docs/03_backlog/X_tools/check_releases.py` passes with `patch-v0.3.3` present;
