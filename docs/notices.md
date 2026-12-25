@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:halt-trunk-submit-task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing-review-2 -->
+### N-176 · 2026-12-25 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+
+- **Status:** open
+- **Kind:** halt
+- **Opened:** 2026-12-25T07:15:15Z
+- **Line:** trunk
+- **Element:** trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+- **Reason:** backlog-item.review@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing ran memory submit (no id), which its phase does not hold: that element may now be past a phase that never ran; look at the state (npx wingfoil memory history task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing) and move it back if needed
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 ## Closed
 
 <!-- runner:closed -->
