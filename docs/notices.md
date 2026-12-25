@@ -33,20 +33,20 @@ command it names.
 - **Reason:** blocked (run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/review/2): CLI-generated bug commit lacks required citation and trailers; corrective git amendment was refused
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-172 --how "<what solved it>"`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-123-the-alias-bound-test-passes-under-external-load/start/2 -->
 ### N-171 · 2026-12-24 · trunk:task-123-the-alias-bound-test-passes-under-external-load
 
-- **Status:** open
+- **Status:** closed 2026-12-25T06:56:20Z — approved by the approver: Accepted: AC-2's bound on the parse's own duration is the 20 s budget of test/timing/alias-bound.timing.test.ts, measured inside the child (2599 ms at load 4.4 on 2026-12-24, on task-122's head 8b4bcf2c). The default suite keeps the refusal, the termination under the 180 s watchdog and the test of the test, with no wall-clock budget, so it does not depend on the machine's load (bug-068). Record this ruling in the Execution Notes and submit task-123.
 - **Kind:** decision
 - **Opened:** 2026-12-24T17:32:06Z
 - **Line:** trunk
 - **Element:** trunk:task-123-the-alias-bound-test-passes-under-external-load
 - **Reason:** decision (run task-123-the-alias-bound-test-passes-under-external-load/start/2): Do you accept that AC-2's "bound the parse's own duration" half is satisfied by the existing timing suite (`test/timing/alias-bound.timing.test.ts`, 20 s budget, passed at load 7.7 and 12.8) instead of a default-suite assertion, since task-118 and `determinism` moved wall-clock budgets out of the default gate on purpose? Approve to close AC-2 on that basis. Reject to require a default-suite parse-duration assertion.
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-171 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/start/2 -->
 ### N-164 · 2026-12-24 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
