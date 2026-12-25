@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-124-tt-perf-02-survives-a-host-network-change-during-navigation -->
+### N-179 · 2026-12-25 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-25T09:53:40Z
+- **Line:** trunk
+- **Element:** trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+- **Reason:** backlog-item.approve@task:task-124-tt-perf-02-survives-a-host-network-change-during-navigation waits for the approver
+- **Ready:** yes
+- **Head:** 7f2f5781
+- **Evidence:** run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-179 --reason 'Approved backlog-item.approve@task:task-124-tt-perf-02-survives-a-host-network-change-during-navigation at 7f2f5781: run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/review/3 completed'`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-123-the-alias-bound-test-passes-under-external-load -->
 ### N-178 · 2026-12-25 · trunk:task-123-the-alias-bound-test-passes-under-external-load
 
