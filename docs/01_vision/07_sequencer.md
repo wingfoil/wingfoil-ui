@@ -1,7 +1,7 @@
 # Sequencer — WingFoil UI v1 (v0.1 → v1.0)
 
-**Version:** 0.10
-**Date:** 2026-12-09 (0.2: J0 completion and v0.1 landing screen — coherence audit; 0.3: external
+**Version:** 0.11
+**Date:** 2026-12-25 (0.11: R6, R7, R8, S6 in a v0.3.3 entry, v0.4 left with six features — task-132, dl-021 Decision 5; 0.2: J0 completion and v0.1 landing screen — coherence audit; 0.3: external
 review — session 7; 0.4: permissions left to WingFoil — specification session 3; 0.5: input count, v0.1 exit (clone) — coherence audit of the specification — session 6; 0.6: v0.1 budget 6 → 9 active days — release-planning v0.1 session 2; 0.7: v0.2 budget 5 → 8 active days — release-planning v0.2 session 2; 0.8: v0.3 narrowed to
 the project-state chain (T2, T5, M2, R5, C1) plus the console usability, links and governance inputs;
 R6, R7, R8, W1, W2, G5, S6 to v0.4; v0.3 budget 7 → 13 active days — release-planning v0.3, RP3-7 …
@@ -81,16 +81,25 @@ without a developer, and — holding `approver` — decides a product item; `ui.
 as a schema-valid `chore(ui)` commit. The decision-log ingestion moves to v0.4, on `workflow
 start`.
 
+**v0.3.3 — Work that does not depend on WingFoil v0.4** (a patch release: no section of its own
+here, `check_releases.py` reads it from `patch-v0.3.3`; WingFoil ≥ 0.2.2). R6 timeline axis, R7 git
+tree, R8 files and S6 command palette (without the ingestion start, which joins G5 in v0.4) leave
+v0.4 (dl-021 Decision 5, applied at the release-planning of v0.3.3, task-132): they need no WingFoil
+0.3 verb, so they ship while WingFoil v0.4 is awaited, with the git worktrees of dl-013 (L10,
+dl-030). Journeys served: J2 step 2, J5 step 3, J6 step 2, J8. 4 features. **Exit:** Casey sees the
+project's pace per day, Morgan reads the git tree and any file of the working tree read-only, Alex
+reaches any element from ⌘K; a project's worktrees read as one project.
+
 ### v0.4 — Workflow and agents · area **A** · WingFoil ≥ 0.3
 
 What the WingFoil workflow engine and agent execution make possible.
 
 | Features | Journeys served |
 |----------|-----------------|
-| T3 next workflow step · A1 launch agent · A2 agent log view · W1 workflow tree · W2 ingestion cards · G5 ingestion start · R6 timeline axis · R7 git tree · R8 files · S6 command palette · upgrades on 0.3: T2 phases, W1 current position, G5 via `workflow start` (all ingestion types, when the engine or a field setter sets their required fields) | J3 (complete), J4 step 3, J2 step 1 (phases), J7 (if WingFoil 0.3 sets the required fields; otherwise with the first WingFoil that does) |
+| T3 next workflow step · A1 launch agent · A2 agent log view · W1 workflow tree · W2 ingestion cards · G5 ingestion start · upgrades on 0.3: T2 phases, W1 current position, G5 via `workflow start` (all ingestion types, when the engine or a field setter sets their required fields) | J3 (complete), J4 step 3, J2 step 1 (phases), J7 (if WingFoil 0.3 sets the required fields; otherwise with the first WingFoil that does) |
 
-10 features + 3 capability upgrades (W1, W2, G5, R6, R7, R8, S6 moved from v0.3 by its
-release-planning, RP3-7; with the git worktrees of dl-013, RP3-9). **Exit:** Jordan starts the day
+6 features + 3 capability upgrades (W1, W2, G5 moved from v0.3 by its release-planning, RP3-7; R6,
+R7, R8, S6 moved on to v0.3.3, dl-021 Decision 5). **Exit:** Jordan starts the day
 from Today and runs the agent on the next step with its logs in the UI; a decision-log is captured
 through its ingestion workflow from the UI. Its scope and budget are re-planned at its own
 release-planning.
@@ -119,10 +128,11 @@ the first candidate that needs nothing from WingFoil.
 | v0.1 | S | 0.2.2 | 16 | Riley, Alex | — (J0 steps 1–3) |
 | v0.2 | G | 0.2.2 | 13 | Morgan, Alex | J0, J1, J5, J8 |
 | v0.3 | R | 0.2.2 | 5 | Casey | J2 (with `approver`) |
-| v0.4 | A | 0.3 | 10 (+3 upgrades) | Jordan, Sam, Casey | J3, J4, J6, J7 (conditional) |
+| v0.3.3 | R | 0.2.2 | 4 (R6, R7, R8, S6) | Casey, Morgan, Alex | J2 step 2, J8 |
+| v0.4 | A | 0.3 | 6 (+3 upgrades) | Jordan, Sam, Casey | J3, J4, J6, J7 (conditional) |
 | v1.0 | X | 1.0 | — | all | all (on WingFoil 1.0) |
 
-Total: 44 features (16 + 13 + 5 + 10).
+Total: 44 features (16 + 13 + 5 + 4 + 6).
 
 ---
 
@@ -131,8 +141,8 @@ Total: 44 features (16 + 13 + 5 + 10).
 Decided in `dl-021-scope-and-order-of-the-releases-from-v0.3.1-to-v0.4.1`. The releases run in series. Its patch releases are planned by their own
 `release-planning`. `check_releases.py` reads patch releases since task-116 of v0.3.1; the features
 of v0.3.2 (S2, R5, M1, T1, G1, M2, R1, R2) are listed in `patch-v0.3.2` and in the rows of
-`06_features.md` (0.11). The feature tables above keep each feature's minor release until v0.3.3's
-planning (dl-021 *Actions*).
+`06_features.md` (0.11). The feature tables above keep each feature's minor release, except R6, R7, R8 and S6, moved
+to v0.3.3 by its planning (dl-021 *Actions*, task-132).
 
 | Release | Purpose |
 |---------|---------|
