@@ -11,17 +11,6 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:failure-trunk-pre-git_stash_push_-u_-q_-m_wingfoil-runner_interrupted_2026-12- -->
-### N-186 · 2026-12-25 · trunk:runner
-
-- **Status:** open
-- **Kind:** failure
-- **Opened:** 2026-12-25T14:08:32Z
-- **Line:** trunk
-- **Element:** trunk:runner
-- **Reason:** runner failure: git stash push -u -q -m wingfoil-runner interrupted 2026-12-25T14:08:32.034Z:  (the notice closes by itself once the line runs again without a failure)
-- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --dry-run`
-
 <!-- key:blocked-trunk-task-124-tt-perf-02-survives-a-host-network-change-during-navigation/done/1 -->
 ### N-183 · 2026-12-25 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
 
@@ -47,6 +36,17 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:failure-trunk-pre-git_stash_push_-u_-q_-m_wingfoil-runner_interrupted_2026-12- -->
+### N-186 · 2026-12-25 · trunk:runner
+
+- **Status:** closed 2026-12-25T14:13:42Z — the run got past the point where the line failed before
+- **Kind:** failure
+- **Opened:** 2026-12-25T14:08:32Z
+- **Line:** trunk
+- **Element:** trunk:runner
+- **Reason:** runner failure: git stash push -u -q -m wingfoil-runner interrupted 2026-12-25T14:08:32.034Z:  (the notice closes by itself once the line runs again without a failure)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --dry-run`
 
 <!-- key:refresh-trunk-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
 ### N-184 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
