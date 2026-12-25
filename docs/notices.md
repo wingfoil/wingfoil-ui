@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:halt-trunk-rejected-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
+### N-181 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+
+- **Status:** open
+- **Kind:** halt
+- **Opened:** 2026-12-25T11:03:48Z
+- **Line:** trunk
+- **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+- **Reason:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels rejected 2 times in review: rule it first (npx wingfoil memory history task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire -->
 ### N-180 · 2026-12-25 · trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire
 
