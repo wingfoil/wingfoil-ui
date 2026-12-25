@@ -51,8 +51,8 @@ wave 1 so the feature tasks of wave 2 find their scenarios and partitions in pla
 - **AC-4 — The checks.** `check_backlog.py`, `check_releases.py` (with `patch-v0.3.3` present, an
   exit criterion of `sprint-planning-rel-v0.3.3-plan` Session 1) and `check_tasks.py v0.3.3`
   pass; their output in the Execution Notes.
-  `check_tasks.py` leaves out a task whose `sprint` is `n/a — deferred to …` (task-125, task-128):
-  counted and named in its output, its story not required in the release.
+  `check_tasks.py` leaves out a task whose `sprint` is `n/a — deferred to …` (task-125,
+  task-126, task-128): counted and named in its output, its story not required in the release.
 - **AC-5 — Versions.** Every edited document's `Version`/`Date` bumped (`doc-versioning`).
 
 ## Implementation Notes
@@ -71,3 +71,41 @@ wave 1 so the feature tasks of wave 2 find their scenarios and partitions in pla
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### Design (developer as architect)
+
+Read: the element, `patch-v0.3.3`, `minor-v0.4`, `07_sequencer.md`, `06_features.md`,
+`build_backlog.py`, `check_backlog.py`, `check_releases.py`, `check_tasks.py`, the story map and the
+BDD feature files of US-S-20, US-R-02 … 04, US-R-10, US-R-11. Run headless, `python3` is refused
+(`npm run` only), so the checks of AC-2 … AC-4 are run by the green step through its permitted
+route or by the approver's gate; this design could not run them. The stash `stash@{0}` is
+task-108's work, left alone.
+
+**Flow:** `direct` (frontmatter). No acceptance criterion is red-first; each is a
+*characterization* checked by a backlog tool, none by a new test.
+
+**Finding that fixes the approach.** `check_tasks.py v0.3.3` accepts a listed story only if it is in
+`by-release/v0.3.3.json` or is an *earlier* story (release below v0.3.3) with `@v0.3.3` scenarios.
+Tasks 135, 137, 139 and 141 list US-S-20, US-R-10/11, US-R-02/03, US-R-04, all `[MVP · v0.4]` today,
+so they would fail as "later" stories. The partition is generated (`build_backlog.py` groups by the
+story map's `[MVP · vX]` tag), so the four features reach v0.3.3 only by moving those tags in the
+story map. `v0.3.3.json` is empty now (bug-069) and `WINGFOIL_MIN` already has `v0.3.3`.
+
+| AC | Class | Plan (green step) | Check |
+|----|-------|-------------------|-------|
+| AC-1 | characterization | `06_features.md`: R6, R7, R8, S6 rows to v0.3.3, L10 as is; `07_sequencer.md`: R6 … S6 out of the v0.4 table into a v0.3.3 entry (v0.4 left with T3, A1, A2, W1, W2, G5: "6 features + 3 upgrades"), its header and total line adjusted; `minor-v0.4`: `features: [T3, A1, A2, W1, W2, G5]`, scope text, "19 backlog items" and a pointer to `patch-v0.3.3`, the "scope change decided, not yet applied" paragraph rewritten as applied | `check_releases.py` (features per release, MVP coverage once) |
+| AC-2 | characterization | Story map: US-S-20, US-R-02, US-R-03, US-R-04, US-R-10, US-R-11 `[MVP · v0.3.3]` (US-L-10 stays a Future row: its worktree work is `GOV` tasks 130/131, no story); `build_backlog.py` regenerates `backlog.json` and every partition (the script is the only writer; no hand edit); v0.4 25 → 19 items; check_backlog/check_releases docstrings that say a patch partition has "no item" updated to match | `check_backlog.py` (fresh build identical, stories = map) and counting the partitions |
+| AC-3 | characterization | New `@v0.3.3` edge scenarios S-12.4 (US-S-12) and S-13.4 (US-S-13) for *Configuration › Identity*, wording from task-129 and spec-012/ux-reference; the 5 scenarios of command-palette.feature, 7 of timeline.feature, 6 of files.feature retagged `@v0.4` → `@v0.3.3` (the story's own release, so every story keeps ≥ 1 nominal and ≥ 1 edge of its release); scenario texts that name WingFoil 0.3 verbs checked; `00_conventions.md` notes the tag use | `check_bdd.py v0.3.3` and `v0.4` |
+| AC-4 | characterization | Run the three checks and paste their output here | `check_backlog.py`, `check_releases.py`, `check_tasks.py v0.3.3` |
+| AC-5 | characterization | Bump `Version`/`Date` (`doc-versioning`) of every edited document | review |
+
+**Also in the change:** `docs/00_reference/ux-reference.md` marks the timeline, git tree, files and
+palette screens as planned in v0.3.3 (task text); SARD requirements traced to these stories whose
+`Release` says v0.4 (`02_performance-latency` l.91, `04_integrations-interfaces` l.79,
+`05_security-roles-governance` l.69) get their release reviewed: a requirement the moved stories
+need moves with them (its `Release` field), else check_backlog flags a story depending on a later
+technical task.
+
+**Risks:** regenerated JSON is large (diff review by counts, not by eye); `check_tasks` leaves out
+task-125/128 (deferred) and counts them; US-M-01's M-01.8 stays out (N-168). No security probe.
+Size: about one active day, as planned.
