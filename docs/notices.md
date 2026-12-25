@@ -11,17 +11,6 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:halt-trunk-submit-task-123-the-alias-bound-test-passes-under-external-load-review-2 -->
-### N-175 · 2026-12-25 · trunk:task-123-the-alias-bound-test-passes-under-external-load
-
-- **Status:** open
-- **Kind:** halt
-- **Opened:** 2026-12-25T07:00:22Z
-- **Line:** trunk
-- **Element:** trunk:task-123-the-alias-bound-test-passes-under-external-load
-- **Reason:** backlog-item.review@task:task-123-the-alias-bound-test-passes-under-external-load ran memory submit (no id), which its phase does not hold: that element may now be past a phase that never ran; look at the state (npx wingfoil memory history task-123-the-alias-bound-test-passes-under-external-load) and move it back if needed
-- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
-
 <!-- key:refresh-trunk-task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing -->
 ### N-174 · 2026-12-25 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
 
@@ -36,6 +25,17 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:halt-trunk-submit-task-123-the-alias-bound-test-passes-under-external-load-review-2 -->
+### N-175 · 2026-12-25 · trunk:task-123-the-alias-bound-test-passes-under-external-load
+
+- **Status:** closed 2026-12-25T07:02:53Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-25T07:00:22Z
+- **Line:** trunk
+- **Element:** trunk:task-123-the-alias-bound-test-passes-under-external-load
+- **Reason:** backlog-item.review@task:task-123-the-alias-bound-test-passes-under-external-load ran memory submit (no id), which its phase does not hold: that element may now be past a phase that never ran; look at the state (npx wingfoil memory history task-123-the-alias-bound-test-passes-under-external-load) and move it back if needed
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
 
 <!-- key:halt-trunk-rejected-task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire -->
 ### N-173 · 2026-12-24 · trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire
