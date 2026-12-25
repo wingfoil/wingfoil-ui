@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:refresh-trunk-task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing -->
+### N-174 · 2026-12-25 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+
+- **Status:** open
+- **Kind:** refresh
+- **Opened:** 2026-12-25T06:57:20Z
+- **Line:** trunk
+- **Element:** trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+- **Reason:** task/task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing not updated with design/dev-loop_v0.3.3 before backlog-item.review@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing: merging design/dev-loop_v0.3.3 into it conflicts (Auto-merging CHANGELOG.md), and backlog-item.review@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing would see a stale branch; the step waits
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --check-git && cd <trunk worktrees>/task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.ext.allow=never -c protocol.fd.allow=never merge refs/heads/design/dev-loop_v0.3.3 (solve the conflict and commit in the task's worktree; the next run brings it level and launches backlog-item.review@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing)`
+
 ## Closed
 
 <!-- runner:closed -->
