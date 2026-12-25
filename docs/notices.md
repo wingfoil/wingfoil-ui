@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-123-the-alias-bound-test-passes-under-external-load -->
+### N-178 · 2026-12-25 · trunk:task-123-the-alias-bound-test-passes-under-external-load
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-25T09:51:35Z
+- **Line:** trunk
+- **Element:** trunk:task-123-the-alias-bound-test-passes-under-external-load
+- **Reason:** backlog-item.approve@task:task-123-the-alias-bound-test-passes-under-external-load waits for the approver
+- **Ready:** yes
+- **Head:** c01be626
+- **Evidence:** run task-123-the-alias-bound-test-passes-under-external-load/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-178 --reason 'Approved backlog-item.approve@task:task-123-the-alias-bound-test-passes-under-external-load at c01be626: run task-123-the-alias-bound-test-passes-under-external-load/review/3 completed'`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing -->
 ### N-177 · 2026-12-25 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
 
