@@ -33,20 +33,20 @@ command it names.
 - **Reason:** blocked (run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/done/1): merge conflict in test/README.md when merging design/dev-loop_v0.3.3 into the task branch; the task branch needs those changes reconciled first
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-183 --how "<what solved it>"`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:blocked-trunk-task-123-the-alias-bound-test-passes-under-external-load/done/1 -->
 ### N-182 · 2026-12-25 · trunk:task-123-the-alias-bound-test-passes-under-external-load
 
-- **Status:** open
+- **Status:** closed 2026-12-25T17:49:52Z — merged design/dev-loop_v0.3.3 into the branch of task-123 at 4f7ab5c22f0438f56e9db3137b085d12b2ccbcc3: both CHANGELOG entries kept, test/README.md header 0.118; format, typecheck and 83 targeted tests passed
 - **Kind:** blocked
 - **Opened:** 2026-12-25T13:28:22Z
 - **Line:** trunk
 - **Element:** trunk:task-123-the-alias-bound-test-passes-under-external-load
 - **Reason:** blocked (run task-123-the-alias-bound-test-passes-under-external-load/done/1): merge conflict in CHANGELOG.md and test/README.md when merging design/dev-loop_v0.3.3 into the task-123 integration branch
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-182 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:failure-trunk-pre-git_stash_push_-u_-q_-m_wingfoil-runner_interrupted_2026-12- -->
 ### N-186 · 2026-12-25 · trunk:runner
