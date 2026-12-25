@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:halt-trunk-rejected-task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire -->
 ### N-173 · 2026-12-24 · trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire
 
-- **Status:** open
+- **Status:** closed 2026-12-25T06:56:31Z — resumed by the approver
 - **Kind:** halt
 - **Opened:** 2026-12-24T18:59:14Z
 - **Line:** trunk
 - **Element:** trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire
 - **Reason:** trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire rejected 2 times in review: rule it first (npx wingfoil memory history task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire)
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:blocked-trunk-task-124-tt-perf-02-survives-a-host-network-change-during-navigation/review/2 -->
 ### N-172 · 2026-12-24 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
