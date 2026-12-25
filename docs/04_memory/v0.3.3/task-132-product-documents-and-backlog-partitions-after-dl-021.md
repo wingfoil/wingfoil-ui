@@ -109,3 +109,35 @@ technical task.
 **Risks:** regenerated JSON is large (diff review by counts, not by eye); `check_tasks` leaves out
 task-125/128 (deferred) and counts them; US-M-01's M-01.8 stays out (N-168). No security probe.
 Size: about one active day, as planned.
+
+### Green (developer)
+
+The seven Python tools ran headless (N-190). Commits on `<worktree>`'s branch: story map v0.9 (six
+stories to `[MVP · v0.3.3]`) with the rebuilt partitions; features 0.12, sequencer 0.11,
+`minor-v0.4` (`features: [T3, A1, A2, W1, W2, G5]`, 19 items); `@v0.3.3` scenarios (S-12.4, S-13.4
+written; the 18 scenarios of command-palette, timeline and files retagged); conventions 0.15,
+ux-reference 1.47.
+
+Deviations from the design, each needed to make a check pass:
+
+- `backlog/schema.json`: the `release` enum lacked the patch releases, so `check_backlog.py`
+  rejected `v0.3.3` items; `v0.3.1`, `v0.3.2`, `v0.3.3` added.
+- `check_releases.py`: a feature only a patch lists (R6, R7, R8, S6) counts as covered; before, it
+  failed "in no release". The sequencer carries v0.3.3 as a paragraph, not a `### v0.3.3` section
+  (its heading regex would read a patch as a minor).
+- `check_tasks.py`: leaves out a task whose `sprint` is `n/a — deferred …` (task-125, task-128) and
+  names it, as AC-4 says. Before, task-128's US-M-01 failed.
+- `check_tasks.py v0.3.3` accepts US-S-12 and US-S-13 as earlier stories with `@v0.3.3` scenarios.
+
+AC-4 outputs (all exit 0):
+
+- `check_backlog.py`: v0.3.3 6 stories, v0.4 16 stories + 3 technical tasks (19 items, from 25);
+  161 items · 246 dependency links; all checks passed.
+- `check_releases.py`: 5 minor + 3 patch · features: 40 / 44 MVP; OK.
+- `check_tasks.py v0.3.3`: 24 tasks · 6 backlog items · 6 listed; left out, sprint `n/a — deferred …`:
+  2 (task-125, task-128); OK.
+- `check_bdd.py`: 344 scenarios · 111 stories; all checks passed.
+- `npm run test -- test/governance`: 6 files, 59 tests passed.
+
+Not done: the SARD requirements' `Release` fields (`02_performance-latency`, `04_integrations-interfaces`,
+`05_security-roles-governance`) are unchanged, no check flagged them.
