@@ -153,3 +153,28 @@ and left as it is: its copy helpers are small and used only there. Local gates g
 `npm run lint`, `npm run format:check`, `npm run test -- test/server/http/worktree-copies.test.ts
 test/server/http/text-sweep.test.ts` (25 tests). The stash of the worktree belongs to task-108 and was
 left alone. The coverage and three-engine gates run on `gates.yml` after the push.
+
+### Review (2026-12-25, reviewer)
+
+Reviewed `ade0ec224dbf42c49f9567dd78fcc2784b0368b4` against AC-1 … AC-6 and spec-013 §§2–10.
+`git diff --name-only HEAD...design/dev-loop_v0.3.3` was empty. The saved stash is task-108's
+work (`git stash show -p stash@{0}`), left untouched.
+
+Local checks passed: `npm run typecheck`, `npm run lint`, `npm run format:check`,
+`npm run docs:api`, and `npm run test -- test/server/http/worktree-copies.test.ts
+test/server/http/text-sweep.test.ts` (25 tests). A disposable review probe, run with
+`npm run test -- test/server/http/worktree-review.probe.test.ts`, reproduced six failures:
+an other-copy descriptor offers an enabled Submit; history accepts a malformed copy key (200)
+and cannot read an element present only in the selected copy (404); explicit `copy=default`
+falls back (200); short-id fallback succeeds (200); and a global configuration file inside the
+default working tree leaves an other copy readable. The probe was removed after the run; no
+product code or red test was changed.
+
+FAIL: the park reason records the findings, their classes and structural remedies. The review
+also checked the list and detail descriptor paths, all copy-aware routes, configuration-body and
+schema serialization, fallback/holder lookup, the existing worktree tests, REQ-INT-06, CHANGELOG
+and user guide. Missing AC-5 timing/budget and security cases, AC-6 documentation and the
+per-criterion evidence required before review remain part of the rejection. No linked bugs
+(`bug: []`) need synchronization.
+
+CI: pending for ade0ec224dbf42c49f9567dd78fcc2784b0368b4
