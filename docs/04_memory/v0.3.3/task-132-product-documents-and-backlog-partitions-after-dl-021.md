@@ -141,3 +141,10 @@ AC-4 outputs (all exit 0):
 
 Not done: the SARD requirements' `Release` fields (`02_performance-latency`, `04_integrations-interfaces`,
 `05_security-roles-governance`) are unchanged, no check flagged them.
+
+### Refactor (developer)
+
+Reviewed the branch diff against `main`: documents, backlog tools and regenerated partitions only, no
+product code, so there was nothing to restructure. No change made. `npm run format:check` clean;
+`npm run test -- test/governance` 6 files, 59 tests passed. The stash `stash@{0}` is task-108's and
+was left alone.
