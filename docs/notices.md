@@ -22,20 +22,20 @@ command it names.
 - **Reason:** trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire rejected 2 times in review: rule it first (npx wingfoil memory history task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire)
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:blocked-trunk-task-124-tt-perf-02-survives-a-host-network-change-during-navigation/review/2 -->
 ### N-172 · 2026-12-24 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
 
-- **Status:** open
+- **Status:** closed 2026-12-25T06:56:25Z — The runner added the attribution pair to the bug commit after the step (1f9aa6e1): nothing to amend. The second review accepted the change and bug-067 is already in-review: complete the review
 - **Kind:** blocked
 - **Opened:** 2026-12-24T17:35:51Z
 - **Line:** trunk
 - **Element:** trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
 - **Reason:** blocked (run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/review/2): CLI-generated bug commit lacks required citation and trailers; corrective git amendment was refused
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-172 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-123-the-alias-bound-test-passes-under-external-load/start/2 -->
 ### N-171 · 2026-12-24 · trunk:task-123-the-alias-bound-test-passes-under-external-load
