@@ -22,6 +22,11 @@ the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and
 
 ### Fixed
 
+- **TT-PERF-02 survives a host network change during navigation** (task-124, bug-067): a navigation
+  of `performance.spec.ts` that precedes a measurement (every setup `openConsole` and `page.goto`,
+  through one boundary; the timed reads and writes are never retried) that fails with `net::ERR_NETWORK_CHANGED` is retried once and the retry is
+  logged (`navigation retried after net::ERR_NETWORK_CHANGED: <message>`); any other error and a
+  second failure still fail the test, and the retry is not in a measured time. Test code only.
 - **A project's check is bounded like its reads** (task-121, bug-065): the check of a project's
   state (the git reads, the file fingerprint, the CLI discovery) now rejects after 120 seconds
   instead of waiting for ever, frees the project for the next request, and a write whose check
