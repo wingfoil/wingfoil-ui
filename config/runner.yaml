@@ -85,6 +85,14 @@ permissions:
   - Bash(node scripts/checks/:*)
   # The wave gate's audit, in this form only (governance-evolution-24).
   - Bash(npm audit --omit=dev)
+  # The backlog and requirements tools, by name (N-190): they read docs/ and write docs/03_backlog/.
+  - Bash(python3 docs/02_requirements/X_checks/check_bdd.py:*)
+  - Bash(python3 docs/02_requirements/X_checks/check_sard.py:*)
+  - Bash(python3 docs/02_requirements/X_checks/check_usm.py:*)
+  - Bash(python3 docs/03_backlog/X_tools/build_backlog.py:*)
+  - Bash(python3 docs/03_backlog/X_tools/check_backlog.py:*)
+  - Bash(python3 docs/03_backlog/X_tools/check_releases.py:*)
+  - Bash(python3 docs/03_backlog/X_tools/check_tasks.py:*)
   # dl-042: since runner 1.2.31 a launched Claude agent does not read .claude/settings.json; the
   # runner's own denies do not name these three verbs, and the CLI lets any identity deprecate.
   deny:
