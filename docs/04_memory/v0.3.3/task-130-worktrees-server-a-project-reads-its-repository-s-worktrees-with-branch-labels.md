@@ -332,3 +332,20 @@ not the original red file. Ownership's explicit environment skip and the pinned 
 sub-folder refusal are recorded limitations, not new findings here.
 
 CI: pending for c3ee812653c21af1f7e4fd4ddee0b9ebc01ed8d4
+
+### Rework after review round 3 (developer)
+
+- **F1** (`mostRecent`, `server/src/http/project-routes.ts`): after the dirty-copy and timestamp-tie
+  rules, the newest copy's blob is compared with the other present copies; when more than one present
+  copy holds it, no copy is recent. Equal blobs are never ranked, whatever their commit times.
+  Regressions in `test/server/http/worktree-rework.test.ts`: an older blob with two identical newest
+  blobs committed at different times (no marker), all copies equal (no marker), a unique newest blob
+  (one marker).
+- **F2** (`test/server/http/worktree-matrix.test.ts`): each cold read set is isolated by a commit in
+  its copy that moves the state key; CLI starts are counted by copy folder (`cwd`), each at most six,
+  and the read copy must start at least one; the `/copies` and fallback counts are per copy too. The
+  literal-pathspec test builds two holders and a real glob-matching sibling folder, requires 200, the
+  exact states and the recent marker on the copy whose real file changed, and a nonempty audit of git
+  calls on the real path, all with `--literal-pathspecs`. The original red file is unchanged.
+- Checks: `npm run typecheck`, `npm run lint`, `npm run format:check` clean; the four worktree suites pass
+  (`worktree-copies`, `worktree-review`, `worktree-rework`, `worktree-matrix`).
