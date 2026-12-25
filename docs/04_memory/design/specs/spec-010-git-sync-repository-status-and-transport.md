@@ -187,7 +187,9 @@ cancelled process group or the server) and `--no-optional-locks`.
   splitting an escape, a redaction token or a surrogate pair (bug-017) — also in `lastError`. This
   one sanitiser (`server/src/git/redact.ts`) makes every verbatim tool message the API sends: the
   transport, the sync status, the auto-push, the governed writes, the CLI adapter, the project
-  list's add and clone, the CLI's `warnings` (`test/server/tool-messages.test.ts`); the raw text is
+  list's add and clone, the CLI's `warnings` (`test/server/tool-messages.test.ts`); its result is the
+  branded type `SafeToolMessage` (`contracts/src/tool-message.ts`, task-127), which the API's fields
+  that carry tool text require, so the compiler refuses a raw `string` there; the raw text is
   bounded first — whole lines only, the head up to the last line break within its first 8 192 code
   points and the tail from the first line break within its last 8 192, and one line for what is left
   out: `…`, or `… <N> characters without a line break omitted` when that lies inside one line —, so
@@ -582,3 +584,15 @@ Rows 7–9 do not apply (no element).
   check of §6 over any copy's working tree) are defined by
   `spec-013-worktrees-of-a-repository-copies-branch-labels-and-an-element-across-copies` §2, §4, §7
   and §8. The arguments, environment and guards of §6 apply to them unchanged.
+- 2026-12-24 — v0.3.3, trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire:
+  §4 the sanitiser's result is the type `SafeToolMessage`, required by the tool-text fields of the API
+  (`SyncError.message`, `UpdateSyncError`, a write's `push.message`, the `message` of a `git-refused`
+  or `cli-refused` body, and the nested `detail.files` of `local-changes-in-the-way` and
+  `detail.reasons` of `cli-refused` — `ApiError` is a union discriminated by code: the tool codes with
+  a `SafeToolMessage`, `local-changes-in-the-way` with `SafeToolMessage[]` files, and a closed set of
+  fixed-message codes, none of which shares a code with an open `detail` —, `ProjectRefusalBody`'s `git-refused`, the CLI `warnings` and the
+  `message` of the element list, the directive list and the config sections); `redactLocalPaths` is
+  the one constructor, with the forms `message`, `line` and `file-name`. Not typed: the `workflow list`
+  diagnostics and the commit text of the history, the Memory events and the descriptor (the contract
+  types them `string`); the source scan of `test/server/tool-messages.test.ts` stays as a second line
+  for them. No output changes.

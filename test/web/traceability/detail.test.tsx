@@ -453,7 +453,7 @@ describe('AC-3 — refresh (D81-6, D81-7, Q1 (b))', () => {
 
 describe('Q2 (b) — the events notice', () => {
   it('names who must act as what a failed events read degrades', async () => {
-    stubApi(api({ [CURRENT]: { status: 200, body: answer({ eventsError: { code: 'git-failed', message: 'x' } }) } }));
+    stubApi(api({ [CURRENT]: { status: 200, body: answer({ eventsError: { code: 'internal', message: 'x' } }) } }));
     await opened();
     expect(screen.getByText('The repository history could not be read: who must act may be incomplete.')).toBeTruthy();
   });

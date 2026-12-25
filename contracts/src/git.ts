@@ -4,6 +4,7 @@
  * `POST /api/p/:pid/git/fetch`, `/git/update`, `/git/push` (`git.response.schema.json`,
  * `git.refusal.schema.json`).
  */
+import type { SafeToolMessage } from './tool-message.js';
 
 /** The copy against its remote upstream (spec-010 §1). */
 export type RepositoryCopy = 'in-sync' | 'ahead' | 'behind' | 'diverged' | 'detached' | 'no-remote' | 'no-upstream';
@@ -50,7 +51,7 @@ export interface SyncError {
    * repository's own (W4-5, W4-14), `message` empty.
    */
   code?: 'fetch-timeout' | 'config-in-worktree';
-  message: string;
+  message: SafeToolMessage;
   /** ISO 8601 UTC. */
   at: string;
 }
@@ -65,9 +66,9 @@ export interface UpdateSyncError {
     /** The automatic update not run: the configuration reads a file other than the repository's own (W4-14). */
     | 'config-in-worktree';
   /** `local-changes-in-the-way`: the files in the way, relative to the project. */
-  detail?: { files: string[] };
+  detail?: { files: SafeToolMessage[] };
   /** `git-refused`: git's message (local paths redacted). */
-  message?: string;
+  message?: SafeToolMessage;
   at: string;
 }
 

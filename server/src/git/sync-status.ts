@@ -8,7 +8,7 @@
  * until the next successful update or a change of the copy state (spec-010 §5), which sends its
  * own `repo` event (the key moves).
  */
-import { neutralise } from './redact.js';
+import { neutralise, type SafeToolMessage } from './redact.js';
 import type {
   RepositoryCopy,
   RepositoryStatus,
@@ -73,7 +73,7 @@ export class SyncStatus {
    * A fetch failed with git's (redacted) `message`; `code` `fetch-timeout`: an automatic fetch
    * killed after 60 s (task-034 D34-9).
    */
-  fetchFailed(pid: string, message: string, at: Date, code?: SyncError['code']): void {
+  fetchFailed(pid: string, message: SafeToolMessage, at: Date, code?: SyncError['code']): void {
     const entry = this.entry(pid);
     const same = entry.fetchError?.message === message && entry.fetchError.code === code;
     entry.fetchError = { ...(code ? { code } : {}), message, at: isoSeconds(at) };
