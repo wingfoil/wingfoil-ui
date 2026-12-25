@@ -1299,7 +1299,11 @@ async function mostRecent(holders: readonly Holder[]): Promise<string | undefine
   const times = await Promise.all(present.map((h) => h.read!.snapshot.git.lastCommitTime(h.file!)));
   const newest = Math.max(...times.map((t) => t ?? -1));
   const best = present.filter((_, i) => (times[i] ?? -1) === newest);
-  return best.length === 1 ? best[0]!.copy.key : undefined;
+  if (best.length !== 1) return undefined;
+  // Equal blobs are never ranked: when another present copy holds the newest content, no copy is newer.
+  const newestBlob = blobs[present.indexOf(best[0]!)];
+  if (blobs.filter((b) => b === newestBlob).length > 1) return undefined;
+  return best[0]!.copy.key;
 }
 
 /** `GET /api/p/:pid/copies` (spec-013 §5). */

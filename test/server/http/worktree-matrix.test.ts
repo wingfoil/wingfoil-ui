@@ -67,6 +67,14 @@ async function changeElement(fx: Fixture, dir: string, id: string, note: string)
   await git(dir, ['commit', '-q', '-am', `change ${id}`], fx.env);
 }
 
+/** Append `note` to the file `rel` (relative to `dir`) and commit. */
+async function changeElementFile(fx: Fixture, dir: string, rel: string, note: string): Promise<void> {
+  const file = path.join(dir, rel);
+  await writeFile(file, `${await readFile(file, 'utf8')}\n${note}\n`);
+  await git(dir, ['add', '-A'], fx.env);
+  await git(dir, ['commit', '-q', '-m', `change ${rel}`], fx.env);
+}
+
 /** A console on a fresh copy of the fixture (origin/HEAD = main), after `prepare`. */
 function start(
   prepare: (fx: Fixture) => Promise<void> = async () => undefined,
@@ -111,26 +119,44 @@ describe('AC-5 — the CLI budget per copy and the read-set timing (spec-013 §6
     const list = await c.get(`/api/p/${c.pid}/copies`);
     const keys: string[] = list.body.copies.slice(1).map((x: any) => x.key);
     expect(keys).toHaveLength(3);
-    for (const key of keys) {
+    const dirs = ['b1', 'b2', 'b3'].map((n) => `${c.fx.dir}-wt-${n}`);
+    // CLI starts of the copy folder `dir` since `from` (per copy, never an aggregate).
+    const cliIn = (from: number, dir: string) =>
+      c.runner.spawned
+        .slice(from)
+        .filter((r) => processKind(r) === 'wingfoil' && (r.cwd === dir || r.cwd.startsWith(dir + path.sep))).length;
+    // Each cold read set is isolated: a commit in the copy moves its state key first, so no earlier
+    // read of the copy (the list above) warms it.
+    for (const [i, key] of keys.entries()) {
+      await changeElement(c.fx, dirs[i]!, TIMEOUT, `cold-list-${i}`);
+      const from = c.runner.spawned.length;
       const cold = await measured(c, async () => {
         expect((await c.get(`/api/p/${c.pid}/elements?copy=${key}`)).status).toBe(200);
       });
-      expect(cold.wingfoil, `elements?copy=${key}`).toBeLessThanOrEqual(CLI_PER_COPY);
+      expect(cliIn(from, dirs[i]!), `elements?copy=${key} reads its own copy`).toBeGreaterThan(0);
+      for (const dir of dirs)
+        expect(cliIn(from, dir), `${dir} for elements?copy=${key}`).toBeLessThanOrEqual(CLI_PER_COPY);
       expect(cold.ms).toBeLessThan(READ_SET_MS);
     }
-    // The element page of another cold copy state (a commit moved the key): at most six again.
-    for (const key of keys) {
+    // The element page of another cold copy state (a new commit moved the key): at most six again.
+    for (const [i, key] of keys.entries()) {
+      await changeElement(c.fx, dirs[i]!, TIMEOUT, `cold-page-${i}`);
+      const from = c.runner.spawned.length;
       const cold = await measured(c, async () => {
         expect((await c.get(`/api/p/${c.pid}/elements/${LOGIN}?copy=${key}`)).status).toBe(200);
       });
-      expect(cold.wingfoil, `element?copy=${key}`).toBeLessThanOrEqual(CLI_PER_COPY);
+      expect(cliIn(from, dirs[i]!), `element?copy=${key} reads its own copy`).toBeGreaterThan(0);
+      for (const dir of dirs)
+        expect(cliIn(from, dir), `${dir} for element?copy=${key}`).toBeLessThanOrEqual(CLI_PER_COPY);
       expect(cold.ms).toBeLessThan(READ_SET_MS);
     }
-    // /elements/:eid/copies reads every listed copy: six per copy.
+    // /elements/:eid/copies reads every listed copy cold: at most six per copy folder, default included.
+    for (const [i, dir] of dirs.entries()) await changeElement(c.fx, dir, TIMEOUT, `cold-across-${i}`);
+    const acrossFrom = c.runner.spawned.length;
     const across = await measured(c, async () => {
       expect((await c.get(`/api/p/${c.pid}/elements/${LOGIN}/copies`)).status).toBe(200);
     });
-    expect(across.wingfoil).toBeLessThanOrEqual(CLI_PER_COPY * 4);
+    for (const dir of [c.fx.dir, ...dirs]) expect(cliIn(acrossFrom, dir), dir).toBeLessThanOrEqual(CLI_PER_COPY);
     expect(across.ms).toBeLessThan(READ_SET_MS);
     // The fallback for an id that only the last copy holds reads the other copies in order, six each.
     const id = 'task-902-in-the-last';
@@ -140,13 +166,14 @@ describe('AC-5 — the CLI budget per copy and the read-set timing (spec-013 §6
     await writeFile(path.join(path.dirname(path.join(last, src)), `${id}.md`), body);
     await git(last, ['add', '-A'], c.fx.env);
     await git(last, ['commit', '-q', '-m', 'add element'], c.fx.env);
+    const fallbackFrom = c.runner.spawned.length;
     const fallback = await measured(c, async () => {
       const r = await c.get(`/api/p/${c.pid}/elements/${id}`);
       expect(r.status).toBe(200);
       expect(r.body.copy.label).toBe('feature-b3');
     });
-    // The default copy's own read (six) plus the three other copies (six each).
-    expect(fallback.wingfoil).toBeLessThanOrEqual(CLI_PER_COPY * 4);
+    // At most six per copy folder: the default copy's own read and each other copy.
+    for (const dir of [c.fx.dir, ...dirs]) expect(cliIn(fallbackFrom, dir), dir).toBeLessThanOrEqual(CLI_PER_COPY);
     expect(fallback.ms).toBeLessThan(READ_SET_MS);
   }, 300_000);
 
@@ -383,29 +410,39 @@ describe('§2, §8 — probes: a rejected copy is listed unreadable and never re
 
 describe('§8 — literal pathspecs', () => {
   it('a file name with `*` and `:(` is matched literally by the copies of an element', async () => {
-    const c = await start(async (fx) => {
-      await addWorktree(fx, 'ps', 'feature-ps');
-    });
-    // The element's file sits in a folder named with glob and magic characters.
-    const src = await fileOf(c.fx, c.fx.dir, TIMEOUT);
     const id = 'task-903-glob';
-    const odd = path.join(c.fx.dir, path.dirname(src), 'a*b[c]:(top)');
-    await mkdir(odd, { recursive: true });
-    const body = (await readFile(path.join(c.fx.dir, src), 'utf8')).replaceAll(TIMEOUT, id);
-    await writeFile(path.join(odd, `${id}.md`), body);
-    // A sibling file the glob would match when treated as a pattern, changed in the other copy only.
-    await git(c.fx.dir, ['add', '-A'], c.fx.env);
-    await git(c.fx.dir, ['commit', '-q', '-m', 'odd folder'], c.fx.env);
+    const oddDir = 'a*b[c]:(top)';
+    const c = await start(async (fx) => {
+      // The element's file sits in a folder named with glob and magic characters, with a real
+      // sibling folder `azbc:(top)` holding a file of the same name that the name would match as a glob.
+      const src = await fileOf(fx, fx.dir, TIMEOUT);
+      const body = (await readFile(path.join(fx.dir, src), 'utf8')).replaceAll(TIMEOUT, id);
+      for (const folder of [oddDir, 'azbc:(top)']) {
+        await mkdir(path.join(fx.dir, path.dirname(src), folder), { recursive: true });
+        await writeFile(path.join(fx.dir, path.dirname(src), folder, `${id}.md`), body);
+      }
+      await git(fx.dir, ['add', '-A'], fx.env);
+      await git(fx.dir, ['commit', '-q', '-m', 'odd folders'], fx.env);
+      const wt = await addWorktree(fx, 'ps', 'feature-ps');
+      await new Promise((r) => setTimeout(r, 1100)); // the change must not share the second of the commit above
+      // The real file changes in the other copy first; later the sibling changes in the default copy:
+      // read as a glob, the default copy would look newer, read literally the other copy is.
+      await changeElementFile(fx, wt, path.join(path.dirname(src), oddDir, `${id}.md`), 'real change');
+      await new Promise((r) => setTimeout(r, 1100));
+      await changeElementFile(fx, fx.dir, path.join(path.dirname(src), 'azbc:(top)', `${id}.md`), 'sibling');
+    });
+    const src = await fileOf(c.fx, c.fx.dir, TIMEOUT);
+    const realPath = `${path.dirname(src)}/${oddDir}/${id}.md`;
+    const from = c.runner.spawned.length;
     const r = await c.get(`/api/p/${c.pid}/elements/${id}/copies`);
-    // The element is present or absent as the CLI found it; the request never fails on a glob.
-    expect([200, 404]).toContain(r.status);
-    if (r.status === 200) expect(r.body.copies.filter((x: any) => x.recent).length).toBeLessThanOrEqual(1);
-    const gitCalls = c.runner.spawned.filter(
-      (x) =>
-        processKind(x) === 'git' &&
-        /\b(status|log|rev-parse)\b/.test(x.args.join(' ')) &&
-        x.args.includes(`${path.dirname(src)}/a*b[c]:(top)/${id}.md`),
-    );
-    for (const call of gitCalls) expect(call.args).toContain('--literal-pathspecs');
+    expect(r.status).toBe(200);
+    expect(r.body.copies.map((x: any) => [x.label, x.state, x.recent])).toEqual([
+      ['main', 'present', false],
+      ['feature-ps', 'present', true],
+    ]);
+    // The audit is nonempty: the file-level git calls on the real path all ran with literal pathspecs.
+    const calls = c.runner.spawned.slice(from).filter((x) => processKind(x) === 'git' && x.args.includes(realPath));
+    expect(calls.length).toBeGreaterThan(0);
+    for (const call of calls) expect(call.args).toContain('--literal-pathspecs');
   });
 });
