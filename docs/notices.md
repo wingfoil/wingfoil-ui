@@ -11,10 +11,97 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-123-the-alias-bound-test-passes-under-external-load -->
+### N-178 · 2026-12-25 · trunk:task-123-the-alias-bound-test-passes-under-external-load
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-25T09:51:35Z
+- **Line:** trunk
+- **Element:** trunk:task-123-the-alias-bound-test-passes-under-external-load
+- **Reason:** backlog-item.approve@task:task-123-the-alias-bound-test-passes-under-external-load waits for the approver
+- **Ready:** yes
+- **Head:** c01be626
+- **Evidence:** run task-123-the-alias-bound-test-passes-under-external-load/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-178 --reason 'Approved backlog-item.approve@task:task-123-the-alias-bound-test-passes-under-external-load at c01be626: run task-123-the-alias-bound-test-passes-under-external-load/review/3 completed'`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing -->
+### N-177 · 2026-12-25 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-25T09:49:07Z
+- **Line:** trunk
+- **Element:** trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+- **Reason:** backlog-item.approve@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing waits for the approver
+- **Ready:** yes
+- **Head:** 08645045
+- **Evidence:** run task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-177 --reason 'Approved backlog-item.approve@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing at 08645045: run task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/review/3 completed'`
+
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:halt-trunk-submit-task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing-review-2 -->
+### N-176 · 2026-12-25 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+
+- **Status:** closed 2026-12-25T09:46:55Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-25T07:15:15Z
+- **Line:** trunk
+- **Element:** trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+- **Reason:** backlog-item.review@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing ran memory submit (no id), which its phase does not hold: that element may now be past a phase that never ran; look at the state (npx wingfoil memory history task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing) and move it back if needed
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:refresh-trunk-task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing -->
+### N-174 · 2026-12-25 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+
+- **Status:** closed 2026-12-25T07:12:32Z — task/task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing merged with design/dev-loop_v0.3.3
+- **Kind:** refresh
+- **Opened:** 2026-12-25T06:57:20Z
+- **Line:** trunk
+- **Element:** trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+- **Reason:** task/task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing not updated with design/dev-loop_v0.3.3 before backlog-item.review@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing: merging design/dev-loop_v0.3.3 into it conflicts (Auto-merging CHANGELOG.md), and backlog-item.review@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing would see a stale branch; the step waits
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --check-git && cd <trunk worktrees>/task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.ext.allow=never -c protocol.fd.allow=never merge refs/heads/design/dev-loop_v0.3.3 (solve the conflict and commit in the task's worktree; the next run brings it level and launches backlog-item.review@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing)`
+
+<!-- key:halt-trunk-submit-task-123-the-alias-bound-test-passes-under-external-load-review-2 -->
+### N-175 · 2026-12-25 · trunk:task-123-the-alias-bound-test-passes-under-external-load
+
+- **Status:** closed 2026-12-25T07:02:53Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-25T07:00:22Z
+- **Line:** trunk
+- **Element:** trunk:task-123-the-alias-bound-test-passes-under-external-load
+- **Reason:** backlog-item.review@task:task-123-the-alias-bound-test-passes-under-external-load ran memory submit (no id), which its phase does not hold: that element may now be past a phase that never ran; look at the state (npx wingfoil memory history task-123-the-alias-bound-test-passes-under-external-load) and move it back if needed
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:halt-trunk-rejected-task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire -->
+### N-173 · 2026-12-24 · trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire
+
+- **Status:** closed 2026-12-25T06:56:31Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-24T18:59:14Z
+- **Line:** trunk
+- **Element:** trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire
+- **Reason:** trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire rejected 2 times in review: rule it first (npx wingfoil memory history task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:blocked-trunk-task-124-tt-perf-02-survives-a-host-network-change-during-navigation/review/2 -->
+### N-172 · 2026-12-24 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+
+- **Status:** closed 2026-12-25T06:56:25Z — The runner added the attribution pair to the bug commit after the step (1f9aa6e1): nothing to amend. The second review accepted the change and bug-067 is already in-review: complete the review
+- **Kind:** blocked
+- **Opened:** 2026-12-24T17:35:51Z
+- **Line:** trunk
+- **Element:** trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+- **Reason:** blocked (run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/review/2): CLI-generated bug commit lacks required citation and trailers; corrective git amendment was refused
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-172 --how "<what solved it>"`
+
 <!-- key:decision-trunk-task-123-the-alias-bound-test-passes-under-external-load/start/2 -->
 ### N-171 · 2026-12-24 · trunk:task-123-the-alias-bound-test-passes-under-external-load
 
-- **Status:** open
+- **Status:** closed 2026-12-25T06:56:20Z — approved by the approver: Accepted: AC-2's bound on the parse's own duration is the 20 s budget of test/timing/alias-bound.timing.test.ts, measured inside the child (2599 ms at load 4.4 on 2026-12-24, on task-122's head 8b4bcf2c). The default suite keeps the refusal, the termination under the 180 s watchdog and the test of the test, with no wall-clock budget, so it does not depend on the machine's load (bug-068). Record this ruling in the Execution Notes and submit task-123.
 - **Kind:** decision
 - **Opened:** 2026-12-24T17:32:06Z
 - **Line:** trunk
@@ -25,17 +112,13 @@ command it names.
 <!-- key:decision-trunk-task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/start/2 -->
 ### N-164 · 2026-12-24 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
 
-- **Status:** open
+- **Status:** closed 2026-12-25T06:56:06Z — approved by the approver: Measured by the main session for the approver. The 200 ms bound stays. AC-2 red on dd38218c (2026-12-24 11:36, load 9 at start, about 14 during the shapes): 3 failed, distributed-star 560, 393, 220 ms; on a quiet machine the red is bug-066 run 3 (259, 242, 215 ms). AC-3 on 8b4bcf2c, 2026-12-25, no runner loop active, three full npm run test:timing in a row, all exit 0 (11 vitest, 3 shapes, 32 Playwright passed each): 06:09 load 1.34, longest distributed shape 108 ms; 06:32 load 1.35, 118 ms; 06:56 load 1.09, 107 ms. Under load 4 to 5 (2026-12-24 evening, other loops active) the same head failed 3 of 4 runs, up to 323 ms: record in the Execution Notes and in test/README.md that the bound holds only with the machine free. Then submit task-122.
 - **Kind:** decision
 - **Opened:** 2026-12-24T10:01:51Z
 - **Line:** trunk
 - **Element:** trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
 - **Reason:** decision (run task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/start/2): May the approver run in their own terminal, in the machine-free slot, the strict `WFUI_STRICT_REFRESH=1 npm run test:timing` measurements of AC-2 (red on the phase head, then green on this branch) and AC-3 (three consecutive runs with start time, load and per-shape longest task), so I can record them and submit task-122?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-164 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:halt-trunk-environment -->
 ### N-170 · 2026-12-24 · trunk:task-123-the-alias-bound-test-passes-under-external-load

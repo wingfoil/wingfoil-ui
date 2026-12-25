@@ -187,3 +187,29 @@ Reviewed `trunk:task-124-tt-perf-02-survives-a-host-network-change-during-naviga
 - **Evidence per AC:** AC-1 `a0a7dddf` and its source-scan test; AC-2 `test/harness/navigation-retry.test.ts`
   (79 passed with `test/docs/public-text.test.ts`); AC-3 run `51619058482`; AC-4 `test/README.md` 0.116
   and `CHANGELOG.md` *Unreleased*.
+
+### review, round 2 (2026-12-24, reviewer)
+
+Accepted `trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation` at
+`60515bbc820ae67f2e6fa6f4416bc7de98458936`; no remaining findings.
+
+- **AC-1 / AC-2:** read `navigation-retry.ts`, `performance.spec.ts`, `console.ts` and the helper
+  tests. Every setup navigation uses `setupNavigation`; the measurement and write calls remain
+  outside it. `npm run test -- test/harness/navigation-retry.test.ts test/docs/public-text.test.ts`
+  passed (2 files, 79 tests), including one logged retry, second-error propagation, other-error
+  propagation and the call-site guard. The run records establish red's `tests-red:pass` before
+  green's `tests-green:pass` and the separate sessions.
+- **AC-3:** `docs/notices.md` N-166 records the approver's ruling: run `51619058482` on
+  `a0a7dddfe4fe6ead45d45f96d16917d15a6adb6c`, `repeat=20`, Chromium,
+  `test/e2e/performance.spec.ts`, 320 passed, including TT-PERF-02 approve and submit 20 times each.
+  This is attributed to that ruling, not an independent remote fetch. `git diff a0a7dddf HEAD --
+  test/e2e/performance.spec.ts test/e2e/support/navigation-retry.ts test/harness/navigation-retry.test.ts`
+  is empty, so the reviewed navigation code and tests match that run.
+- **AC-4:** read the diff of `test/README.md` and `CHANGELOG.md`; both document the boundary, exact
+  error, single retry and log line. The README carries version 0.116.
+- **Local checks in `<worktree>`:** `npm run typecheck`, `npm run lint`, `npm run format:check`
+  and `npm run docs:api` all exited 0. `git diff --name-only HEAD...design/dev-loop_v0.3.3` is empty.
+  No product UI or governed write implementation changed. `git stash show -p stash@{0}` shows
+  unrelated task-108 work, left intact. The linked bug is submitted to in-review by this step;
+  the runner submits the task after the completed answer.
+- CI: pending for 60515bbc820ae67f2e6fa6f4416bc7de98458936.
