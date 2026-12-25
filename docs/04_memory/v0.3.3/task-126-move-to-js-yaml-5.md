@@ -65,3 +65,18 @@ the new version. No behaviour change. Planned in `sprint-planning-rel-v0.3.3-pla
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+**Design (blocked on AC-1, 2026-12-25).**
+
+- Finding, `grep -rn "js-yaml"` over `server`, `web`, `test`, `scripts`: `package.json` lists
+  `js-yaml` `4.3.2` under `devDependencies` (with `@types/js-yaml`), not as a runtime dependency.
+  The server's own parsing uses the `yaml` package (`dependencies`, `^2.9.1`) and emulates js-yaml's
+  key rules in `server/src/reads/yaml-keys.ts` and `frontmatter.ts` (no import). `js-yaml` is
+  imported by `test/server/reads/yaml-keys.test.ts` (the oracle of the emulation) and by
+  `scripts/checks/ids-unique.mjs`, `scripts/lib/memory.mjs`, `scripts/runner/{gate,run,lib}.mjs` and
+  `scripts/runner/runner.test.mjs` (`JSON_SCHEMA` in `lib.mjs`). The Description's "runtime
+  dependency … the server parses with it" does not match; the task's weight is the oracle test and
+  the scripts, and the emulation must be re-checked against 5's key rules.
+- AC-1 could not be met: `npm view js-yaml versions --json` and a registry fetch are refused in this
+  headless run (only the `wingfoil` version checks are permitted), so the 5.x version and its notes
+  are not established. The task asks the approver's ruling (`blocked decision`) rather than guess.
