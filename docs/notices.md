@@ -11,17 +11,6 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:blocked-trunk-task-132-product-documents-and-backlog-partitions-after-dl-021/green/1 -->
-### N-190 · 2026-12-25 · trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
-
-- **Status:** open
-- **Kind:** blocked
-- **Opened:** 2026-12-25T18:39:53Z
-- **Line:** trunk
-- **Element:** trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
-- **Reason:** blocked (run task-132-product-documents-and-backlog-partitions-after-dl-021/green/1): cannot run build_backlog.py or the check_*.py tools in a headless run (python3 refused, no npm script wraps them); AC-2 to AC-4 cannot be built or verified. Nothing was changed or committed.
-- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-190 --how "<what solved it>"`
-
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
 ### N-189 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
 
@@ -39,6 +28,17 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:blocked-trunk-task-132-product-documents-and-backlog-partitions-after-dl-021/green/1 -->
+### N-190 · 2026-12-25 · trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
+
+- **Status:** closed 2026-12-25T20:44:03Z — the seven Python tools allowed by name in config/runner.yaml at 621d36ac: run the tools and build AC-2 to AC-4
+- **Kind:** blocked
+- **Opened:** 2026-12-25T18:39:53Z
+- **Line:** trunk
+- **Element:** trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
+- **Reason:** blocked (run task-132-product-documents-and-backlog-partitions-after-dl-021/green/1): cannot run build_backlog.py or the check_*.py tools in a headless run (python3 refused, no npm script wraps them); AC-2 to AC-4 cannot be built or verified. Nothing was changed or committed.
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-190 --how "<what solved it>"`
 
 <!-- key:decision-trunk-task-126-move-to-js-yaml-5/design/1 -->
 ### N-188 · 2026-12-25 · trunk:task-126-move-to-js-yaml-5
