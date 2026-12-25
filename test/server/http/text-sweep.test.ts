@@ -589,6 +589,8 @@ async function hostileUiYaml(dir: string): Promise<void> {
       progress: { mode: 'sequence', scope: { type: T }, phases: ['ph\u202e\u0085'], iterates: T, defects: T },
       holds: { [T]: { [S]: { approve: 'never' } } },
       artifacts: [{ path: 'p\u202e', phase: 'ph\u202e\u0085' }],
+      // task-130 R2-F1: a valid branch name (no control character below U+0020) holding a bidi override.
+      git: { baseBranch: 'base\u202e\u200bb' },
     }),
   );
   // task-072 (after task-059): two elements of the scope type, written to the working tree as a
