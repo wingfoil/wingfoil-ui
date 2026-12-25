@@ -213,3 +213,28 @@ Local checks green: `npm run typecheck`, `npm run lint`, `npm run format:check`,
 test/server/http/worktree-review.test.ts test/server/http/worktree-copies.test.ts
 test/server/http/project-routes.test.ts test/server/sync` (145 tests). `test:contract` and the
 three-engine gates run on `gates.yml` after the push.
+
+### Review round 2 (2026-12-25, reviewer)
+
+Reviewed `b2e7845970e5488630448f47090bbcd1bcefd2e1`, including the F1–F7 rework,
+against AC-1 … AC-6 and spec-013 §§2–10. `git diff --name-only
+HEAD...design/dev-loop_v0.3.3` was empty; `git status --short` was empty in both checkouts.
+`git stash show -p stash@{0}` again identifies unrelated task-108 work, left untouched.
+
+Local checks passed: `npm run typecheck`, `npm run lint`, `npm run format:check`,
+`npm run docs:api`. `npm run test -- test/server/http/worktree-review.test.ts
+test/server/http/worktree-copies.test.ts test/server/http/text-sweep.test.ts` finished with
+33 passing tests and one failure: `text-sweep.test.ts:797` reports the unexercised repository-text
+leaf `config .ui.git.baseBranch.value`. Both worktree suites passed. This is a coverage failure,
+not evidence that the serializer emits unsafe text: `uiConfigBody` does call `echo` for this field.
+
+FAIL. The park reason records the findings and structural remedies: the new public-text leaf
+must be covered by the hostile sweep; the approved verification matrix and the per-copy six-CLI-call
+budget remain incomplete (the new 30-second test measures only the list plus one selected copy);
+the required AC-by-AC completion evidence is still absent; and the task changed the shared user-guide
+Version/Date header despite Definition of Done's wave-gate rule. The two worktree suites, the
+configuration serializer, copy selection/holder/descriptor helpers and snapshot registry were read
+to check related cases. No product code or tests were changed in this review, and no red amendment
+is needed. No linked bugs (`bug: []`) require synchronization.
+
+CI: pending for b2e7845970e5488630448f47090bbcd1bcefd2e1
