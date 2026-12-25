@@ -11,10 +11,36 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-task-124-tt-perf-02-survives-a-host-network-change-during-navigation/done/1 -->
+### N-183 · 2026-12-25 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-25T13:28:56Z
+- **Line:** trunk
+- **Element:** trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+- **Reason:** blocked (run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/done/1): merge conflict in test/README.md when merging design/dev-loop_v0.3.3 into the task branch; the task branch needs those changes reconciled first
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-183 --how "<what solved it>"`
+
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:halt-trunk-rejected-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
+### N-187 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+
+- **Status:** closed 2026-12-25T18:04:51Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-25T14:19:20Z
+- **Line:** trunk
+- **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+- **Reason:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels rejected 2 times in review: rule it first (npx wingfoil memory history task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 <!-- key:blocked-trunk-task-123-the-alias-bound-test-passes-under-external-load/done/1 -->
 ### N-182 · 2026-12-25 · trunk:task-123-the-alias-bound-test-passes-under-external-load
 
-- **Status:** open
+- **Status:** closed 2026-12-25T17:49:52Z — merged design/dev-loop_v0.3.3 into the branch of task-123 at 4f7ab5c22f0438f56e9db3137b085d12b2ccbcc3: both CHANGELOG entries kept, test/README.md header 0.118; format, typecheck and 83 targeted tests passed
 - **Kind:** blocked
 - **Opened:** 2026-12-25T13:28:22Z
 - **Line:** trunk
@@ -22,9 +48,38 @@ command it names.
 - **Reason:** blocked (run task-123-the-alias-bound-test-passes-under-external-load/done/1): merge conflict in CHANGELOG.md and test/README.md when merging design/dev-loop_v0.3.3 into the task-123 integration branch
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-182 --how "<what solved it>"`
 
-## Closed
+<!-- key:failure-trunk-pre-git_stash_push_-u_-q_-m_wingfoil-runner_interrupted_2026-12- -->
+### N-186 · 2026-12-25 · trunk:runner
 
-<!-- runner:closed -->
+- **Status:** closed 2026-12-25T14:13:42Z — the run got past the point where the line failed before
+- **Kind:** failure
+- **Opened:** 2026-12-25T14:08:32Z
+- **Line:** trunk
+- **Element:** trunk:runner
+- **Reason:** runner failure: git stash push -u -q -m wingfoil-runner interrupted 2026-12-25T14:08:32.034Z:  (the notice closes by itself once the line runs again without a failure)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --dry-run`
+
+<!-- key:refresh-trunk-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
+### N-184 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+
+- **Status:** closed 2026-12-25T14:13:42Z — task/task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels merged with design/dev-loop_v0.3.3
+- **Kind:** refresh
+- **Opened:** 2026-12-25T13:59:19Z
+- **Line:** trunk
+- **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+- **Reason:** task/task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels not updated with design/dev-loop_v0.3.3 before backlog-item.review@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels: merging design/dev-loop_v0.3.3 into it conflicts (Auto-merging CHANGELOG.md), and backlog-item.review@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels would see a stale branch; the step waits
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --check-git && cd <trunk worktrees>/task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.ext.allow=never -c protocol.fd.allow=never merge refs/heads/design/dev-loop_v0.3.3 (solve the conflict and commit in the task's worktree; the next run brings it level and launches backlog-item.review@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels)`
+
+<!-- key:failure-trunk-pre-git_stash_push_-u_-q_-m_wingfoil-runner_interrupted_2026-12- -->
+### N-185 · 2026-12-25 · trunk:runner
+
+- **Status:** closed 2026-12-25T14:05:01Z — the line ran again without a failure
+- **Kind:** failure
+- **Opened:** 2026-12-25T13:59:51Z
+- **Line:** trunk
+- **Element:** trunk:runner
+- **Reason:** runner failure: git stash push -u -q -m wingfoil-runner interrupted 2026-12-25T13:59:51.931Z:  (the notice closes by itself once the line runs again without a failure)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --dry-run`
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-123-the-alias-bound-test-passes-under-external-load -->
 ### N-178 · 2026-12-25 · trunk:task-123-the-alias-bound-test-passes-under-external-load

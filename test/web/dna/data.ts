@@ -37,7 +37,7 @@ export const DNA: DnaShow = {
 
 /** `GET /config` with `dna` (the other sections failing does not matter to these views). */
 export function config(dna: ProjectConfig['dna'] = { data: DNA }): ProjectConfig {
-  const failed = { error: { code: 'internal', message: 'x' } };
+  const failed = { error: { code: 'internal' as const, message: 'x' } };
   return { dna, paths: failed, workflows: failed, types: failed };
 }
 

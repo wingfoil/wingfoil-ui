@@ -16,6 +16,7 @@ import { realpath } from 'node:fs/promises';
 import path from 'node:path';
 import type { SyncError } from '@wingfoil-ui/contracts';
 import { expandUser } from '../git/local-remote.js';
+import { redactLocalPaths } from '../git/redact.js';
 import { noHooksArgs, UNATTENDED_TIMEOUT_MS, unattendedEnv } from '../git/transport.js';
 import { NO_HOOKS_PATH, noHooksPath } from '../projects/clone.js';
 import type { ProcessResult } from '../process/runner.js';
@@ -229,7 +230,7 @@ export class AutoSync implements SyncWork {
         'automatic fetch skipped',
       );
       // Visible in the sidebar (W4-14): the user can fetch by hand.
-      this.options.snapshots.sync.fetchFailed(pid, '', new Date(), 'config-in-worktree');
+      this.options.snapshots.sync.fetchFailed(pid, redactLocalPaths('', {}), new Date(), 'config-in-worktree');
       return;
     }
     const plan = await transport.plan(snapshot, state, 'fetch');
@@ -273,7 +274,8 @@ export class AutoSync implements SyncWork {
     // The server stops (or the process could not be watched to its end): not a failure of the remote.
     if (result.ended === 'terminated' || result.ended === 'cancelled') return { kind: 'none' };
     if (result.ended === 'timeout') {
-      const message = result.stderr.trim() === '' ? '' : transport.message(snapshot, result, plan.urls);
+      const message =
+        result.stderr.trim() === '' ? redactLocalPaths('', {}) : transport.message(snapshot, result, plan.urls);
       return { kind: 'failed', error: { code: 'fetch-timeout', message }, at };
     }
     return { kind: 'failed', error: { message: transport.message(snapshot, result, plan.urls) }, at };
