@@ -18,6 +18,10 @@ A governance task of the release (`module: governance` together with `ref: GOV`,
 `**Backlog items:** GOV …`) has no backlog item and is exempt from the module and backlog checks;
 `governance` without `GOV`, or `GOV` with another module, is an error.
 
+A task whose `sprint` is `n/a — deferred …` (moved to a later release's planning) is left out of
+every check above except `depends_on` cycles; the output counts and names it, and its story is not
+required in the release (task-132).
+
 <release> may be a patch (`v0.3.1`, task-093): a patch has no sequencer entry and no backlog item
 of its own, so its tasks are checked as above (its by-release/<release>.json holds no item) and a
 patch ranks right after its minor in every release comparison (v0.3 < v0.3.1 < v0.4).
@@ -84,9 +88,15 @@ def lst(v):
 errors, seen, seen_earlier, deps = [], collections.Counter(), collections.Counter(), {}
 tasks = sorted((ROOT / "docs/04_memory" / REL).glob("task-*.md"))
 ids = {p.stem for p in tasks}
+deferred = []
 for p in tasks:
     s = p.read_text()
     f = fm(s)
+    if f.get("sprint", "").strip('"').startswith("n/a — deferred"):
+        # deferred to a later release's planning (task-132): its story is not required in this release
+        deferred.append(p.stem)
+        deps[p.stem] = lst(f.get("depends_on"))
+        continue
     name = p.name
     if f.get("release") != f'"{REL}"':
         errors.append(f"{name}: release {f.get('release')}")
@@ -160,6 +170,8 @@ for x in sorted(EARLIER if every_earlier else seen_earlier):
                       f"{seen_earlier[x]} tasks (expected 1)")
 
 print(f"{len(tasks)} tasks · {len(backlog)} backlog items · {sum(seen.values())} listed")
+if deferred:
+    print(f"left out, sprint `n/a — deferred …`: {len(deferred)} ({', '.join(deferred)})")
 for e in errors:
     print("FAIL", e)
 print("OK" if not errors else f"{len(errors)} failure(s)")

@@ -3,7 +3,7 @@
   "release": "v0.1",
   "generated_from": {
     "story_map": "docs/02_requirements/01_user_story_map/02_story-map.md v0.9",
-    "bdd": "docs/02_requirements/02_bdd/00_conventions.md v0.14",
+    "bdd": "docs/02_requirements/02_bdd/00_conventions.md v0.15",
     "sard": "docs/02_requirements/03_sard/00_sard.md v0.11"
   },
   "items": [
@@ -882,6 +882,22 @@
             "When the fixture's `git config user.email` is changed to \"morgan@example.test\"",
             "Then within 5 seconds the shell shows the current user \"Morgan\""
           ]
+        },
+        {
+          "id": "S-12.4",
+          "title": "Show the recognised identity in Configuration › Identity",
+          "file": "docs/02_requirements/02_bdd/features/s/identity.feature",
+          "release": "v0.3.3",
+          "kind": "edge",
+          "fixture": "kanban",
+          "steps": [
+            "Given the console is running with the kanban fixture added",
+            "Given I am Jordan and the kanban fixture is open",
+            "When I open Configuration and select the \"Identity\" tab",
+            "Then the tab shows the email \"jordan@example.test\" with its source, the repository or the global git configuration",
+            "And the tab shows the team member \"Jordan\" with the role \"developer\"",
+            "And the tab offers no field to edit"
+          ]
         }
       ],
       "dependencies": [
@@ -946,6 +962,22 @@
             "When I open the element panel of \"task-001-login-form\"",
             "Then the panel shows no action footer",
             "And the panel shows \"Read-only: riley@example.test is not in the team — How to join\""
+          ]
+        },
+        {
+          "id": "S-13.4",
+          "title": "Explain in Configuration › Identity the effect of an email outside the team",
+          "file": "docs/02_requirements/02_bdd/features/s/identity.feature",
+          "release": "v0.3.3",
+          "kind": "edge",
+          "fixture": "kanban",
+          "steps": [
+            "Given the console is running with the kanban fixture added",
+            "Given I am Riley and the kanban fixture is open",
+            "When I open Configuration and select the \"Identity\" tab",
+            "Then the tab shows \"riley@example.test\" with the badge \"not in team\"",
+            "And the tab states that the Memory, DNA, Directives, Team and Documentation views are read-only for this user",
+            "And the tab links to \"How to join\""
           ]
         }
       ],
@@ -4615,7 +4647,7 @@
           "id": "R-10.2",
           "title": "Mark a file that differs from HEAD",
           "file": "docs/02_requirements/02_bdd/features/r/files.feature",
-          "release": "v0.4",
+          "release": "v0.3.3",
           "kind": "edge",
           "fixture": "custom",
           "steps": [
@@ -6418,7 +6450,7 @@
           "id": "R-11.1",
           "title": "Refuse a path that climbs out of the repository",
           "file": "docs/02_requirements/02_bdd/features/r/files.feature",
-          "release": "v0.4",
+          "release": "v0.3.3",
           "kind": "nominal",
           "fixture": "custom",
           "steps": [
@@ -6433,7 +6465,7 @@
           "id": "R-11.2",
           "title": "Refuse a symlink that escapes the repository",
           "file": "docs/02_requirements/02_bdd/features/r/files.feature",
-          "release": "v0.4",
+          "release": "v0.3.3",
           "kind": "edge",
           "fixture": "custom",
           "steps": [

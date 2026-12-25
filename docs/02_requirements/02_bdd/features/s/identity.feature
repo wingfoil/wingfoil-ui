@@ -26,6 +26,14 @@ Feature: Identity and role views
     When the fixture's `git config user.email` is changed to "morgan@example.test"
     Then within 5 seconds the shell shows the current user "Morgan"
 
+  @US-S-12 @v0.3.3 @edge @fx-kanban
+  Scenario: S-12.4 — Show the recognised identity in Configuration › Identity
+    Given I am Jordan and the kanban fixture is open
+    When I open Configuration and select the "Identity" tab
+    Then the tab shows the email "jordan@example.test" with its source, the repository or the global git configuration
+    And the tab shows the team member "Jordan" with the role "developer"
+    And the tab offers no field to edit
+
   # --- US-S-13 — not in team ---
 
   @US-S-13 @v0.1 @nominal @fx-kanban
@@ -47,6 +55,14 @@ Feature: Identity and role views
     When I open the element panel of "task-001-login-form"
     Then the panel shows no action footer
     And the panel shows "Read-only: riley@example.test is not in the team — How to join"
+
+  @US-S-13 @v0.3.3 @edge @fx-kanban
+  Scenario: S-13.4 — Explain in Configuration › Identity the effect of an email outside the team
+    Given I am Riley and the kanban fixture is open
+    When I open Configuration and select the "Identity" tab
+    Then the tab shows "riley@example.test" with the badge "not in team"
+    And the tab states that the Memory, DNA, Directives, Team and Documentation views are read-only for this user
+    And the tab links to "How to join"
 
   # --- US-S-14 — no git email ---
 
