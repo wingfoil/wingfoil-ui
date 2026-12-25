@@ -47,20 +47,20 @@ command it names.
 - **Reason:** decision (run task-126-move-to-js-yaml-5/design/1): Can the task proceed on js-yaml 5.x? The registry check for AC-1 is refused in this headless run, so please run `npm view js-yaml versions --json`, name the stable 5.x to take, and confirm that AC-2 and AC-3 should be reframed. js-yaml is a devDependency used by the key-rule oracle test and by the scripts, and the server parses with `yaml`.
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-188 --reason "<ruling>" [--reject]`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:blocked-trunk-task-124-tt-perf-02-survives-a-host-network-change-during-navigation/done/1 -->
 ### N-183 · 2026-12-25 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
 
-- **Status:** open
+- **Status:** closed 2026-12-25T20:29:28Z — merged design/dev-loop_v0.3.3 into the branch of task-124 at 46724fc9a5bca3c0360eba8da399970d91a9ed3c: test/README.md header 0.119, the approved code unchanged; format, typecheck and 93 targeted tests passed
 - **Kind:** blocked
 - **Opened:** 2026-12-25T13:28:56Z
 - **Line:** trunk
 - **Element:** trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
 - **Reason:** blocked (run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/done/1): merge conflict in test/README.md when merging design/dev-loop_v0.3.3 into the task branch; the task branch needs those changes reconciled first
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-183 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:halt-trunk-rejected-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
 ### N-187 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
