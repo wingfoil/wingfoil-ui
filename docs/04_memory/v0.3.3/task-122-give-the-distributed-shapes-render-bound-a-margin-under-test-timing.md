@@ -171,3 +171,36 @@ Evidence per criterion, measured by the main session for the approver in the mac
 - **AC-4:** `test/README.md` and `CHANGELOG.md` *Unreleased* done; bug-058's *Known limitations*
   entry sits in the released *[0.3.2]* notes and is left as released history; its removal from the
   v0.3.3 notes belongs to the release notes of v0.3.3.
+
+### Review (2026-12-25, session 2)
+
+Accepted for trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing.
+`git show ce76b4b1` and inspection of both timing configs and `package.json` establish the
+separate, first Playwright invocation, one Chromium worker, and exclusion from the shared list.
+`cat test/e2e/render-responsive.spec.ts` establishes that the strict 200 ms assertion and its
+maximum of heartbeat and longtask remain unchanged; no product behaviour changed.
+
+- AC-1: the chosen isolation and its measurements are recorded in Design; the implemented split
+  is established by the configuration inspection and the harness tests below.
+- AC-2 and AC-3: `git show cf5659d2` establishes approver ruling N-164, including the red head,
+  failures, loads, and three consecutive full `npm run test:timing` passes on `8b4bcf2c`.
+  These are the approver's measurements, not timing runs repeated by this review. The ruling and
+  Start notes state the residual external-load limitation explicitly.
+- AC-4: `git grep -n 'distributed\|bug-058\|task-122' CHANGELOG.md` and inspection of the Timing
+  suite paragraph establish the fix entry, isolation, unchanged bound and machine-free condition.
+  The old limitation is retained only in released history, not in Unreleased. The strict switch
+  is corrected; `git grep -n WFUI_STRICT_PERF` finds only the historical task notes.
+
+Fixed finding, class documentation versioning: the later committed machine-free qualification
+had not bumped the README header. Commit `8af8ec73` bumps it to 0.117 / 2026-12-25. Inspection of
+the other task documentation found no other versioned document changed by this task.
+
+Checks: `npm run test -- test/harness/playwright-config.test.ts test/docs/public-text.test.ts`
+passed 75 tests in two files; `npm run typecheck`, `npm run lint`, and `npm run format:check`
+exited 0. After the header correction, `npm run test -- test/docs/public-text.test.ts` passed
+68 tests. `git diff --name-only HEAD...design/dev-loop_v0.3.3` listed only `docs/notices.md`,
+permitted runner bookkeeping. `git stash show -p stash@{0}` showed unrelated task-108 work,
+left intact. No unresolved finding; bug-066 is synchronized through the pinned CLI for this
+accepted review. The runner submits the task after the answer.
+
+CI: pending for 8af8ec733b78459a6fe53231218024cd5b7a623b.
