@@ -98,6 +98,9 @@ const branchOf = (ref: string | undefined): string | null =>
 /** The copy key of a resolved copy folder (§1). */
 export const copyKey = (folder: string): string => `w${createHash('sha256').update(folder).digest('hex').slice(0, 16)}`;
 
+/** Code unit order, the same on every machine (no locale). */
+const compareText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
 const real = (file: string): Promise<string | undefined> => realpath(file).catch(() => undefined);
 
 /** Whether `file` is owned by the user the server runs as (every platform without `getuid`: yes). */
@@ -201,7 +204,7 @@ export async function listCopies(options: ListOptions): Promise<{ copies: Copy[]
   const counts = new Map<string, number>();
   for (const c of others) if (c.branch === null) counts.set(c.label, (counts.get(c.label) ?? 0) + 1);
   for (const c of others) if (c.branch === null && counts.get(c.label)! > 1) c.label += ` · ${c.key.slice(0, 5)}`;
-  others.sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  others.sort((a, b) => compareText(a.label, b.label) || compareText(a.key, b.key));
   const shown = others.slice(0, MAX_OTHER_COPIES);
   const first: Copy = defaultCopy ?? {
     key: 'default',
