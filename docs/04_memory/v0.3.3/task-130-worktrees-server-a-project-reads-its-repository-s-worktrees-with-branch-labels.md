@@ -384,3 +384,39 @@ task-132's future partition changes. No red amendment or separate bug is needed:
 records this finding inside the task's own change. No linked bugs (`bug: []`) need synchronization.
 
 CI: pending for 159065fa5d2286a6653533631fb9de97853fffb5
+
+### Review round 5 (2026-12-25, reviewer)
+
+PASS for trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels.
+Reviewed `f980b6b4616d90b55442509bace86c4a1e0f5539` against AC-1 … AC-6, spec-013 §§2–10
+and dl-030 A/B, including the round-4 remedy in `309cda43` and the test split in `9fb517cb`.
+`git show 309cda43` confirms the revised TT-INT-06 description in both generated backlog outputs;
+the existing fresh-build check now passes. The split preserves the assertions while giving each
+test one console. No remaining rejection finding was identified.
+
+Local checks passed: `npm run typecheck`, `npm run lint`, `npm run format:check`,
+`npm run docs:api`, and `git diff --check`. Regression evidence:
+
+- `npm run test -- test/server/http/worktree-copies.test.ts test/server/http/worktree-review.test.ts
+  test/server/http/worktree-rework.test.ts test/server/http/worktree-matrix.test.ts
+  test/server/http/text-sweep.test.ts test/server/http/project-routes.test.ts test/server/sync
+  test/docs test/governance`: 17 files passed, 304 tests passed, one explicit ownership skip.
+- `npm run test -- test/lint/one-console-per-test.test.ts test/server/tool-messages.test.ts`:
+  2 files passed, 25 tests passed.
+
+AC evidence checked: AC-1's pre-read refusals and configuration guards, AC-2's base-resolution
+and changed-file labels, AC-3's selection/fallback/history and recent-copy rules, AC-4's three-copy
+exit scenario, AC-5's read-only descriptors/write refusals, lazy defaults, cold per-copy budgets
+and literal-pathspec probes, and AC-6's schemas, documentation and generated-backlog consistency.
+The source review covered copy checks, route selection and serialization, descriptor construction,
+holder/recent ranking, snapshot isolation and git/environment guards; the existing regression
+cases cover the earlier findings. The ownership probe still requires root, and the pinned CLI's
+sub-folder refusal remains the previously recorded limitation; neither is claimed verified beyond
+the assertions in the matrix suite. Contract and heavy gates remain the CI's checks.
+
+`git diff --name-only HEAD...design/dev-loop_v0.3.3` was empty. Both checkouts were clean before
+these notes. `git stash show -p stash@{0}` identifies unrelated task-108 work, left untouched.
+No product code or tests changed in this review. No linked bugs (`bug: []`) need synchronization.
+The runner, after this answer, performs the task's `memory submit`; the reviewer did not run it.
+
+CI: pending for f980b6b4616d90b55442509bace86c4a1e0f5539
