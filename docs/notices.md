@@ -11,17 +11,6 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:failure-trunk-pre-git_stash_push_-u_-q_-m_wingfoil-runner_interrupted_2026-12- -->
-### N-185 · 2026-12-25 · trunk:runner
-
-- **Status:** open
-- **Kind:** failure
-- **Opened:** 2026-12-25T13:59:51Z
-- **Line:** trunk
-- **Element:** trunk:runner
-- **Reason:** runner failure: git stash push -u -q -m wingfoil-runner interrupted 2026-12-25T13:59:51.931Z:  (the notice closes by itself once the line runs again without a failure)
-- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --dry-run`
-
 <!-- key:refresh-trunk-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
 ### N-184 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
 
@@ -58,6 +47,17 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:failure-trunk-pre-git_stash_push_-u_-q_-m_wingfoil-runner_interrupted_2026-12- -->
+### N-185 · 2026-12-25 · trunk:runner
+
+- **Status:** closed 2026-12-25T14:05:01Z — the line ran again without a failure
+- **Kind:** failure
+- **Opened:** 2026-12-25T13:59:51Z
+- **Line:** trunk
+- **Element:** trunk:runner
+- **Reason:** runner failure: git stash push -u -q -m wingfoil-runner interrupted 2026-12-25T13:59:51.931Z:  (the notice closes by itself once the line runs again without a failure)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --dry-run`
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-123-the-alias-bound-test-passes-under-external-load -->
 ### N-178 · 2026-12-25 · trunk:task-123-the-alias-bound-test-passes-under-external-load
