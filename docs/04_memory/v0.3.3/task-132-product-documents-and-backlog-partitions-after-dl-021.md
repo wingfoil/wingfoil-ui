@@ -148,3 +148,32 @@ Reviewed the branch diff against `main`: documents, backlog tools and regenerate
 product code, so there was nothing to restructure. No change made. `npm run format:check` clean;
 `npm run test -- test/governance` 6 files, 59 tests passed. The stash `stash@{0}` is task-108's and
 was left alone.
+
+### Review (2026-12-26, reviewer)
+
+Accepted for `trunk:task-132-product-documents-and-backlog-partitions-after-dl-021` after reviewing
+implementation commits `9becca73`, `9aaf872f` and `4135651d` against dl-021 Decision 5 and AC-1 … AC-5.
+The saved stash is task-108's work (`git stash show -p stash@{0}`), left untouched.
+
+- AC-1: `git show 9aaf872f` confirms the four moved features, the six remaining v0.4 features,
+  the 19-item scope and the pointer to `patch-v0.3.3`; `python3
+  docs/03_backlog/X_tools/check_releases.py` exits 0 (5 minor + 3 patch, OK).
+- AC-2: `python3 docs/03_backlog/X_tools/check_backlog.py` exits 0, including its fresh-build
+  comparison: v0.3.3 has 6 stories; v0.4 has 16 stories + 3 technical tasks; 161 items and 246
+  dependency links overall. Governance tasks use the existing GOV exemption, not story records.
+- AC-3: `git show 4135651d` confirms S-12.4, S-13.4 and the 18 retagged scenarios; `python3
+  docs/02_requirements/X_checks/check_bdd.py` exits 0 (344 scenarios, 111 stories).
+- AC-4: the checks above pass; `python3 docs/03_backlog/X_tools/check_tasks.py v0.3.3` exits 0
+  (24 tasks, 6 backlog items, 6 listed). It now names all three deferred tasks: 125, 126 and 128.
+- AC-5: the implementation diffs show the version/date bumps on the edited versioned documents.
+  The UX sections label these screens as planned, leaving their implementation to the feature tasks.
+
+Local verification on `<worktree>` at `dc04f8965d79aae2cea21b3bd766e2eeea267e38`:
+`npm run test -- test/docs test/governance` passes 9 files / 130 tests; `npm run typecheck`,
+`npm run lint`, `npm run format:check` and `git diff --check` all exit 0.
+`git diff --name-only HEAD...design/dev-loop_v0.3.3` is empty: the reviewed head contains the line.
+No product UI or exported API changes belong to these three implementation commits.
+The task has `bug: []`, so no linked bug needs a transition. No blocking finding.
+`gh run list --commit dc04f8965d79aae2cea21b3bd766e2eeea267e38 --limit 5 --json databaseId,status,conclusion,headSha`
+returns `[]`.
+CI: pending for dc04f8965d79aae2cea21b3bd766e2eeea267e38
