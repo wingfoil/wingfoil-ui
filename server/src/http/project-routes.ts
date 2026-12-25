@@ -1312,7 +1312,9 @@ async function copiesOf(read: ProjectRead): Promise<unknown> {
     copies: await Promise.all(
       copies.map(async (c) => {
         // spec-013 §4: the copy's branch shares no history with the base, so no element is labelled.
-        const labels = c.readable ? await branchLabels(read.snapshot.git, base, { branch: c.branch, head: c.head }) : {};
+        const labels = c.readable
+          ? await branchLabels(read.snapshot.git, base, { branch: c.branch, head: c.head })
+          : {};
         return {
           key: c.key,
           label: c.label,
@@ -1442,13 +1444,16 @@ export function registerProjectRoutes(app: FastifyInstance, options: ProjectRout
   );
   route<{ eid: string }>(`${PROJECT_PATH}/elements/:eid/copies`, (read, params) => elementCopiesOf(read, params.eid));
   route(`${PROJECT_PATH}/copies`, copiesOf);
-  route<{ eid: string }, Record<string, unknown>>(`${PROJECT_PATH}/elements/:eid/history`, async (read, params, query) => {
-    // The same copy selection as the list and the element (spec-013 §5): `memory history` runs in it.
-    const { read: chosen } = await targetOf(read, query);
-    if (!(await chosen.findMatch(params.eid))) throw notFound();
-    // Commit texts (class (a), bug-027); the contract's fields only (task-048 D48-8).
-    return historyBody((await chosen.view.history(params.eid)).data, await chosen.toolText());
-  });
+  route<{ eid: string }, Record<string, unknown>>(
+    `${PROJECT_PATH}/elements/:eid/history`,
+    async (read, params, query) => {
+      // The same copy selection as the list and the element (spec-013 §5): `memory history` runs in it.
+      const { read: chosen } = await targetOf(read, query);
+      if (!(await chosen.findMatch(params.eid))) throw notFound();
+      // Commit texts (class (a), bug-027); the contract's fields only (task-048 D48-8).
+      return historyBody((await chosen.view.history(params.eid)).data, await chosen.toolText());
+    },
+  );
   route(`${PROJECT_PATH}/directives`, directives);
   route<{ did: string }, Record<string, string | undefined>>(
     `${PROJECT_PATH}/directives/:did`,
