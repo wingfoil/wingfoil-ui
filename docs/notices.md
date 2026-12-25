@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
+### N-189 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-25T18:29:10Z
+- **Line:** trunk
+- **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+- **Reason:** backlog-item.approve@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels waits for the approver
+- **Ready:** yes
+- **Head:** 4c7b8acf
+- **Evidence:** run task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels/review/5 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-189 --reason 'Approved backlog-item.approve@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels at 4c7b8acf: run task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels/review/5 completed'`
+
 <!-- key:decision-trunk-task-126-move-to-js-yaml-5/design/1 -->
 ### N-188 · 2026-12-25 · trunk:task-126-move-to-js-yaml-5
 
