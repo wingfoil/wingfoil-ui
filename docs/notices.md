@@ -44,20 +44,20 @@ command it names.
 - **Reason:** decision (run task-123-the-alias-bound-test-passes-under-external-load/start/2): Do you accept that AC-2's "bound the parse's own duration" half is satisfied by the existing timing suite (`test/timing/alias-bound.timing.test.ts`, 20 s budget, passed at load 7.7 and 12.8) instead of a default-suite assertion, since task-118 and `determinism` moved wall-clock budgets out of the default gate on purpose? Approve to close AC-2 on that basis. Reject to require a default-suite parse-duration assertion.
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-171 --reason "<ruling>" [--reject]`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/start/2 -->
 ### N-164 · 2026-12-24 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
 
-- **Status:** open
+- **Status:** closed 2026-12-25T06:56:06Z — approved by the approver: Measured by the main session for the approver. The 200 ms bound stays. AC-2 red on dd38218c (2026-12-24 11:36, load 9 at start, about 14 during the shapes): 3 failed, distributed-star 560, 393, 220 ms; on a quiet machine the red is bug-066 run 3 (259, 242, 215 ms). AC-3 on 8b4bcf2c, 2026-12-25, no runner loop active, three full npm run test:timing in a row, all exit 0 (11 vitest, 3 shapes, 32 Playwright passed each): 06:09 load 1.34, longest distributed shape 108 ms; 06:32 load 1.35, 118 ms; 06:56 load 1.09, 107 ms. Under load 4 to 5 (2026-12-24 evening, other loops active) the same head failed 3 of 4 runs, up to 323 ms: record in the Execution Notes and in test/README.md that the bound holds only with the machine free. Then submit task-122.
 - **Kind:** decision
 - **Opened:** 2026-12-24T10:01:51Z
 - **Line:** trunk
 - **Element:** trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
 - **Reason:** decision (run task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/start/2): May the approver run in their own terminal, in the machine-free slot, the strict `WFUI_STRICT_REFRESH=1 npm run test:timing` measurements of AC-2 (red on the phase head, then green on this branch) and AC-3 (three consecutive runs with start time, load and per-shape longest task), so I can record them and submit task-122?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-164 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:halt-trunk-environment -->
 ### N-170 · 2026-12-24 · trunk:task-123-the-alias-bound-test-passes-under-external-load
