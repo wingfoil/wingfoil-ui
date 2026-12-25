@@ -144,3 +144,12 @@ configuration (`config-in-worktree`; no program runs); a symbolic link in the re
 **Findings.** None that change the specs. One caution for the red: the repository the tests build
 needs git ≥ 2.36 for `worktree list --porcelain -z`; the test helper skips with its reason below it
 (spec-013 §2 states the minimum), and the reads fail closed on an older git.
+
+### Refactor (developer)
+
+One cleanup in `server/src/worktrees/copies.ts`: the nested ternary that ordered the other copies became
+`compareText(label) || compareText(key)` (same code unit order, no locale). `project-routes.ts` was read
+and left as it is: its copy helpers are small and used only there. Local gates green: `npm run typecheck`,
+`npm run lint`, `npm run format:check`, `npm run test -- test/server/http/worktree-copies.test.ts
+test/server/http/text-sweep.test.ts` (25 tests). The stash of the worktree belongs to task-108 and was
+left alone. The coverage and three-engine gates run on `gates.yml` after the push.
