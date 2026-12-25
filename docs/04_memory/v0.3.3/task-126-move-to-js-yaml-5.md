@@ -4,7 +4,7 @@ type: task
 title: "Move to js-yaml 5"              # REQUIRED — e.g. "Today view: pending gates list (REQ-UI-03)"
 status: backlog          # auto-set by wingfoil
 release: "v0.3.3"            # REQUIRED — target release version, e.g. "v0.1"
-sprint: "sprint-004"             # REQUIRED — the Sprint that selects it (sprint-NNN), or "n/a — <reason>" until one does (methodology/scrum)
+sprint: "n/a — deferred to the release-planning of v0.4 (N-188)"             # REQUIRED — the Sprint that selects it (sprint-NNN), or "n/a — <reason>" until one does (methodology/scrum)
 module: "governance"             # optional — server | web | contracts (dna.yaml modules)
 priority: "medium"           # optional — high | medium | low
 tags: ["v0.3.3", "dependencies"]               # optional — additional labels, e.g. [today, a11y]
@@ -30,6 +30,15 @@ the new version. No behaviour change. Planned in `sprint-planning-rel-v0.3.3-pla
 `sprint-004`).
 
 **Backlog items:** GOV (governance — dl-020 action 3, dl-041 *Actions*)
+
+**Deferred** (N-188, 2026-12-25) to the release-planning of v0.4, which takes it as an input. The
+premise above does not hold: `js-yaml` is a development dependency (`package.json`), and the server
+parses with `yaml`. It is used by the oracle test `test/server/reads/yaml-keys.test.ts`,
+`scripts/checks/ids-unique.mjs`, `scripts/lib/memory.mjs` and the script runner. js-yaml 5 has no
+default export (checked on 5.4.1), which `scripts/runner/` imports, so the runner would not start;
+`wingfoil@0.3.2` depends on `js-yaml ^4.3.2`. `npm audit --omit=dev` reports 0 vulnerabilities. It
+resumes when the runner accepts js-yaml 5, with AC-2 and AC-3 rewritten for the oracle test and the
+scripts.
 
 ## Acceptance Criteria
 
