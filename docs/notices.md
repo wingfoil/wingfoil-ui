@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire -->
+### N-180 · 2026-12-25 · trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-25T10:07:54Z
+- **Line:** trunk
+- **Element:** trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire
+- **Reason:** backlog-item.approve@task:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire waits for the approver
+- **Ready:** yes
+- **Head:** 0d431246
+- **Evidence:** run task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-180 --reason 'Approved backlog-item.approve@task:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire at 0d431246: run task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire/review/3 completed'`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-124-tt-perf-02-survives-a-host-network-change-during-navigation -->
 ### N-179 · 2026-12-25 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
 
