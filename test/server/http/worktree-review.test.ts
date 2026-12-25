@@ -75,7 +75,7 @@ describe('F1 — the configuration guard covers every working tree (spec-013 §2
     const c = await start(
       async (fx) => {
         await addWorktree(fx, 'g', 'feature-g');
-        await writeFile(path.join(fx.dir, 'global.gitconfig'), '[core]\n\thooksPath = /tmp/hooks\n');
+        await writeFile(path.join(fx.dir, 'global.gitconfig'), '[core]\n\thooksPath = .githooks\n');
       },
       (fx) => ({ ...fx.env, GIT_CONFIG_GLOBAL: path.join(fx.dir, 'global.gitconfig') }),
     );
