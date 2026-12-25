@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-126-move-to-js-yaml-5/design/1 -->
+### N-188 · 2026-12-25 · trunk:task-126-move-to-js-yaml-5
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-25T18:21:46Z
+- **Line:** trunk
+- **Element:** trunk:task-126-move-to-js-yaml-5
+- **Reason:** decision (run task-126-move-to-js-yaml-5/design/1): Can the task proceed on js-yaml 5.x? The registry check for AC-1 is refused in this headless run, so please run `npm view js-yaml versions --json`, name the stable 5.x to take, and confirm that AC-2 and AC-3 should be reframed. js-yaml is a devDependency used by the key-rule oracle test and by the scripts, and the server parses with `yaml`.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-188 --reason "<ruling>" [--reject]`
+
 <!-- key:blocked-trunk-task-124-tt-perf-02-survives-a-host-network-change-during-navigation/done/1 -->
 ### N-183 · 2026-12-25 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
 
