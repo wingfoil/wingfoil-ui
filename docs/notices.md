@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-132-product-documents-and-backlog-partitions-after-dl-021 -->
+### N-192 · 2026-12-25 · trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-25T23:59:44Z
+- **Line:** trunk
+- **Element:** trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
+- **Reason:** backlog-item.approve@task:task-132-product-documents-and-backlog-partitions-after-dl-021 waits for the approver
+- **Ready:** yes
+- **Head:** 4a8dfcf1
+- **Evidence:** run task-132-product-documents-and-backlog-partitions-after-dl-021/review/1 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a documents and backlog-data task: its checks are the backlog tools, no red-first test: no red-first criterion, red is skipped
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-192 --reason 'Approved backlog-item.approve@task:task-132-product-documents-and-backlog-partitions-after-dl-021 at 4a8dfcf1: run task-132-product-documents-and-backlog-partitions-after-dl-021/review/1 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a documents and backlog-data task: its checks are the backlog tools, no red-first test: no red-first criterion, red is skipped'`
+
 <!-- key:blocked-trunk-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels/done/1 -->
 ### N-191 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
 
