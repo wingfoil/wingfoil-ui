@@ -51,8 +51,8 @@ wave 1 so the feature tasks of wave 2 find their scenarios and partitions in pla
 - **AC-4 — The checks.** `check_backlog.py`, `check_releases.py` (with `patch-v0.3.3` present, an
   exit criterion of `sprint-planning-rel-v0.3.3-plan` Session 1) and `check_tasks.py v0.3.3`
   pass; their output in the Execution Notes.
-  `check_tasks.py` leaves out a task whose `sprint` is `n/a — deferred to …` (task-125, task-128):
-  counted and named in its output, its story not required in the release.
+  `check_tasks.py` leaves out a task whose `sprint` is `n/a — deferred to …` (task-125,
+  task-126, task-128): counted and named in its output, its story not required in the release.
 - **AC-5 — Versions.** Every edited document's `Version`/`Date` bumped (`doc-versioning`).
 
 ## Implementation Notes
