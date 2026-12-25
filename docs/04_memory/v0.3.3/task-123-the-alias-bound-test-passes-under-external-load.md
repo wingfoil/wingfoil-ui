@@ -135,3 +135,82 @@ rule of the Implementation Notes does not fire: the parse is far inside its budg
   API unreachable, `curl: (6) Could not resolve host`), not a test failure. No code changed;
   `npm run -s test -- test/harness/child.test.ts test/server/reads/alias-bound.test.ts` again: 2 files,
   8 tests passed.
+
+### Developer, after the review's park (2026-12-24) — F1
+
+**AC-1 measured under load.** `npm run -s test -- --config vitest.timing.config.ts
+test/timing/alias-bound.timing.test.ts` (the 5 MiB child test prints the three parts; startup =
+child − input − parse), run while `npm run -s test` (the full default suite, parallel workers) ran
+on the same 12-core machine. Artificial load generators (`yes`, busy loops) were refused in this run,
+so the load is the suite's own, not "near 40" as in bug-068's *Evidence*:
+
+| Run | Load average (printed) | Child total | Input construction | Parse | Startup (derived) |
+|-----|------------------------|-------------|--------------------|-------|-------------------|
+| 1 | 7.74 | 6 195 ms | 123 ms | 5 753 ms | about 319 ms |
+| 2 | 12.78 | 10 338 ms | 274 ms | 9 557 ms | about 507 ms |
+
+The parse is what grows with load (about 5.8 s to 9.6 s, against the 20 s budget of bug-042); startup
+and input construction stay under 0.6 s together. The parse is within its budget at both loads, so
+the Implementation Notes' stop rule ("the parse itself over its budget") does not fire. What bug-042's
+criterion binds is the parse alone; startup and input construction are not bound by it.
+Headroom at a load of about 13 is about 2 times; at bug-068's load of about 40 it is not measured.
+
+**Evidence per criterion.**
+- AC-1 — met: the table above, `npm run` command named, load printed per line.
+- AC-2 — half met, half awaiting a ruling. Met: a non-terminating child is killed and fails, and
+  startup delay is not killed (`test/harness/child.test.ts`, `npm run -s test --
+  test/harness/child.test.ts test/server/reads/alias-bound.test.ts`: 8 tests passed). Not done in the
+  default suite: the assertion on the parse's own duration, which stays in
+  `test/timing/alias-bound.timing.test.ts` (`expect(result.ms).toBeLessThan(20_000)`, passed in both
+  runs above) by task-118's separation (`7b49258b`, `determinism`). The approver's ruling is asked;
+  no default-suite parse-time assertion is restored meanwhile.
+- AC-3 — met: 20 consecutive runs, in the Refactor notes above (quiet machine, load 0.88).
+- AC-4 — met: `test/README.md` 0.115 and `CHANGELOG.md` *Unreleased*, `322e3683`.
+
+### Review (2026-12-24)
+
+- Reviewed `trunk:task-123-the-alias-bound-test-passes-under-external-load` at
+  `11e8bc5fe669c304f33aabefade348e1bab72d74`. `git show dc9e03bd`, `git show a797e2f0`,
+  `git show 322e3683` and the current helper, alias tests and timing test establish the change.
+  `git diff --name-only HEAD...design/dev-loop_v0.3.3` is empty. The unrelated task-108 stash
+  inspected with `git stash show -p stash@{0}` remains untouched.
+- Local checks: `npm run test -- test/harness/child.test.ts test/server/reads/alias-bound.test.ts`
+  passed (2 files, 8 tests); `npm run typecheck`, `npm run lint`, `npm run format:check` passed.
+  No product or UI code changed. The refactor notes supply AC-3's 20-run record; this review did
+  not repeat it. AC-4's README and changelog changes are in `322e3683`.
+- **F1 — incomplete acceptance evidence / unapproved criterion narrowing.** AC-1 requires
+  separate startup, input-construction and parse measurements under load. Design instead records
+  a whole-file duration at load 4.56 and explicitly says the split was not measured. Reading
+  `test/timing/alias-bound.timing.test.ts` shows instrumentation exists, but is not a measurement
+  result. `git show 7b49258b` records only a quiet-machine split. The Design claim that the parse
+  is inside budget therefore does not settle the task's under-load checkpoint. Across the same
+  acceptance-evidence class, Design explicitly says AC-2's parse-duration half is not done,
+  substituting the timing suite without a recorded approver ruling; Refactor does not reconcile
+  this or provide the required criterion-by-criterion closure.
+- Structural remedy: measure and record AC-1's split under load, apply the Implementation Notes'
+  stop-and-ruling rule if the parse exceeds its budget, and resolve AC-2's conflict with the
+  existing timing-suite separation through the approver before claiming it complete. Then record
+  one evidence entry per accepted criterion, as `definition-of-done` requires. Do not silently
+  reintroduce a default-suite parse-time assertion. This finding is inside this task's work and
+  is tracked by its park reason; no separate bug and no bug-state sync on rejection.
+- Verdict: rejected. CI: pending for 11e8bc5fe669c304f33aabefade348e1bab72d74
+  (no remote CI result verified in this review).
+
+### Developer, restart after the ruling N-171
+
+- **Approver's ruling (N-171, approved).** AC-2's bound on the parse's own duration is the 20 s
+  budget of `test/timing/alias-bound.timing.test.ts`, measured inside the child (2599 ms at load 4.4
+  on 2026-12-24, on task-122's head `8b4bcf2c`). The default suite keeps the refusal, the termination
+  under the 180 s watchdog and the test of the test, with no wall-clock budget, so it does not depend
+  on the machine's load (bug-068). No default-suite parse-time assertion is restored.
+- **Evidence per criterion, closed.**
+  - AC-1 — met: the under-load split table of the F1 section above (loads 7.74 and 12.78; parse
+    5 753 ms and 9 557 ms against the 20 s budget; startup and input construction under 0.6 s
+    together); the parse is within budget, so the stop rule did not fire.
+  - AC-2 — met, on the approver's ruling N-171: non-terminating child killed and startup delay not
+    killed (`test/harness/child.test.ts`, with `test/server/reads/alias-bound.test.ts`: 8 tests
+    passed by `npm run -s test -- test/harness/child.test.ts test/server/reads/alias-bound.test.ts`);
+    the parse duration bound is the timing suite's 20 s budget.
+  - AC-3 — met: 20 consecutive runs, Refactor notes above (load 0.88).
+  - AC-4 — met: `test/README.md` 0.115 and `CHANGELOG.md` *Unreleased*, `322e3683`.
+- No code changed in this step.
