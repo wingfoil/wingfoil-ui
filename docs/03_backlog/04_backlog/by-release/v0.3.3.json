@@ -2,9 +2,394 @@
   "version": 1,
   "release": "v0.3.3",
   "generated_from": {
-    "story_map": "docs/02_requirements/01_user_story_map/02_story-map.md v0.8",
+    "story_map": "docs/02_requirements/01_user_story_map/02_story-map.md v0.9",
     "bdd": "docs/02_requirements/02_bdd/00_conventions.md v0.14",
     "sard": "docs/02_requirements/03_sard/00_sard.md v0.11"
   },
-  "items": []
+  "items": [
+    {
+      "id": "US-S-20",
+      "kind": "user-story",
+      "title": "Switch project, open any element and navigate from the command palette (⌘K)",
+      "release": "v0.3.3",
+      "area": "S",
+      "wingfoil_min": "0.2.2",
+      "story": "As Alex, I want to switch project, open any element and navigate from the command palette (⌘K), so that everything is one shortcut away",
+      "persona": "Alex",
+      "story_kind": "nominal",
+      "features": [
+        "S6"
+      ],
+      "journeys": "J5.3",
+      "acceptance_criteria": [
+        {
+          "id": "S-20.1",
+          "title": "Open an element by its id",
+          "file": "docs/02_requirements/02_bdd/features/s/command-palette.feature",
+          "release": "v0.4",
+          "kind": "nominal",
+          "fixture": "kanban",
+          "steps": [
+            "Given the console is running with the kanban fixture and the custom fixture added",
+            "And the kanban fixture is open",
+            "And I am Alex",
+            "When I press Ctrl+K, type \"task-003\" and press Enter",
+            "Then the element panel of \"task-003-logout\" opens"
+          ]
+        },
+        {
+          "id": "S-20.2",
+          "title": "Switch project from the palette",
+          "file": "docs/02_requirements/02_bdd/features/s/command-palette.feature",
+          "release": "v0.4",
+          "kind": "edge",
+          "fixture": "kanban",
+          "steps": [
+            "Given the console is running with the kanban fixture and the custom fixture added",
+            "And the kanban fixture is open",
+            "And I am Alex",
+            "When I press Ctrl+K, type \"custom\", select \"Switch to custom\" with the arrow keys and press Enter",
+            "Then the custom fixture is open on the same screen"
+          ]
+        },
+        {
+          "id": "S-20.3",
+          "title": "Navigate to a screen",
+          "file": "docs/02_requirements/02_bdd/features/s/command-palette.feature",
+          "release": "v0.4",
+          "kind": "edge",
+          "fixture": "kanban",
+          "steps": [
+            "Given the console is running with the kanban fixture and the custom fixture added",
+            "And the kanban fixture is open",
+            "And I am Alex",
+            "When I press Ctrl+K, type \"timeline\" and press Enter",
+            "Then Timeline opens"
+          ]
+        },
+        {
+          "id": "S-20.4",
+          "title": "Say when nothing matches",
+          "file": "docs/02_requirements/02_bdd/features/s/command-palette.feature",
+          "release": "v0.4",
+          "kind": "edge",
+          "fixture": "kanban",
+          "steps": [
+            "Given the console is running with the kanban fixture and the custom fixture added",
+            "And the kanban fixture is open",
+            "And I am Alex",
+            "When I press Ctrl+K and type \"zzz-no-such-thing\"",
+            "Then the palette shows \"No match\""
+          ]
+        },
+        {
+          "id": "S-20.5",
+          "title": "Close the palette with Escape",
+          "file": "docs/02_requirements/02_bdd/features/s/command-palette.feature",
+          "release": "v0.4",
+          "kind": "edge",
+          "fixture": "kanban",
+          "steps": [
+            "Given the console is running with the kanban fixture and the custom fixture added",
+            "And the kanban fixture is open",
+            "And I am Alex",
+            "Given the palette is open",
+            "When I press Escape",
+            "Then the palette closes and the focus returns to where it was"
+          ]
+        }
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "US-R-02",
+      "kind": "user-story",
+      "title": "A time axis of Memory creations and state changes per day, parsed from wf(…) commits",
+      "release": "v0.3.3",
+      "area": "R",
+      "wingfoil_min": "0.2.2",
+      "story": "As Casey, I want a time axis of Memory creations and state changes per day, parsed from `wf(…)` commits, so that I see the project's pace",
+      "persona": "Casey",
+      "story_kind": "nominal",
+      "features": [
+        "R6"
+      ],
+      "journeys": "J2.2",
+      "acceptance_criteria": [
+        {
+          "id": "R-02.1",
+          "title": "Show creations above and state changes below the axis",
+          "file": "docs/02_requirements/02_bdd/features/r/timeline.feature",
+          "release": "v0.4",
+          "kind": "nominal",
+          "fixture": "kanban",
+          "steps": [
+            "Given the console is running with the kanban fixture's timeline variant open",
+            "And I am Casey",
+            "When I open Timeline",
+            "Then the Time axis tab is selected",
+            "And the column 2026-09-28 shows 1 creation above the axis and 1 state change below",
+            "And the column 2026-09-30 shows 1 state change below the axis"
+          ]
+        },
+        {
+          "id": "R-02.2",
+          "title": "List the events of a day",
+          "file": "docs/02_requirements/02_bdd/features/r/timeline.feature",
+          "release": "v0.4",
+          "kind": "edge",
+          "fixture": "kanban",
+          "steps": [
+            "Given the console is running with the kanban fixture's timeline variant open",
+            "And I am Casey",
+            "Given Timeline is open on the Time axis",
+            "When I select the column 2026-09-28",
+            "Then it lists \"task-001-login-form · created\" and \"task-001-login-form · draft → pending\", each with the time and the author"
+          ]
+        }
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "US-R-03",
+      "kind": "user-story",
+      "title": "Commits that are not wf(…) commits left out of the time axis (and kept in the git tree)",
+      "release": "v0.3.3",
+      "area": "R",
+      "wingfoil_min": "0.2.2",
+      "story": "As Casey, I want commits that are not `wf(…)` commits left out of the time axis (and kept in the git tree), so that the axis shows governed events only",
+      "persona": "Casey",
+      "story_kind": "edge",
+      "features": [
+        "R6"
+      ],
+      "journeys": "—",
+      "acceptance_criteria": [
+        {
+          "id": "R-03.1",
+          "title": "Leave non-wf commits out of the time axis",
+          "file": "docs/02_requirements/02_bdd/features/r/timeline.feature",
+          "release": "v0.4",
+          "kind": "nominal",
+          "fixture": "kanban",
+          "steps": [
+            "Given the console is running with the kanban fixture's timeline variant open",
+            "And I am Casey",
+            "When I open Timeline",
+            "Then the column 2026-09-29 shows no event"
+          ]
+        },
+        {
+          "id": "R-03.2",
+          "title": "Keep non-wf commits in the git tree",
+          "file": "docs/02_requirements/02_bdd/features/r/timeline.feature",
+          "release": "v0.4",
+          "kind": "edge",
+          "fixture": "kanban",
+          "steps": [
+            "Given the console is running with the kanban fixture's timeline variant open",
+            "And I am Casey",
+            "When I open the Git tree tab of Timeline",
+            "Then it lists \"docs: fix a typo in README\" with a filled dot"
+          ]
+        }
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "US-R-04",
+      "kind": "user-story",
+      "title": "A git tree with lanes and filters, Memory commits marked, each commit opening its files and element",
+      "release": "v0.3.3",
+      "area": "R",
+      "wingfoil_min": "0.2.2",
+      "story": "As Morgan, I want a git tree with lanes and filters, Memory commits marked, each commit opening its files and element, so that I relate history to governed state",
+      "persona": "Morgan",
+      "story_kind": "nominal",
+      "features": [
+        "R7"
+      ],
+      "journeys": "J8",
+      "acceptance_criteria": [
+        {
+          "id": "R-04.1",
+          "title": "Mark Memory commits and open a commit",
+          "file": "docs/02_requirements/02_bdd/features/r/timeline.feature",
+          "release": "v0.4",
+          "kind": "nominal",
+          "fixture": "kanban",
+          "steps": [
+            "Given the console is running with the kanban fixture's timeline variant open",
+            "And I am Casey",
+            "Given the Git tree tab of Timeline is open",
+            "When I select \"wf(task): approve task-001-login-form [pending → approved]\"",
+            "Then the commit shows its full message, its changed files and the link \"task-001-login-form\"",
+            "And the commit's dot is hollow, marking a Memory commit"
+          ]
+        },
+        {
+          "id": "R-04.2",
+          "title": "Filter Memory changes only",
+          "file": "docs/02_requirements/02_bdd/features/r/timeline.feature",
+          "release": "v0.4",
+          "kind": "edge",
+          "fixture": "kanban",
+          "steps": [
+            "Given the console is running with the kanban fixture's timeline variant open",
+            "And I am Casey",
+            "Given the Git tree tab of Timeline is open",
+            "When I turn on the filter \"Memory changes only\"",
+            "Then the list shows the 3 `wf(task)` commits and not \"docs: fix a typo in README\""
+          ]
+        },
+        {
+          "id": "R-04.3",
+          "title": "Show a second branch in its own lane",
+          "file": "docs/02_requirements/02_bdd/features/r/timeline.feature",
+          "release": "v0.4",
+          "kind": "edge",
+          "fixture": "kanban",
+          "steps": [
+            "Given the console is running with the kanban fixture's timeline variant open",
+            "And I am Casey",
+            "Given the fixture has a branch \"feature/x\" with 1 commit not on \"main\"",
+            "When I open the Git tree tab of Timeline",
+            "Then \"feature/x\" is drawn in a second lane with its label on the tip"
+          ]
+        }
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "US-R-10",
+      "kind": "user-story",
+      "title": "A read-only file tree and viewer of the working tree, files differing from HEAD marked, with highlighting and Markdown …",
+      "release": "v0.3.3",
+      "area": "R",
+      "wingfoil_min": "0.2.2",
+      "story": "As a member, I want a read-only file tree and viewer of the working tree, files differing from HEAD marked, with highlighting and Markdown preview, so that I read any file without leaving the UI",
+      "persona": "a member",
+      "story_kind": "nominal",
+      "features": [
+        "R8"
+      ],
+      "journeys": "J6.2",
+      "acceptance_criteria": [
+        {
+          "id": "R-10.1",
+          "title": "View a YAML file with line numbers and highlighting",
+          "file": "docs/02_requirements/02_bdd/features/r/files.feature",
+          "release": "v0.4",
+          "kind": "nominal",
+          "fixture": "custom",
+          "steps": [
+            "Given the console is running with the custom fixture open",
+            "And I am Jordan",
+            "When I open Files and select \".wingfoil/memory.yaml\"",
+            "Then the viewer shows the full path \".wingfoil/memory.yaml\", its size and line numbers",
+            "And the YAML keys are highlighted"
+          ]
+        },
+        {
+          "id": "R-10.2",
+          "title": "Mark a file that differs from HEAD",
+          "file": "docs/02_requirements/02_bdd/features/r/files.feature",
+          "release": "v0.4",
+          "kind": "edge",
+          "fixture": "custom",
+          "steps": [
+            "Given the console is running with the custom fixture open",
+            "And I am Jordan",
+            "Given \"README.md\" has an uncommitted edit",
+            "When I open Files",
+            "Then \"README.md\" is marked \"modified\" in the tree",
+            "And the viewer shows the working-tree content of \"README.md\""
+          ]
+        },
+        {
+          "id": "R-10.3",
+          "title": "Toggle a Markdown file between preview and source",
+          "file": "docs/02_requirements/02_bdd/features/r/files.feature",
+          "release": "v0.4",
+          "kind": "edge",
+          "fixture": "custom",
+          "steps": [
+            "Given the console is running with the custom fixture open",
+            "And I am Jordan",
+            "Given \"docs/01_vision/02_product-vision.md\" is open in Files with \"Preview\" selected",
+            "When I select \"Source\"",
+            "Then the viewer shows the raw Markdown with line numbers"
+          ]
+        },
+        {
+          "id": "R-10.4",
+          "title": "Show the editing actions as coming",
+          "file": "docs/02_requirements/02_bdd/features/r/files.feature",
+          "release": "v0.4",
+          "kind": "edge",
+          "fixture": "custom",
+          "steps": [
+            "Given the console is running with the custom fixture open",
+            "And I am Jordan",
+            "When I open a file in Files",
+            "Then \"New\", \"Edit\" and \"Delete\" are disabled with \"Coming after v1.0\""
+          ]
+        }
+      ],
+      "dependencies": [
+        "TT-STATE-01"
+      ]
+    },
+    {
+      "id": "US-R-11",
+      "kind": "user-story",
+      "title": "Any path outside the repository (.., a symlink that escapes it) refused by the file browser",
+      "release": "v0.3.3",
+      "area": "R",
+      "wingfoil_min": "0.2.2",
+      "story": "As a member, I want any path outside the repository (`..`, a symlink that escapes it) refused by the file browser, so that the UI never reads beyond the project",
+      "persona": "a member",
+      "story_kind": "edge",
+      "features": [
+        "R8",
+        "X4"
+      ],
+      "journeys": "—",
+      "acceptance_criteria": [
+        {
+          "id": "R-11.1",
+          "title": "Refuse a path that climbs out of the repository",
+          "file": "docs/02_requirements/02_bdd/features/r/files.feature",
+          "release": "v0.4",
+          "kind": "nominal",
+          "fixture": "custom",
+          "steps": [
+            "Given the console is running with the custom fixture open",
+            "And I am Jordan",
+            "When I request the file \"../../etc/hosts\" from the Files API with the session token",
+            "Then the response status is 404",
+            "And the response contains no content of \"/etc/hosts\""
+          ]
+        },
+        {
+          "id": "R-11.2",
+          "title": "Refuse a symlink that escapes the repository",
+          "file": "docs/02_requirements/02_bdd/features/r/files.feature",
+          "release": "v0.4",
+          "kind": "edge",
+          "fixture": "custom",
+          "steps": [
+            "Given the console is running with the custom fixture open",
+            "And I am Jordan",
+            "Given the fixture contains a symlink \"notes/hosts\" pointing to \"/etc/hosts\"",
+            "When I select \"notes/hosts\" in Files",
+            "Then the viewer shows \"Not shown: the link points outside the repository\""
+          ]
+        }
+      ],
+      "dependencies": [
+        "TT-SEC-06"
+      ]
+    }
+  ]
 }
