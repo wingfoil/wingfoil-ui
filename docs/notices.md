@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing -->
+### N-177 · 2026-12-25 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-25T09:49:07Z
+- **Line:** trunk
+- **Element:** trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+- **Reason:** backlog-item.approve@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing waits for the approver
+- **Ready:** yes
+- **Head:** 08645045
+- **Evidence:** run task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-177 --reason 'Approved backlog-item.approve@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing at 08645045: run task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/review/3 completed'`
+
 ## Closed
 
 <!-- runner:closed -->
