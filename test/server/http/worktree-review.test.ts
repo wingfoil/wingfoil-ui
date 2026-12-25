@@ -13,7 +13,7 @@ import type { Snapshots } from '../../../server/src/snapshot/snapshots.js';
 import { buildFixture, type Fixture } from '../../harness/fixtures/index.js';
 import { git } from '../../harness/run.js';
 import { TempWorkspace } from '../../harness/temp-workspace.js';
-import { expectSchema, startGitConsole, type GitConsole } from './git-console.js';
+import { expectSchema, startGitConsole } from './git-console.js';
 
 const LOGIN = 'task-001-login-form';
 const TIMEOUT = 'task-004-session-timeout';
@@ -179,6 +179,9 @@ describe('F5 — labelReason and git.baseBranch in the responses (spec-013 §4, 
     const config = await c.get(`/api/p/${c.pid}/config`);
     expect(config.body.ui.git).toEqual({ baseBranch: { value: 'trunk', origin: 'declared' } });
     expectSchema('ui-config.schema.json', config.body.ui);
+  });
+
+  it('the ui config without the key carries a null git.baseBranch, inferred', async () => {
     const none = await start();
     const bare = await none.get(`/api/p/${none.pid}/config`);
     expect(bare.body.ui.git).toEqual({ baseBranch: { value: null, origin: 'inferred' } });
@@ -187,9 +190,8 @@ describe('F5 — labelReason and git.baseBranch in the responses (spec-013 §4, 
 });
 
 describe('F6 — timing bound and the process audit (spec-013 §6, §9)', () => {
-  it('three worktrees: the copy list and an other copy answer inside a generous bound; default views start no worktree read', async () => {
-    let c: GitConsole;
-    c = await start(async (fx) => {
+  it('three worktrees: the copy list and an other copy answer inside a generous bound', async () => {
+    const c = await start(async (fx) => {
       for (const n of ['t1', 't2', 't3']) await addWorktree(fx, n, `feature-${n}`);
     });
     const started = Date.now();
@@ -197,7 +199,10 @@ describe('F6 — timing bound and the process audit (spec-013 §6, §9)', () => 
     const key = list.body.copies[1].key;
     expect((await c.get(`/api/p/${c.pid}/elements?copy=${key}`)).status).toBe(200);
     expect(Date.now() - started).toBeLessThan(30_000);
-    c = await start(async (fx) => {
+  });
+
+  it('the default list of a project with a worktree starts no worktree read', async () => {
+    const c = await start(async (fx) => {
       await addWorktree(fx, 'd1', 'feature-d1');
     });
     await c.warm();
