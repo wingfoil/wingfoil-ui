@@ -53,10 +53,14 @@ command it names.
 - **Evidence:** run task-123-the-alias-bound-test-passes-under-external-load/review/3 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-178 --reason 'Approved backlog-item.approve@task:task-123-the-alias-bound-test-passes-under-external-load at c01be626: run task-123-the-alias-bound-test-passes-under-external-load/review/3 completed'`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing -->
 ### N-177 · 2026-12-25 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
 
-- **Status:** open
+- **Status:** closed 2026-12-25T12:17:55Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-25T09:49:07Z
 - **Line:** trunk
@@ -67,9 +71,16 @@ command it names.
 - **Evidence:** run task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/review/3 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-177 --reason 'Approved backlog-item.approve@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing at 08645045: run task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/review/3 completed'`
 
-## Closed
+<!-- key:halt-trunk-rejected-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
+### N-181 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
 
-<!-- runner:closed -->
+- **Status:** closed 2026-12-25T12:17:43Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-25T11:03:48Z
+- **Line:** trunk
+- **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+- **Reason:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels rejected 2 times in review: rule it first (npx wingfoil memory history task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
 
 <!-- key:halt-trunk-submit-task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing-review-2 -->
 ### N-176 · 2026-12-25 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing

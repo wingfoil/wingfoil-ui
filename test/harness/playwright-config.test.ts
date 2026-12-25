@@ -77,6 +77,43 @@ describe('playwright.timing.config.ts (npm run test:timing)', () => {
   });
 });
 
+describe('task-122 AC-1 — the shapes spec of task-102 runs in isolation (bug-066)', () => {
+  const SPEC = 'render-responsive.spec.ts';
+  let timing: PlaywrightTestConfig;
+  let strict: string | undefined;
+
+  beforeAll(async () => {
+    strict = process.env[STRICT];
+    timing = (await import('../../playwright.timing.config.js')).default;
+  });
+  afterAll(() => {
+    if (strict === undefined) delete process.env[STRICT];
+    else process.env[STRICT] = strict;
+  });
+
+  it('keeps the shapes spec out of the shared @perf / @live-refresh list', () => {
+    const ignored = timing.testIgnore;
+    const patterns = ignored === undefined ? [] : Array.isArray(ignored) ? ignored : [ignored];
+    const names = patterns.some((p) =>
+      typeof p === 'string' ? SPEC.includes(p.replace(/\*/g, '')) : new RegExp(p.source, p.flags).test(SPEC),
+    );
+    expect(names, 'testIgnore of playwright.timing.config.ts names render-responsive.spec.ts').toBe(true);
+  });
+
+  it('runs the shapes spec first, as an invocation of its own, in test:timing', () => {
+    const script = (
+      JSON.parse(readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')) as {
+        scripts: Record<string, string>;
+      }
+    ).scripts['test:timing'] as string;
+    const runs = script.split('&&').map((c) => c.trim());
+    const playwrightRuns = runs.filter((c) => c.startsWith('playwright test'));
+    expect(playwrightRuns.length).toBeGreaterThanOrEqual(2);
+    expect(playwrightRuns[0]).toContain('render-responsive');
+    expect(playwrightRuns.filter((c) => c.includes('render-responsive'))).toHaveLength(1);
+  });
+});
+
 describe('package.json e2e scripts', () => {
   const scripts = (
     JSON.parse(readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')) as {
