@@ -36,20 +36,20 @@ command it names.
 - **Evidence:** run task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels/review/5 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-189 --reason 'Approved backlog-item.approve@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels at 4c7b8acf: run task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels/review/5 completed'`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-126-move-to-js-yaml-5/design/1 -->
 ### N-188 · 2026-12-25 · trunk:task-126-move-to-js-yaml-5
 
-- **Status:** open
+- **Status:** closed 2026-12-25T20:43:59Z — task-126 deferred to the release-planning of v0.4: the script runner does not start on js-yaml 5
 - **Kind:** decision
 - **Opened:** 2026-12-25T18:21:46Z
 - **Line:** trunk
 - **Element:** trunk:task-126-move-to-js-yaml-5
 - **Reason:** decision (run task-126-move-to-js-yaml-5/design/1): Can the task proceed on js-yaml 5.x? The registry check for AC-1 is refused in this headless run, so please run `npm view js-yaml versions --json`, name the stable 5.x to take, and confirm that AC-2 and AC-3 should be reframed. js-yaml is a devDependency used by the key-rule oracle test and by the scripts, and the server parses with `yaml`.
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-188 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:blocked-trunk-task-124-tt-perf-02-survives-a-host-network-change-during-navigation/done/1 -->
 ### N-183 · 2026-12-25 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
