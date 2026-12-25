@@ -214,3 +214,24 @@ Headroom at a load of about 13 is about 2 times; at bug-068's load of about 40 i
   - AC-3 — met: 20 consecutive runs, Refactor notes above (load 0.88).
   - AC-4 — met: `test/README.md` 0.115 and `CHANGELOG.md` *Unreleased*, `322e3683`.
 - No code changed in this step.
+
+### Review (2026-12-25)
+
+- Reviewed `trunk:task-123-the-alias-bound-test-passes-under-external-load` at
+  `5d2b5acb070c6ae536152605f8236a1192e0fa80`. `git show a797e2f0`,
+  `git show dc9e03bd --stat`, `git show 322e3683` and the current helper, default alias tests
+  and timing tests establish the implementation, red-first sequence and documentation.
+  `git diff --name-only HEAD...design/dev-loop_v0.3.3` returned no paths. The unrelated
+  task-108 stash inspected with `git stash show -p stash@{0}` remains untouched.
+- F1 is resolved: the Developer's under-load table separates startup, input construction and
+  parsing (AC-1); `docs/notices.md` N-171 records the approver's approved ruling that the timing
+  suite's child-measured 20 s parse budget satisfies AC-2. Reading both alias suites confirms
+  that separation. The default suite retains refusal, key-count and 180 s termination checks;
+  `test/harness/child.test.ts` exercises a non-terminating child and an injected slow start.
+- `npm run test -- test/harness/child.test.ts test/server/reads/alias-bound.test.ts` passed:
+  2 files, 8 tests, 15.74 s. `npm run typecheck`, `npm run lint` and `npm run format:check`
+  passed. AC-3's 20 consecutive targeted runs are recorded in Refactor; this review did not
+  repeat that characterization or the under-load timing measurements. AC-4 is established by
+  `322e3683` and the current README and changelog. No product, UI or parser code changed.
+- Verdict: accepted for the runner's submission. No new findings; no code changes in this review.
+  CI: pending for 5d2b5acb070c6ae536152605f8236a1192e0fa80
