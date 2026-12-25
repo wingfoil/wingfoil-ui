@@ -15,7 +15,7 @@ import { discoverCli, type ResolvedCli } from '../cli/discovery.js';
 import { VersionCache } from '../cli/version.js';
 import type { EventBus } from '../events/bus.js';
 import { GitReads, resolveGit, type GitReadError } from '../git/git.js';
-import { redactLocalPaths, type LocalRoots } from '../git/redact.js';
+import { redactLocalPaths, type LocalRoots, type SafeToolMessage, type ToolTextForm } from '../git/redact.js';
 import { SyncStatus } from '../git/sync-status.js';
 import type { ProcessRunner } from '../process/runner.js';
 import type { ReadFs } from '../reads/confine.js';
@@ -210,11 +210,15 @@ export class Snapshots {
       cli: resolved,
       runner,
       env,
-      redact: (text: string): string =>
-        redactLocalPaths(text, {
-          ...roots(),
-          ...(resolved.packageDir !== undefined ? { wingfoil: [resolved.packageDir] } : {}),
-        }),
+      redact: (text: string, form?: ToolTextForm): SafeToolMessage =>
+        redactLocalPaths(
+          text,
+          {
+            ...roots(),
+            ...(resolved.packageDir !== undefined ? { wingfoil: [resolved.packageDir] } : {}),
+          },
+          form,
+        ),
       ...(logger ? { logger } : {}),
     });
   }

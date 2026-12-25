@@ -129,7 +129,7 @@ it('greets a member by name and has no name for anyone else', () => {
 it('says How to join only to a user not in the team with a readable DNA (D36-8, D35-8)', () => {
   expect(identityNote(morgan())).toBeUndefined();
   expect(identityNote(riley())).toBe('notInTeam');
-  expect(identityNote({ ...riley(), dnaError: { code: 'cli-failed', message: 'x' } })).toBe('unidentified');
+  expect(identityNote({ ...riley(), dnaError: { code: 'internal', message: 'x' } })).toBe('unidentified');
   expect(identityNote(header({ identity: { kind: 'no-identity' }, roleViews: [], roleView: null }))).toBe(
     'unidentified',
   );

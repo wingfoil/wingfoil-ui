@@ -38,7 +38,9 @@ import type {
   ActionDescriptor,
   ApiCapabilityReason,
   ApiError,
+  ApiFixedError,
   BranchLabel,
+  ConfigSection,
   CopyRef,
   DirectiveDetail,
   DirectiveList,
@@ -657,7 +659,7 @@ function wingfoilOf(detected: DetectedVersion): ProjectHeader['wingfoil'] {
 function section<T>(
   settled: { ok: true; value: CliOutput<T> } | { ok: false; refusal: Refusal },
   body: (data: T) => T = (data) => data,
-): { data: T; warnings?: string[] } | { error: ApiError } {
+): ConfigSection<T> {
   if (!settled.ok) return { error: settled.refusal.error };
   const { warnings } = settled.value;
   const data = body(settled.value.data);
@@ -1203,7 +1205,7 @@ async function defaultTarget(read: ProjectRead): Promise<Target> {
   return { label: repositoryText(label), prefix: read.snapshot.prefix, ...(changed ? { changed } : {}) };
 }
 
-const refuse = (status: number, code: string, message: string, detail?: unknown): Refused =>
+const refuse = (status: number, code: ApiFixedError['code'], message: string, detail?: unknown): Refused =>
   new Refused({ status, error: { code, message, ...(detail !== undefined ? { detail } : {}) } });
 
 /** An other copy's read: refused as spec-013 §5 states when it is gone or unreadable. */

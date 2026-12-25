@@ -20,7 +20,15 @@
 import { constants } from 'node:fs';
 import { lstat, open, unlink } from 'node:fs/promises';
 import path from 'node:path';
-import type { ProjectEntry, UiConfigPresetResult, WriteCommit } from '@wingfoil-ui/contracts';
+import type {
+  ApiError,
+  FixedRefusalCode,
+  ProjectEntry,
+  SafeToolMessage,
+  ToolRefusalCode,
+  UiConfigPresetResult,
+  WriteCommit,
+} from '@wingfoil-ui/contracts';
 import { CliError, cliErrorEnvelope } from '../cli/adapter.js';
 import { CliNotFoundError } from '../cli/discovery.js';
 import type { EventBus } from '../events/bus.js';
@@ -145,10 +153,12 @@ export interface PresetWriteRequest {
   preset: UiPresetName;
 }
 
-const refuse = (status: number, code: string, message: string): WriteOutcome => ({
-  status,
-  body: { error: { code, message } },
-});
+/** A refusal: a tool code takes only a sanitised message (task-127), the others a fixed text. */
+function refuse(status: number, code: ToolRefusalCode, message: SafeToolMessage): WriteOutcome;
+function refuse(status: number, code: FixedRefusalCode, message: string): WriteOutcome;
+function refuse(status: number, code: string, message: string): WriteOutcome {
+  return { status, body: { error: { code, message } as ApiError } };
+}
 
 const EXISTS = refuse(409, 'ui-config-exists', 'ui.yaml already exists');
 const STALE_COPY = refuse(409, 'stale-copy', 'The copy is behind, diverged or on a detached HEAD');

@@ -11,6 +11,7 @@ import type {
   WriteResponse,
 } from '../../contracts/src/writes.js';
 import { REPO_ROOT } from '../harness/cli.js';
+import { safe } from '../harness/safe-tool-message.js';
 
 const read = (file: string) => JSON.parse(readFileSync(path.join(REPO_ROOT, 'contracts/api', file), 'utf8')) as object;
 // `write.refusal` refers to the `cli-refused` detail of `cli.refusal` (task-070).
@@ -77,7 +78,7 @@ describe('write.response.schema.json', () => {
   it.each<[string, WriteResponse['push']]>([
     ['off', { status: 'off' }],
     ['pushed', { status: 'pushed' }],
-    ['failed with git message', { status: 'failed', message: 'rejected' }],
+    ['failed with git message', { status: 'failed', message: safe('rejected') }],
     ['failed with a code', { status: 'failed', code: 'no-upstream' }],
     ['failed by timeout', { status: 'failed', code: 'push-timeout' }],
   ])('accepts push %s', (_label, push) => {

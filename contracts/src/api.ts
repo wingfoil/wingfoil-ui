@@ -5,7 +5,10 @@
 import type { DirectiveEntry, DirectiveFrontmatter, DnaPaths, DnaShow, MemoryMatch, WorkflowList } from './cli.js';
 import type { ActionDescriptor } from './descriptor.js';
 import type { ElementFrontmatter, MemoryYaml, StateMachine } from './files.js';
-import type { ProjectCondition, RepositoryStatus } from './git.js';
+import type { GitRefusalCode, ProjectCondition, RepositoryStatus } from './git.js';
+import type { ProjectRefusalCode } from './projects.js';
+import type { SafeToolMessage } from './tool-message.js';
+import type { UiConfigPresetRefusalCode, WriteRefusalCode } from './writes.js';
 import type { MissingReferences } from './progress.js';
 import type { UiCategory, UiConfig } from './ui-config.js';
 
@@ -67,8 +70,62 @@ export interface RoleViewRequest {
 // --- The v0.1 read routes (spec-004 §3; task-012) -------------------------------------------------
 
 /** The `error` of the spec-004 §5 envelope `{ error: { code, message, detail? } }`. */
-export interface ApiError {
-  code: string;
+export type ApiError = ApiToolError | ApiFixedError | ApiLocalChangesError;
+
+/**
+ * The codes whose `message` is git's or the CLI's own text, sanitised (task-127). `cli-output` and
+ * `cli-timeout` carry the adapter's fixed texts and are in {@link FixedRefusalCode}.
+ */
+export type ToolRefusalCode = 'git-refused' | 'cli-refused';
+
+/** A refusal that carries a tool's text: only the sanitiser's {@link SafeToolMessage} is accepted. */
+export type ApiToolError = ApiCliRefusedError | ApiGitRefusedError;
+
+/** `cli-refused`: the CLI's message and, from WingFoil 0.3.x, its reasons: tool text too, so branded. */
+export interface ApiCliRefusedError {
+  code: 'cli-refused';
+  message: SafeToolMessage;
+  detail?: { reasons: SafeToolMessage[] };
+}
+
+/** `git-refused`: git's message; no `detail`. */
+export interface ApiGitRefusedError {
+  code: 'git-refused';
+  message: SafeToolMessage;
+  detail?: undefined;
+}
+
+/**
+ * `local-changes-in-the-way` (spec-010 §5): `detail.files` are repository paths, so tool text: only
+ * {@link SafeToolMessage} is accepted, and no variant with an open `detail` shares the code.
+ */
+export interface ApiLocalChangesError {
+  code: 'local-changes-in-the-way';
+  message: string;
+  detail?: { files: SafeToolMessage[] };
+}
+
+/**
+ * The closed set of the other codes: each has a fixed catalogue message (no tool text). A tool code
+ * is not in it, so a raw `string` message under `git-refused` or `cli-refused` does not compile.
+ */
+export type FixedRefusalCode =
+  | Exclude<ProjectRefusalCode | WriteRefusalCode | GitRefusalCode | UiConfigPresetRefusalCode, ToolRefusalCode>
+  | 'ambiguous-id'
+  | 'forbidden'
+  | 'precondition-failed'
+  | 'range-not-satisfiable'
+  | 'client-error'
+  | 'fetch-timeout'
+  | 'config-in-worktree'
+  | 'merge-not-fast-forward'
+  | 'unknown-copy'
+  | 'copy-unreadable'
+  | 'internal';
+
+/** A refusal with a fixed catalogue message. */
+export interface ApiFixedError {
+  code: Exclude<FixedRefusalCode, 'local-changes-in-the-way'>;
   message: string;
   detail?: unknown;
 }
@@ -167,7 +224,7 @@ export interface UnavailableProjectHeader extends Omit<ProjectHeader, 'repositor
 export type ProjectHeaderResponse = ProjectHeader | UnavailableProjectHeader;
 
 /** One section of `GET /config`: the read, or its error (a failure stays in its section). */
-export type ConfigSection<T> = { data: T; warnings?: string[] } | { error: ApiError };
+export type ConfigSection<T> = { data: T; warnings?: SafeToolMessage[] } | { error: ApiError };
 
 /** `GET /api/p/:pid/config` (`contracts/api/config.schema.json`). */
 export interface ProjectConfig {
@@ -204,9 +261,9 @@ export interface ListedElement extends MemoryMatch {
 export interface ElementList {
   elements: ListedElement[];
   /** The CLI's warnings. */
-  warnings: string[];
+  warnings: SafeToolMessage[];
   /** The CLI's message when nothing matched. */
-  message?: string;
+  message?: SafeToolMessage;
   /** Why the descriptors are missing (an unreadable `memory.yaml`, spec-004 §5). */
   typesError?: ApiError;
   /** Why the descriptors were computed without events (a failed `git log`): actors fall back. */
@@ -302,7 +359,7 @@ export type ApiDirectiveEntry = DirectiveEntry & {
 export interface DirectiveList {
   /** Each entry with `mine`: bound to the current role view or global ("only mine", S-22.1). */
   entries: (ApiDirectiveEntry & { mine: boolean })[];
-  warnings: string[];
+  warnings: SafeToolMessage[];
 }
 
 /** `GET /api/p/:pid/directives/:did` (`contracts/api/directive.schema.json`). */

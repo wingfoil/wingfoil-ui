@@ -32,7 +32,7 @@ import {
   type CliCommandOutputs,
   type WarningParts,
 } from './commands.js';
-import { capMessage, redactLocalPaths } from '../git/redact.js';
+import { redactLocalPaths, type SafeToolMessage, type ToolTextForm } from '../git/redact.js';
 import { CLI_GIT_CONFIG, CLI_GIT_ENV, withoutNames } from '../git/git.js';
 import { CliNotFoundError, type CliSource, type ResolvedCli } from './discovery.js';
 
@@ -47,7 +47,7 @@ export interface CliOutput<T = unknown> {
   /** Parsed stdout. */
   data: T;
   /** stderr lines (e.g. `unknown field(s) ignored`, W-12): project warnings, never errors. */
-  warnings: string[];
+  warnings: SafeToolMessage[];
   /**
    * The same warnings in their parts, for a caller that merges several outputs of one command
    * ({@link mergeToolLines}: `/elements?archived=true`, task-070 review round 2 R2-F1).
@@ -73,7 +73,7 @@ export interface WingfoilCliOptions {
    * Removes the local folders a refusal message quotes (task-033 D33-5, bug-012). Default: the
    * project root, the CLI's package folder and the home directory ({@link redactLocalPaths}).
    */
-  redact?: (text: string) => string;
+  redact?: (text: string, form?: ToolTextForm) => SafeToolMessage;
 }
 
 /** Kinds of CLI failure (spec-001 §2). */
@@ -112,12 +112,12 @@ export class CliRefusedError extends CliError {
   constructor(
     command: CliCommand,
     /** The CLI's message, verbatim. */
-    readonly cliMessage: string,
+    readonly cliMessage: SafeToolMessage,
     /**
      * Why, from a WingFoil 0.3.x refusal's `details[].detail` (W-20; spec-001 §2, task-070): sanitised
      * like the message, at most {@link MAX_REASONS} then one count line; empty for 0.2.2.
      */
-    readonly reasons: readonly string[] = [],
+    readonly reasons: readonly SafeToolMessage[] = [],
   ) {
     super(command, cliMessage);
   }
@@ -268,7 +268,7 @@ export class WingfoilCli {
     if (perMatch) data = perMatch.data;
     // Each warning, and the tool text of the output (task-046), through the one sanitiser of tool
     // messages (bug-017, review round 3 S3-1); the dropped matches after the stderr lines, one cap.
-    const parts = stderrWarnings(result.stderr, (w) => this.redact(warningText(w)), perMatch?.dropped);
+    const parts = stderrWarnings(result.stderr, (w, form) => this.redact(warningText(w), form), perMatch?.dropped);
     return {
       data: toolText(name, data, (text) => this.redact(text)) as T,
       warnings: mergeToolLines([parts]),
@@ -280,7 +280,7 @@ export class WingfoilCli {
    * `text` through the adapter's sanitiser of tool messages, with its roots (the project and the CLI's
    * package folder): for a tool text the caller passes on, e.g. the `--version` text (review round 2 n7).
    */
-  sanitise(text: string): string {
+  sanitise(text: string): SafeToolMessage {
     return this.redact(text);
   }
 
@@ -331,7 +331,7 @@ export class WingfoilCli {
       const more = reasons.length - kept.length;
       throw new CliRefusedError(command, this.redact(message), [
         ...kept,
-        ...(more > 0 ? [`${more} more reasons omitted`] : []),
+        ...(more > 0 ? [this.redact(`${more} more reasons omitted`)] : []),
       ]);
     }
     if (result.ended === 'exit' && result.exitCode === 2) {
@@ -354,13 +354,17 @@ export class WingfoilCli {
     throw error;
   }
 
-  private redact(text: string): string {
-    if (this.options.redact) return this.options.redact(text);
+  private redact(text: string, form?: ToolTextForm): SafeToolMessage {
+    if (this.options.redact) return this.options.redact(text, form);
     const { cli } = this.options;
-    return redactLocalPaths(text, {
-      project: [cli.projectRoot],
-      ...(cli.packageDir !== undefined ? { wingfoil: [cli.packageDir] } : {}),
-    });
+    return redactLocalPaths(
+      text,
+      {
+        project: [cli.projectRoot],
+        ...(cli.packageDir !== undefined ? { wingfoil: [cli.packageDir] } : {}),
+      },
+      form,
+    );
   }
 
   private log(command: CliCommand, fields: object, message: string): void {
@@ -478,21 +482,16 @@ function warningText(line: string): string {
  */
 function stderrWarnings(
   stderr: string,
-  sanitise: (text: string) => string,
+  sanitise: (text: string, form?: ToolTextForm) => SafeToolMessage,
   more: readonly string[] = [],
 ): WarningParts {
   const { lines: first, omitted } = boundedLines(stderr, MAX_TOOL_LINES);
   return {
-    stderr: first.map(sanitise),
+    stderr: first.map((l) => sanitise(l)),
     stderrOmitted: omitted,
-    // The cap's own omission mark is set off by newlines: spaces here, the same length.
-    dropped: [...new Set(more)].map((l) => capMessage(oneLine(sanitise(l))).replace(/\n/g, ' ')),
+    // The `line` form: one line, the cap's own omission mark set off by spaces (the sanitiser's).
+    dropped: [...new Set(more)].map((l) => sanitise(l, 'line')),
   };
-}
-
-/** `text` on one line: newline, carriage return and tab as `\x0a`, `\x0d`, `\x09` (review round 1 F1). */
-function oneLine(text: string): string {
-  return text.replace(/[\n\r\t]/g, (ch) => `\\x${ch.charCodeAt(0).toString(16).padStart(2, '0')}`);
 }
 
 /** HTTP status and envelope of a CLI failure (spec-004 §5, spec-006 §3). */
@@ -513,9 +512,16 @@ export function cliErrorEnvelope(error: CliError | CliNotFoundError): { status: 
   switch (error.kind) {
     case 'refused': {
       // `detail.reasons` only when there is one: a refusal without `details` (0.2.2) is unchanged.
-      const reasons = error instanceof CliRefusedError ? error.reasons : [];
-      const body = envelope('cli-refused', error.message);
-      return { status: 422, body: reasons.length > 0 ? { error: { ...body.error, detail: { reasons } } } : body };
+      // Only a CliRefusedError has this kind; its message is the sanitised one (task-127).
+      if (!(error instanceof CliRefusedError)) return { status: 500, body: envelope('internal', 'Internal error') };
+      const reasons = error.reasons;
+      return {
+        status: 422,
+        body:
+          reasons.length > 0
+            ? envelope('cli-refused', error.cliMessage, { reasons: [...reasons] })
+            : envelope('cli-refused', error.cliMessage),
+      };
     }
     case 'output':
       return { status: 502, body: envelope('cli-output', error.message) };

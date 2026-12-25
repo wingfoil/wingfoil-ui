@@ -6,6 +6,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { GitRefusalCode, GitResponse, RepositoryCopy, RepositoryStatus } from '../../contracts/src/git.js';
 import { REPO_ROOT } from '../harness/cli.js';
+import { safe } from '../harness/safe-tool-message.js';
 
 const ajv = new Ajv({ allErrors: true });
 for (const dir of ['api', 'cli', 'files']) {
@@ -52,8 +53,10 @@ describe('repository.schema.json (spec-010 §3)', () => {
       copy: 'detached',
       upstream: null,
       sync: {
-        fetch: { lastSuccessAt: AT, lastError: { message: 'fatal: unable to access', at: AT } },
-        update: { lastError: { code: 'local-changes-in-the-way', detail: { files: ['a.md', '../b.md'] }, at: AT } },
+        fetch: { lastSuccessAt: AT, lastError: { message: safe('fatal: unable to access'), at: AT } },
+        update: {
+          lastError: { code: 'local-changes-in-the-way', detail: { files: [safe('a.md'), safe('../b.md')] }, at: AT },
+        },
       },
     };
     expect(repository(status), JSON.stringify(repository.errors)).toBe(true);
@@ -144,7 +147,7 @@ describe('task-034 — sync.fetch.lastError.code (D34-9) and refspec-outside-rem
       ...STATUS,
       sync: {
         ...STATUS.sync,
-        fetch: { lastSuccessAt: null, lastError: { code: 'config-in-worktree', message: '', at: AT } },
+        fetch: { lastSuccessAt: null, lastError: { code: 'config-in-worktree', message: safe(''), at: AT } },
       },
     };
     expect(repository(fetch), JSON.stringify(repository.errors)).toBe(true);
