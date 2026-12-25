@@ -644,7 +644,10 @@ The shapes of task-102 AC-1 (`render-responsive.spec.ts`, tag `@perf`; `distribu
 Since task-122 (bug-066) `npm run test:timing` runs that spec first and alone, as its own
 `playwright test` invocation (`playwright.timing-shapes.config.ts`: one worker, a fresh process),
 and `playwright.timing.config.ts` ignores it, so no earlier `@perf` run shares its CPU and heap. The
-bound is unchanged; `test/harness/playwright-config.test.ts` checks the split.
+bound is unchanged; `test/harness/playwright-config.test.ts` checks the split. The bound holds
+only with the machine free: three consecutive `npm run test:timing` runs through the slot (load 1.1
+to 1.4 at start) measured the longest distributed shape at 107 to 118 ms, while under load 4 to 5
+(other loops active) the same head failed 3 of 4 runs, up to 323 ms (task-122, bug-066).
 Y-02.1 (task-039, `git-status.spec.ts`, tag `@live-refresh`) runs there with the default 60 s
 interval: the sidebar shows "1 behind" within 65 s of the remote commit, printed with the load
 (once; the 10-of-10 trials are the API-side test above). Y-04.2 (same spec) is a 5 s live refresh.
