@@ -20,6 +20,10 @@ the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and
   project goes on opening without it and the stall is logged. The warn entry
   `read pending past its bound: dropped` names the `step` still pending. This is a gap found by
   reading the code, not the proven cause of bug-065, which stays open until an entry names the read.
+- **The shapes' 200 ms render bound has a margin under `test:timing`** (task-122, bug-066): the
+  `distributed-star` and `distributed-underscore` checks of `render-responsive.spec.ts` run first
+  and alone, in their own Playwright invocation, so earlier `@perf` runs no longer share their
+  process; the bound is unchanged.
 - The default alias-bound test (`test/server/reads/alias-bound.test.ts`) runs its child through a
   helper, `runInChild`, whose own test shows that a non-terminating child is killed by the watchdog
   and that a slow start inside it is not (bug-068, task-123).

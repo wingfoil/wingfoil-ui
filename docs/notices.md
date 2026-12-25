@@ -11,10 +11,67 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-task-123-the-alias-bound-test-passes-under-external-load/done/1 -->
+### N-182 · 2026-12-25 · trunk:task-123-the-alias-bound-test-passes-under-external-load
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-25T13:28:22Z
+- **Line:** trunk
+- **Element:** trunk:task-123-the-alias-bound-test-passes-under-external-load
+- **Reason:** blocked (run task-123-the-alias-bound-test-passes-under-external-load/done/1): merge conflict in CHANGELOG.md and test/README.md when merging design/dev-loop_v0.3.3 into the task-123 integration branch
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-182 --how "<what solved it>"`
+
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-123-the-alias-bound-test-passes-under-external-load -->
+### N-178 · 2026-12-25 · trunk:task-123-the-alias-bound-test-passes-under-external-load
+
+- **Status:** closed 2026-12-25T13:11:41Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-25T09:51:35Z
+- **Line:** trunk
+- **Element:** trunk:task-123-the-alias-bound-test-passes-under-external-load
+- **Reason:** backlog-item.approve@task:task-123-the-alias-bound-test-passes-under-external-load waits for the approver
+- **Ready:** yes
+- **Head:** c01be626
+- **Evidence:** run task-123-the-alias-bound-test-passes-under-external-load/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-178 --reason 'Approved backlog-item.approve@task:task-123-the-alias-bound-test-passes-under-external-load at c01be626: run task-123-the-alias-bound-test-passes-under-external-load/review/3 completed'`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-124-tt-perf-02-survives-a-host-network-change-during-navigation -->
+### N-179 · 2026-12-25 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+
+- **Status:** closed 2026-12-25T13:11:41Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-25T09:53:40Z
+- **Line:** trunk
+- **Element:** trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+- **Reason:** backlog-item.approve@task:task-124-tt-perf-02-survives-a-host-network-change-during-navigation waits for the approver
+- **Ready:** yes
+- **Head:** 7f2f5781
+- **Evidence:** run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-179 --reason 'Approved backlog-item.approve@task:task-124-tt-perf-02-survives-a-host-network-change-during-navigation at 7f2f5781: run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/review/3 completed'`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire -->
+### N-180 · 2026-12-25 · trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire
+
+- **Status:** closed 2026-12-25T13:11:41Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-25T10:07:54Z
+- **Line:** trunk
+- **Element:** trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire
+- **Reason:** backlog-item.approve@task:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire waits for the approver
+- **Ready:** yes
+- **Head:** 0d431246
+- **Evidence:** run task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-180 --reason 'Approved backlog-item.approve@task:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire at 0d431246: run task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire/review/3 completed'`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing -->
 ### N-177 · 2026-12-25 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
 
-- **Status:** open
+- **Status:** closed 2026-12-25T12:17:55Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-25T09:49:07Z
 - **Line:** trunk
@@ -25,9 +82,16 @@ command it names.
 - **Evidence:** run task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/review/3 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-177 --reason 'Approved backlog-item.approve@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing at 08645045: run task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/review/3 completed'`
 
-## Closed
+<!-- key:halt-trunk-rejected-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
+### N-181 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
 
-<!-- runner:closed -->
+- **Status:** closed 2026-12-25T12:17:43Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-25T11:03:48Z
+- **Line:** trunk
+- **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+- **Reason:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels rejected 2 times in review: rule it first (npx wingfoil memory history task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
 
 <!-- key:halt-trunk-submit-task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing-review-2 -->
 ### N-176 · 2026-12-25 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing

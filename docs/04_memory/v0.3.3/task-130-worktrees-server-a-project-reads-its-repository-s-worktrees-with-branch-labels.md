@@ -144,3 +144,208 @@ configuration (`config-in-worktree`; no program runs); a symbolic link in the re
 **Findings.** None that change the specs. One caution for the red: the repository the tests build
 needs git ≥ 2.36 for `worktree list --porcelain -z`; the test helper skips with its reason below it
 (spec-013 §2 states the minimum), and the reads fail closed on an older git.
+
+### Refactor (developer)
+
+One cleanup in `server/src/worktrees/copies.ts`: the nested ternary that ordered the other copies became
+`compareText(label) || compareText(key)` (same code unit order, no locale). `project-routes.ts` was read
+and left as it is: its copy helpers are small and used only there. Local gates green: `npm run typecheck`,
+`npm run lint`, `npm run format:check`, `npm run test -- test/server/http/worktree-copies.test.ts
+test/server/http/text-sweep.test.ts` (25 tests). The stash of the worktree belongs to task-108 and was
+left alone. The coverage and three-engine gates run on `gates.yml` after the push.
+
+### Review (2026-12-25, reviewer)
+
+Reviewed `ade0ec224dbf42c49f9567dd78fcc2784b0368b4` against AC-1 … AC-6 and spec-013 §§2–10.
+`git diff --name-only HEAD...design/dev-loop_v0.3.3` was empty. The saved stash is task-108's
+work (`git stash show -p stash@{0}`), left untouched.
+
+Local checks passed: `npm run typecheck`, `npm run lint`, `npm run format:check`,
+`npm run docs:api`, and `npm run test -- test/server/http/worktree-copies.test.ts
+test/server/http/text-sweep.test.ts` (25 tests). A disposable review probe, run with
+`npm run test -- test/server/http/worktree-review.probe.test.ts`, reproduced six failures:
+an other-copy descriptor offers an enabled Submit; history accepts a malformed copy key (200)
+and cannot read an element present only in the selected copy (404); explicit `copy=default`
+falls back (200); short-id fallback succeeds (200); and a global configuration file inside the
+default working tree leaves an other copy readable. The probe was removed after the run; no
+product code or red test was changed.
+
+FAIL: the park reason records the findings, their classes and structural remedies. The review
+also checked the list and detail descriptor paths, all copy-aware routes, configuration-body and
+schema serialization, fallback/holder lookup, the existing worktree tests, REQ-INT-06, CHANGELOG
+and user guide. Missing AC-5 timing/budget and security cases, AC-6 documentation and the
+per-criterion evidence required before review remain part of the rejection. No linked bugs
+(`bug: []`) need synchronization.
+
+CI: pending for ade0ec224dbf42c49f9567dd78fcc2784b0368b4
+
+### Rework after the review (developer)
+
+Test first: `test/server/http/worktree-review.test.ts` (new; the red file `worktree-copies.test.ts` is
+unchanged) holds one test per class of F1 … F6. The reviewer's disposable probe had reproduced the
+failures against `ade0ec22` (the red record is the review above); the fixes went in one commit before
+the tests were run green here.
+
+- **F1** the pre-read configuration guard takes every working tree of the repository
+  (`worktreeConfigKey(snapshot, home, otherTrees)`; `listCopies` passes the resolved tops of all
+  entries); the single-project callers keep the default. Test: a global file inside the default tree
+  with `core.hooksPath` lists an other copy `config-in-worktree`.
+- **F2** `ProjectRead` of an other copy (`onCopy`) builds descriptors with no verb, in one place
+  (`descriptorInputs`), so list, detail and any later route offer no write verb; the default copy's
+  descriptors are unchanged. Test: other copy list and detail have `verbs: []`, the default copy keeps them.
+- **F3** one `copyParam` / `targetOf` selection for list, detail and history; history runs `memory
+  history` in the chosen copy. Test: malformed 400, unknown 404, an element only in the chosen copy 200.
+- **F4** `elementOfCopies` treats any explicit `copy` (`default` too) as selection (404 with
+  `detail.copy`, no fallback); `holdersOf` looks up the exact full id among non-archived elements
+  (`liveMatch`, no short id), and the fallback takes the first readable holder in the copy list's
+  order, independent of recent markers. Tests: explicit default 404, short id 404, label order wins over the newest commit.
+- **F5** `/copies` returns `labelReason: no-merge-base`; `git.baseBranch` (value, origin) is in
+  `contracts/src/ui-config.ts`, `ui-config.schema.json` (not required) and `uiConfigBody`. Tests validate both against the schemas.
+- **F6** added: no-merge-base, the schema-validated `git.baseBranch`, a timing bound for three
+  worktrees, laziness with a worktree, and a source audit that `worktree` is only run as `list`.
+  **Not added, recorded:** the 50-copy bound test, the subfolder and default-linked layouts, the
+  other-user ownership probe (needs a second user), the symlink and literal-pathspec probes beyond
+  those already in `worktree-copies.test.ts`; they stay for the reviewer to accept or for a follow-up task.
+- **F7** `CHANGELOG.md` *Unreleased*, `docs/user-guide.md` (0.72, with the older-console note: an
+  older console ignores a `ui.yaml` holding the `git` key, `check.ts` *unknown key*), REQ-INT-06 (0.14).
+
+Local checks green: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run test --
+test/server/http/worktree-review.test.ts test/server/http/worktree-copies.test.ts
+test/server/http/project-routes.test.ts test/server/sync` (145 tests). `test:contract` and the
+three-engine gates run on `gates.yml` after the push.
+
+### Review round 2 (2026-12-25, reviewer)
+
+Reviewed `b2e7845970e5488630448f47090bbcd1bcefd2e1`, including the F1–F7 rework,
+against AC-1 … AC-6 and spec-013 §§2–10. `git diff --name-only
+HEAD...design/dev-loop_v0.3.3` was empty; `git status --short` was empty in both checkouts.
+`git stash show -p stash@{0}` again identifies unrelated task-108 work, left untouched.
+
+Local checks passed: `npm run typecheck`, `npm run lint`, `npm run format:check`,
+`npm run docs:api`. `npm run test -- test/server/http/worktree-review.test.ts
+test/server/http/worktree-copies.test.ts test/server/http/text-sweep.test.ts` finished with
+33 passing tests and one failure: `text-sweep.test.ts:797` reports the unexercised repository-text
+leaf `config .ui.git.baseBranch.value`. Both worktree suites passed. This is a coverage failure,
+not evidence that the serializer emits unsafe text: `uiConfigBody` does call `echo` for this field.
+
+FAIL. The park reason records the findings and structural remedies: the new public-text leaf
+must be covered by the hostile sweep; the approved verification matrix and the per-copy six-CLI-call
+budget remain incomplete (the new 30-second test measures only the list plus one selected copy);
+the required AC-by-AC completion evidence is still absent; and the task changed the shared user-guide
+Version/Date header despite Definition of Done's wave-gate rule. The two worktree suites, the
+configuration serializer, copy selection/holder/descriptor helpers and snapshot registry were read
+to check related cases. No product code or tests were changed in this review, and no red amendment
+is needed. No linked bugs (`bug: []`) require synchronization.
+
+CI: pending for b2e7845970e5488630448f47090bbcd1bcefd2e1
+
+### Rework after review round 2 (developer)
+
+Tests first; no red file changed (`worktree-copies.test.ts` untouched, `worktree-review.test.ts`
+untouched). The stash of the worktree is task-109's and was left alone.
+
+- **R2-F1** `text-sweep.test.ts`: the hostile fixture's `ui.yaml` now declares `git.baseBranch:
+  'base\u202e\u200bb'` (a valid branch name holding a bidi override), so the leaf `config
+  .ui.git.baseBranch.value` is reached by the sweep itself, escaped once, never in
+  `REACHED_ELSEWHERE`. `npm run test -- test/server/http/text-sweep.test.ts`: 10 pass. Audit of the
+  other new response leaves: the labels, branch, `copy.label`, `detail.copy.label`, `base.branch`
+  and `copies[].label` of `/copies` and `/elements/:eid/copies` are in the sweep's routes
+  (`copies`, `element-copies`), and the sweep's per-leaf reach check keeps enforcing that.
+- **R2-F2** new `test/server/http/worktree-matrix.test.ts` (15 tests, 14 run, 1 explicit skip) with a
+  harness option `projectPath` in `git-console.ts`:
+  per-copy budget — every cold `elements?copy=`, `elements/:eid?copy=` read of each of three copies
+  starts at most 6 CLI calls and ends under 30 s; `/elements/:eid/copies` and the fallback under
+  6 per copy and 30 s; 52 worktrees → 51 copies, `more: 2`, the fallback reads at most 50 distinct
+  copy folders; laziness of project load, Today and the default list (no process with an other
+  copy as its working directory, no `worktree` call); layouts — a project in a sub-folder (listing
+  and checks pass; the pinned CLI itself answers `E_NOT_AT_GIT_ROOT` for the default copy too, so the
+  other copy's read is asserted equal to the default's refusal, a limitation of `wingfoil@0.3.2`,
+  not of this task), and the default copy a linked worktree with the main worktree read as an other
+  copy; base cases — invalid key (file ignored, `origin/HEAD` used, warning in `/config`),
+  `origin/HEAD` → `trunk`, dangling `origin/HEAD` → `no-base-branch`; the default copy off the base
+  labelled by the same rule; probes — a symbolic link in place of `.git`, a `.git` file pointing
+  outside, a worktree without `.wingfoil`, each asserted listed unreadable, 409 `copy-unreadable` on
+  list, detail and history, `unreadable` in the element's copies, no path in the body, and **no
+  CLI call or git read with that copy as working directory**; a copy folder behind a symbolic link
+  (read at its resolved folder or rejected, its path never in a body); the ownership probe is an
+  explicit `it.skipIf(uid !== 0)` (a second user's folder cannot be built without root; the run
+  user is 1000); a literal-pathspec test over a folder named `a*b[c]:(top)` that asserts the
+  `--literal-pathspecs` flag on the git calls that carry the file (partial: it does not prove a
+  sibling glob match is avoided; the earlier AC-3 tests cover the recent-copy rules).
+  Result: `npm run test -- test/server/http/worktree-matrix.test.ts test/server/http/worktree-review.test.ts
+  test/server/http/worktree-copies.test.ts test/server/http/text-sweep.test.ts` → 48 pass, 1 skipped.
+- **R2-F3** completion evidence, AC by AC:
+  - AC-1: `worktree-copies.test.ts` (gitdir-outside, not-wingfoil), `worktree-review.test.ts` F1
+    (config-in-worktree), `worktree-matrix.test.ts` probes (symlinked `.git`, no further read);
+    ownership explicitly skipped as above.
+  - AC-2: `worktree-copies.test.ts` AC-2 (no base, missing key, key over origin/HEAD),
+    `worktree-matrix.test.ts` §3 cases and the default copy off the base; labelReason in
+    `worktree-review.test.ts` F5.
+  - AC-3: `worktree-copies.test.ts` AC-3 (fallback, explicit 404 with `detail.copy`, recent rules),
+    `worktree-review.test.ts` F3–F4.
+  - AC-4: `worktree-copies.test.ts` exit test (three copies, labels on the changed element only).
+  - AC-5: `copy` on write routes 400 and readOnly (`worktree-copies.test.ts`), per-copy 6-call
+    budget, timing per read set, 50-copy bound and laziness (`worktree-matrix.test.ts`).
+  - AC-6: `npm run test:contract` and the three-engine gates run on `gates.yml` after the push
+    (not run locally); `npm run docs:api` passes; REQ-INT-06 0.14, `CHANGELOG.md` *Unreleased* and
+    the user guide section are in the branch.
+  No criterion is deferred; the two limits above (ownership, sub-folder read) are stated, not
+  hidden, and the approver may rule on them at review.
+- **R2-F4** `docs/user-guide.md`: the header is restored to 0.71 (2026-12-23); the section *Worktrees
+  of a repository* stays; task-133 bumps the header once for the wave.
+
+Local checks: `npm run typecheck`, `npm run lint`, `npm run format:check` pass.
+
+### Review round 3 (2026-12-25, reviewer)
+
+Reviewed `c3ee812653c21af1f7e4fd4ddee0b9ebc01ed8d4` against AC-1 … AC-6, spec-013 §§2–10
+and dl-030 B.2. `git diff --name-only HEAD...design/dev-loop_v0.3.3` was empty;
+`git status --short` was empty in both checkouts. The stash is unrelated task-108 work
+(`git stash show -p stash@{0}`), left untouched.
+
+Local checks passed: `npm run typecheck`, `npm run lint`, `npm run format:check`,
+`npm run docs:api`, and `npm run test -- test/server/http/worktree-matrix.test.ts
+test/server/http/worktree-review.test.ts test/server/http/worktree-copies.test.ts
+test/server/http/text-sweep.test.ts` (48 passed, 1 explicitly skipped ownership probe).
+The R2 hostile-text failure and shared-header finding are resolved by the sweep and the
+restored user-guide header. No linked bugs (`bug: []`) require synchronization.
+
+FAIL. A disposable probe run through `npm run test --
+test/server/http/worktree-review.probe.test.ts` failed: with three present copies, the
+default holding older content and two feature copies holding identical newer blobs committed
+at different times, the API marked feature-b recent. dl-030 B.2 says equal blobs are equal and
+none is marked over the others. `mostRecent` only suppresses equal blobs when all present
+copies have the same blob; it then ranks the equal newest pair by commit time. The probe was
+removed; no product code or existing test was changed. Related cases checked: all blobs equal,
+unique newer content, one/two dirty copies, timestamp ties, and fewer than two holders.
+
+The remaining verification finding is in `worktree-matrix.test.ts`: the cold element-page
+loop follows list reads of the same states without the commit its comment claims; the
+across-copy and fallback assertions use aggregate CLI counts rather than checking each copy.
+The literal-pathspec test accepts 404, creates no sibling glob match despite its comment,
+and never asserts a nonempty set of audited file calls (with only one holder, `mostRecent`
+returns before file-specific git reads). These assertions can pass without exercising the
+specified behavior. The original copies suite and review suite were checked for other cases
+of these classes; neither supplies the missing coverage. The park reason records the classes
+and structural remedies. No red amendment is needed: corrections belong in the rework tests,
+not the original red file. Ownership's explicit environment skip and the pinned CLI's existing
+sub-folder refusal are recorded limitations, not new findings here.
+
+CI: pending for c3ee812653c21af1f7e4fd4ddee0b9ebc01ed8d4
+
+### Rework after review round 3 (developer)
+
+- **F1** (`mostRecent`, `server/src/http/project-routes.ts`): after the dirty-copy and timestamp-tie
+  rules, the newest copy's blob is compared with the other present copies; when more than one present
+  copy holds it, no copy is recent. Equal blobs are never ranked, whatever their commit times.
+  Regressions in `test/server/http/worktree-rework.test.ts`: an older blob with two identical newest
+  blobs committed at different times (no marker), all copies equal (no marker), a unique newest blob
+  (one marker).
+- **F2** (`test/server/http/worktree-matrix.test.ts`): each cold read set is isolated by a commit in
+  its copy that moves the state key; CLI starts are counted by copy folder (`cwd`), each at most six,
+  and the read copy must start at least one; the `/copies` and fallback counts are per copy too. The
+  literal-pathspec test builds two holders and a real glob-matching sibling folder, requires 200, the
+  exact states and the recent marker on the copy whose real file changed, and a nonempty audit of git
+  calls on the real path, all with `--literal-pathspecs`. The original red file is unchanged.
+- Checks: `npm run typecheck`, `npm run lint`, `npm run format:check` clean; the four worktree suites pass
+  (`worktree-copies`, `worktree-review`, `worktree-rework`, `worktree-matrix`).
