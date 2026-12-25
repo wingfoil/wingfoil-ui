@@ -5,9 +5,12 @@
 // a new one fails this test until it is listed with how it sanitises; each is also fed a control
 // and bidi marker where a unit can reach it (the add and clone routes: `test/server/http/projects.test.ts`).
 // Round 3 (S3-1, S3-2) follows the API's fields too: a CLI `warnings` list and git-derived
-// `detail.files`. Limits (review R3-3): a tripwire on the source text — a producer that passes its
-// message or field through a variable built elsewhere is not seen by the scan; the behavioural tests
-// below and in the route suites are what prove the sanitised output.
+// `detail.files`. Since task-127 the typed fields (`SafeToolMessage`, `contracts/src/tool-message.ts`)
+// are proved by the compiler (`test/types/safe-tool-message*.types.ts`): a raw string there does not
+// typecheck. This scan stays as a second line. Limits (review R3-3): it reads the source text — for
+// the fields still typed `string` (the commit text of `serialise.ts`, the `workflow list`
+// diagnostics) a message passed through a variable built elsewhere is not seen;
+// the behavioural tests below and in the route suites are what prove the sanitised output.
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
@@ -43,7 +46,7 @@ const PRODUCER =
  * with a fixed or a catalogue code only (no tool text) is listed as such.
  */
 const PRODUCERS: Record<string, readonly RegExp[]> = {
-  'server/src/writes/transport.ts': [/redactLocalPaths\(/, /neutralise\(/],
+  'server/src/writes/transport.ts': [/redactLocalPaths\(/, /\{\}, 'file-name'\)/],
   'server/src/sync/auto-sync.ts': [/transport\.message\(/],
   'server/src/writes/auto-push.ts': [/transport\.message\(/],
   'server/src/writes/governed.ts': [/redactLocalPaths\(/],
@@ -52,7 +55,7 @@ const PRODUCERS: Record<string, readonly RegExp[]> = {
   'server/src/cli/adapter.ts': [
     /redactLocalPaths\(/,
     // task-070 review round 2: the warnings in their parts, merged by `mergeToolLines`.
-    /const parts = stderrWarnings\(result\.stderr, \(w\) => this\.redact\(/,
+    /const parts = stderrWarnings\(\s*result\.stderr,\s*\(w, form\) => this\.redact\(/,
     /toolText\(name, data/,
   ],
   'server/src/projects/project-list.ts': [/redactLocalPaths\(/],
