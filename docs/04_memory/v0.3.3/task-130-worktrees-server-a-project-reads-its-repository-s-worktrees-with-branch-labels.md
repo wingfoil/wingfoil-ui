@@ -295,3 +295,40 @@ untouched). The stash of the worktree is task-109's and was left alone.
   of a repository* stays; task-133 bumps the header once for the wave.
 
 Local checks: `npm run typecheck`, `npm run lint`, `npm run format:check` pass.
+
+### Review round 3 (2026-12-25, reviewer)
+
+Reviewed `c3ee812653c21af1f7e4fd4ddee0b9ebc01ed8d4` against AC-1 … AC-6, spec-013 §§2–10
+and dl-030 B.2. `git diff --name-only HEAD...design/dev-loop_v0.3.3` was empty;
+`git status --short` was empty in both checkouts. The stash is unrelated task-108 work
+(`git stash show -p stash@{0}`), left untouched.
+
+Local checks passed: `npm run typecheck`, `npm run lint`, `npm run format:check`,
+`npm run docs:api`, and `npm run test -- test/server/http/worktree-matrix.test.ts
+test/server/http/worktree-review.test.ts test/server/http/worktree-copies.test.ts
+test/server/http/text-sweep.test.ts` (48 passed, 1 explicitly skipped ownership probe).
+The R2 hostile-text failure and shared-header finding are resolved by the sweep and the
+restored user-guide header. No linked bugs (`bug: []`) require synchronization.
+
+FAIL. A disposable probe run through `npm run test --
+test/server/http/worktree-review.probe.test.ts` failed: with three present copies, the
+default holding older content and two feature copies holding identical newer blobs committed
+at different times, the API marked feature-b recent. dl-030 B.2 says equal blobs are equal and
+none is marked over the others. `mostRecent` only suppresses equal blobs when all present
+copies have the same blob; it then ranks the equal newest pair by commit time. The probe was
+removed; no product code or existing test was changed. Related cases checked: all blobs equal,
+unique newer content, one/two dirty copies, timestamp ties, and fewer than two holders.
+
+The remaining verification finding is in `worktree-matrix.test.ts`: the cold element-page
+loop follows list reads of the same states without the commit its comment claims; the
+across-copy and fallback assertions use aggregate CLI counts rather than checking each copy.
+The literal-pathspec test accepts 404, creates no sibling glob match despite its comment,
+and never asserts a nonempty set of audited file calls (with only one holder, `mostRecent`
+returns before file-specific git reads). These assertions can pass without exercising the
+specified behavior. The original copies suite and review suite were checked for other cases
+of these classes; neither supplies the missing coverage. The park reason records the classes
+and structural remedies. No red amendment is needed: corrections belong in the rework tests,
+not the original red file. Ownership's explicit environment skip and the pinned CLI's existing
+sub-folder refusal are recorded limitations, not new findings here.
+
+CI: pending for c3ee812653c21af1f7e4fd4ddee0b9ebc01ed8d4
