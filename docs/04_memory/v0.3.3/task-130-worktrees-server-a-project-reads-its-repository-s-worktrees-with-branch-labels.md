@@ -238,3 +238,60 @@ to check related cases. No product code or tests were changed in this review, an
 is needed. No linked bugs (`bug: []`) require synchronization.
 
 CI: pending for b2e7845970e5488630448f47090bbcd1bcefd2e1
+
+### Rework after review round 2 (developer)
+
+Tests first; no red file changed (`worktree-copies.test.ts` untouched, `worktree-review.test.ts`
+untouched). The stash of the worktree is task-109's and was left alone.
+
+- **R2-F1** `text-sweep.test.ts`: the hostile fixture's `ui.yaml` now declares `git.baseBranch:
+  'base\u202e\u200bb'` (a valid branch name holding a bidi override), so the leaf `config
+  .ui.git.baseBranch.value` is reached by the sweep itself, escaped once, never in
+  `REACHED_ELSEWHERE`. `npm run test -- test/server/http/text-sweep.test.ts`: 10 pass. Audit of the
+  other new response leaves: the labels, branch, `copy.label`, `detail.copy.label`, `base.branch`
+  and `copies[].label` of `/copies` and `/elements/:eid/copies` are in the sweep's routes
+  (`copies`, `element-copies`), and the sweep's per-leaf reach check keeps enforcing that.
+- **R2-F2** new `test/server/http/worktree-matrix.test.ts` (15 tests, 14 run, 1 explicit skip) with a
+  harness option `projectPath` in `git-console.ts`:
+  per-copy budget — every cold `elements?copy=`, `elements/:eid?copy=` read of each of three copies
+  starts at most 6 CLI calls and ends under 30 s; `/elements/:eid/copies` and the fallback under
+  6 per copy and 30 s; 52 worktrees → 51 copies, `more: 2`, the fallback reads at most 50 distinct
+  copy folders; laziness of project load, Today and the default list (no process with an other
+  copy as its working directory, no `worktree` call); layouts — a project in a sub-folder (listing
+  and checks pass; the pinned CLI itself answers `E_NOT_AT_GIT_ROOT` for the default copy too, so the
+  other copy's read is asserted equal to the default's refusal, a limitation of `wingfoil@0.3.2`,
+  not of this task), and the default copy a linked worktree with the main worktree read as an other
+  copy; base cases — invalid key (file ignored, `origin/HEAD` used, warning in `/config`),
+  `origin/HEAD` → `trunk`, dangling `origin/HEAD` → `no-base-branch`; the default copy off the base
+  labelled by the same rule; probes — a symbolic link in place of `.git`, a `.git` file pointing
+  outside, a worktree without `.wingfoil`, each asserted listed unreadable, 409 `copy-unreadable` on
+  list, detail and history, `unreadable` in the element's copies, no path in the body, and **no
+  CLI call or git read with that copy as working directory**; a copy folder behind a symbolic link
+  (read at its resolved folder or rejected, its path never in a body); the ownership probe is an
+  explicit `it.skipIf(uid !== 0)` (a second user's folder cannot be built without root; the run
+  user is 1000); a literal-pathspec test over a folder named `a*b[c]:(top)` that asserts the
+  `--literal-pathspecs` flag on the git calls that carry the file (partial: it does not prove a
+  sibling glob match is avoided; the earlier AC-3 tests cover the recent-copy rules).
+  Result: `npm run test -- test/server/http/worktree-matrix.test.ts test/server/http/worktree-review.test.ts
+  test/server/http/worktree-copies.test.ts test/server/http/text-sweep.test.ts` → 48 pass, 1 skipped.
+- **R2-F3** completion evidence, AC by AC:
+  - AC-1: `worktree-copies.test.ts` (gitdir-outside, not-wingfoil), `worktree-review.test.ts` F1
+    (config-in-worktree), `worktree-matrix.test.ts` probes (symlinked `.git`, no further read);
+    ownership explicitly skipped as above.
+  - AC-2: `worktree-copies.test.ts` AC-2 (no base, missing key, key over origin/HEAD),
+    `worktree-matrix.test.ts` §3 cases and the default copy off the base; labelReason in
+    `worktree-review.test.ts` F5.
+  - AC-3: `worktree-copies.test.ts` AC-3 (fallback, explicit 404 with `detail.copy`, recent rules),
+    `worktree-review.test.ts` F3–F4.
+  - AC-4: `worktree-copies.test.ts` exit test (three copies, labels on the changed element only).
+  - AC-5: `copy` on write routes 400 and readOnly (`worktree-copies.test.ts`), per-copy 6-call
+    budget, timing per read set, 50-copy bound and laziness (`worktree-matrix.test.ts`).
+  - AC-6: `npm run test:contract` and the three-engine gates run on `gates.yml` after the push
+    (not run locally); `npm run docs:api` passes; REQ-INT-06 0.14, `CHANGELOG.md` *Unreleased* and
+    the user guide section are in the branch.
+  No criterion is deferred; the two limits above (ownership, sub-folder read) are stated, not
+  hidden, and the approver may rule on them at review.
+- **R2-F4** `docs/user-guide.md`: the header is restored to 0.71 (2026-12-23); the section *Worktrees
+  of a repository* stays; task-133 bumps the header once for the wave.
+
+Local checks: `npm run typecheck`, `npm run lint`, `npm run format:check` pass.
