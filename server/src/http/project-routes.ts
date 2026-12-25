@@ -297,11 +297,23 @@ class ProjectRead {
     readonly snapshot: ProjectSnapshot,
     /** The registry, to open an other copy (spec-013 §6). */
     readonly snapshots: Snapshots,
+    /** An other copy (spec-013 §5): its descriptors offer no write verb, whatever route builds them. */
+    private readonly otherCopy = false,
   ) {}
 
   /** The reads of an other copy of this project's repository (spec-013 §5): same project, its own snapshot. */
   onCopy(snapshot: ProjectSnapshot, view: SnapshotView): ProjectRead {
-    return new ProjectRead(this.entry, snapshot.root, view, this.log, this.store, this.sync, snapshot, this.snapshots);
+    return new ProjectRead(
+      this.entry,
+      snapshot.root,
+      view,
+      this.log,
+      this.store,
+      this.sync,
+      snapshot,
+      this.snapshots,
+      true,
+    );
   }
 
   /**
@@ -344,14 +356,17 @@ class ProjectRead {
         ok: true,
         memoryYaml,
         // Rule 3 of spec-003 §6 looks only at the element itself.
-        describe: (match, localChanges, events) =>
-          describeElement(match, events.get(match.id) ?? [], {
+        describe: (match, localChanges, events) => {
+          const described = describeElement(match, events.get(match.id) ?? [], {
             memoryYaml,
             members,
             enablement: { ...enablement, localChanges: localChanges ? new Set([match.id]) : none },
             ...(holds ? { holds } : {}),
             ...(occupancy ? { occupancy } : {}),
-          }),
+          });
+          // spec-013 §5: an element of an other copy is read-only; no verb, in a list or a page.
+          return this.otherCopy ? { ...described, verbs: [] } : described;
+        },
       };
     });
   }
@@ -488,6 +503,11 @@ class ProjectRead {
       });
     }
     return resolution.id;
+  }
+
+  /** The non-archived `memory search` match of the full id `id` only (spec-013 §7: no short id, no archive). */
+  async liveMatch(id: string): Promise<{ match: MemoryMatch; localChanges: boolean } | undefined> {
+    return (await this.view.elements()).matches.find((m) => m.match.id === id);
   }
 
   /** The `memory search` match of `id`, then the archived ones; `undefined` when none. */
@@ -1214,10 +1234,17 @@ async function targetOf(
   read: ProjectRead,
   query: Record<string, unknown>,
 ): Promise<{ read: ProjectRead; target: Target }> {
-  const key = query['copy'];
+  const key = copyParam(query);
   if (key === undefined || key === 'default') return { read, target: await defaultTarget(read) };
-  if (typeof key !== 'string' || !COPY_KEY.test(key)) throw invalidRequest();
   return copyTarget(read, key);
+}
+
+/** The `copy` query value, validated once for every route (spec-013 §5): `undefined` when absent, else a key. */
+function copyParam(query: Record<string, unknown>): string | undefined {
+  const key = query['copy'];
+  if (key === undefined) return undefined;
+  if (typeof key !== 'string' || !COPY_KEY.test(key)) throw invalidRequest();
+  return key;
 }
 
 const isPlainNotFound = (error: unknown): boolean =>
@@ -1234,24 +1261,24 @@ interface Holder {
   file?: string;
 }
 
-async function holdersOf(read: ProjectRead, eid: string): Promise<Holder[]> {
+/**
+ * The copies that hold the full id `id` among their non-archived elements (spec-013 §7), in the copy
+ * list's order. `firstOther` stops at the first other copy that holds it (the fallback), reading no
+ * further copy. A short id never matches here, and recent markers play no part.
+ */
+async function holdersOf(read: ProjectRead, id: string, firstOther = false): Promise<Holder[]> {
   const { copies } = await listCopies({ snapshots: read.snapshots, snapshot: read.snapshot });
   const holders: Holder[] = [];
   for (const copy of copies) {
+    if (firstOther && copy.default) continue;
     if (!copy.readable) {
       holders.push({ copy, state: 'unreadable' });
       continue;
     }
     const target = copy.default ? read : (await readOfCopy(read, copy)).read;
-    try {
-      const found = await target.findMatch(await target.resolve(eid));
-      holders.push(
-        found ? { copy, state: 'present', read: target, file: found.match.path } : { copy, state: 'absent' },
-      );
-    } catch (error) {
-      if (!isPlainNotFound(error)) throw error;
-      holders.push({ copy, state: 'absent' });
-    }
+    const found = await target.liveMatch(id);
+    holders.push(found ? { copy, state: 'present', read: target, file: found.match.path } : { copy, state: 'absent' });
+    if (firstOther && found) break;
   }
   return holders;
 }
@@ -1282,14 +1309,21 @@ async function copiesOf(read: ProjectRead): Promise<unknown> {
   return {
     base: base.base ? { branch: repositoryText(base.base.branch), origin: base.base.origin } : null,
     ...(base.base ? {} : { baseReason: base.reason }),
-    copies: copies.map((c) => ({
-      key: c.key,
-      label: c.label,
-      default: c.default,
-      readable: c.readable,
-      ...(c.reason ? { reason: c.reason } : {}),
-      ...(c.head ? { head: c.head } : {}),
-    })),
+    copies: await Promise.all(
+      copies.map(async (c) => {
+        // spec-013 §4: the copy's branch shares no history with the base, so no element is labelled.
+        const labels = c.readable ? await branchLabels(read.snapshot.git, base, { branch: c.branch, head: c.head }) : {};
+        return {
+          key: c.key,
+          label: c.label,
+          default: c.default,
+          readable: c.readable,
+          ...(c.reason ? { reason: c.reason } : {}),
+          ...(c.head ? { head: c.head } : {}),
+          ...(labels.reason ? { labelReason: labels.reason } : {}),
+        };
+      }),
+    ),
     more,
   };
 }
@@ -1311,18 +1345,21 @@ async function elementCopiesOf(read: ProjectRead, eid: string): Promise<unknown>
 
 /** `GET /api/p/:pid/elements/:eid`, the copy of the request (spec-013 §5, §7). */
 async function elementOfCopies(read: ProjectRead, eid: string, query: Record<string, unknown>): Promise<ElementDetail> {
-  const named = query['copy'] !== undefined && query['copy'] !== 'default';
+  // An explicit copy, `default` included, never falls back (§7); only an absent parameter does.
+  const explicit = copyParam(query) !== undefined;
   const picked = await targetOf(read, query);
   try {
     return await element(picked.read, eid, picked.target);
   } catch (error) {
     if (!isPlainNotFound(error)) throw error;
-    if (named) throw refuse(404, 'not-found', 'Not found', { copy: picked.target.copy });
-    // The fallback: the copy that holds it, the most recent one when several do.
-    const holders = (await holdersOf(read, eid)).filter((h) => h.state === 'present' && !h.copy.default);
-    if (holders.length === 0) throw error;
-    const recent = await mostRecent(holders);
-    const holder = holders.find((h) => h.copy.key === recent) ?? holders[0]!;
+    if (explicit) {
+      throw refuse(404, 'not-found', 'Not found', {
+        copy: picked.target.copy ?? { key: 'default', label: picked.target.label },
+      });
+    }
+    // The fallback (§7): the full id only, the first readable other copy that holds it, in §2's order.
+    const holder = (await holdersOf(read, eid, true)).find((h) => h.state === 'present');
+    if (holder === undefined) throw error;
     const other = await readOfCopy(read, holder.copy);
     return element(other.read, eid, other.target);
   }
@@ -1405,10 +1442,12 @@ export function registerProjectRoutes(app: FastifyInstance, options: ProjectRout
   );
   route<{ eid: string }>(`${PROJECT_PATH}/elements/:eid/copies`, (read, params) => elementCopiesOf(read, params.eid));
   route(`${PROJECT_PATH}/copies`, copiesOf);
-  route<{ eid: string }>(`${PROJECT_PATH}/elements/:eid/history`, async (read, params) => {
-    if (!(await read.findMatch(params.eid))) throw notFound();
+  route<{ eid: string }, Record<string, unknown>>(`${PROJECT_PATH}/elements/:eid/history`, async (read, params, query) => {
+    // The same copy selection as the list and the element (spec-013 §5): `memory history` runs in it.
+    const { read: chosen } = await targetOf(read, query);
+    if (!(await chosen.findMatch(params.eid))) throw notFound();
     // Commit texts (class (a), bug-027); the contract's fields only (task-048 D48-8).
-    return historyBody((await read.view.history(params.eid)).data, await read.toolText());
+    return historyBody((await chosen.view.history(params.eid)).data, await chosen.toolText());
   });
   route(`${PROJECT_PATH}/directives`, directives);
   route<{ did: string }, Record<string, string | undefined>>(

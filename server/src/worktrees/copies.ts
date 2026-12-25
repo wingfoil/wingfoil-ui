@@ -118,6 +118,7 @@ async function failedCheck(
   folder: string,
   key: string,
   main: boolean,
+  trees: readonly string[],
 ): Promise<UnreadableReason | undefined> {
   try {
     const top = await real(entry.path);
@@ -139,7 +140,7 @@ async function failedCheck(
     const wingfoil = await lstat(path.join(folder, '.wingfoil')).catch(() => undefined);
     if (!wingfoil?.isDirectory()) return 'not-wingfoil';
     const snapshot = await snapshots.openCopy(key, folder);
-    if ((await worktreeConfigKey(snapshot)) !== undefined) return 'config-in-worktree';
+    if ((await worktreeConfigKey(snapshot, undefined, trees)) !== undefined) return 'config-in-worktree';
     return undefined;
   } catch {
     return 'unreadable';
@@ -166,6 +167,10 @@ export async function listCopies(options: ListOptions): Promise<{ copies: Copy[]
   const commonDir = (await real(snapshot.commonDir)) ?? snapshot.commonDir;
   const prefix = snapshot.prefix;
   const defaultRoot = snapshot.root;
+  // Every working tree of the repository (§2, §8): a configuration file inside any of them is refused.
+  const trees = (await Promise.all(entries.filter((e) => !e.bare && !e.prunable).map((e) => real(e.path)))).filter(
+    (t): t is string => t !== undefined,
+  );
   let defaultCopy: Copy | undefined;
   const others: Copy[] = [];
   for (const [index, entry] of entries.entries()) {
@@ -191,7 +196,7 @@ export async function listCopies(options: ListOptions): Promise<{ copies: Copy[]
       continue;
     }
     if (only === undefined || only === key) {
-      const reason = await failedCheck(snapshots, commonDir, entry, folder, key, index === 0);
+      const reason = await failedCheck(snapshots, commonDir, entry, folder, key, index === 0, trees);
       if (reason !== undefined) {
         copy.readable = false;
         copy.reason = reason;

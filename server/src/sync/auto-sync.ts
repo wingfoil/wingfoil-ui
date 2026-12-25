@@ -45,12 +45,18 @@ const within = (file: string, dir: string): boolean => file === dir || file.star
  * origin cannot be resolved (fail closed); `undefined` otherwise. Relative origins are git's,
  * relative to the repository's top level.
  */
-export async function worktreeConfigKey(snapshot: ProjectSnapshot, home?: string): Promise<string | undefined> {
+export async function worktreeConfigKey(
+  snapshot: ProjectSnapshot,
+  home?: string,
+  /** Further working trees of the repository (resolved top levels): a file inside one is in the tree (task-130). */
+  otherTrees: readonly string[] = [],
+): Promise<string | undefined> {
   const top = await real(snapshot.topLevel);
   const gitDir = await real(snapshot.gitDir);
   const commonDir = await real(snapshot.commonDir);
   if (top === undefined || gitDir === undefined || commonDir === undefined) return 'unresolved';
-  const inTree = (file: string): boolean => within(file, top) && !within(file, gitDir) && !within(file, commonDir);
+  const inTree = (file: string): boolean =>
+    [top, ...otherTrees].some((tree) => within(file, tree)) && !within(file, gitDir) && !within(file, commonDir);
   const own = new Set(
     (
       await Promise.all(
