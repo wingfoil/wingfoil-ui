@@ -70,7 +70,7 @@ export interface RoleViewRequest {
 // --- The v0.1 read routes (spec-004 §3; task-012) -------------------------------------------------
 
 /** The `error` of the spec-004 §5 envelope `{ error: { code, message, detail? } }`. */
-export type ApiError = ApiToolError | ApiFixedError;
+export type ApiError = ApiToolError | ApiFixedError | ApiLocalChangesError;
 
 /**
  * The codes whose `message` is git's or the CLI's own text, sanitised (task-127). `cli-output` and
@@ -79,10 +79,30 @@ export type ApiError = ApiToolError | ApiFixedError;
 export type ToolRefusalCode = 'git-refused' | 'cli-refused';
 
 /** A refusal that carries a tool's text: only the sanitiser's {@link SafeToolMessage} is accepted. */
-export interface ApiToolError {
-  code: ToolRefusalCode;
+export type ApiToolError = ApiCliRefusedError | ApiGitRefusedError;
+
+/** `cli-refused`: the CLI's message and, from WingFoil 0.3.x, its reasons: tool text too, so branded. */
+export interface ApiCliRefusedError {
+  code: 'cli-refused';
   message: SafeToolMessage;
-  detail?: unknown;
+  detail?: { reasons: SafeToolMessage[] };
+}
+
+/** `git-refused`: git's message; no `detail`. */
+export interface ApiGitRefusedError {
+  code: 'git-refused';
+  message: SafeToolMessage;
+  detail?: undefined;
+}
+
+/**
+ * `local-changes-in-the-way` (spec-010 §5): `detail.files` are repository paths, so tool text: only
+ * {@link SafeToolMessage} is accepted, and no variant with an open `detail` shares the code.
+ */
+export interface ApiLocalChangesError {
+  code: 'local-changes-in-the-way';
+  message: string;
+  detail?: { files: SafeToolMessage[] };
 }
 
 /**
@@ -103,7 +123,7 @@ export type FixedRefusalCode =
 
 /** A refusal with a fixed catalogue message. */
 export interface ApiFixedError {
-  code: FixedRefusalCode;
+  code: Exclude<FixedRefusalCode, 'local-changes-in-the-way'>;
   message: string;
   detail?: unknown;
 }

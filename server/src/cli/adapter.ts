@@ -515,8 +515,13 @@ export function cliErrorEnvelope(error: CliError | CliNotFoundError): { status: 
       // Only a CliRefusedError has this kind; its message is the sanitised one (task-127).
       if (!(error instanceof CliRefusedError)) return { status: 500, body: envelope('internal', 'Internal error') };
       const reasons = error.reasons;
-      const body = envelope('cli-refused', error.cliMessage);
-      return { status: 422, body: reasons.length > 0 ? { error: { ...body.error, detail: { reasons } } } : body };
+      return {
+        status: 422,
+        body:
+          reasons.length > 0
+            ? envelope('cli-refused', error.cliMessage, { reasons: [...reasons] })
+            : envelope('cli-refused', error.cliMessage),
+      };
     }
     case 'output':
       return { status: 502, body: envelope('cli-output', error.message) };
