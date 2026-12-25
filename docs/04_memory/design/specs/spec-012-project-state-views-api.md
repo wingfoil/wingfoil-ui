@@ -702,3 +702,16 @@ every object `additionalProperties: false`, as the other API schemas.
   element the index does not hold (archived) or could not read has `references: []`, no
   `missingCategories` and `capped: false`. §1 *Cost* and §8: with a used `ui.yaml` the element
   read is one more consumer of the state's index; no CLI process and no new git command is added.
+- 2026-12-24 — amended in task-121 (bug-065; design session 2, ruling N-161 (a) under AC-3: a located
+  gap, not the proven cause). §8's read bound now covers the state's check too: the run of
+  `ProjectSnapshot.check()` (the git reads, the file fingerprint, `ui.yaml`'s mark, the CLI
+  discovery after a missing CLI) pending after `READ_BOUND_MS` rejects with `ReadStalledError` for
+  every caller sharing it, and frees the running check so the next `check()` and `view()` start
+  fresh; a write whose check is dropped releases its lock (a check before the CLI verb refuses the
+  write before the verb spawns; one after it reports the verb's result as before). A check dropped
+  at the bound that settles late stores and publishes nothing. `Snapshots.open` bounds the
+  watcher's set-up by the same time and goes on with the watcher unstarted. The warn entry gains
+  `step`, the one still pending at the bound: `status` | `email` | `remotes` | `branchRemote` |
+  `fingerprint` | `uiMark` | `discovery` | `watcher` (`memo` and `kind` are `check` or `watcher`).
+  No git or CLI call changes. Which read stalled in bug-065's occurrences stays unknown: bug-065
+  stays open until an entry names it.

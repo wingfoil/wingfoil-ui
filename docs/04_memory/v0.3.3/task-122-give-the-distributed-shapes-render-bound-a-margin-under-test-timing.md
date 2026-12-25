@@ -127,3 +127,47 @@ bound; version 0.115) and `CHANGELOG.md` *Unreleased* › Fixed. Checks run: `np
 75 passed. The stash `stash@{0}` of an earlier run holds task-108 docs, not this step's work: left alone.
 AC-3 (three `test:timing` runs through the slot) and the removal of bug-058's *Known limitations* entry
 remain for the approver's slot and the release notes.
+
+### Review (2026-12-24, session 1)
+
+Rejected: acceptance evidence is incomplete. AC-2 requires the distributed shapes to fail on the
+phase head in the full timing suite and pass after the change; the red/green run records and
+`git diff design/dev-loop_v0.3.3...HEAD` establish configuration tests and isolation changes, not
+those timing measurements. AC-3's three consecutive machine-free-slot runs, with start times and
+load, are explicitly left for later by Refactor. AC-4's conditional limitation removal therefore
+also remains open. Complete the criteria before review, with one evidence line per criterion;
+when the slot cannot be obtained, request its ruling before declaring the preceding step complete
+(definition-of-done, Criteria before the review).
+
+Documentation finding: the new Timing suite paragraph says `WFUI_STRICT_PERF`, whereas
+`cat test/e2e/render-responsive.spec.ts`, `cat test/e2e/support/perf.ts` and
+`cat playwright.timing.config.ts` establish `WFUI_STRICT_REFRESH` as the environment switch.
+Correct the paragraph and verify the other timing configuration documentation for this class.
+
+Review checks: `npm run test -- test/harness/playwright-config.test.ts
+test/docs/public-text.test.ts` passed 75 tests in two files. `git diff --name-only
+HEAD...design/dev-loop_v0.3.3` was empty at reviewed head
+`41880274`. `git stash show -p stash@{0}` showed task-108 changes, unrelated to this review;
+the stash was left intact. No product files changed and no bug state moved on rejection.
+CI: pending for 41880274.
+
+### Start, after the review (2026-12-25, session 2)
+
+Evidence per criterion, measured by the main session for the approver in the machine-free slot
+(ruling N-164; the 200 ms bound stays):
+
+- **AC-1** — per-spec isolation, measurements in *Design* above.
+- **AC-2 (red, then green)** — red on `dd38218c` (2026-12-24 11:36, load 9 at start, about 14 during
+  the shapes): 3 failed, `distributed-star` 560, 393, 220 ms; on a quiet machine the red is bug-066
+  run 3 (259, 242, 215 ms). Green on this branch: the AC-3 runs below.
+- **AC-3 (three runs in a row)** — on `8b4bcf2c`, 2026-12-25, no runner loop active, three full
+  `npm run test:timing` in a row, all exit 0 (11 vitest, 3 shapes, 32 Playwright passed each):
+  06:09 load 1.34, longest distributed shape 108 ms; 06:32 load 1.35, 118 ms; 06:56 load 1.09, 107 ms.
+- **Limit found:** under load 4 to 5 (2026-12-24 evening, other loops active) the same head failed 3
+  of 4 runs, up to 323 ms. The bound holds only with the machine free; `test/README.md` *Timing
+  suite* now says so.
+- **Documentation finding of the review:** the paragraph names `WFUI_STRICT_REFRESH` (commit
+  `8b4bcf2c`); `grep WFUI_STRICT_PERF` over the repository finds no other occurrence.
+- **AC-4:** `test/README.md` and `CHANGELOG.md` *Unreleased* done; bug-058's *Known limitations*
+  entry sits in the released *[0.3.2]* notes and is left as released history; its removal from the
+  v0.3.3 notes belongs to the release notes of v0.3.3.

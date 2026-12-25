@@ -4,7 +4,7 @@ type: task
 title: "Move to TypeScript 7"              # REQUIRED — e.g. "Today view: pending gates list (REQ-UI-03)"
 status: backlog          # auto-set by wingfoil
 release: "v0.3.3"            # REQUIRED — target release version, e.g. "v0.1"
-sprint: "sprint-004"             # REQUIRED — the Sprint that selects it (sprint-NNN), or "n/a — <reason>" until one does (methodology/scrum)
+sprint: "n/a — deferred to the release-planning of v0.4 (N-167)"             # REQUIRED — the Sprint that selects it (sprint-NNN), or "n/a — <reason>" until one does (methodology/scrum)
 module: "governance"             # optional — server | web | contracts (dna.yaml modules)
 priority: "medium"           # optional — high | medium | low
 tags: ["v0.3.3", "dependencies"]               # optional — additional labels, e.g. [today, a11y]
@@ -29,6 +29,12 @@ v0.3.1 refresh (dl-021 *Content of v0.3.1*: "without the major versions TypeScri
 `sprint-planning-rel-v0.3.3-plan` (Sprint `sprint-004`).
 
 **Backlog items:** GOV (governance — dl-020 action 3, dl-041 *Actions*)
+
+**Deferred** (N-167, 2026-12-24) to the release-planning of v0.4, which takes it as an input. On
+that date npm's `latest` were `typescript` 7.1.2 (stable), `typescript-eslint` 8.77.0 (peer
+`typescript >=4.8.4 <6.1.0`, its canary 8.77.1-alpha.6 the same) and `typedoc` 0.28.20 (peer up to
+`6.0.x`): `npm view <package>@latest version peerDependencies`. It resumes when both accept
+TypeScript 7.
 
 ## Acceptance Criteria
 
@@ -61,3 +67,16 @@ v0.3.1 refresh (dl-021 *Content of v0.3.1*: "without the major versions TypeScri
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+**Design, attempt 1 (AC-1 not settled).** The registry could not be read from this headless run:
+`npm view typescript versions --json` is refused (only the `wingfoil` version checks are allowed)
+and a fetch of `registry.npmjs.org` was denied. So the TypeScript 7 version to take, and the release
+notes' breaking changes, are not established. What the worktree does show (`package.json`,
+`package-lock.json`): `typescript` is `6.0.3`; the installed `@typescript-eslint/typescript-estree`
+declares the peer range `typescript >=4.8.4 <6.1.0` and the installed `typedoc` declares
+`5.0.x … 6.0.x`, so neither accepts 7 at the versions installed. The configurations that load
+TypeScript are `tsconfig.base.json` (`module`/`moduleResolution` `NodeNext`, `composite`,
+`verbatimModuleSyntax`, `isolatedModules`, `esModuleInterop`), the project references of
+`tsconfig.json`, `web/tsconfig.json` (`Bundler`, `jsx`), `test/tsconfig.json` and
+`tsconfig.typedoc.json`. AC-1 says to stop and ask when a tool of the chain does not support 7, or
+no stable 7.x is published.

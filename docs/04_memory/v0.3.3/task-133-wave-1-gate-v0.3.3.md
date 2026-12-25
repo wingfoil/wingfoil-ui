@@ -14,7 +14,7 @@ bug: []                # optional — LIST of bug ids this task closes. Two case
                        # task already owns the ground. Each bug listed moves with its own verbs (`.wingfoil/memory.yaml`):
                        # the approver's `memory approve` triaged -> planned, `memory submit` planned -> in-progress when
                        # this task starts and in-progress -> in-review at its review (`bug.sync_state`, R-10, dl-025), then the approver's approves
-depends_on: ["task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it", "task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing", "task-123-the-alias-bound-test-passes-under-external-load", "task-124-tt-perf-02-survives-a-host-network-change-during-navigation", "task-125-move-to-typescript-7", "task-126-move-to-js-yaml-5", "task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire", "task-128-memory-a-note-on-where-the-selected-type-s-elements-come-from", "task-129-configuration-identity-tab", "task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels", "task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter", "task-132-product-documents-and-backlog-partitions-after-dl-021"]         # optional — ids of tasks whose Execution Notes constrain this one; authored at planning time, may be appended during design
+depends_on: ["task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it", "task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing", "task-123-the-alias-bound-test-passes-under-external-load", "task-124-tt-perf-02-survives-a-host-network-change-during-navigation", "task-126-move-to-js-yaml-5", "task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire", "task-129-configuration-identity-tab", "task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels", "task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter", "task-132-product-documents-and-backlog-partitions-after-dl-021"]         # optional — ids of tasks whose Execution Notes constrain this one; authored at planning time, may be appended during design
 flow: "direct — a wave gate task: no red-first criterion, its checks run in green"               # optional — "direct — <reason>" for a task with no red-first criterion (a gate task, a characterization-only task): the runner skips its red (dl-028); empty = test-first
 tmpl_version: 260703   # Orignal template version
 ---
@@ -27,6 +27,9 @@ the worktrees) and the product documents of dl-021 *Actions* (task-121 … task-
 script runner as a task (`release-planning` › *build-backlog*, dl-025). It checks the phase branch
 `design/dev-loop_v0.3.3` after the wave's last merge, records the wave and brings the phase branch
 into `main`; wave 2 depends on it.
+
+Items 5 (TypeScript 7, task-125) and 8 (the Memory note, task-128) are deferred to the
+release-planning of v0.4 (N-167, N-168): this gate does not wait for them.
 
 **Backlog items:** GOV (the wave gate, dl-020 actions 3 and 4, dl-025)
 

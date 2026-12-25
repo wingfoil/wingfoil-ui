@@ -144,6 +144,8 @@ interface StallLabel {
   memo: string;
   kind: string;
   state: string;
+  /** The step still pending when the bound is met (task-121 item 2): read at the timer. */
+  step?: string | undefined;
 }
 
 /** The Memory events of each element, oldest first (spec-002 §3). */
@@ -602,10 +604,11 @@ export class ProjectSnapshot {
    * D117-1 … D117-3): then logged once at warn with `label`. The timer does not hold the process
    * and is cleared when `promise` settles; a late settle answers no one.
    */
-  private bounded<T>(promise: Promise<T>, label: StallLabel): Promise<T> {
+  private bounded<T>(promise: Promise<T>, label: StallLabel, onDrop?: () => void): Promise<T> {
     const boundMs = this.options.readBoundMs ?? READ_BOUND_MS;
     return new Promise<T>((resolve, reject) => {
       const timer = setTimeout(() => {
+        onDrop?.();
         this.options.logger?.warn({ pid: this.pid, ...label, boundMs }, 'read pending past its bound: dropped');
         reject(new ReadStalledError());
       }, boundMs);
@@ -671,17 +674,32 @@ export class ProjectSnapshot {
   }
 
   private runCheck(): Promise<RepoState> {
-    const run = (async () => {
+    // task-121: the check is bounded like the reads. A run dropped at the bound goes on in the
+    // background but publishes and stores nothing (item 3); `pending` names the step still waiting.
+    let dropped = false;
+    const pending = new Set<string>();
+    const step = <T>(name: string, promise: Promise<T>): Promise<T> => {
+      pending.add(name);
+      return promise.finally(() => pending.delete(name));
+    };
+    const alive = (): void => {
+      if (dropped) throw new ReadStalledError();
+    };
+    const inner = (async () => {
       this.checksStarted += 1;
       const seq = this.checksStarted;
       const events = this.repoEvents;
       const git = this.options.git;
       const read = async () => {
-        const [status, email, remotes] = await Promise.all([git.status(), git.email(), git.remotes()]);
+        const [status, email, remotes] = await Promise.all([
+          step('status', git.status()),
+          step('email', git.email()),
+          step('remotes', git.remotes()),
+        ]);
         // spec-010 §1: a remote upstream is one whose `branch.<b>.remote` is a listed remote.
         const branchRemote =
           status.upstream !== undefined && status.branch
-            ? await git.configValue(`branch.${status.branch}.remote`)
+            ? await step('branchRemote', git.configValue(`branch.${status.branch}.remote`))
             : undefined;
         return { status, email, remotes, branchRemote };
       };
@@ -689,20 +707,26 @@ export class ProjectSnapshot {
       try {
         found = await read();
       } catch (error) {
+        alive();
         if (error instanceof GitReadError) this.markUnavailable();
         throw error;
       }
+      alive();
       const { status, email, remotes, branchRemote } = found;
       // The content of the listed files too: a second edit of a modified or untracked file leaves
       // the porcelain status unchanged (review F1).
       // And the mark of ui.yaml whatever git says of it: an ignored file is in no status entry
       // (task-068 AC-2, spec-001 §4.4). File reads only, no process.
-      const [fingerprint, uiMark] = await Promise.all([
-        this.fingerprints.fingerprint(status.entries),
-        uiYamlMark(this.root),
+      const [measured, uiMark] = await Promise.all([
+        step(
+          'fingerprint',
+          this.fingerprints.measure(status.entries, () => !dropped),
+        ),
+        step('uiMark', uiYamlMark(this.root)),
       ]);
+      alive();
       const next = repoState(
-        { ...status, hash: combinedHash(status.hash, fingerprint, uiMark) },
+        { ...status, hash: combinedHash(status.hash, measured.hash, uiMark) },
         email,
         this.options.prefix,
         {
@@ -710,16 +734,21 @@ export class ProjectSnapshot {
           ...(branchRemote !== undefined ? { branchRemote } : {}),
         },
       );
+      // Discovery next, still without touching shared state (task-121 review): what this check
+      // found is collected locally and committed below, after the last await, only if it is live.
+      const generationFound = await step('discovery', this.cliFoundAgain());
+      alive();
       // What this check saw, for the reads of its state (D75-1): the marks by project-relative path.
       const files = new Map<string, string>();
-      for (const [file, mark] of this.fingerprints.lastMarks) files.set(file.slice(this.options.prefix.length), mark);
+      for (const [file, mark] of measured.marks) files.set(file.slice(this.options.prefix.length), mark);
       this.marksOf.set(next, { files, ui: uiMark, seq, events });
       const previous = this.last;
       this.last = next;
       // The first state read after the repository was unavailable is published (task-101 item 4).
       const recovered = this.isUnavailable;
       this.isUnavailable = false;
-      const cliFound = await this.cliFoundAgain();
+      const cliFound = generationFound !== undefined;
+      if (generationFound !== undefined && this.generationId === generationFound) this.generationId += 1;
       // A check started after a drop publishes the state even when it did not move (D75-7).
       // At most once per key (review round 1 F-2): an outside writer firing the watcher would else
       // drop every CLI read and force a same-key `repo`, whose refetch is dropped again.
@@ -732,6 +761,20 @@ export class ProjectSnapshot {
       if (recovered || (previous && (moved || forced))) this.options.onChange?.(next);
       return next;
     })();
+    const run = this.bounded(
+      inner,
+      {
+        memo: 'check',
+        kind: 'check',
+        state: this.last?.key ?? 'none',
+        get step() {
+          return [...pending][0];
+        },
+      },
+      () => {
+        dropped = true;
+      },
+    );
     this.running = run;
     const clear = (): void => {
       if (this.running === run) this.running = undefined;
@@ -762,21 +805,22 @@ export class ProjectSnapshot {
    * When the current CLI generation found no CLI (a `PATH` change is not watched), look again at
    * each check; a CLI found starts a new generation (review F9). Discovery reads files only.
    */
-  private async cliFoundAgain(): Promise<boolean> {
+  private async cliFoundAgain(): Promise<number | undefined> {
     const generation = this.generation;
-    if (!generation || generation.id !== this.generationId) return false;
+    if (!generation || generation.id !== this.generationId) return undefined;
     const missing = await generation.tools.then(
       () => false,
       (error: unknown) => error instanceof CliNotFoundError,
     );
-    if (!missing) return false;
+    if (!missing) return undefined;
     try {
       await this.options.discover();
     } catch {
-      return false;
+      return undefined;
     }
-    if (this.generationId === generation.id) this.generationId += 1;
-    return true;
+    // The generation to replace: the check starts the new one once it commits (a dropped check
+    // must not invalidate the generation, task-121).
+    return generation.id;
   }
 
   private tools(id: number): Generation['tools'] {
