@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-task-123-the-alias-bound-test-passes-under-external-load/done/1 -->
+### N-182 · 2026-12-25 · trunk:task-123-the-alias-bound-test-passes-under-external-load
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-25T13:28:22Z
+- **Line:** trunk
+- **Element:** trunk:task-123-the-alias-bound-test-passes-under-external-load
+- **Reason:** blocked (run task-123-the-alias-bound-test-passes-under-external-load/done/1): merge conflict in CHANGELOG.md and test/README.md when merging design/dev-loop_v0.3.3 into the task-123 integration branch
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-182 --how "<what solved it>"`
+
 ## Closed
 
 <!-- runner:closed -->
