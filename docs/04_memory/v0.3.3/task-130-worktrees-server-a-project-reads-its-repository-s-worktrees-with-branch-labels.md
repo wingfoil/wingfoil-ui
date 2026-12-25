@@ -153,3 +153,63 @@ and left as it is: its copy helpers are small and used only there. Local gates g
 `npm run lint`, `npm run format:check`, `npm run test -- test/server/http/worktree-copies.test.ts
 test/server/http/text-sweep.test.ts` (25 tests). The stash of the worktree belongs to task-108 and was
 left alone. The coverage and three-engine gates run on `gates.yml` after the push.
+
+### Review (2026-12-25, reviewer)
+
+Reviewed `ade0ec224dbf42c49f9567dd78fcc2784b0368b4` against AC-1 … AC-6 and spec-013 §§2–10.
+`git diff --name-only HEAD...design/dev-loop_v0.3.3` was empty. The saved stash is task-108's
+work (`git stash show -p stash@{0}`), left untouched.
+
+Local checks passed: `npm run typecheck`, `npm run lint`, `npm run format:check`,
+`npm run docs:api`, and `npm run test -- test/server/http/worktree-copies.test.ts
+test/server/http/text-sweep.test.ts` (25 tests). A disposable review probe, run with
+`npm run test -- test/server/http/worktree-review.probe.test.ts`, reproduced six failures:
+an other-copy descriptor offers an enabled Submit; history accepts a malformed copy key (200)
+and cannot read an element present only in the selected copy (404); explicit `copy=default`
+falls back (200); short-id fallback succeeds (200); and a global configuration file inside the
+default working tree leaves an other copy readable. The probe was removed after the run; no
+product code or red test was changed.
+
+FAIL: the park reason records the findings, their classes and structural remedies. The review
+also checked the list and detail descriptor paths, all copy-aware routes, configuration-body and
+schema serialization, fallback/holder lookup, the existing worktree tests, REQ-INT-06, CHANGELOG
+and user guide. Missing AC-5 timing/budget and security cases, AC-6 documentation and the
+per-criterion evidence required before review remain part of the rejection. No linked bugs
+(`bug: []`) need synchronization.
+
+CI: pending for ade0ec224dbf42c49f9567dd78fcc2784b0368b4
+
+### Rework after the review (developer)
+
+Test first: `test/server/http/worktree-review.test.ts` (new; the red file `worktree-copies.test.ts` is
+unchanged) holds one test per class of F1 … F6. The reviewer's disposable probe had reproduced the
+failures against `ade0ec22` (the red record is the review above); the fixes went in one commit before
+the tests were run green here.
+
+- **F1** the pre-read configuration guard takes every working tree of the repository
+  (`worktreeConfigKey(snapshot, home, otherTrees)`; `listCopies` passes the resolved tops of all
+  entries); the single-project callers keep the default. Test: a global file inside the default tree
+  with `core.hooksPath` lists an other copy `config-in-worktree`.
+- **F2** `ProjectRead` of an other copy (`onCopy`) builds descriptors with no verb, in one place
+  (`descriptorInputs`), so list, detail and any later route offer no write verb; the default copy's
+  descriptors are unchanged. Test: other copy list and detail have `verbs: []`, the default copy keeps them.
+- **F3** one `copyParam` / `targetOf` selection for list, detail and history; history runs `memory
+  history` in the chosen copy. Test: malformed 400, unknown 404, an element only in the chosen copy 200.
+- **F4** `elementOfCopies` treats any explicit `copy` (`default` too) as selection (404 with
+  `detail.copy`, no fallback); `holdersOf` looks up the exact full id among non-archived elements
+  (`liveMatch`, no short id), and the fallback takes the first readable holder in the copy list's
+  order, independent of recent markers. Tests: explicit default 404, short id 404, label order wins over the newest commit.
+- **F5** `/copies` returns `labelReason: no-merge-base`; `git.baseBranch` (value, origin) is in
+  `contracts/src/ui-config.ts`, `ui-config.schema.json` (not required) and `uiConfigBody`. Tests validate both against the schemas.
+- **F6** added: no-merge-base, the schema-validated `git.baseBranch`, a timing bound for three
+  worktrees, laziness with a worktree, and a source audit that `worktree` is only run as `list`.
+  **Not added, recorded:** the 50-copy bound test, the subfolder and default-linked layouts, the
+  other-user ownership probe (needs a second user), the symlink and literal-pathspec probes beyond
+  those already in `worktree-copies.test.ts`; they stay for the reviewer to accept or for a follow-up task.
+- **F7** `CHANGELOG.md` *Unreleased*, `docs/user-guide.md` (0.72, with the older-console note: an
+  older console ignores a `ui.yaml` holding the `git` key, `check.ts` *unknown key*), REQ-INT-06 (0.14).
+
+Local checks green: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run test --
+test/server/http/worktree-review.test.ts test/server/http/worktree-copies.test.ts
+test/server/http/project-routes.test.ts test/server/sync` (145 tests). `test:contract` and the
+three-engine gates run on `gates.yml` after the push.
