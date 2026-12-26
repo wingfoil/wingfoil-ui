@@ -21,9 +21,10 @@ test('S-12.4 — Show the git email, its source, the member and the roles', asyn
   await actAs(kanban, 'Morgan');
   const c = await consoles.start({ projects: [kanban] });
   await openIdentity(page, c);
-  await expect(page.getByText('morgan@example.test')).toBeVisible({ timeout: COLD_READ_MS });
-  await expect(page.getByText('Repository git configuration')).toBeVisible();
-  await expect(page.getByText('Morgan')).toBeVisible();
+  const main = page.locator('#main');
+  await expect(main.getByText('morgan@example.test', { exact: true })).toBeVisible({ timeout: COLD_READ_MS });
+  await expect(main.getByText('Repository git configuration', { exact: true })).toBeVisible();
+  await expect(main.getByText('Morgan', { exact: true })).toBeVisible();
   const roles = page.getByRole('list', { name: 'Roles' });
   await expect(roles.getByRole('listitem')).toHaveText(['approver', 'tech-lead']);
   expect(await scanThemes(page)).toEqual([]);
@@ -38,9 +39,10 @@ test('S-13.4 — Show the effect of an email not in the team and link to How to 
   await actAs(kanban, 'Riley');
   const c = await consoles.start({ projects: [kanban] });
   await openIdentity(page, c);
-  await expect(page.getByText('riley@example.test')).toBeVisible({ timeout: COLD_READ_MS });
-  await expect(page.getByText('Not in the team')).toBeVisible();
-  await expect(page.getByText(/read-only/i).first()).toBeVisible();
+  const main = page.locator('#main');
+  await expect(main.getByText('riley@example.test', { exact: true })).toBeVisible({ timeout: COLD_READ_MS });
+  await expect(main.getByText('Not in the team', { exact: true })).toBeVisible();
+  await expect(main.getByText(/read-only/i).first()).toBeVisible();
   await page.getByRole('button', { name: 'How to join this project' }).click();
   await expect(page.getByRole('dialog', { name: 'How to join this project' })).toBeVisible();
   expect(await scanThemes(page)).toEqual([]);
