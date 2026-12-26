@@ -252,6 +252,27 @@
           "$ref": "#/definitions/origin"
         }
       }
+    },
+    "git": {
+      "description": "git.baseBranch (spec-013 §3): the file's valid key, declared; else null, inferred (the remote's HEAD decides).",
+      "type": "object",
+      "required": ["baseBranch"],
+      "additionalProperties": false,
+      "properties": {
+        "baseBranch": {
+          "type": "object",
+          "required": ["value", "origin"],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": ["string", "null"]
+            },
+            "origin": {
+              "$ref": "#/definitions/origin"
+            }
+          }
+        }
+      }
     }
   },
   "definitions": {

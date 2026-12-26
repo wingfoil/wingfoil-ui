@@ -59,6 +59,8 @@ export interface GitConsoleOptions {
   as?: string | null;
   /** Changes to the copy before the console starts. */
   prepare?: (fx: Fixture) => Promise<void>;
+  /** task-130: the project's folder when it is not the fixture's (a sub-folder, a linked worktree). */
+  projectPath?: (fx: Fixture) => string;
   /** Replaces the runner's answer for some requests (`undefined`: the real process). */
   intercept?: (
     request: ProcessRequest,
@@ -140,7 +142,7 @@ export async function startGitConsole(
   }
   registries.push(audited.snapshots);
   const store = await createMemoryStateStore();
-  const entry = await store.add({ path: fx.dir, name: fx.name, remote: '' });
+  const entry = await store.add({ path: options.projectPath?.(fx) ?? fx.dir, name: fx.name, remote: '' });
   const sink = new Writable({
     write: (chunk: Buffer, _e, cb) => {
       options.log?.push(chunk.toString());

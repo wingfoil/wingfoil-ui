@@ -92,6 +92,9 @@ async function repositoryTop(dir: string): Promise<string | undefined> {
 export class Snapshots {
   private readonly entries = new Map<string, Entry>();
   private readonly opening = new Map<string, Promise<ProjectSnapshot>>();
+  /** task-130: the snapshots of other copies, by copy key (spec-013 §6); never watched. */
+  private readonly copies = new Map<string, Entry>();
+  private readonly openingCopies = new Map<string, Promise<ProjectSnapshot>>();
   private git: Promise<string> | undefined;
   /** The server-wide version cache (adr-001 D3): one `--version` per CLI resolution. */
   readonly versions: VersionCache;
@@ -136,6 +139,26 @@ export class Snapshots {
     }
   }
 
+  /**
+   * task-130 (spec-013 §6): the snapshot of an other copy of a project's repository, at `root`
+   * (realpath, already checked): never watched, never published, not among {@link openProjects}.
+   * The caller checks it (`snapshot.check()`) before each read, so a commit made in that worktree
+   * is never served stale. Dropped with {@link close} of the copy's key (the project's closing).
+   */
+  async openCopy(key: string, root: string): Promise<ProjectSnapshot> {
+    const existing = this.copies.get(key);
+    if (existing && existing.root === root) return existing.snapshot;
+    const pending = this.openingCopies.get(`${key}\0${root}`);
+    if (pending) return pending;
+    const opening = this.start(key, root, true);
+    this.openingCopies.set(`${key}\0${root}`, opening);
+    try {
+      return await opening;
+    } finally {
+      this.openingCopies.delete(`${key}\0${root}`);
+    }
+  }
+
   /** Stop watching `pid` and drop its cache (the project left the list). */
   async close(pid: string): Promise<void> {
     // Closed while being opened: wait for the open, then close what it registered.
@@ -154,6 +177,7 @@ export class Snapshots {
   async closeAll(): Promise<void> {
     await Promise.all([...this.opening.values()].map((p) => p.catch(() => undefined)));
     for (const pid of [...this.entries.keys()]) await this.close(pid);
+    this.copies.clear();
   }
 
   /**
@@ -211,7 +235,7 @@ export class Snapshots {
     return this.git;
   }
 
-  private async start(pid: string, root: string): Promise<ProjectSnapshot> {
+  private async start(pid: string, root: string, copy = false): Promise<ProjectSnapshot> {
     const { runner, bus, logger } = this.options;
     const env = this.options.env ?? process.env;
     const git = new GitReads({ git: await this.resolveGit(env), runner, cwd: root, env });
@@ -227,9 +251,14 @@ export class Snapshots {
       // D33-5 (bug-012): the project's and the repository's folders out of every refusal message.
       cli: (resolved): WingfoilCli => this.newCli(resolved, env, () => snapshot.localRoots),
       ...(this.options.fs ? { fs: this.options.fs } : {}),
-      onChange: (state) => bus.publish({ event: 'repo', data: { pid, state: state.key } }),
+      // An other copy drives no event (spec-013 §6).
+      onChange: (state) => {
+        if (!copy) bus.publish({ event: 'repo', data: { pid, state: state.key } });
+      },
       // task-101 item 4 (spec-004 §6 erratum): a repository git cannot read, once per failure.
-      onUnavailable: () => bus.publish({ event: 'repo', data: { pid, state: UNAVAILABLE_STATE } }),
+      onUnavailable: () => {
+        if (!copy) bus.publish({ event: 'repo', data: { pid, state: UNAVAILABLE_STATE } });
+      },
       versions: this.versions,
       commonDir,
       gitDir: layout.gitDir,
@@ -237,6 +266,11 @@ export class Snapshots {
       ...(this.options.readBoundMs !== undefined ? { readBoundMs: this.options.readBoundMs } : {}),
     });
     const entry: Entry = { root, snapshot, watcher: undefined, timers: new Set() };
+    if (copy) {
+      // Not watched, no periodic check: the route checks it on each request (spec-013 §6).
+      this.copies.set(pid, entry);
+      return snapshot;
+    }
     this.entries.set(pid, entry);
 
     const live = (): boolean => this.entries.get(pid) === entry;

@@ -11,6 +11,17 @@
     "version": {
       "const": 1
     },
+    "git": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "baseBranch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
     "taxonomy": {
       "type": "object",
       "additionalProperties": false,

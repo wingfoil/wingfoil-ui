@@ -89,8 +89,26 @@ export function schemaFailure(data: unknown): string | undefined {
   return first ? errorText(first) : 'ui.yaml is not valid';
 }
 
+/**
+ * spec-013 §3: 1–200 characters, no control character or space, no `..`, not starting with `-` or
+ * `/`, not ending with `/` or `.lock`.
+ */
+export function validBranchName(name: string): boolean {
+  return (
+    name.length >= 1 &&
+    name.length <= 200 &&
+    // eslint-disable-next-line no-control-regex -- the rule names control characters
+    !/[\u0000-\u001f\u007f ]/.test(name) &&
+    !name.includes('..') &&
+    !/^[-/]/.test(name) &&
+    !/(\/|\.lock)$/.test(name)
+  );
+}
+
 /** The first semantic failure of a file of the schema's shape against the project, or `undefined`. */
 export function semanticFailure(value: UiYaml, memoryYaml: MemoryYaml): string | undefined {
+  const base = value.git?.baseBranch;
+  if (base !== undefined && !validBranchName(base)) return 'git.baseBranch is not a valid branch name';
   // 1. Every type named is declared, in the order of the keys.
   const types = [
     ...Object.keys(value.taxonomy?.categories ?? {}),
