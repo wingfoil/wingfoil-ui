@@ -178,3 +178,35 @@ The task has `bug: []`, so no linked bug needs a transition. No blocking finding
 `gh run list --commit dc04f8965d79aae2cea21b3bd766e2eeea267e38 --limit 5 --json databaseId,status,conclusion,headSha`
 returns `[]`.
 CI: pending for dc04f8965d79aae2cea21b3bd766e2eeea267e38
+
+### Review after rejection (2026-12-26, reviewer)
+
+Accepted for `trunk:task-132-product-documents-and-backlog-partitions-after-dl-021`.
+The rest of the preceding review stands. `git show d89b392f --
+docs/02_requirements/01_user_story_map/03_mvp-cut.md` verifies the rejected partition class is
+addressed throughout the MVP cut: the six stories US-S-20, US-R-02, US-R-03, US-R-04, US-R-10
+and US-R-11 move to v0.3.3; S6, R6, R7 and R8 move in feature coverage; the slice counts become
+6 (4 nominal, 2 edge) for v0.3.3 and 16 (11 nominal, 5 edge) for v0.4. The header is version 0.7,
+dated 2026-12-26. The fix was already committed; no implementation was rewritten.
+
+Verification on `<worktree>` at `f2ad1a790f55c853d3ec9f7522647620d5c9a66b`:
+
+- `npm run review:docs`, using a temporary package script removed after the run, invoked all
+  seven tools with `python3`, in this order; every tool exited 0:
+  `docs/02_requirements/X_checks/check_usm.py` (111 MVP + 10 future stories, 44 MVP features),
+  `check_sard.py` in the same directory (50 requirements), `check_bdd.py` there
+  (344 scenarios, 111 stories), `docs/03_backlog/X_tools/build_backlog.py`
+  (111 stories + 50 technical tasks), `check_backlog.py` in that directory
+  (161 items, 246 dependency links), `check_releases.py` there (5 minor + 3 patch, OK), and
+  `check_tasks.py v0.3.3` there (24 tasks, 6 backlog items, 6 listed; deferred tasks 125, 126,
+  128 counted and named). `git status --short` after removing the temporary script was empty,
+  confirming regeneration reproduced the committed partitions.
+- `npm run test -- test/docs test/governance`: 9 files, 130 tests passed.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`: exit 0.
+- `git diff --name-only HEAD...design/dev-loop_v0.3.3`: empty; the head contains the line.
+- `git stash show -p stash@{0}`: task-108 work, left untouched. The task has `bug: []`;
+  no linked bug needs synchronization. No blocking finding remains.
+- `gh run list --commit f2ad1a790f55c853d3ec9f7522647620d5c9a66b --limit 5
+  --json databaseId,status,conclusion,headSha`: `[]`.
+
+CI: pending for f2ad1a790f55c853d3ec9f7522647620d5c9a66b
