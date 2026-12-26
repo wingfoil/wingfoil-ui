@@ -360,3 +360,45 @@ Evidence: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run 
 `npm run test -- test/web/copies` 24 passed; `npm run test:e2e -- test/e2e/worktrees.spec.ts` 21
 passed (7 scenarios on Chromium, Firefox, WebKit, axe in both themes included). AC-4's run on
 `gates.yml` follows the push; the approver's inspection is requested again with this rework.
+
+### Review round 4 (2026-12-26, reviewer; N-193 rework)
+
+Reviewed `trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter`
+at `321d0664c4bee2da91530fc055387aeaa9ec408a`, including `6e6a65c7`, against AC-1 through
+AC-5, spec-013, dl-013, dl-030, task-130's Execution Notes and the reviewer directives.
+No remaining code rejection finding identified. `git show 6e6a65c7` and reading the copy
+components, shared icon, CSS, routes, Memory list, element page and tests confirm the three
+N-193 remedies: visible current-copy treatments including default, the shared decorative
+worktree badge at every requested placement, and the labelled filter/disclosure presentation.
+The same commit updates ux-reference sections 4.2 and 4.4 and the user guide, leaving their
+shared headers untouched.
+
+Verification in `<worktree>`:
+
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` and
+  `git diff --check`: exit 0.
+- `npm run test -- test/web/copies test/web/api/error-message.test.ts test/docs test/governance`:
+  12 files, 251 tests passed, including the new badge/control assertions and existing copy cases.
+- `npm run test:e2e -- test/e2e/worktrees.spec.ts`: 21 passed, seven scenarios on Chromium,
+  Firefox and WebKit. The N-193 scenario checks rendered selection differences, default copy
+  included, decorative icons and the disclosure triangle; the axe scenario asserts zero
+  serious/critical violations in both themes on the filtered list, other-copy page and Not on page.
+  The remaining scenarios exercise labels, lazy selector/recent marker, filter/reload/address,
+  read-only actions, Not on and fallback behavior. This verifies AC-1 through AC-3 and the
+  automated portion of AC-4; the docs and catalogue checks support AC-5.
+- `git diff --name-only HEAD...design/dev-loop_v0.3.3`: empty, phase ancestry passes.
+  `git status --short` was empty in both checkouts before these notes.
+- `git stash show -p stash@{0}`: unrelated task-108 changes, left untouched.
+  No product code or tests changed in this review. `bug: []` requires no synchronization.
+
+**Acceptance awaits the approver's inspection of the rework.** Reading `docs/notices.md`
+shows N-193 accepted the earlier behavior but rejected its presentation; there is no later
+inspection ruling. The rework notes explicitly request inspection again. AC-4 requires it on
+this repository against the updated UX reference; automated fixture checks do not establish
+that it occurred. Under `definition-of-done` 1.17, *The criteria before the review*, this ends
+with `RESULT: blocked decision`, not a park or a task submit. Ruling requested: after inspecting
+the N-193 rework on this repository, does the approver accept the current-copy markings, shared
+worktree badges and Copies controls against ux-reference sections 4.2 and 4.4 as satisfying AC-4?
+CI remains for the approval gate, not the reason for this hold.
+
+CI: pending for 321d0664c4bee2da91530fc055387aeaa9ec408a
