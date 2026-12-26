@@ -182,7 +182,7 @@ it('shows the element: type, id, title, chips, banner, summary, missing field, r
   expect(d.getByText('2222222').getAttribute('title')).toBe(HISTORY.entries[1]?.sha);
   // No Edit; no verb for a user who is not identified (task-037: the read-only line has no button);
   // *Open document* since task-078 (D78-4), *Fields* since task-112.
-  expect(d.getAllByRole('button').map((b) => b.textContent)).toEqual(['Close', 'Fields', 'Open document']);
+  expect(d.getAllByRole('button').map((b) => b.textContent)).toEqual(['Close', 'Copies', 'Fields', 'Open document']);
   await waitFor(() => expect(document.title).toBe(`kanban · ${EID} — WingFoil UI`));
   // The element and its history, plus the project's directives and header (task-019, once per
   // project), the notification bell's Today read (task-042, D42-1); nothing per reference, and no

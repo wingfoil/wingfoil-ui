@@ -90,6 +90,9 @@ const SPEC_004: Record<string, Record<string, unknown>[]> = {
   // task-060 (spec-005 §5, spec-008 §4): the preset write's own codes; their texts are task-079's (D79-8).
   'ui-config-exists': [{}],
   'ui-config-invalid': [{ failure: 'missing required key version' }],
+  // task-131 (spec-013 §5): a copy key the server does not know, a copy it cannot read.
+  'unknown-copy': [{}],
+  'copy-unreadable': [{}],
 };
 /** Client-side code (W3-12): no answer at all. */
 const CLIENT: Record<string, Record<string, unknown>[]> = { unreachable: [{}] };
