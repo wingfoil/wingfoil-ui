@@ -180,3 +180,73 @@ user.email…`) the test's header stub renders, so a second "read-only" text wou
 "multiple elements". The Memory list's note keeps the word. The history read waits for the element's
 answer (design, *Fallback*). e2e spec `test/e2e/worktrees.spec.ts` and the `addWorktree` fixture
 are not part of green (red's tests are the two component files); AC-4 stays open for them.
+
+### Review (2026-12-26, reviewer)
+
+Reviewed `trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter`
+at `c6602317`, against spec-013, the task's design and Acceptance Criteria, and the reviewer
+directives. Rejected; the park reason records the findings in this task's own change.
+
+- **F1 — MAJOR, acceptance coverage missing (AC-4).** `rg --files test/e2e
+  test/harness/fixtures` lists no `worktrees.spec.ts` or worktree fixture helper; `git grep -n -i
+  worktree -- test/e2e test/harness/fixtures` finds only historical governance text, no executable
+  worktree scenario. The green notes explicitly leave AC-4 open. The 21 stubbed component tests
+  cannot establish the real two-worktree flow or axe results. Structural solution: add the
+  two-worktree fixture and own e2e spec covering the label, selector/recent mark, Not on state,
+  copy filter/address persistence, read-only actions and both-theme axe scans; have the own spec
+  run on all three engines through the existing gates. Record the required inspection evidence.
+  This is missing coverage, not a contradiction in red's files; no red amendment is requested.
+- **F2 — MAJOR, completion evidence missing.** The current element ends at Green: no Refactor
+  Execution Notes and no per-AC evidence lines required by `definition-of-done` (dl-042).
+  `cat docs/runs/task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter.jsonl`
+  records successful bound checks at green/2 and refactor/1 on `b8ee61a4`, but does not close
+  AC-4 or supply the missing criterion ledger. Structural solution: finish all criteria and
+  record AC-1 through AC-5 with their exact evidence and e2e closure mapping before resubmission.
+- **F3 — MINOR, shared document header ownership.** `git show c49c8aea -- docs/user-guide.md
+  docs/00_reference/ux-reference.md` shows this task bumping both Version/Date lines. The current
+  `definition-of-done` Shared headers rule reserves these to the wave gate. Restore this task's
+  header changes while retaining its feature text; let the wave gate bump them once for the wave.
+
+Local verification in `<worktree>`: `npm run test -- test/web/copies` passed (2 files, 21 tests);
+`npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run docs:api` all exited 0.
+`git diff 5da4f7de HEAD -- test/web/copies` was empty (red's files unchanged).
+`git diff --name-only HEAD...design/dev-loop_v0.3.3` was empty (phase ancestry check passed).
+No product or test files changed in review. The unrelated task-108 stash was inspected and left
+untouched. The task has `bug: []`, so no bug transition is needed. Browser behavior, axe results
+and the approver's inspection are not claimed verified by this review.
+
+CI: pending for c6602317; earlier successful bound checks are recorded above, not treated as
+evidence for the absent worktree scenarios.
+
+### Rework after the review (developer, 2026-12-26)
+
+Answers to F1–F3, in `<worktree>`:
+
+- **F1 (AC-4).** New fixture helper `test/harness/fixtures/worktrees.ts` (`addWorktree`,
+  `setRemoteHead`, `gitHasWorktrees`; exported from the fixtures index) and the own spec
+  `test/e2e/worktrees.spec.ts` (commit `8176bd45`): the exit scenario of spec-013 §10 on the real
+  bin — `main` plus `feature-a` (changes the login form, removes the session timeout) and
+  `feature-b` (changes the session timeout). Six scenarios: the list's copy filter, label and
+  read-only note, reload and return to the default copy (URL persistence); a row of another copy
+  opens its element page read-only with the chip and no footer; the selector lists three copies,
+  marks the most recent alone, makes no `/elements/:eid/copies` request before it is opened, keeps
+  the `?copy=` address form; *Not on `<branch>`* as a state of the page (heading, address kept,
+  selector open, no footer); the fallback for an element only in another copy (address rewritten
+  with `copy=`) and the plain not found for an id no copy holds; `scanThemes` (light and dark) on
+  the filtered list, the other copy's page and the *Not on* page.
+- **F2 (evidence).** Refactor: no product code changed in this rework (the review found none to
+  change); the test code is the fixture helper and the spec. AC-1 … AC-5 ledger below.
+- **F3 (headers).** `docs/user-guide.md` and `docs/00_reference/ux-reference.md` have their
+  Version/Date lines as before this task (commit `45250c2c`), the feature text kept; the wave gate
+  bumps them once.
+
+| AC | Evidence |
+|----|----------|
+| AC-1 | `test/web/copies` (component, chip and no-base notice) and `worktrees.spec.ts` scenarios 1, 2, 3 (the chip on the list row and the element page; none on the default copy's rows). The no-base-branch notice is covered by the component test only, not by e2e (the fixture sets `origin/HEAD`). |
+| AC-2 | `test/web/copies`; `worktrees.spec.ts` scenarios 3 (selector, most recent alone, address form, lazy read) and 4 (*Not on*, no redirect). |
+| AC-3 | `test/web/copies`; `worktrees.spec.ts` scenarios 1 (filter, `?copy=` kept through a reload, back to default) and 2 (read-only: no footer, no Submit/Approve/Reject control). |
+| AC-4 | `npm run test:e2e -- test/e2e/worktrees.spec.ts`: 18 passed (6 scenarios on chromium, firefox, webkit) locally; axe 0 serious/critical in both themes (scenario 6). The run on `gates.yml` follows the push (not made here) and the approver's inspection against the updated ux-reference stays open for the approver. |
+| AC-5 | catalogue strings (strings tests), `docs/user-guide.md`, `docs/00_reference/ux-reference.md`, `CHANGELOG.md` *Unreleased* (commit `c49c8aea`); headers left to the wave gate. |
+
+Checks in `<worktree>`: `npm run typecheck`, `npm run lint`, `npm run format:check` exit 0;
+`npm run test -- test/harness test/web/copies` 149 passed.
