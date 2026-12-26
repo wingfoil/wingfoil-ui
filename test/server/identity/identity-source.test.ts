@@ -48,6 +48,7 @@ describe('the source of the identity email (task-129, AC-1)', () => {
 
   it('is `global` for an email of the global configuration', async () => {
     const { fx, entry } = await fresh();
+    await git(fx.dir, ['config', '--unset', 'user.email'], fx.env);
     await git(fx.dir, ['config', '--global', 'user.email', 'riley@example.test'], fx.env);
     const id = await createLocalIdentitySource({ runner, env: fx.env }).identify(entry);
     expect(id).toEqual({ kind: 'not-in-team', email: 'riley@example.test', source: 'global' });

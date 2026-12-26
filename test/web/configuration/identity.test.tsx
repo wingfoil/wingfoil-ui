@@ -59,6 +59,9 @@ const withSource = (h: ProjectHeader, source: string): ProjectHeader =>
 
 const panel = () => screen.findByRole('heading', { level: 2, name: 'Identity' });
 
+/** The Identity tab itself: the shell header and the banner repeat the email, the name and the read-only effect. */
+const tab = () => within(screen.getByRole('region', { name: 'Identity' }));
+
 it('is a fourth sub-tab link of Configuration, after Progress', async () => {
   stub(header());
   renderApp(PAGE);
@@ -90,16 +93,16 @@ it('S-12.4 — a member: the email with its source, the matched member, the role
   );
   renderApp(PAGE);
   await panel();
-  expect(await screen.findByText('morgan@example.test')).toBeTruthy();
-  expect(screen.getByText('Repository git configuration')).toBeTruthy();
-  expect(screen.getByText('Morgan Reyes')).toBeTruthy();
-  const roles = screen.getByRole('list', { name: 'Roles' });
+  expect(await tab().findByText('morgan@example.test')).toBeTruthy();
+  expect(tab().getByText('Repository git configuration')).toBeTruthy();
+  expect(tab().getByText('Morgan Reyes')).toBeTruthy();
+  const roles = tab().getByRole('list', { name: 'Roles' });
   expect(
     within(roles)
       .getAllByRole('listitem')
       .map((li) => li.textContent),
   ).toEqual(['approver', 'tech-lead']);
-  const views = screen.getByRole('list', { name: 'Role views' });
+  const views = tab().getByRole('list', { name: 'Role views' });
   expect(within(views).getAllByRole('listitem')).toHaveLength(2);
 });
 
@@ -119,11 +122,11 @@ it('S-13.4 — not in the team: the effect and the link to How to join', async (
   stub(withSource(riley(), 'global'));
   renderApp(PAGE);
   await panel();
-  expect(await screen.findByText('riley@example.test')).toBeTruthy();
-  expect(screen.getByText('Not in the team')).toBeTruthy();
-  expect(screen.getByText(/read-only/i)).toBeTruthy();
+  expect(await tab().findByText('riley@example.test')).toBeTruthy();
+  expect(tab().getByText('Not in the team')).toBeTruthy();
+  expect(tab().getByText(/read-only/i)).toBeTruthy();
   const user = userEvent.setup();
-  await user.click(screen.getByRole('button', { name: 'How to join this project' }));
+  await user.click(tab().getByRole('button', { name: 'How to join this project' }));
   expect(await screen.findByRole('dialog', { name: 'How to join this project' })).toBeTruthy();
 });
 
@@ -131,18 +134,19 @@ it('an email is rendered as text with visible escapes', async () => {
   stub({ ...riley(), identity: { kind: 'not-in-team', email: 'a\u202eb@example.test' } });
   renderApp(PAGE);
   await panel();
-  await screen.findByText('Not in the team');
-  expect(document.body.textContent).toContain('\\u{202E}');
-  expect(document.body.textContent).not.toContain('\u202e');
+  await tab().findByText('Not in the team');
+  const text = screen.getByRole('region', { name: 'Identity' }).textContent ?? '';
+  expect(text).toContain('a\\u202eb@example.test');
+  expect(text).not.toContain('\u202e');
 });
 
 it('no identity: says that no email is set, with the read-only effect', async () => {
   stub(header({ identity: { kind: 'no-identity' }, roleViews: [], roleView: null }));
   renderApp(PAGE);
   await panel();
-  expect(await screen.findByText(/no .*email.* is set/i)).toBeTruthy();
-  expect(screen.getByText(/read-only/i)).toBeTruthy();
-  expect(screen.queryByRole('list', { name: 'Roles' })).toBeNull();
+  expect(await tab().findByText(/no .*email.* is set/i)).toBeTruthy();
+  expect(tab().getByText(/read-only/i)).toBeTruthy();
+  expect(tab().queryByRole('list', { name: 'Roles' })).toBeNull();
 });
 
 it('an ambiguous email names the matching members', async () => {
