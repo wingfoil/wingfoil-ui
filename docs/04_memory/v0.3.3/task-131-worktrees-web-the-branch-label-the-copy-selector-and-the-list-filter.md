@@ -436,3 +436,51 @@ No product or test changes were made, and no new browser or axe result is claime
 The finding is tracked in this review's `memory park --reason` commit.
 
 CI: pending for 7fed8daa10adcb8be11abff78c0e74c48ba75bf4
+
+### Review round 6 (2026-12-26, reviewer; N-195 remedy)
+
+PASS for `trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter`.
+Reviewed `86baca56a00feb0d5526d47bc358c57e248fa913`, including `bfa878df`, against AC-1
+through AC-5, spec-013, dl-013, dl-030, task-130's Execution Notes and the reviewer directives.
+No remaining rejection finding identified.
+
+The latest rework was already committed; this review supplies its missing execution record
+without rewriting code. `git show bfa878df` and reading `BranchChip.tsx`, `copies.css`,
+`CopyFilter.tsx` and `CopySelector.tsx` establish the structural remedy for round-5 F1:
+the shared badge and its containers can shrink, the name has an ellipsis and full-text title,
+and the decorative icon stays outside the shrinking name. All shared placements were checked:
+row and element-page chips, readable/unreadable filter entries and selector links. The new
+N-195 e2e scenario checks the real-bin list and element page with Copies open at 400 px,
+with a long branch, in both themes. N-195 records the approver's inspection accepting the
+other presentation points and asks for this specific regression fix ("Nothing else changes");
+the passing regression below closes that remedy without another inspection question.
+
+Verification in `<worktree>`:
+
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` and
+  `git diff --check`: exit 0.
+- `npm run test -- test/web/copies test/web/api/error-message.test.ts test/docs test/governance`:
+  12 files, 251 tests passed.
+- `npm run test:e2e -- test/e2e/worktrees.spec.ts`: 24 passed (eight scenarios on each of
+  Chromium, Firefox and WebKit). The N-195 scenario asserts no document horizontal overflow,
+  visible icons/names and title text on the touched screens. The axe scenario asserts zero
+  serious/critical violations in both themes on the filtered list, other-copy page and Not on page.
+- `git diff --name-only HEAD...design/dev-loop_v0.3.3`: empty, phase ancestry passes.
+  `git diff bfa878df HEAD -- web/src test/e2e/worktrees.spec.ts`: empty; the refreshed head
+  retains the rework. `git diff 5da4f7de HEAD -- test/web/copies` shows only the three additive
+  N-193 tests, retaining red's original assertions.
+- `git stash show -p stash@{0}`: unrelated task-108 work, left untouched. Both checkouts were
+  clean before these notes; no product code or tests changed in this review. `bug: []` requires
+  no synchronization.
+
+| AC | Completion evidence |
+|----|---------------------|
+| AC-1 | Passing copy component tests (label/no-base notice) and e2e list/element/selector scenarios; labels occur on changed elements only. |
+| AC-2 | Passing component and e2e selector, recent marker, lazy read, Not on/address and fallback scenarios. |
+| AC-3 | Passing component and e2e filter/reload/address and read-only-control scenarios. |
+| AC-4 | 24 e2e passes on three engines, both-theme axe assertions, N-193 visible-control regression and N-195 400 px regression; repository inspection recorded by the approver in N-193/N-195, with its remaining remedy verified above. CI is handed to the approval gate. |
+| AC-5 | `git diff 5da4f7de HEAD -- docs/user-guide.md docs/00_reference/ux-reference.md CHANGELOG.md` confirms the feature text and unchanged shared headers; passing catalogue, docs and governance checks above. |
+
+The runner performs `memory submit` after this answer; the reviewer did not run it.
+
+CI: pending for 86baca56a00feb0d5526d47bc358c57e248fa913
