@@ -292,3 +292,71 @@ Ruling requested: after inspecting these screens on this repository, does the ap
 their behavior and presentation against the updated UX reference as satisfying AC-4?
 
 CI: pending for a180bbad2d93eead81b97673de3e885fd092d919
+
+### Review round 3 (2026-12-26, reviewer; N-193)
+
+Reviewed `trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter`
+at `74fc0ae2`. N-193 accepts the inspected labels, filter, address, most recent mark and
+read-only notes, but rejects the presentation in three specific respects. The current code
+still has all three findings; this review parks the task for its start/rework step.
+
+- **F1 — MAJOR, selection visibility (N-193, AC-4).** Reading `CopyFilter.tsx`,
+  `CopySelector.tsx`, `copies.css` and `memory.css` shows both lists set `aria-current=true`
+  without a matching visible current-copy style. The default copy is affected too. Structural
+  solution: a consistent visible current-copy treatment in both lists, including default, with
+  e2e assertions of its rendered appearance. The existing e2e only asserts the filter's ARIA
+  attribute; it does not assert visible selection.
+- **F2 — MAJOR, shared worktree identity (N-193, AC-4).** Reading `BranchChip.tsx`,
+  `CopyFilter.tsx`, `CopySelector.tsx` and `shell/icons.tsx` shows text-only badges and no shared
+  worktree icon. Structural solution: one decorative inline icon in `shell/icons.tsx`
+  (`aria-hidden`, `currentColor`) through one shared badge component. Use it for branch chips
+  on Memory rows and the element page, every filter entry including unreadable copies, and
+  every selector entry; test each placement so future badges inherit the same treatment.
+- **F3 — MAJOR, control discoverability and reference alignment (N-193, AC-4/AC-5).**
+  `CopyFilter.tsx` supplies only an accessible list name, no visible Copies label;
+  `CopySelector.tsx` renders a plain quiet button without a disclosure indicator.
+  Structural solution: a visible filter label and the shared disclosure presentation used by
+  Fields. `git grep -n -A 25 -B 3 'task-131' -- docs/00_reference/ux-reference.md` confirms
+  sections 4.2 and 4.4 still omit the current-copy treatment, common badge icon and control
+  presentation: update both sections for all three points, keeping shared headers for the wave.
+
+Verification: `npm run test -- test/web/copies` passed (2 files, 21 tests). Reading
+`test/e2e/worktrees.spec.ts` confirms no rendered-selection or badge-icon assertions cover
+N-193. `git diff --name-only HEAD...design/dev-loop_v0.3.3` was empty (phase ancestry passes).
+`git stash show -p stash@{0}` contains unrelated task-108 work and was left untouched.
+No product or test changes were made; no new browser or axe result is claimed. These findings
+are within this task's change and are tracked by the park reason, with no separate bug.
+`bug: []` requires no synchronization. Rework must address all three before requesting the
+approver's inspection again; no red amendment is needed for these additional assertions.
+
+CI: pending for 74fc0ae2
+
+### Rework after review round 3 (developer, 2026-12-26; N-193)
+
+Answers to F1–F3, in `<worktree>` (commit `6e6a65c7`):
+
+- **F1 — visible current copy.** `copies.css`: the filter's current entry (the default copy included)
+  is the filled pill of the type filter; the selector's current entry is a filled, bold row. The
+  selector's links now use `activeOptions={{ exact: true, includeSearch: true }}`: the router sets
+  `aria-current="page"` on every link it deems active, and without `exact` the default copy's link
+  and the named copy's link were both marked.
+- **F2 — one worktree badge.** `WorktreeIcon` in `web/src/shell/icons.tsx` (`aria-hidden`,
+  `currentColor`); `BranchChip` is the one badge (icon, `<bdi>` name, optional suffix) used by the
+  Memory row and element-page labels, every filter entry (an unreadable copy too, with the
+  `(unreadable)` mark as suffix) and every selector entry. Catalogue: `memory.copies.unreadable`
+  replaced by `memory.copies.unreadableMark`.
+- **F3 — discoverability and reference.** The filter has a visible *Copies* label
+  (`aria-labelledby` names the list from it); the selector button has the *Fields* disclosure
+  presentation (drawn triangle). `ux-reference.md` §4.2 and §4.4 and `user-guide.md` describe all
+  three; headers untouched (wave gate).
+- **Tests.** `test/web/copies`: three new component tests (badge on a row, on every filter entry
+  including the unreadable one, on every selector entry and the element chip; the label; one marked
+  current entry; the disclosure class). `worktrees.spec.ts`: scenario 7 asserts the rendered
+  appearance (computed background of the current vs another entry in the filter and the selector,
+  the default included; the triangle's computed width; the icon in every entry and on the row); the
+  other scenarios scope the element-page chip with `.first()` as the selector now holds chips too.
+
+Evidence: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` exit 0;
+`npm run test -- test/web/copies` 24 passed; `npm run test:e2e -- test/e2e/worktrees.spec.ts` 21
+passed (7 scenarios on Chromium, Firefox, WebKit, axe in both themes included). AC-4's run on
+`gates.yml` follows the push; the approver's inspection is requested again with this rework.
