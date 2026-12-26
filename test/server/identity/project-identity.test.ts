@@ -92,7 +92,7 @@ describe('US-S-12 — recognised from git', () => {
     await git(fx.dir, ['config', 'user.email', 'jordan@example.test'], fx.env);
     const view = await projectIdentityView(source(fx), entry);
     expect(view).toEqual({
-      identity: { kind: 'member', email: 'jordan@example.test', name: 'Jordan', roles: ['developer'] },
+      identity: { kind: 'member', email: 'jordan@example.test', name: 'Jordan', roles: ['developer'], source: 'repository' },
       roleViews: ['developer'],
       roleView: 'developer',
     });
@@ -123,7 +123,7 @@ describe('US-S-13 — not in team', () => {
     const { fx, entry } = await fresh();
     await git(fx.dir, ['config', 'user.email', 'riley@example.test'], fx.env);
     expect(await projectIdentityView(source(fx), entry)).toEqual({
-      identity: { kind: 'not-in-team', email: 'riley@example.test' },
+      identity: { kind: 'not-in-team', email: 'riley@example.test', source: 'repository' },
       roleViews: [],
       roleView: null,
     });
@@ -135,7 +135,11 @@ describe('US-S-13 — not in team', () => {
     await git(fx.dir, ['config', 'user.email', 'jordan@example.test'], fx.env);
     expect(await identities.identify(entry)).toMatchObject({ kind: 'member', name: 'Jordan' });
     await wingfoil(fx, ['dna', 'remove', 'team.members', '--value', 'Jordan']);
-    expect(await identities.identify(entry)).toEqual({ kind: 'not-in-team', email: 'jordan@example.test' });
+    expect(await identities.identify(entry)).toEqual({
+      kind: 'not-in-team',
+      email: 'jordan@example.test',
+      source: 'repository',
+    });
   }, 180_000);
 });
 
@@ -166,7 +170,7 @@ describe('US-S-15 — ambiguous identity', () => {
     await setMember(fx, 'Sam', 'shared@example.test', ['reviewer']);
     await git(fx.dir, ['config', 'user.email', 'shared@example.test'], fx.env);
     expect(await projectIdentityView(identities, entry)).toEqual({
-      identity: { kind: 'ambiguous', email: 'shared@example.test', members: ['Jordan', 'Sam'] },
+      identity: { kind: 'ambiguous', email: 'shared@example.test', members: ['Jordan', 'Sam'], source: 'repository' },
       roleViews: [],
       roleView: null,
     });
@@ -285,7 +289,11 @@ describe('bug-029 — the identity is the author the CLI authorises', () => {
     const { fx, entry } = await fresh();
     await git(fx.dir, ['config', 'user.email', memberByName('Morgan').email], fx.env);
     const view = await projectIdentityView(createLocalIdentitySource({ runner, env: { ...fx.env, ...agent } }), entry);
-    expect(view.identity).toEqual({ kind: 'not-in-team', email: OUTSIDER.email });
+    expect(view.identity).toEqual({
+      kind: 'not-in-team',
+      email: OUTSIDER.email,
+      source: 'environment',
+    });
     expect(view.roleViews).toEqual([]);
   }, 120_000);
 

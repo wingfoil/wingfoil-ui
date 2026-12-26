@@ -8,6 +8,8 @@
  */
 import {
   authorEmailOfConfig,
+  authorEmailWithSource,
+  type EmailSource,
   authorEmailVariable,
   gitEnv,
   GIT_READ_ARGS,
@@ -58,10 +60,43 @@ export async function readGitEmail(root: string, options: GitEmailOptions): Prom
   const base = gitEnv(options.env ?? process.env);
   const fromEnv = authorEmailVariable(base);
   if (fromEnv !== undefined) return fromEnv.trim() || undefined;
+  const stdout = await runConfigRead(root, options, base, GIT_READ_ARGS.email);
+  return stdout === undefined ? undefined : authorEmailOfConfig(stdout);
+}
+
+/** The author email and where it comes from (task-129); no `source` when git's scope is unknown. */
+export interface GitEmail {
+  email: string;
+  source?: EmailSource;
+}
+
+/**
+ * {@link readGitEmail} with the source of the email (task-129): `environment` for
+ * `GIT_AUTHOR_EMAIL`, else the scope git reports (`git config --show-scope`), a second read apart
+ * so the snapshot's own read keeps its arguments.
+ */
+export async function readGitEmailSource(root: string, options: GitEmailOptions): Promise<GitEmail | undefined> {
+  const base = gitEnv(options.env ?? process.env);
+  const fromEnv = authorEmailVariable(base);
+  if (fromEnv !== undefined) {
+    const email = fromEnv.trim();
+    return email === '' ? undefined : { email, source: 'environment' };
+  }
+  const stdout = await runConfigRead(root, options, base, GIT_READ_ARGS.emailScoped);
+  return stdout === undefined ? undefined : authorEmailWithSource(stdout);
+}
+
+/** One `git config` read of the author email: its stdout, or `undefined` for no identity. */
+async function runConfigRead(
+  root: string,
+  options: GitEmailOptions,
+  base: NodeJS.ProcessEnv,
+  readArgs: readonly string[],
+): Promise<string | undefined> {
   const result = await options.runner.run({
     file: options.git,
     // As every `GitReads` read (review round 5 s-nit-4): no fsmonitor, no transport.
-    args: [...NO_FSMONITOR, ...NO_TRANSPORT, ...GIT_READ_ARGS.email],
+    args: [...NO_FSMONITOR, ...NO_TRANSPORT, ...readArgs],
     cwd: root,
     env: { ...withoutNames(base, READ_GIT_ENV), ...READ_GIT_ENV },
     ...(options.signal ? { signal: options.signal } : {}),
@@ -74,5 +109,5 @@ export async function readGitEmail(root: string, options: GitEmailOptions): Prom
     // stderr may quote the configuration: only how the process ended is kept.
     throw new GitConfigError(result.ended === 'exit' ? `exit ${String(result.exitCode)}` : result.ended);
   }
-  return authorEmailOfConfig(result.stdout);
+  return result.stdout;
 }

@@ -11,7 +11,7 @@ import { discoverCli } from '../cli/discovery.js';
 import type { ProcessRunner } from '../process/runner.js';
 import { ProjectReads } from '../reads/project-reads.js';
 import { GitNotFoundError, resolveGit } from '../git/git.js';
-import { readGitEmail } from './git-email.js';
+import { readGitEmailSource, type GitEmail } from './git-email.js';
 import { identityView, matchIdentity } from './identity.js';
 
 // No `git` on the `PATH`: the identity cannot be read (the one error of the shared resolver).
@@ -62,12 +62,12 @@ export function createLocalIdentitySource(options: LocalIdentityOptions): Identi
           both.abort();
           throw error;
         });
-      let email: string | undefined;
+      let email: GitEmail | undefined;
       let dna: Awaited<ReturnType<ProjectReads['dna']>>;
       try {
         [email, dna] = await Promise.all([
           failFast(
-            readGitEmail(project.path, {
+            readGitEmailSource(project.path, {
               runner: options.runner,
               git: gitFile,
               signal: both.signal,
@@ -79,7 +79,7 @@ export function createLocalIdentitySource(options: LocalIdentityOptions): Identi
       } finally {
         signal?.removeEventListener('abort', cancel);
       }
-      return matchIdentity(email, dna.data.team.members);
+      return matchIdentity(email?.email, dna.data.team.members, email?.source);
     },
   };
 }
