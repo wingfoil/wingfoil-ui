@@ -1,8 +1,8 @@
 .branch-chip {
   display: inline-block;
-  max-width: 16rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  max-width: min(16rem, 100%);
+  min-width: 0;
+  vertical-align: middle;
   white-space: nowrap;
   padding: 0 0.5rem;
   border: 1px solid var(--border, currentColor);
@@ -16,6 +16,19 @@
   gap: 4px;
 }
 
+/* The name gives way first (ellipsis; the full text is the title); the icon and the suffix stay. */
+.branch-chip > bdi {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.branch-chip > :not(bdi) {
+  flex: none;
+}
+
 .worktree-icon {
   flex: none;
   width: 12px;
@@ -25,11 +38,32 @@
 /* Inside a filter pill or a selector link the badge adds no second border. */
 .filter-link .branch-chip,
 .copy-list a .branch-chip {
-  max-width: none;
+  max-width: 100%;
   padding: 0;
   border: 0;
   border-radius: 0;
   font-size: inherit;
+}
+
+/* The controls that hold a badge may shrink below its content, so a long name never widens the page. */
+.filter-copies,
+.filter-copies > li,
+.filter-copies-group,
+.copy-list > li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.filter-copies .filter-link,
+.copy-list a {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.copy-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
 .filter-copies-group {

@@ -16,7 +16,7 @@ export function BranchChip({ branch, suffix }: { branch: string; suffix?: ReactN
   return (
     <span className="branch-chip">
       <WorktreeIcon />
-      <bdi>{branch}</bdi>
+      <bdi title={branch}>{branch}</bdi>
       {suffix}
     </span>
   );

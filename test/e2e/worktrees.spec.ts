@@ -257,6 +257,62 @@ test.describe('Worktrees — the branch label, the copy filter and the copy sele
     for (let i = 0; i < 3; i++) await expect(items.nth(i).locator('svg.worktree-icon')).toHaveCount(1);
   });
 
+  test('N-195: a very long branch name never widens the page at 400 px, in both themes; the icon and the name stay', async ({
+    page,
+    fixtures,
+    consoles,
+  }) => {
+    const LONG = `feature-${'long-segment-'.repeat(12)}end`;
+    const fx = await fixtures.copy('kanban');
+    await setRemoteHead(fx);
+    await addWorktree(fx, 'l', LONG, [{ id: LOGIN, action: 'change' }]);
+    const c = await consoles.start({ projects: [fx] });
+    await page.setViewportSize({ width: 400, height: 800 });
+    const noOverflow = async (): Promise<void> => {
+      const w = await page.evaluate(() => ({
+        doc: document.documentElement.scrollWidth,
+        view: document.documentElement.clientWidth,
+      }));
+      expect(w.doc).toBeLessThanOrEqual(w.view);
+    };
+    const chipsOk = async (chips: Locator): Promise<void> => {
+      expect(await chips.count()).toBeGreaterThan(0);
+      for (let i = 0; i < (await chips.count()); i++) {
+        const chip = chips.nth(i);
+        await expect(chip.locator('svg.worktree-icon')).toBeVisible();
+        const name = chip.locator('bdi');
+        if (i > 0 || (await name.textContent()) === LONG) await expect(name).toHaveAttribute('title', /\S/);
+        await expect(name).toBeVisible();
+        const box = await chip.boundingBox();
+        expect(box!.width).toBeLessThanOrEqual(400);
+      }
+    };
+    await openList(page, c);
+    await expect(copyFilter(page).getByRole('link')).toHaveCount(2, { timeout: COLD_READ_MS });
+    const longLink = copyFilter(page).getByRole('link').nth(1);
+    await expect(longLink.locator('bdi')).toHaveAttribute('title', LONG);
+    await longLink.click();
+    await expect(page).toHaveURL(/[?&]copy=w[0-9a-f]{16}/);
+    await expect(row(page, LOGIN).locator('.branch-chip')).toBeVisible({ timeout: COLD_READ_MS });
+    const key = new URL(page.url()).searchParams.get('copy')!;
+    for (const theme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: theme });
+      await noOverflow();
+      await chipsOk(page.locator('.memory-row .branch-chip, .filter-copies .branch-chip'));
+    }
+
+    const view = await openElement(page, c, LOGIN, `?copy=${key}`);
+    await view.getByRole('button', { name: 'Copies', exact: true }).click();
+    await expect(view.getByRole('list', { name: 'Copies of this element' }).getByRole('listitem')).toHaveCount(2, {
+      timeout: COLD_READ_MS,
+    });
+    for (const theme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: theme });
+      await noOverflow();
+      await chipsOk(view.locator('.branch-chip'));
+    }
+  });
+
   test('0 serious or critical axe violations on the touched screens, in both themes', async ({
     page,
     fixtures,
