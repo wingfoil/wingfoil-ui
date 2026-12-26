@@ -7,7 +7,7 @@ kind: "minor"
 patch-of: ""           # optional — when kind is "patch": id of the released minor it patches, e.g. "minor-v0.2"
 version: "v0.4"
 pillar: "A"             # REQUIRED — primary feature area of docs/01_vision/06_features.md this wave centers on
-features: [T3, A1, A2, W1, W2, G5, R6, R7, R8, S6]           # REQUIRED — feature IDs covered by this release (from 06_features.md)
+features: [T3, A1, A2, W1, W2, G5]           # REQUIRED — feature IDs covered by this release (from 06_features.md)
 wingfoil_min: "0.3"       # minimum WingFoil CLI version this release needs, e.g. "0.2.2"
 requirements: "docs/03_backlog/04_backlog/by-release/v0.4.json"       # REQUIRED — path to per-release backlog JSON, e.g. "docs/03_backlog/04_backlog/by-release/v0.1.json"
 release-line: "v1"
@@ -16,23 +16,24 @@ tmpl_version: 260929   # Orignal template version
 
 ## Scope
 
-What the WingFoil 0.3 workflow engine and agent execution make possible: next workflow step, agent launch and agent log view; the features moved from v0.3 (workflow tree, ingestion cards and start, timeline axis and git tree, files, command palette) and dl-013's git worktrees; plus three capability upgrades of earlier features on 0.3 — T2 phases, W1 current position, G5 via `workflow start` (every ingestion type whose required fields the engine or a field setter sets).
+What the WingFoil 0.3 workflow engine and agent execution make possible: next workflow step, agent launch and agent log view; the features moved from v0.3 (workflow tree, ingestion cards and start); plus three capability upgrades of earlier features on 0.3 — T2 phases, W1 current position, G5 via `workflow start` (every ingestion type whose required fields the engine or a field setter sets).
 
-- Features (10 features, `07_sequencer.md` v0.8): T3, A1, A2; W1, W2, G5, R6, R7, R8, S6 moved from
-  v0.3 by its release-planning (`release-planning-rel-v0.3-plan`, RP3-7), with the git worktrees of
-  dl-013 (RP3-9). Backlog moved at v0.3 `build-backlog`.
+- Features (6 features, `07_sequencer.md` v0.11): T3, A1, A2; W1, W2, G5 moved from
+  v0.3 by its release-planning (`release-planning-rel-v0.3-plan`, RP3-7). R6, R7, R8, S6 and the
+  git worktrees of dl-013 moved on to v0.3.3: see `patch-v0.3.3`.
 - Journeys served: J3 (complete), J4 step 3, J2 step 1 (phases), J6, J7 (if WingFoil 0.3 sets the required fields; otherwise with the first WingFoil that does).
-- Backlog: `docs/03_backlog/04_backlog/by-release/v0.4.json` — 22 user stories,
-  3 technical tasks (11 stories moved from v0.3, RP3-7); the Memory `task` elements are created from it by
+- Backlog: `docs/03_backlog/04_backlog/by-release/v0.4.json` — 19 backlog items
+  (16 user stories and 3 technical tasks; 25 before the move of R6, R7, R8 and S6 to `patch-v0.3.3`,
+  dl-021 *Rationale*); the Memory `task` elements are created from it by
   this release's `release-planning` (`ref:` = backlog id).
 
-**Scope change decided, not yet applied to the fields above** (`dl-021-scope-and-order-of-the-releases-from-v0.3.1-to-v0.4.1`): this release supports WingFoil v0.4;
-R6, R7, R8, S6 and the git worktrees of dl-013 move to v0.3.3, and the current workflow and phase on the home page's
+**Scope change** (`dl-021-scope-and-order-of-the-releases-from-v0.3.1-to-v0.4.1`): this release supports WingFoil v0.4;
+R6, R7, R8, S6 and the git worktrees of dl-013 moved to v0.3.3 (`features` and the backlog partition applied
+by task-132), and the current workflow and phase on the home page's
 project card, the context crumb in the header and the pack's name in the directive badge join this release. These three
 additions need WingFoil 0.4, above `wingfoil_min` 0.3 (which stays): an explicit exception to the floor rule of
 `docs/01_vision/07_sequencer.md` (dl-021 Decision 6). On a project whose WingFoil lacks what one of them needs, the
-addition is shown read-only with the reason, as feature S3 of `docs/01_vision/06_features.md` says. `features`
-and the backlog change at the release-planning of v0.3.3.
+addition is shown read-only with the reason, as feature S3 of `docs/01_vision/06_features.md` says.
 
 ## Pillar Focus
 
