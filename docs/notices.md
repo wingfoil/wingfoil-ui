@@ -11,10 +11,64 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-132-product-documents-and-backlog-partitions-after-dl-021 -->
+### N-192 · 2026-12-25 · trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
+
+- **Status:** closed 2026-12-26T06:44:43Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-25T23:59:44Z
+- **Line:** trunk
+- **Element:** trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
+- **Reason:** backlog-item.approve@task:task-132-product-documents-and-backlog-partitions-after-dl-021 waits for the approver
+- **Ready:** yes
+- **Head:** 4a8dfcf1
+- **Evidence:** run task-132-product-documents-and-backlog-partitions-after-dl-021/review/1 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a documents and backlog-data task: its checks are the backlog tools, no red-first test: no red-first criterion, red is skipped
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-192 --reason 'Approved backlog-item.approve@task:task-132-product-documents-and-backlog-partitions-after-dl-021 at 4a8dfcf1: run task-132-product-documents-and-backlog-partitions-after-dl-021/review/1 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a documents and backlog-data task: its checks are the backlog tools, no red-first test: no red-first criterion, red is skipped'`
+
+<!-- key:blocked-trunk-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels/done/1 -->
+### N-191 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+
+- **Status:** closed 2026-12-26T06:40:39Z — not shown to be a hang: the same suite takes 14 minutes on the CI (run 51843693207, coverage) and up to 30 here under load, with no output until it ends. Integrate again: run npm test in the background, wait for its end up to 35 minutes, and do not stop it for missing output
+- **Kind:** blocked
+- **Opened:** 2026-12-25T22:19:44Z
+- **Line:** trunk
+- **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+- **Reason:** blocked (run task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels/done/1): `npm test` on the merged integration branch hung with no output for about 15 minutes, so it was stopped and the integration was rolled back
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-191 --how "<what solved it>"`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
+### N-189 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+
+- **Status:** closed 2026-12-25T22:02:39Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-25T18:29:10Z
+- **Line:** trunk
+- **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+- **Reason:** backlog-item.approve@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels waits for the approver
+- **Ready:** yes
+- **Head:** 4c7b8acf
+- **Evidence:** run task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels/review/5 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-189 --reason 'Approved backlog-item.approve@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels at 4c7b8acf: run task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels/review/5 completed'`
+
+<!-- key:blocked-trunk-task-132-product-documents-and-backlog-partitions-after-dl-021/green/1 -->
+### N-190 · 2026-12-25 · trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
+
+- **Status:** closed 2026-12-25T20:44:03Z — the seven Python tools allowed by name in config/runner.yaml at 621d36ac: run the tools and build AC-2 to AC-4
+- **Kind:** blocked
+- **Opened:** 2026-12-25T18:39:53Z
+- **Line:** trunk
+- **Element:** trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
+- **Reason:** blocked (run task-132-product-documents-and-backlog-partitions-after-dl-021/green/1): cannot run build_backlog.py or the check_*.py tools in a headless run (python3 refused, no npm script wraps them); AC-2 to AC-4 cannot be built or verified. Nothing was changed or committed.
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-190 --how "<what solved it>"`
+
 <!-- key:decision-trunk-task-126-move-to-js-yaml-5/design/1 -->
 ### N-188 · 2026-12-25 · trunk:task-126-move-to-js-yaml-5
 
-- **Status:** open
+- **Status:** closed 2026-12-25T20:43:59Z — task-126 deferred to the release-planning of v0.4: the script runner does not start on js-yaml 5
 - **Kind:** decision
 - **Opened:** 2026-12-25T18:21:46Z
 - **Line:** trunk
@@ -25,17 +79,13 @@ command it names.
 <!-- key:blocked-trunk-task-124-tt-perf-02-survives-a-host-network-change-during-navigation/done/1 -->
 ### N-183 · 2026-12-25 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
 
-- **Status:** open
+- **Status:** closed 2026-12-25T20:29:28Z — merged design/dev-loop_v0.3.3 into the branch of task-124 at 46724fc9a5bca3c0360eba8da399970d91a9ed3c: test/README.md header 0.119, the approved code unchanged; format, typecheck and 93 targeted tests passed
 - **Kind:** blocked
 - **Opened:** 2026-12-25T13:28:56Z
 - **Line:** trunk
 - **Element:** trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
 - **Reason:** blocked (run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/done/1): merge conflict in test/README.md when merging design/dev-loop_v0.3.3 into the task branch; the task branch needs those changes reconciled first
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-183 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:halt-trunk-rejected-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
 ### N-187 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels

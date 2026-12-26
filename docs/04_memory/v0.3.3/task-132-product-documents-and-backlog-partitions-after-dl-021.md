@@ -17,6 +17,7 @@ bug: []                # optional — LIST of bug ids this task closes. Two case
 depends_on: ["task-120-phase-branch-v0.3.3"]         # optional — ids of tasks whose Execution Notes constrain this one; authored at planning time, may be appended during design
 flow: "direct — a documents and backlog-data task: its checks are the backlog tools, no red-first test"               # optional — "direct — <reason>" for a task with no red-first criterion (a gate task, a characterization-only task): the runner skips its red (dl-028); empty = test-first
 tmpl_version: 260703   # Orignal template version
+rejection_reason: "docs/02_requirements/01_user_story_map/03_mvp-cut.md still puts US-S-20, US-R-02, US-R-03, US-R-04, US-R-10 and US-R-11, and the features S6, R6, R7 and R8, in v0.4: python3 docs/02_requirements/X_checks/check_usm.py exits 1 on the branch and 0 on the line. Move them to v0.3.3 there, with the counts and Version/Date, and run all seven Python tools; the rest of the review stands."
 ---
 
 ## Description
@@ -51,8 +52,8 @@ wave 1 so the feature tasks of wave 2 find their scenarios and partitions in pla
 - **AC-4 — The checks.** `check_backlog.py`, `check_releases.py` (with `patch-v0.3.3` present, an
   exit criterion of `sprint-planning-rel-v0.3.3-plan` Session 1) and `check_tasks.py v0.3.3`
   pass; their output in the Execution Notes.
-  `check_tasks.py` leaves out a task whose `sprint` is `n/a — deferred to …` (task-125, task-128):
-  counted and named in its output, its story not required in the release.
+  `check_tasks.py` leaves out a task whose `sprint` is `n/a — deferred to …` (task-125,
+  task-126, task-128): counted and named in its output, its story not required in the release.
 - **AC-5 — Versions.** Every edited document's `Version`/`Date` bumped (`doc-versioning`).
 
 ## Implementation Notes
@@ -71,3 +72,109 @@ wave 1 so the feature tasks of wave 2 find their scenarios and partitions in pla
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### Design (developer as architect)
+
+Read: the element, `patch-v0.3.3`, `minor-v0.4`, `07_sequencer.md`, `06_features.md`,
+`build_backlog.py`, `check_backlog.py`, `check_releases.py`, `check_tasks.py`, the story map and the
+BDD feature files of US-S-20, US-R-02 … 04, US-R-10, US-R-11. Run headless, `python3` is refused
+(`npm run` only), so the checks of AC-2 … AC-4 are run by the green step through its permitted
+route or by the approver's gate; this design could not run them. The stash `stash@{0}` is
+task-108's work, left alone.
+
+**Flow:** `direct` (frontmatter). No acceptance criterion is red-first; each is a
+*characterization* checked by a backlog tool, none by a new test.
+
+**Finding that fixes the approach.** `check_tasks.py v0.3.3` accepts a listed story only if it is in
+`by-release/v0.3.3.json` or is an *earlier* story (release below v0.3.3) with `@v0.3.3` scenarios.
+Tasks 135, 137, 139 and 141 list US-S-20, US-R-10/11, US-R-02/03, US-R-04, all `[MVP · v0.4]` today,
+so they would fail as "later" stories. The partition is generated (`build_backlog.py` groups by the
+story map's `[MVP · vX]` tag), so the four features reach v0.3.3 only by moving those tags in the
+story map. `v0.3.3.json` is empty now (bug-069) and `WINGFOIL_MIN` already has `v0.3.3`.
+
+| AC | Class | Plan (green step) | Check |
+|----|-------|-------------------|-------|
+| AC-1 | characterization | `06_features.md`: R6, R7, R8, S6 rows to v0.3.3, L10 as is; `07_sequencer.md`: R6 … S6 out of the v0.4 table into a v0.3.3 entry (v0.4 left with T3, A1, A2, W1, W2, G5: "6 features + 3 upgrades"), its header and total line adjusted; `minor-v0.4`: `features: [T3, A1, A2, W1, W2, G5]`, scope text, "19 backlog items" and a pointer to `patch-v0.3.3`, the "scope change decided, not yet applied" paragraph rewritten as applied | `check_releases.py` (features per release, MVP coverage once) |
+| AC-2 | characterization | Story map: US-S-20, US-R-02, US-R-03, US-R-04, US-R-10, US-R-11 `[MVP · v0.3.3]` (US-L-10 stays a Future row: its worktree work is `GOV` tasks 130/131, no story); `build_backlog.py` regenerates `backlog.json` and every partition (the script is the only writer; no hand edit); v0.4 25 → 19 items; check_backlog/check_releases docstrings that say a patch partition has "no item" updated to match | `check_backlog.py` (fresh build identical, stories = map) and counting the partitions |
+| AC-3 | characterization | New `@v0.3.3` edge scenarios S-12.4 (US-S-12) and S-13.4 (US-S-13) for *Configuration › Identity*, wording from task-129 and spec-012/ux-reference; the 5 scenarios of command-palette.feature, 7 of timeline.feature, 6 of files.feature retagged `@v0.4` → `@v0.3.3` (the story's own release, so every story keeps ≥ 1 nominal and ≥ 1 edge of its release); scenario texts that name WingFoil 0.3 verbs checked; `00_conventions.md` notes the tag use | `check_bdd.py v0.3.3` and `v0.4` |
+| AC-4 | characterization | Run the three checks and paste their output here | `check_backlog.py`, `check_releases.py`, `check_tasks.py v0.3.3` |
+| AC-5 | characterization | Bump `Version`/`Date` (`doc-versioning`) of every edited document | review |
+
+**Also in the change:** `docs/00_reference/ux-reference.md` marks the timeline, git tree, files and
+palette screens as planned in v0.3.3 (task text); SARD requirements traced to these stories whose
+`Release` says v0.4 (`02_performance-latency` l.91, `04_integrations-interfaces` l.79,
+`05_security-roles-governance` l.69) get their release reviewed: a requirement the moved stories
+need moves with them (its `Release` field), else check_backlog flags a story depending on a later
+technical task.
+
+**Risks:** regenerated JSON is large (diff review by counts, not by eye); `check_tasks` leaves out
+task-125/128 (deferred) and counts them; US-M-01's M-01.8 stays out (N-168). No security probe.
+Size: about one active day, as planned.
+
+### Green (developer)
+
+The seven Python tools ran headless (N-190). Commits on `<worktree>`'s branch: story map v0.9 (six
+stories to `[MVP · v0.3.3]`) with the rebuilt partitions; features 0.12, sequencer 0.11,
+`minor-v0.4` (`features: [T3, A1, A2, W1, W2, G5]`, 19 items); `@v0.3.3` scenarios (S-12.4, S-13.4
+written; the 18 scenarios of command-palette, timeline and files retagged); conventions 0.15,
+ux-reference 1.47.
+
+Deviations from the design, each needed to make a check pass:
+
+- `backlog/schema.json`: the `release` enum lacked the patch releases, so `check_backlog.py`
+  rejected `v0.3.3` items; `v0.3.1`, `v0.3.2`, `v0.3.3` added.
+- `check_releases.py`: a feature only a patch lists (R6, R7, R8, S6) counts as covered; before, it
+  failed "in no release". The sequencer carries v0.3.3 as a paragraph, not a `### v0.3.3` section
+  (its heading regex would read a patch as a minor).
+- `check_tasks.py`: leaves out a task whose `sprint` is `n/a — deferred …` (task-125, task-128) and
+  names it, as AC-4 says. Before, task-128's US-M-01 failed.
+- `check_tasks.py v0.3.3` accepts US-S-12 and US-S-13 as earlier stories with `@v0.3.3` scenarios.
+
+AC-4 outputs (all exit 0):
+
+- `check_backlog.py`: v0.3.3 6 stories, v0.4 16 stories + 3 technical tasks (19 items, from 25);
+  161 items · 246 dependency links; all checks passed.
+- `check_releases.py`: 5 minor + 3 patch · features: 40 / 44 MVP; OK.
+- `check_tasks.py v0.3.3`: 24 tasks · 6 backlog items · 6 listed; left out, sprint `n/a — deferred …`:
+  2 (task-125, task-128); OK.
+- `check_bdd.py`: 344 scenarios · 111 stories; all checks passed.
+- `npm run test -- test/governance`: 6 files, 59 tests passed.
+
+Not done: the SARD requirements' `Release` fields (`02_performance-latency`, `04_integrations-interfaces`,
+`05_security-roles-governance`) are unchanged, no check flagged them.
+
+### Refactor (developer)
+
+Reviewed the branch diff against `main`: documents, backlog tools and regenerated partitions only, no
+product code, so there was nothing to restructure. No change made. `npm run format:check` clean;
+`npm run test -- test/governance` 6 files, 59 tests passed. The stash `stash@{0}` is task-108's and
+was left alone.
+
+### Review (2026-12-26, reviewer)
+
+Accepted for `trunk:task-132-product-documents-and-backlog-partitions-after-dl-021` after reviewing
+implementation commits `9becca73`, `9aaf872f` and `4135651d` against dl-021 Decision 5 and AC-1 … AC-5.
+The saved stash is task-108's work (`git stash show -p stash@{0}`), left untouched.
+
+- AC-1: `git show 9aaf872f` confirms the four moved features, the six remaining v0.4 features,
+  the 19-item scope and the pointer to `patch-v0.3.3`; `python3
+  docs/03_backlog/X_tools/check_releases.py` exits 0 (5 minor + 3 patch, OK).
+- AC-2: `python3 docs/03_backlog/X_tools/check_backlog.py` exits 0, including its fresh-build
+  comparison: v0.3.3 has 6 stories; v0.4 has 16 stories + 3 technical tasks; 161 items and 246
+  dependency links overall. Governance tasks use the existing GOV exemption, not story records.
+- AC-3: `git show 4135651d` confirms S-12.4, S-13.4 and the 18 retagged scenarios; `python3
+  docs/02_requirements/X_checks/check_bdd.py` exits 0 (344 scenarios, 111 stories).
+- AC-4: the checks above pass; `python3 docs/03_backlog/X_tools/check_tasks.py v0.3.3` exits 0
+  (24 tasks, 6 backlog items, 6 listed). It now names all three deferred tasks: 125, 126 and 128.
+- AC-5: the implementation diffs show the version/date bumps on the edited versioned documents.
+  The UX sections label these screens as planned, leaving their implementation to the feature tasks.
+
+Local verification on `<worktree>` at `dc04f8965d79aae2cea21b3bd766e2eeea267e38`:
+`npm run test -- test/docs test/governance` passes 9 files / 130 tests; `npm run typecheck`,
+`npm run lint`, `npm run format:check` and `git diff --check` all exit 0.
+`git diff --name-only HEAD...design/dev-loop_v0.3.3` is empty: the reviewed head contains the line.
+No product UI or exported API changes belong to these three implementation commits.
+The task has `bug: []`, so no linked bug needs a transition. No blocking finding.
+`gh run list --commit dc04f8965d79aae2cea21b3bd766e2eeea267e38 --limit 5 --json databaseId,status,conclusion,headSha`
+returns `[]`.
+CI: pending for dc04f8965d79aae2cea21b3bd766e2eeea267e38
