@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:halt-trunk-rejected-task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter -->
 ### N-194 · 2026-12-26 · trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
 
-- **Status:** open
+- **Status:** closed 2026-12-26T17:12:23Z — resumed by the approver
 - **Kind:** halt
 - **Opened:** 2026-12-26T17:11:19Z
 - **Line:** trunk
 - **Element:** trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
 - **Reason:** trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter rejected 2 times in review: rule it first (npx wingfoil memory history task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter)
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/2 -->
 ### N-193 · 2026-12-26 · trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
