@@ -250,3 +250,45 @@ Answers to F1–F3, in `<worktree>`:
 
 Checks in `<worktree>`: `npm run typecheck`, `npm run lint`, `npm run format:check` exit 0;
 `npm run test -- test/harness test/web/copies` 149 passed.
+
+### Review round 2 (2026-12-26, reviewer)
+
+Reviewed `trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter`
+at `a180bbad2d93eead81b97673de3e885fd092d919` against AC-1 through AC-5, spec-013,
+dl-013, dl-030, task-130's Execution Notes and the reviewer directives. No remaining code
+defect identified. The round-1 rework supplies the real-bin worktree spec and fixture, the
+per-criterion ledger, and restores the shared headers while keeping the feature documentation
+(`git diff 5da4f7de HEAD -- docs/user-guide.md docs/00_reference/ux-reference.md CHANGELOG.md`).
+
+Verification in `<worktree>`:
+
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` and
+  `git diff --check`: exit 0.
+- `npm run test -- test/harness test/web/copies test/web/api/error-message.test.ts test/docs
+  test/governance`: 26 files, 376 tests passed.
+- `npm run test:e2e -- test/e2e/worktrees.spec.ts`: 18 passed, six scenarios on each of
+  Chromium, Firefox and WebKit. Scenario 6 asserts zero serious/critical axe violations in both
+  themes on the filtered list, other-copy element page and Not on page. Scenarios 1 through 5
+  verify the branch chips, copy filter/reload, read-only controls, lazy selector/recent marker,
+  Not on state/address and fallback address rewrite.
+- `git diff --name-only HEAD...design/dev-loop_v0.3.3`: empty; phase ancestry check passes.
+  `git diff 5da4f7de HEAD -- test/web/copies`: empty; red's files remain unchanged.
+- `git stash show -p stash@{0}`: unrelated task-108 work, left untouched. Both checkouts were
+  clean before these notes; no product code or tests changed in this review. `bug: []` requires
+  no synchronization.
+
+**Acceptance held for the approver's inspection, not for CI.** AC-4 explicitly requires the
+approver to inspect these screens on this repository against the updated UX reference. The
+rework's AC-4 ledger explicitly leaves that inspection open; no inspection result is recorded.
+`definition-of-done` 1.17, *The criteria before the review*, says: "Nothing is left for later: a
+criterion that cannot be met there ends the step with `RESULT: blocked decision`." The automated
+fixture checks above cannot establish that the approver performed this repository-specific
+inspection. No task transition or park is run: the remaining requirement needs the approver,
+not developer rework. The inspection should cover the list's label/filter/base notice and the
+element page's selector/recent marker, Not on state and read-only actions against ux-reference
+sections 4.2 and 4.4.
+
+Ruling requested: after inspecting these screens on this repository, does the approver accept
+their behavior and presentation against the updated UX reference as satisfying AC-4?
+
+CI: pending for a180bbad2d93eead81b97673de3e885fd092d919

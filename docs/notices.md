@@ -15,6 +15,17 @@ command it names.
 
 <!-- runner:closed -->
 
+<!-- key:decision-trunk-task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/2 -->
+### N-193 · 2026-12-26 · trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+
+- **Status:** closed 2026-12-26T17:08:56Z — rejected by the approver: Inspected on this repository: labels, filter, address, most recent mark and read-only notes accepted. Not accepted: (1) the current copy is not visibly marked. In the Memory list's Copies row the chosen link has aria-current=true but no style (memory.css styles .filter-link only for aria-current=page, or true inside .filter-states), so it looks like the others; the element page's Copies list has no style for it either. Mark the current copy visibly in both, the default copy included, with an e2e assertion. (2) Every badge that stands for a worktree or its branch shows one and the same icon: the branch label on the Memory list's rows and on the element page, each entry of the list's Copies row (an unreadable copy included) and each entry of the element page's Copies list. One shared inline icon in web/src/shell/icons.tsx, decorative (aria-hidden, currentColor), used through one shared component so that a later worktree badge gets it too, with a test that each of these places shows it. (3) Give the list's Copies row a visible label, and make the element page's Copies button look like a disclosure, as Fields does. Update ux-reference 4.2 and 4.4 for the three points.
+- **Kind:** decision
+- **Opened:** 2026-12-26T16:44:28Z
+- **Line:** trunk
+- **Element:** trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+- **Reason:** decision (run task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/2): After inspecting these screens on this repository, does the approver accept their behavior and presentation against ux-reference sections 4.2 and 4.4 as satisfying AC-4 for trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-193 --reason "<ruling>" [--reject]`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-132-product-documents-and-backlog-partitions-after-dl-021 -->
 ### N-192 · 2026-12-25 · trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
 
