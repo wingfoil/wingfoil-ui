@@ -14,7 +14,8 @@ import { useQuery } from '@tanstack/react-query';
 import { createRoute } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { defineMessages, useIntl } from 'react-intl';
-import { elementsQuery, progressQuery, projectConfigQuery } from '../api/queries.js';
+import { copiesQuery, elementsQuery, progressQuery, projectConfigQuery } from '../api/queries.js';
+import { copySearch } from '../copies/model.js';
 import { figureCode } from '../memory/figure.js';
 import { MemoryList } from '../memory/MemoryList.js';
 import { isListedType, MISSING_REFS, typesOf, type ListFilters } from '../memory/model.js';
@@ -38,8 +39,9 @@ function text(value: unknown): string | undefined {
 export function memorySearch(search: Record<string, unknown>): ListFilters {
   const figure = figureCode(search['figure']);
   if (figure !== undefined) return { figure };
+  const copy = copySearch(search['copy']);
   const q = text(search['q']);
-  const typedText = q !== undefined ? { q } : {};
+  const typedText = { ...(q !== undefined ? { q } : {}), ...(copy !== undefined ? { copy } : {}) };
   const type = text(search['type']);
   const state = text(search['state']);
   const bucket = text(search['bucket']);
@@ -58,13 +60,16 @@ function MemoryPage(): ReactNode {
   const intl = useIntl();
   useProjectTitle(pid, intl.formatMessage(LABELS.memory));
   const config = useQuery(projectConfigQuery(pid));
-  const elements = useQuery(elementsQuery(pid, false));
+  const elements = useQuery(elementsQuery(pid, false, filters.copy));
   // The archived elements are read once a listed type is selected (W3-24), then kept for the
   // session; a type the project does not list reads nothing more (review F5).
   const settled = elements.data !== undefined && (config.data !== undefined || config.error !== null);
   const listed =
     settled && filters.type !== undefined && isListedType(typesOf(config.data), elements.data.elements, filters.type);
-  const archived = useQuery({ ...elementsQuery(pid, true), enabled: listed });
+  const archived = useQuery({ ...elementsQuery(pid, true, filters.copy), enabled: listed });
+  // The copies are a git read, made once the elements settled: it never delays the audited list
+  // (spec-013 §6).
+  const copies = useQuery({ ...copiesQuery(pid), enabled: elements.data !== undefined });
   // The figure's ids come with `/progress`, read only while a figure is asked for (D66-8).
   const progress = useQuery({ ...progressQuery(pid), enabled: filters.figure !== undefined });
   return (
@@ -73,6 +78,7 @@ function MemoryPage(): ReactNode {
       filters={filters}
       config={config}
       elements={elements}
+      copies={copies}
       withArchived={listed ? archived : undefined}
       progress={filters.figure !== undefined ? progress : undefined}
     />

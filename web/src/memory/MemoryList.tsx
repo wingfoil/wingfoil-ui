@@ -15,7 +15,7 @@
  * `/progress` — never re-derived; type, state and category names are shown as written.
  */
 import type { UseQueryResult } from '@tanstack/react-query';
-import type { ElementList, ListedElement, Progress, ProjectConfig } from '@wingfoil-ui/contracts';
+import type { CopyList, ElementList, ListedElement, Progress, ProjectConfig } from '@wingfoil-ui/contracts';
 import { Link, useNavigate, useRouter } from '@tanstack/react-router';
 import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -23,6 +23,8 @@ import { ApiError } from '../api/client.js';
 import { useAddressText } from '../shell/address-text.js';
 import { ErrorText } from '../shell/ErrorText.js';
 import { keyText } from '../text/key-text.js';
+import { BranchChip } from '../copies/BranchChip.js';
+import { CopyFilter } from '../copies/CopyFilter.js';
 import { FIGURE_LABELS, figureCode, shownFigure } from './figure.js';
 import { MissingRefsBadge } from './MissingRefsBadge.js';
 import {
@@ -51,6 +53,8 @@ export interface MemoryListProps {
   config: Read<ProjectConfig>;
   /** The non-archived elements (the landing list and the type counts). */
   elements: Read<ElementList>;
+  /** `GET /copies`: the copies and the base branch, read after the elements (task-131). */
+  copies?: Read<CopyList> | undefined;
   /** Every element, archived ones included: read once a type is selected (W3-24). */
   withArchived?: Read<ElementList> | undefined;
   /** `GET /progress`: read while a figure is in the URL (task-066 D66-8). */
@@ -105,6 +109,11 @@ function withText(filters: ListFilters, q: string | undefined): ListFilters {
   return q ? { ...filters, q } : without(filters, 'q');
 }
 
+/** `filters` with the copy listed; the default copy is no parameter (task-131). */
+function withCopy(filters: ListFilters, copy: string | undefined): ListFilters {
+  return copy !== undefined ? { ...filters, copy } : without(filters, 'copy');
+}
+
 /** Whether two filter sets are the same (every parameter the list reads). */
 function sameFilters(a: ListFilters, b: ListFilters): boolean {
   return (
@@ -113,7 +122,8 @@ function sameFilters(a: ListFilters, b: ListFilters): boolean {
     a.bucket === b.bucket &&
     a.missing === b.missing &&
     a.figure === b.figure &&
-    a.q === b.q
+    a.q === b.q &&
+    a.copy === b.copy
   );
 }
 
@@ -183,7 +193,7 @@ function FilterLink({
   count: number;
   tone?: string | undefined;
 }): ReactNode {
-  const target = withText(search, applied.q);
+  const target = withCopy(withText(search, applied.q), applied.copy);
   const current = sameFilters(applied, target) ? 'page' : parent ? 'true' : undefined;
   // No `aria-label`: the accessible name is the content, "<name> <count> <unit>", so that the
   // visible text is part of it (label in name, WCAG 2.5.3); the unit is the hidden part.
@@ -216,7 +226,17 @@ function Age({ since, now }: { since: string | undefined; now: number }): ReactN
 }
 
 /** One row: a link to the element panel. */
-function Row({ pid, element, now }: { pid: string; element: ListedElement; now: number }): ReactNode {
+function Row({
+  pid,
+  element,
+  now,
+  copy,
+}: {
+  pid: string;
+  element: ListedElement;
+  now: number;
+  copy: string | undefined;
+}): ReactNode {
   const tone = element.descriptor?.tone;
   const descriptionId = useId();
   const missing = element.missingCategories;
@@ -226,6 +246,7 @@ function Row({ pid, element, now }: { pid: string; element: ListedElement; now: 
         className="memory-row"
         to="/p/$pid/e/$eid"
         params={{ pid, eid: element.id }}
+        search={copy !== undefined ? { copy } : {}}
         data-eid={element.id}
         aria-describedby={missing !== undefined ? descriptionId : undefined}
         onClick={(event) => {
@@ -238,6 +259,7 @@ function Row({ pid, element, now }: { pid: string; element: ListedElement; now: 
           <span className="memory-title">{element.title}</span>
           <span className="memory-id">{keyText(element.id)}</span>
         </span>
+        {element.branch !== undefined && <BranchChip branch={element.branch.branch} />}
         {element.localChanges && (
           <span className="memory-badge">
             <FormattedMessage id="memory.localChanges" />
@@ -257,6 +279,7 @@ export function MemoryList({
   filters: requested,
   config,
   elements,
+  copies,
   withArchived,
   progress,
 }: MemoryListProps): ReactNode {
@@ -350,6 +373,7 @@ export function MemoryList({
     filters.missing,
     filters.figure,
     filters.q,
+    filters.copy,
   ]);
   // Without a `count`, the announcement of a refresh; with it, the result of a text change.
   const [announcement, setAnnouncement] = useState<{ n: number; filterKey: string; count?: number } | undefined>(
@@ -403,9 +427,9 @@ export function MemoryList({
               )
             : intl.formatMessage(bucketLabel)
           : undefined;
-  const clearSearch = withText(
-    filters.missing !== undefined && selected !== undefined ? { type: selected } : {},
-    filters.q,
+  const clearSearch = withCopy(
+    withText(filters.missing !== undefined && selected !== undefined ? { type: selected } : {}, filters.q),
+    filters.copy,
   );
   // "No element matches the text" only when the other filters alone would list rows.
   const emptiedByText = filters.q !== undefined && filterRows(pool, without(filters, 'q'), shown?.ids).length > 0;
@@ -479,6 +503,30 @@ export function MemoryList({
               <FormattedMessage
                 id="memory.notice.missingCapped"
                 values={{ count: missingRefs.capped.length, ids: intl.formatList(missingRefs.capped) }}
+              />
+            </p>
+          )}
+          {copies?.data !== undefined && (
+            <CopyFilter
+              copies={copies.data}
+              current={requested.copy}
+              link={(copy, current, label) => (
+                <SearchLink
+                  className="filter-link"
+                  pid={pid}
+                  search={withCopy(without(applied, 'figure'), copy.copy)}
+                  current={current}
+                >
+                  {label}
+                </SearchLink>
+              )}
+            />
+          )}
+          {requested.copy !== undefined && (
+            <p className="memory-notice">
+              <FormattedMessage
+                id="memory.copies.readOnly"
+                values={{ branch: <bdi>{list.copy?.label ?? requested.copy}</bdi> }}
               />
             </p>
           )}
@@ -618,7 +666,7 @@ export function MemoryList({
           )}
           <ul ref={listRef} className="memory-rows" aria-label={intl.formatMessage({ id: 'memory.list.label' })}>
             {rows.map((e) => (
-              <Row key={e.id} pid={pid} element={e} now={now} />
+              <Row key={e.id} pid={pid} element={e} now={now} copy={filters.copy} />
             ))}
           </ul>
           {rows.length === 0 && (selected === undefined || configSettled) && (filters.q === undefined || ready) && (

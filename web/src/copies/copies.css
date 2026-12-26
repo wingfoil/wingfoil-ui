@@ -1,0 +1,34 @@
+.branch-chip {
+  display: inline-block;
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 0.5rem;
+  border: 1px solid var(--border, currentColor);
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.copy-selector {
+  margin: 0.5rem 0;
+}
+
+.copy-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.copy-state,
+.copy-recent {
+  margin-inline-start: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.copy-recent {
+  font-weight: 600;
+}

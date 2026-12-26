@@ -60,10 +60,12 @@ export interface CandidatesProps {
   detail: AmbiguousIdDetail;
   /** Where a candidate opens: its element page (default), or the side panel of the current view. */
   linkTo?: 'page' | 'panel';
+  /** The copy the address names: a candidate's page keeps it (task-131). */
+  copy?: string | undefined;
 }
 
 /** The list of candidates, each a link to its element page. */
-export function Candidates({ pid, eid, detail, linkTo = 'page' }: CandidatesProps): ReactNode {
+export function Candidates({ pid, eid, detail, linkTo = 'page', copy }: CandidatesProps): ReactNode {
   const headingId = useId();
   const heading = <FormattedMessage id="element.candidates.title" values={{ id: <bdi>{keyText(eid)}</bdi> }} />;
   return (
@@ -88,7 +90,12 @@ export function Candidates({ pid, eid, detail, linkTo = 'page' }: CandidatesProp
                 <CandidateText candidate={c} />
               </Link>
             ) : (
-              <Link className="candidate-link" to="/p/$pid/e/$eid" params={{ pid, eid: c.id }}>
+              <Link
+                className="candidate-link"
+                to="/p/$pid/e/$eid"
+                params={{ pid, eid: c.id }}
+                search={copy !== undefined ? { copy } : {}}
+              >
                 <CandidateText candidate={c} />
               </Link>
             )}

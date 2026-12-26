@@ -4,6 +4,7 @@
  * (REQ-INT-09); `repo`, `projects` and a stream reconnect invalidate (`api/events.ts`).
  */
 import type {
+  CopyList,
   DirectiveList,
   ElementList,
   MemoryEventsPage,
@@ -78,11 +79,27 @@ export function projectConfigQuery(pid: string) {
  * by the Memory list and the documentation index (same key, one read per repository state); the
  * archived read costs two more CLI processes, so it is made only when a view needs it (spec-001).
  */
-export function elementsQuery(pid: string, archived: boolean) {
+export function elementsQuery(pid: string, archived: boolean, copy?: string) {
+  const params = [archived ? 'archived=true' : '', copy !== undefined ? `copy=${encodeURIComponent(copy)}` : '']
+    .filter(Boolean)
+    .join('&');
   return queryOptions({
-    queryKey: queryKeys.project(pid, 'elements', { archived }),
-    queryFn: ({ signal }) =>
-      apiGet<ElementList>(`${projectPath(pid)}/elements${archived ? '?archived=true' : ''}`, signal),
+    queryKey:
+      copy === undefined
+        ? queryKeys.project(pid, 'elements', { archived })
+        : queryKeys.project(pid, 'elements', { archived, copy }),
+    queryFn: ({ signal }) => apiGet<ElementList>(`${projectPath(pid)}/elements${params ? `?${params}` : ''}`, signal),
+  });
+}
+
+/**
+ * `GET /api/p/:pid/copies`: the copies of the repository and the base branch (spec-013 §5). A git
+ * read, no CLI call; the Memory list reads it after its elements settled.
+ */
+export function copiesQuery(pid: string) {
+  return queryOptions({
+    queryKey: queryKeys.project(pid, 'copies'),
+    queryFn: ({ signal }) => apiGet<CopyList>(`${projectPath(pid)}/copies`, signal),
   });
 }
 

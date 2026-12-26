@@ -17,7 +17,8 @@ import { createRoute, useCanGoBack, useRouter, useRouterState } from '@tanstack/
 import { useCallback, useEffect, useRef, type ReactNode } from 'react';
 import { directivesQuery, projectHeaderQuery } from '../api/queries.js';
 import { ElementPage } from '../element/ElementPage.js';
-import { elementKeys, elementQuery, historyQuery, isPathSyntaxId, notFound } from '../element/queries.js';
+import { copySearch } from '../copies/model.js';
+import { elementQuery, historyQuery, isPathSyntaxId, notFound } from '../element/queries.js';
 import { TITLES, usePageTitle, useProjectName } from '../shell/page-title.js';
 import { keyText } from '../text/key-text.js';
 import { projectRoute } from './project.js';
@@ -43,6 +44,7 @@ function focusMainWhenLost(): void {
 
 function ElementRoutePage(): ReactNode {
   const { pid, eid } = elementRoute.useParams();
+  const { copy } = elementRoute.useSearch();
   const router = useRouter();
   const canGoBack = useCanGoBack();
   const focusReason = useRouterState({ select: (s) => s.location.state.gateFocus === true });
@@ -56,20 +58,38 @@ function ElementRoutePage(): ReactNode {
   }, [router]);
   usePageTitle(TITLES.projectElement, { project: useProjectName(pid), element: keyText(eid) });
   const queryClient = useQueryClient();
-  const read = useQuery(elementQuery(pid, eid));
+  const read = useQuery(elementQuery(pid, eid, copy));
   const answered = read.data;
   // An answered id the URL parser would read as path syntax is no address: not found (checker N-2).
   const unusable = answered !== undefined && answered.element.id !== eid && isPathSyntaxId(answered.element.id);
   const element = unusable ? { data: undefined, error: NOT_FOUND } : read;
   // A short id: seed the full id's query with this answer and replace the address (D62-4). The
-  // target is the server's `element.id`, under this project's `/e/` (spec-011 §6).
+  // target is the server's `element.id`, under this project's `/e/` (spec-011 §6). An answer that
+  // names a copy the address does not (the fallback, spec-013 §7) adds `copy=<key>` the same way.
   useEffect(() => {
-    if (answered === undefined || answered.element.id === eid || isPathSyntaxId(answered.element.id)) return;
+    if (answered === undefined) return;
     const full = answered.element.id;
-    queryClient.setQueryData(elementKeys.detail(pid, full), answered);
+    const idChanged = full !== eid && !isPathSyntaxId(full);
+    const key = copy ?? answered.copy?.key;
+    const copyChanged = copy === undefined && key !== undefined;
+    if (!idChanged && !copyChanged) return;
+    const target = idChanged ? full : eid;
+    queryClient.setQueryData(elementQuery(pid, target, key).queryKey, answered);
     const { state, hash } = router.state.location;
-    void router.navigate({ to: '/p/$pid/e/$eid', params: { pid, eid: full }, hash, state, replace: true });
-  }, [answered, eid, pid, queryClient, router]);
+    void router.navigate({
+      to: '/p/$pid/e/$eid',
+      params: { pid, eid: target },
+      search: key !== undefined ? { copy: key } : {},
+      hash,
+      state,
+      replace: true,
+    });
+  }, [answered, copy, eid, pid, queryClient, router]);
+  // The history waits for the answer and reads the copy the answer names, never the default first.
+  const history = useQuery({
+    ...historyQuery(pid, eid, copy ?? answered?.copy?.key),
+    enabled: answered !== undefined && answered.element.id === eid,
+  });
   // Back to where the page was opened from inside the application, else to the project's Memory
   // list (spec-011 §2); then the focus goes to the destination's main region, unless the
   // destination placed it itself (e.g. the Memory list on the row of this element).
@@ -98,7 +118,8 @@ function ElementRoutePage(): ReactNode {
       pid={pid}
       eid={eid}
       element={element}
-      history={useQuery(historyQuery(pid, eid))}
+      history={history}
+      copy={copy}
       directives={useQuery(directivesQuery(pid))}
       header={useQuery(projectHeaderQuery(pid))}
       focusReason={focusReason}
@@ -112,5 +133,9 @@ function ElementRoutePage(): ReactNode {
 export const elementRoute = createRoute({
   getParentRoute: () => projectRoute,
   path: 'e/$eid',
+  validateSearch: (search: Record<string, unknown>): { copy?: string } => {
+    const copy = copySearch(search['copy']);
+    return copy !== undefined ? { copy } : {};
+  },
   component: ElementRoutePage,
 });
