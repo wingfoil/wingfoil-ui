@@ -449,6 +449,21 @@ export class GitReads {
   }
 
   /**
+   * {@link GitReads.email} with the source of the email (task-129): `environment` for
+   * `GIT_AUTHOR_EMAIL`, else the scope git reports; one process, the scoped read.
+   */
+  async emailSource(): Promise<{ email: string; source?: EmailSource } | undefined> {
+    const fromEnv = authorEmailVariable(this.base);
+    if (fromEnv !== undefined) {
+      const email = fromEnv.trim();
+      return email === '' ? undefined : { email, source: 'environment' };
+    }
+    const result = await this.run(GIT_READ_ARGS.emailScoped);
+    if (!result.drained && result.ended === 'exit' && isNoIdentityExit(result.exitCode)) return undefined;
+    return authorEmailWithSource(this.check(result).stdout);
+  }
+
+  /**
    * The regular files at the commit `head` under `dirs` (Memory directories relative to the project):
    * path relative to the project root → blob id (one `git ls-tree -r`; no directory → no process).
    */
