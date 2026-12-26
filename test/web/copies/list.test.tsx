@@ -183,6 +183,26 @@ it('AC-3 — an unknown copy key shows the refusal text on the list', async () =
   expect(alert.textContent ?? '').toMatch(/copy/i);
 });
 
+it('N-193 — the filter has a visible Copies label and every entry, the unreadable one too, carries the worktree icon', async () => {
+  stubApi(api());
+  renderApp(`/p/${PID}/memory`);
+  const filter = await screen.findByRole('list', { name: 'Copies' });
+  expect(document.querySelector('.filter-copies-label')?.textContent).toBe('Copies');
+  const items = within(filter).getAllByRole('listitem');
+  expect(items).toHaveLength(3);
+  for (const item of items) {
+    expect(item.querySelector('svg.worktree-icon')?.getAttribute('aria-hidden')).toBe('true');
+  }
+  expect(items[2]!.textContent).toContain('(unreadable)');
+});
+
+it('N-193 — a row with a branch label shows the chip with the worktree icon', async () => {
+  stubApi(api());
+  renderApp(`/p/${PID}/memory?copy=${WT}`);
+  await screen.findByRole('link', { name: /Title of k-003-gamma/ });
+  expect(document.querySelector('.memory-row .branch-chip svg.worktree-icon')).not.toBeNull();
+});
+
 it('spec-013 §6 — a default list never reads another copy', async () => {
   const fetch = stubApi(api());
   renderApp(`/p/${PID}/memory`);

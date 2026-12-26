@@ -10,6 +10,82 @@
   font-size: 0.8125rem;
 }
 
+.branch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.worktree-icon {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+
+/* Inside a filter pill or a selector link the badge adds no second border. */
+.filter-link .branch-chip,
+.copy-list a .branch-chip {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font-size: inherit;
+}
+
+.filter-copies-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-copies-label {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.copy-unreadable {
+  margin-inline-start: 4px;
+}
+
+/* The current copy, visibly, in the filter (the default copy too): the filled pill of a page filter. */
+.filter-copies .filter-link[aria-current='true'] {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+/* ... and in the selector: a filled row, bold. */
+.copy-list a[aria-current] {
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--tone-active-bg);
+  color: var(--tone-active-fg);
+  font-weight: 600;
+}
+
+.copy-list a {
+  display: inline-flex;
+  padding: 1px 8px;
+  border-radius: 6px;
+}
+
+/* The disclosure of the selector: the Fields box's button and triangle (element.css). */
+.copy-toggle:hover {
+  background: var(--color-surface-2);
+}
+
+.copy-toggle::before {
+  content: '';
+  border-block: 4px solid transparent;
+  border-left: 6px solid currentColor;
+}
+
+.copy-toggle[aria-expanded='true']::before {
+  transform: rotate(90deg);
+}
+
 .copy-selector {
   margin: 0.5rem 0;
 }

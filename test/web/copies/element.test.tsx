@@ -127,6 +127,24 @@ it('AC-2 — the selector lists every copy with its state and marks the most rec
   expect(items[2]!.textContent).toMatch(/not on this copy/i);
 });
 
+it('N-193 — every selector entry carries the worktree icon, the element page chip too, and the button is a disclosure', async () => {
+  stubApi(api());
+  renderApp(`/p/${PID}/e/${EID}?copy=${WT}`);
+  const page = await screen.findByRole('region', { name: 'Password reset' });
+  const list = await screen.findByRole('list', { name: 'Copies of this element' });
+  const items = within(list).getAllByRole('listitem');
+  expect(items).toHaveLength(3);
+  for (const item of items) expect(item.querySelector('svg.worktree-icon')).not.toBeNull();
+  expect(page.querySelector('.branch-chip svg.worktree-icon')).not.toBeNull();
+  expect(screen.getByRole('button', { name: 'Copies' }).className).toContain('copy-toggle');
+  // Exactly the current copy is marked.
+  expect(
+    within(list)
+      .getAllByRole('link')
+      .filter((l) => l.hasAttribute('aria-current')),
+  ).toHaveLength(1);
+});
+
 it('AC-2 — marks no copy as most recent when the server marked none', async () => {
   stubApi(
     api({

@@ -116,7 +116,7 @@ test.describe('Worktrees — the branch label, the copy filter and the copy sele
     await expect(page).toHaveURL(new RegExp(`/e/${LOGIN}\\?copy=${key}`));
     const view = elementView(page);
     await expectFirstLoad(view.locator('.type-tag'));
-    await expect(view.locator('.branch-chip')).toHaveText('feature-a');
+    await expect(view.locator('.branch-chip').first()).toHaveText('feature-a');
     // Read-only (dl-013): no submit or decision control.
     await expect(view.getByText(/cannot be changed from here/)).toBeVisible();
     await expect(page.locator('.element-footer')).toHaveCount(0);
@@ -151,7 +151,7 @@ test.describe('Worktrees — the branch label, the copy filter and the copy sele
     // Choosing the copy keeps the element's address form and shows the copy's label.
     await a.getByRole('link', { name: 'feature-a' }).click();
     await expect(page).toHaveURL(new RegExp(`/p/${c.pids[0]}/e/${LOGIN}\\?copy=w[0-9a-f]{16}$`));
-    await expect(elementView(page).locator('.branch-chip')).toHaveText('feature-a', { timeout: COLD_READ_MS });
+    await expect(elementView(page).locator('.branch-chip').first()).toHaveText('feature-a', { timeout: COLD_READ_MS });
 
     // And back to the default copy: no parameter.
     await elementView(page)
@@ -188,7 +188,7 @@ test.describe('Worktrees — the branch label, the copy filter and the copy sele
     await expect(page.getByRole('heading', { level: 1, name: 'Session timeout' })).toBeVisible({
       timeout: COLD_READ_MS,
     });
-    await expect(elementView(page).locator('.branch-chip')).toHaveText('feature-b');
+    await expect(elementView(page).locator('.branch-chip').first()).toHaveText('feature-b');
   });
 
   test('an element only in another copy opens there, and its address names the copy', async ({
@@ -205,12 +205,56 @@ test.describe('Worktrees — the branch label, the copy filter and the copy sele
     const c = await consoles.start({ projects: [fx] });
     const view = await openElement(page, c, NEW);
     await expect(page).toHaveURL(new RegExp(`/e/${NEW}\\?copy=w[0-9a-f]{16}$`), { timeout: COLD_READ_MS });
-    await expect(view.locator('.branch-chip')).toHaveText('feature-a');
+    await expect(view.locator('.branch-chip').first()).toHaveText('feature-a');
     await expect(page.locator('.element-footer')).toHaveCount(0);
     // An id no copy holds stays the plain not found: no *Not on* state.
     await openConsole(page, c, { path: `/p/${c.pids[0]}/e/task-999-nowhere` });
     await expect(page.getByRole('alert').first()).toBeVisible({ timeout: COLD_READ_MS });
     await expect(page.getByRole('heading', { level: 1, name: /^Not on / })).toHaveCount(0);
+  });
+
+  test('N-193: the current copy is visibly marked, every badge carries the worktree icon, the controls are discoverable', async ({
+    page,
+    fixtures,
+    consoles,
+  }) => {
+    const c = await consoles.start({ projects: [await twoWorktrees(fixtures)] });
+    const bg = (l: Locator): Promise<string> => l.evaluate((e) => getComputedStyle(e).backgroundColor);
+    await openList(page, c);
+    const links = copyFilter(page).getByRole('link');
+    await expect(links).toHaveCount(3, { timeout: COLD_READ_MS });
+    // A visible label names the filter, and the default copy (current) is visibly different from the others.
+    await expect(page.locator('.filter-copies-label')).toBeVisible();
+    await expect(page.locator('.filter-copies-label')).toHaveText('Copies');
+    const defaultLink = links.first();
+    await expect(defaultLink).toHaveAttribute('aria-current', 'true');
+    const other = links.nth(1);
+    expect(await bg(defaultLink)).not.toBe(await bg(other));
+    // Every filter entry carries the same decorative icon.
+    for (let i = 0; i < 3; i++) {
+      const icon = links.nth(i).locator('svg.worktree-icon');
+      await expect(icon).toHaveCount(1);
+      await expect(icon).toHaveAttribute('aria-hidden', 'true');
+    }
+    await chooseCopy(page, 'feature-a');
+    const current = copyFilter(page).getByRole('link', { name: 'feature-a' });
+    await expect(current).toHaveAttribute('aria-current', 'true');
+    expect(await bg(current)).not.toBe(await bg(links.first()));
+    await expect(row(page, LOGIN).locator('.branch-chip svg.worktree-icon')).toHaveCount(1);
+
+    // The element page: the selector button is a disclosure (the Fields presentation) and its current
+    // entry, the default copy included, is visibly marked.
+    const view = await openElement(page, c, LOGIN);
+    const toggle = view.getByRole('button', { name: 'Copies', exact: true });
+    expect(await toggle.evaluate((e) => getComputedStyle(e, '::before').borderLeftWidth)).toBe('6px');
+    await toggle.click();
+    const list = view.getByRole('list', { name: 'Copies of this element' });
+    await expect(list.getByRole('listitem')).toHaveCount(3, { timeout: COLD_READ_MS });
+    const items = list.getByRole('link');
+    const defaultItem = items.first();
+    await expect(defaultItem).toHaveAttribute('aria-current', /^(true|page)$/);
+    expect(await bg(defaultItem)).not.toBe(await bg(items.nth(1)));
+    for (let i = 0; i < 3; i++) await expect(items.nth(i).locator('svg.worktree-icon')).toHaveCount(1);
   });
 
   test('0 serious or critical axe violations on the touched screens, in both themes', async ({
@@ -227,7 +271,7 @@ test.describe('Worktrees — the branch label, the copy filter and the copy sele
 
     const view = await openElement(page, c, LOGIN, `?copy=${key}`);
     await expect(view.getByRole('list', { name: 'Copies of this element' })).toBeVisible({ timeout: COLD_READ_MS });
-    await expect(view.locator('.branch-chip')).toBeVisible();
+    await expect(view.locator('.branch-chip').first()).toBeVisible();
     expect(await scanThemes(page)).toEqual([]);
 
     await openConsole(page, c, { path: `/p/${c.pids[0]}/e/${TIMEOUT}?copy=${key}` });

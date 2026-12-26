@@ -12,6 +12,7 @@ import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 import { ErrorText } from '../shell/ErrorText.js';
 import { ApiError } from '../api/client.js';
 import { elementCopiesQuery } from '../element/queries.js';
+import { BranchChip } from './BranchChip.js';
 import { copyKey, DEFAULT_COPY } from './model.js';
 import './copies.css';
 
@@ -45,7 +46,7 @@ export function CopySelector({ pid, eid, copy, forceOpen }: CopySelectorProps): 
     <div className="copy-selector">
       <button
         type="button"
-        className="button button-quiet"
+        className="button copy-toggle"
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpened((o) => !o)}
@@ -76,9 +77,10 @@ export function CopySelector({ pid, eid, copy, forceOpen }: CopySelectorProps): 
                     to="/p/$pid/e/$eid"
                     params={{ pid, eid }}
                     search={copyKey(c.key)}
+                    activeOptions={{ exact: true, includeSearch: true }}
                     aria-current={c.key === current ? 'true' : undefined}
                   >
-                    <bdi>{c.label}</bdi>
+                    <BranchChip branch={c.label} />
                   </Link>
                   <span className="copy-state">{intl.formatMessage(STATES[c.state])}</span>
                   {c.recent && (

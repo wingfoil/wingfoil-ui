@@ -822,7 +822,9 @@ copies exist but no base branch resolves, a note on the Memory list says why. On
 this copy*, *copy unreadable*) and marks the *most recent* one, if any; choosing a copy opens the same
 element from it (`?copy=<key>`, none for the main copy). A copy without the element shows *Not on
 `<branch>`* in place of the element, with the list of copies beside it; an element read from another
-copy shows no *Submit*, *Approve* or *Reject*. Branch and copy names are shown as the server escaped
+copy shows no *Submit*, *Approve* or *Reject*. The *Copies* row is labelled *Copies*; the name of a
+branch or copy always appears with a small worktree icon, and the copy being shown is highlighted in
+the row and in the element page's list. Branch and copy names are shown as the server escaped
 them.
 
 A project's repository may have several git worktrees (copies). The console's API

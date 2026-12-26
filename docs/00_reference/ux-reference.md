@@ -160,7 +160,11 @@ member and for a user not identified.
   copy* / *copy unreadable* and a *most recent* mark on at most one; it opens at once on a page that
   names a copy, and the copies are read only then. A copy without the element shows *Not on
   `<branch>`* as the page's level-1 heading (status 404 kept, no redirect). An element read from
-  another copy shows a note and no gate footer.
+  another copy shows a note and no gate footer. (N-193) The *Copies* button has the *Fields*
+  disclosure presentation (the drawn triangle, turned when open). Every entry of the list is the
+  common worktree badge (a decorative worktree icon, `aria-hidden`, in the text colour, then the
+  name); the *current* copy — the main copy included — is visibly marked (a filled row, bold), not
+  only by `aria-current`.
 - **v0.1 (dev-loop task-015, decided by the user, W4-8):** the drawer is **non-modal** — no backdrop over the header and sidebar and no focus trap, so the shell (project switcher included) stays operable while it is open; focus moves into the panel on open, *Close* and Escape close it and return focus. **v0.2 (bug-018, task-043 AC-7, decided by the approver):** the focus returns to the opener — the control that opened the panel — when it is one of: the Memory list's row (X-06.3), or on Today a *Requires you* action, a *Requires you* title link, a *Waiting on others* link or an item of the all-roles summary (review rounds 1–2, D43-10) — also after the gate footer's *Cancel*, and while that control is still listed. Otherwise the focus goes to the main region: when the opener is no longer listed (e.g. a decided gate left *Requires you*), and when the panel was opened another way — an item of the notification bell (it opens the panel from a popover that closes), its address, or another link.
 - Type tag, id, **Edit**, close.
 - Title; **state machine** as chips (past / current / future).
@@ -317,7 +321,10 @@ member and for a user not identified.
   it came from the base branch). With more than one copy: a *Copies* row of links (main copy first,
   an unreadable copy as plain text), `?copy=<key>` in the address, a read-only note on another copy,
   and a note saying why when no base branch resolves. The element page's *Copies* disclosure (§4.2)
-  is the other half.
+  is the other half. (N-193) The *Copies* row has a visible *Copies* label before its links; the
+  branch chip of a row, every entry of the row (an unreadable copy too, marked *(unreadable)*) and
+  every entry of the element page's selector are the same worktree badge (decorative icon, then the
+  name); the current copy — the main copy included — is a filled pill, as the type filter's.
 - Row 1: type filters (from `memory.yaml`) with counts + compact **"+ Ingestion"** button.
 - Note: where elements of the selected type come from (ingestion or main workflow step).
 - Row 2: state filters — with *All types*: buckets *To approve · In progress ·

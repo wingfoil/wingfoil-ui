@@ -5,8 +5,10 @@
  * shows one copy at a time; choosing one sets `?copy=` (none for the default copy).
  */
 import type { CopyList } from '@wingfoil-ui/contracts';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
+import { BranchChip } from './BranchChip.js';
+import './copies.css';
 import { copyKey, DEFAULT_COPY } from './model.js';
 
 /** Props of {@link CopyFilter}. */
@@ -21,6 +23,7 @@ export interface CopyFilterProps {
 /** The filter row and the base branch notice; nothing for a single copy. */
 export function CopyFilter({ copies, current, link }: CopyFilterProps): ReactNode {
   const intl = useIntl();
+  const labelId = useId();
   if (copies.copies.length < 2) return null;
   const shown = current ?? DEFAULT_COPY;
   return (
@@ -37,19 +40,31 @@ export function CopyFilter({ copies, current, link }: CopyFilterProps): ReactNod
           />
         </p>
       )}
-      <ul className="filter-row filter-copies" aria-label={intl.formatMessage({ id: 'memory.copies.label' })}>
-        {copies.copies.map((c) => (
-          <li key={c.key}>
-            {c.readable ? (
-              link(copyKey(c.key), c.key === shown ? 'true' : undefined, <bdi>{c.label}</bdi>)
-            ) : (
-              <span className="filter-link">
-                <FormattedMessage id="memory.copies.unreadable" values={{ label: <bdi>{c.label}</bdi> }} />
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
+      <div className="filter-copies-group">
+        <span className="filter-copies-label" id={labelId}>
+          {intl.formatMessage({ id: 'memory.copies.label' })}
+        </span>
+        <ul className="filter-row filter-copies" aria-labelledby={labelId}>
+          {copies.copies.map((c) => (
+            <li key={c.key}>
+              {c.readable ? (
+                link(copyKey(c.key), c.key === shown ? 'true' : undefined, <BranchChip branch={c.label} />)
+              ) : (
+                <span className="filter-link">
+                  <BranchChip
+                    branch={c.label}
+                    suffix={
+                      <span className="copy-unreadable">
+                        {intl.formatMessage({ id: 'memory.copies.unreadableMark' })}
+                      </span>
+                    }
+                  />
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
     </>
   );
 }

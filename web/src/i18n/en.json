@@ -210,7 +210,7 @@
   "memory.copies.noBase": "No base branch to label the elements by: {reason, select, missing {the configured base branch does not exist} other {none is configured and the repository names none}}.",
   "memory.copies.noBase.label": "Base branch",
   "memory.copies.readOnly": "Read from {branch}: this copy is read-only here.",
-  "memory.copies.unreadable": "{label} (unreadable)",
+  "memory.copies.unreadableMark": "(unreadable)",
   "memory.count": "{count, plural, =0 {No element} one {# element} other {# elements}}",
   "memory.empty.filter": "No element matches these filters.",
   "memory.empty.text": "No element matches “{text}”",
