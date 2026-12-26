@@ -92,7 +92,13 @@ describe('US-S-12 — recognised from git', () => {
     await git(fx.dir, ['config', 'user.email', 'jordan@example.test'], fx.env);
     const view = await projectIdentityView(source(fx), entry);
     expect(view).toEqual({
-      identity: { kind: 'member', email: 'jordan@example.test', name: 'Jordan', roles: ['developer'], source: 'repository' },
+      identity: {
+        kind: 'member',
+        email: 'jordan@example.test',
+        name: 'Jordan',
+        roles: ['developer'],
+        source: 'repository',
+      },
       roleViews: ['developer'],
       roleView: 'developer',
     });

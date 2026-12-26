@@ -9,6 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useId, type ReactNode } from 'react';
 import { defineMessages, FormattedMessage, useIntl, type MessageDescriptor } from 'react-intl';
 import { Button } from 'react-aria-components';
+import { ApiError } from '../api/client.js';
 import { projectHeaderQuery } from '../api/queries.js';
 import { useHowToJoin } from '../project/HowToJoin.js';
 import { identityModel, type IdentityModel, type IdentitySource } from './identity-model.js';
@@ -28,8 +29,6 @@ const LISTS = defineMessages({
   roleViews: { id: 'settings.identity.roleViews' },
   members: { id: 'settings.identity.members' },
 });
-
-const code =(chunks: ReactNode[]) => <code>{chunks}</code>;
 
 /** The effect of an identity that is not a member of the team (S-13.1, S-13.2). */
 function ReadOnlyEffect(): ReactNode {
@@ -56,7 +55,7 @@ function EmailFacts({ email, source }: { email: string; source: IdentitySource |
     <>
       <Fact term={<FormattedMessage id="settings.identity.email" />}>{keyText(email)}</Fact>
       <Fact term={<FormattedMessage id="settings.identity.source" />}>
-        <FormattedMessage {...SOURCES[source ?? 'unknown']} />
+        <FormattedMessage {...SOURCES[source ?? ('unknown' as const)]} />
       </Fact>
     </>
   );
@@ -141,7 +140,7 @@ function Body({ model }: { model: IdentityModel }): ReactNode {
       return (
         <>
           <p>
-            <FormattedMessage id="settings.identity.noEmail" values={{ code }} />
+            <FormattedMessage id="settings.identity.noEmail" />
           </p>
           <ReadOnlyEffect />
         </>
@@ -166,8 +165,15 @@ export function IdentityView({ pid }: { pid: string }): ReactNode {
   const header = useQuery(projectHeaderQuery(pid));
   let content: ReactNode;
   if (header.data !== undefined) content = <Body model={identityModel(header.data)} />;
-  else if (header.error) content = <ErrorText error={header.error} />;
-  else
+  else if (header.error) {
+    const error =
+      header.error instanceof ApiError ? header.error : new ApiError(0, 'internal', header.error.message, undefined);
+    content = (
+      <div role="alert">
+        <ErrorText error={error} />
+      </div>
+    );
+  } else
     content = (
       <p role="status">
         <FormattedMessage id="settings.loading" />

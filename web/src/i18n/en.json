@@ -305,7 +305,7 @@
   "settings.identity.joinButton": "How to join this project",
   "settings.identity.matched": "Team member",
   "settings.identity.members": "Matching members",
-  "settings.identity.noEmail": "No <code>user.email</code> is set for this project in git.",
+  "settings.identity.noEmail": "No git email (user.email) is set for this project.",
   "settings.identity.notInTeam": "Not in the team",
   "settings.identity.readOnly": "Read-only: the Memory list, the DNA, Directives, Team and Documentation open, but no governed action is offered.",
   "settings.identity.roleViews": "Role views",
