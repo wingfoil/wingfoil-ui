@@ -23,6 +23,38 @@
         },
         {
           "properties": {
+            "code": { "const": "not-found" },
+            "detail": {
+              "type": "object",
+              "required": ["copy"],
+              "additionalProperties": false,
+              "properties": { "copy": { "$ref": "copies.schema.json#/definitions/ref" } }
+            }
+          },
+          "required": ["detail"]
+        },
+        {
+          "properties": { "code": { "const": "unknown-copy" } },
+          "not": { "required": ["detail"] }
+        },
+        {
+          "properties": {
+            "code": { "const": "copy-unreadable" },
+            "detail": {
+              "type": "object",
+              "required": ["reason"],
+              "additionalProperties": false,
+              "properties": {
+                "reason": {
+                  "enum": ["not-owned", "gitdir-outside", "not-wingfoil", "config-in-worktree", "unreadable"]
+                }
+              }
+            }
+          },
+          "required": ["detail"]
+        },
+        {
+          "properties": {
             "code": { "const": "ambiguous-id" },
             "detail": {
               "type": "object",

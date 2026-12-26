@@ -11,20 +11,67 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/4 -->
+### N-195 · 2026-12-26 · trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-26T17:23:01Z
+- **Line:** trunk
+- **Element:** trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+- **Reason:** decision (run task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/4): After inspecting the N-193 rework for trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter, do you accept the current-copy markings, shared worktree badges and Copies controls against ux-reference sections 4.2 and 4.4 as satisfying AC-4?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-195 --reason "<ruling>" [--reject]`
+
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:halt-trunk-rejected-task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter -->
+### N-194 · 2026-12-26 · trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+
+- **Status:** closed 2026-12-26T17:12:23Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-26T17:11:19Z
+- **Line:** trunk
+- **Element:** trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+- **Reason:** trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter rejected 2 times in review: rule it first (npx wingfoil memory history task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:decision-trunk-task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/2 -->
+### N-193 · 2026-12-26 · trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+
+- **Status:** closed 2026-12-26T17:08:56Z — rejected by the approver: Inspected on this repository: labels, filter, address, most recent mark and read-only notes accepted. Not accepted: (1) the current copy is not visibly marked. In the Memory list's Copies row the chosen link has aria-current=true but no style (memory.css styles .filter-link only for aria-current=page, or true inside .filter-states), so it looks like the others; the element page's Copies list has no style for it either. Mark the current copy visibly in both, the default copy included, with an e2e assertion. (2) Every badge that stands for a worktree or its branch shows one and the same icon: the branch label on the Memory list's rows and on the element page, each entry of the list's Copies row (an unreadable copy included) and each entry of the element page's Copies list. One shared inline icon in web/src/shell/icons.tsx, decorative (aria-hidden, currentColor), used through one shared component so that a later worktree badge gets it too, with a test that each of these places shows it. (3) Give the list's Copies row a visible label, and make the element page's Copies button look like a disclosure, as Fields does. Update ux-reference 4.2 and 4.4 for the three points.
+- **Kind:** decision
+- **Opened:** 2026-12-26T16:44:28Z
+- **Line:** trunk
+- **Element:** trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+- **Reason:** decision (run task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/2): After inspecting these screens on this repository, does the approver accept their behavior and presentation against ux-reference sections 4.2 and 4.4 as satisfying AC-4 for trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-193 --reason "<ruling>" [--reject]`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-132-product-documents-and-backlog-partitions-after-dl-021 -->
+### N-192 · 2026-12-25 · trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
+
+- **Status:** closed 2026-12-26T06:44:43Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-25T23:59:44Z
+- **Line:** trunk
+- **Element:** trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
+- **Reason:** backlog-item.approve@task:task-132-product-documents-and-backlog-partitions-after-dl-021 waits for the approver
+- **Ready:** yes
+- **Head:** 4a8dfcf1
+- **Evidence:** run task-132-product-documents-and-backlog-partitions-after-dl-021/review/1 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a documents and backlog-data task: its checks are the backlog tools, no red-first test: no red-first criterion, red is skipped
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-192 --reason 'Approved backlog-item.approve@task:task-132-product-documents-and-backlog-partitions-after-dl-021 at 4a8dfcf1: run task-132-product-documents-and-backlog-partitions-after-dl-021/review/1 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a documents and backlog-data task: its checks are the backlog tools, no red-first test: no red-first criterion, red is skipped'`
+
 <!-- key:blocked-trunk-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels/done/1 -->
 ### N-191 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
 
-- **Status:** open
+- **Status:** closed 2026-12-26T06:40:39Z — not shown to be a hang: the same suite takes 14 minutes on the CI (run 51843693207, coverage) and up to 30 here under load, with no output until it ends. Integrate again: run npm test in the background, wait for its end up to 35 minutes, and do not stop it for missing output
 - **Kind:** blocked
 - **Opened:** 2026-12-25T22:19:44Z
 - **Line:** trunk
 - **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
 - **Reason:** blocked (run task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels/done/1): `npm test` on the merged integration branch hung with no output for about 15 minutes, so it was stopped and the integration was rolled back
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-191 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
 ### N-189 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels

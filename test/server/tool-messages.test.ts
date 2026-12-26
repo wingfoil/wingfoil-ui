@@ -70,7 +70,8 @@ const PRODUCERS: Record<string, readonly RegExp[]> = {
   // written by `serialise.ts` with the project's sanitiser (`read.toolText()`).
   'server/src/http/project-routes.ts': [
     /wingfoilOf\(detected\)/,
-    /historyBody\(\(await read\.view\.history\(params\.eid\)\)\.data, await read\.toolText\(\)\)/,
+    // task-130: `chosen` is the read of the copy the request names (`targetOf`), the default one without it.
+    /historyBody\(\(await chosen\.view\.history\(params\.eid\)\)\.data, await chosen\.toolText\(\)\)/,
     /descriptorBody\(inputs\.describe\(match, localChanges, events(?:\.events)?\), sanitise\)/,
     /memoryEventBody\(e, sanitise\)/,
     // Review round 1: the frontmatter's `rejection_reason`, written by `memory reject`.

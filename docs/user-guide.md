@@ -810,6 +810,25 @@ never committed, and they apply at once, without a restart.
 - **Under the Auto-update switch** the page states its risk and points to
   [Before you turn Auto-update on](#before-you-turn-auto-update-on).
 
+## Worktrees of a repository (unreleased v0.3.3, server)
+
+A project's repository may have several git worktrees (copies). The console's API
+(`GET /api/p/<pid>/copies`) lists them — no folder path, only a key and a label (the branch, or
+`detached at <commit>`) — and every other copy is checked before it is read: owned by you, its
+`.git` pointing into the repository, a `.wingfoil` folder, and no git configuration file inside any
+working tree of the repository; a copy that fails is listed as unreadable with its reason and not
+read. The main checkout stays the project's copy for views, events and writes; an element read
+from an other copy (`?copy=<key>`) is read-only and offers no action. An element carries its branch
+label only when its file changed on that branch after the merge-base with the base branch: the
+base branch is `git.baseBranch` of `.wingfoil/ui.yaml`, else the remote's HEAD, else none (the API
+says why). An element found only in an other copy is served from the first such copy; a copy
+without it answers *not found* for that copy.
+
+`git.baseBranch` is a new key of `.wingfoil/ui.yaml` (the *Configuration* views are unchanged in
+this task). A console older than v0.3.3 reading a `ui.yaml` that has the key ignores the whole file
+as a file with an unknown key and uses its inferred values; keep the key out of a project that
+older consoles open.
+
 ## Taxonomy and progress (ui.yaml)
 
 Two more tabs of *Configuration*, after *UI settings*, show how the console

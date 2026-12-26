@@ -38,7 +38,10 @@ import type {
   ActionDescriptor,
   ApiCapabilityReason,
   ApiError,
+  ApiFixedError,
+  BranchLabel,
   ConfigSection,
+  CopyRef,
   DirectiveDetail,
   DirectiveList,
   DocumentationIndex,
@@ -70,6 +73,8 @@ import type {
   TraceabilityScope,
   UnavailableProjectHeader,
 } from '@wingfoil-ui/contracts';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { CliError, cliErrorEnvelope, type CliOutput, type WingfoilCli } from '../cli/adapter.js';
 import { evaluateCapabilities } from '../cli/capabilities.js';
 import { mergeToolLines, type WarningParts } from '../cli/commands.js';
@@ -77,6 +82,7 @@ import { CliNotFoundError } from '../cli/discovery.js';
 import { compareSemVer, parseSemVer, supportedRange, type DetectedVersion, type VersionCache } from '../cli/version.js';
 import { describeElement, heldOf, type CopyState, type DescriptorHolds } from '../descriptor/descriptor.js';
 import { today } from '../descriptor/today.js';
+import { branchLabels, COPY_KEY, listCopies, resolveBase, type BaseResult, type Copy } from '../worktrees/copies.js';
 import { GitReadError } from '../git/git.js';
 import { repositoryStatus, type SyncStatus } from '../git/sync-status.js';
 import { MEMORY_EVENTS_MAX_LIMIT, memoryDirectories, memoryEventsPage } from '../git/memory-log.js';
@@ -290,8 +296,27 @@ class ProjectRead {
     private readonly store: StateStore,
     /** The sync status (spec-010 §3, task-033). */
     readonly sync: SyncStatus,
-    private readonly snapshot: ProjectSnapshot,
+    readonly snapshot: ProjectSnapshot,
+    /** The registry, to open an other copy (spec-013 §6). */
+    readonly snapshots: Snapshots,
+    /** An other copy (spec-013 §5): its descriptors offer no write verb, whatever route builds them. */
+    private readonly otherCopy = false,
   ) {}
+
+  /** The reads of an other copy of this project's repository (spec-013 §5): same project, its own snapshot. */
+  onCopy(snapshot: ProjectSnapshot, view: SnapshotView): ProjectRead {
+    return new ProjectRead(
+      this.entry,
+      snapshot.root,
+      view,
+      this.log,
+      this.store,
+      this.sync,
+      snapshot,
+      this.snapshots,
+      true,
+    );
+  }
 
   /**
    * The rule of tool messages and commit texts for this project (class (a), `serialise.ts`): the
@@ -333,14 +358,17 @@ class ProjectRead {
         ok: true,
         memoryYaml,
         // Rule 3 of spec-003 §6 looks only at the element itself.
-        describe: (match, localChanges, events) =>
-          describeElement(match, events.get(match.id) ?? [], {
+        describe: (match, localChanges, events) => {
+          const described = describeElement(match, events.get(match.id) ?? [], {
             memoryYaml,
             members,
             enablement: { ...enablement, localChanges: localChanges ? new Set([match.id]) : none },
             ...(holds ? { holds } : {}),
             ...(occupancy ? { occupancy } : {}),
-          }),
+          });
+          // spec-013 §5: an element of an other copy is read-only; no verb, in a list or a page.
+          return this.otherCopy ? { ...described, verbs: [] } : described;
+        },
       };
     });
   }
@@ -477,6 +505,11 @@ class ProjectRead {
       });
     }
     return resolution.id;
+  }
+
+  /** The non-archived `memory search` match of the full id `id` only (spec-013 §7: no short id, no archive). */
+  async liveMatch(id: string): Promise<{ match: MemoryMatch; localChanges: boolean } | undefined> {
+    return (await this.view.elements()).matches.find((m) => m.match.id === id);
   }
 
   /** The `memory search` match of `id`, then the archived ones; `undefined` when none. */
@@ -689,7 +722,7 @@ function missingOf(
 }
 
 /** `GET /api/p/:pid/elements[?archived=true]`. */
-async function elements(read: ProjectRead, archived: boolean): Promise<ElementList> {
+async function elements(read: ProjectRead, archived: boolean, target: Target): Promise<ElementList> {
   const { view } = read;
   const list = await view.elements();
   const matches = [...list.matches];
@@ -720,9 +753,11 @@ async function elements(read: ProjectRead, archived: boolean): Promise<ElementLi
     return {
       ...listedRow(match, localChanges, shortIds, descriptor, sanitise),
       ...(categories ? { missingCategories: [...categories] } : {}),
+      ...branchOf(target, match.path),
     };
   });
   return {
+    ...(target.copy ? { copy: target.copy, readOnly: true as const } : {}),
     elements: listed,
     warnings,
     ...(list.message !== undefined ? { message: list.message } : {}),
@@ -760,7 +795,7 @@ async function taxonomyOf(
 }
 
 /** `GET /api/p/:pid/elements/:eid`: `:eid` a full id or a short id (spec-011 §3). */
-async function element(read: ProjectRead, eid: string): Promise<ElementDetail> {
+async function element(read: ProjectRead, eid: string, target: Target): Promise<ElementDetail> {
   const id = await read.resolve(eid);
   const found = valueOf(await read.settle(read.view.element(id)));
   if (!found) throw notFound();
@@ -784,6 +819,8 @@ async function element(read: ProjectRead, eid: string): Promise<ElementDetail> {
         }
       : {}),
     ...(taxonomy ? { taxonomy } : {}),
+    ...(target.copy ? { copy: target.copy, readOnly: true as const } : {}),
+    ...branchOf(target, match.path),
   };
 }
 
@@ -1101,6 +1138,241 @@ function summaryRequiresYou(read: ProjectRead): Promise<SummaryRequiresYou> {
   );
 }
 
+/**
+ * What a read of one copy knows for the rows it serves (spec-013 §4, §5): the copy named by the
+ * request (`undefined` for the default), and the branch label rule's outcome.
+ */
+interface Target {
+  copy?: CopyRef;
+  /** The label shown on a changed element (class (b)). */
+  label: string;
+  /** The project folder's prefix in the repository. */
+  prefix: string;
+  /** Paths changed on the branch after the merge-base (top-level relative); none: no label. */
+  changed?: ReadonlySet<string>;
+}
+
+/** `{ branch }` of an element of the target whose file changed on the branch, else nothing. */
+function branchOf(target: Target, file: string): { branch?: BranchLabel } {
+  return target.changed?.has(`${target.prefix}${file}`) ? { branch: { branch: target.label } } : {};
+}
+
+/** The base branch of the project, once per state (spec-013 §3): `ui.yaml`'s key needs a readable `memory.yaml`. */
+function baseOf(read: ProjectRead): Promise<BaseResult> {
+  return read.view.derived('base branch', async () => {
+    let key: string | null = null;
+    try {
+      key = (await read.view.uiConfig()).baseBranch ?? null;
+    } catch {
+      // An unreadable memory.yaml: the file's key cannot be used, the remote's HEAD still can.
+    }
+    return resolveBase(read.snapshot.git, key);
+  });
+}
+
+/** The base branch's name read from `ui.yaml` or the `origin/HEAD` file, no process (`undefined`: unknown here). */
+async function baseNameOf(read: ProjectRead): Promise<string | undefined> {
+  try {
+    const key = (await read.view.uiConfig()).baseBranch;
+    if (key !== undefined && key !== null) return key;
+  } catch {
+    // memory.yaml unreadable: the file's key is not available.
+  }
+  const prefix = 'ref: refs/remotes/origin/';
+  const text = await readFile(path.join(read.snapshot.commonDir, 'refs', 'remotes', 'origin', 'HEAD'), 'utf8').catch(
+    () => '',
+  );
+  return text.startsWith(prefix) ? text.slice(prefix.length).trim() : undefined;
+}
+
+/** The default copy's target (once per state: the base and the changed paths). */
+async function defaultTarget(read: ProjectRead): Promise<Target> {
+  const { view } = read;
+  const current = view.state;
+  const label = current.branch ?? `detached at ${current.head.slice(0, 7)}`;
+  // The usual case without a process (REQ-PERF-05): the copy is on the base branch, named by the
+  // `ui.yaml` key or by the symbolic `origin/HEAD` file.
+  // No base named by either (§3 case 5): no label either, and no process.
+  const named = await baseNameOf(read);
+  if (named === undefined || (current.branch !== null && named === current.branch)) {
+    return { label: repositoryText(label), prefix: read.snapshot.prefix };
+  }
+  const changed = await view.derived(
+    'branch labels',
+    async () =>
+      (await branchLabels(read.snapshot.git, await baseOf(read), { branch: current.branch, head: current.head })).paths,
+  );
+  return { label: repositoryText(label), prefix: read.snapshot.prefix, ...(changed ? { changed } : {}) };
+}
+
+const refuse = (status: number, code: ApiFixedError['code'], message: string, detail?: unknown): Refused =>
+  new Refused({ status, error: { code, message, ...(detail !== undefined ? { detail } : {}) } });
+
+/** An other copy's read: refused as spec-013 §5 states when it is gone or unreadable. */
+async function copyTarget(read: ProjectRead, key: string): Promise<{ read: ProjectRead; target: Target }> {
+  const { copies } = await listCopies({ snapshots: read.snapshots, snapshot: read.snapshot, only: key });
+  const copy = copies.find((c) => c.key === key);
+  if (!copy) throw refuse(404, 'unknown-copy', 'Unknown copy');
+  if (!copy.readable) throw refuse(409, 'copy-unreadable', 'Copy unreadable', { reason: copy.reason });
+  return readOfCopy(read, copy);
+}
+
+async function readOfCopy(read: ProjectRead, copy: Copy): Promise<{ read: ProjectRead; target: Target }> {
+  const snapshot = await read.snapshots.openCopy(copy.key, copy.root);
+  await snapshot.check();
+  const other = read.onCopy(snapshot, await snapshot.view());
+  const labels = await branchLabels(read.snapshot.git, await baseOf(read), { branch: copy.branch, head: copy.head });
+  const target: Target = {
+    copy: { key: copy.key, label: copy.label },
+    label: copy.label,
+    prefix: read.snapshot.prefix,
+    ...(labels.paths ? { changed: labels.paths } : {}),
+  };
+  return { read: other, target };
+}
+
+/** The copy a request names (`copy` query): none or `default` → the default copy; spec-013 §5 order. */
+async function targetOf(
+  read: ProjectRead,
+  query: Record<string, unknown>,
+): Promise<{ read: ProjectRead; target: Target }> {
+  const key = copyParam(query);
+  if (key === undefined || key === 'default') return { read, target: await defaultTarget(read) };
+  return copyTarget(read, key);
+}
+
+/** The `copy` query value, validated once for every route (spec-013 §5): `undefined` when absent, else a key. */
+function copyParam(query: Record<string, unknown>): string | undefined {
+  const key = query['copy'];
+  if (key === undefined) return undefined;
+  if (typeof key !== 'string' || !COPY_KEY.test(key)) throw invalidRequest();
+  return key;
+}
+
+const isPlainNotFound = (error: unknown): boolean =>
+  error instanceof Refused &&
+  error.refusal.status === 404 &&
+  error.refusal.error.code === 'not-found' &&
+  error.refusal.error.detail === undefined;
+
+/** A copy and whether it holds the element, with its read, element id and file (spec-013 §7). */
+interface Holder {
+  copy: Copy;
+  state: 'present' | 'absent' | 'unreadable';
+  read?: ProjectRead;
+  file?: string;
+}
+
+/**
+ * The copies that hold the full id `id` among their non-archived elements (spec-013 §7), in the copy
+ * list's order. `firstOther` stops at the first other copy that holds it (the fallback), reading no
+ * further copy. A short id never matches here, and recent markers play no part.
+ */
+async function holdersOf(read: ProjectRead, id: string, firstOther = false): Promise<Holder[]> {
+  const { copies } = await listCopies({ snapshots: read.snapshots, snapshot: read.snapshot });
+  const holders: Holder[] = [];
+  for (const copy of copies) {
+    if (firstOther && copy.default) continue;
+    if (!copy.readable) {
+      holders.push({ copy, state: 'unreadable' });
+      continue;
+    }
+    const target = copy.default ? read : (await readOfCopy(read, copy)).read;
+    const found = await target.liveMatch(id);
+    holders.push(found ? { copy, state: 'present', read: target, file: found.match.path } : { copy, state: 'absent' });
+    if (firstOther && found) break;
+  }
+  return holders;
+}
+
+/**
+ * The most recent copy among those holding the element (spec-013 §7, dl-030 B.2): the one copy with
+ * an uncommitted change to the file; else the newest commit touching it, unless the file is the same
+ * blob everywhere or two copies tie; fewer than two copies: none.
+ */
+async function mostRecent(holders: readonly Holder[]): Promise<string | undefined> {
+  const present = holders.filter((h) => h.state === 'present');
+  if (present.length < 2) return undefined;
+  const dirty: string[] = [];
+  for (const h of present) if (await h.read!.snapshot.git.hasUncommitted(h.file!)) dirty.push(h.copy.key);
+  if (dirty.length > 0) return dirty.length === 1 ? dirty[0] : undefined;
+  const blobs = await Promise.all(present.map((h) => h.read!.snapshot.git.blobOf(h.file!)));
+  if (blobs.every((b) => b === blobs[0])) return undefined;
+  const times = await Promise.all(present.map((h) => h.read!.snapshot.git.lastCommitTime(h.file!)));
+  const newest = Math.max(...times.map((t) => t ?? -1));
+  const best = present.filter((_, i) => (times[i] ?? -1) === newest);
+  if (best.length !== 1) return undefined;
+  // Equal blobs are never ranked: when another present copy holds the newest content, no copy is newer.
+  const newestBlob = blobs[present.indexOf(best[0]!)];
+  if (blobs.filter((b) => b === newestBlob).length > 1) return undefined;
+  return best[0]!.copy.key;
+}
+
+/** `GET /api/p/:pid/copies` (spec-013 §5). */
+async function copiesOf(read: ProjectRead): Promise<unknown> {
+  const base = await baseOf(read);
+  const { copies, more } = await listCopies({ snapshots: read.snapshots, snapshot: read.snapshot });
+  return {
+    base: base.base ? { branch: repositoryText(base.base.branch), origin: base.base.origin } : null,
+    ...(base.base ? {} : { baseReason: base.reason }),
+    copies: await Promise.all(
+      copies.map(async (c) => {
+        // spec-013 §4: the copy's branch shares no history with the base, so no element is labelled.
+        const labels = c.readable
+          ? await branchLabels(read.snapshot.git, base, { branch: c.branch, head: c.head })
+          : {};
+        return {
+          key: c.key,
+          label: c.label,
+          default: c.default,
+          readable: c.readable,
+          ...(c.reason ? { reason: c.reason } : {}),
+          ...(c.head ? { head: c.head } : {}),
+          ...(labels.reason ? { labelReason: labels.reason } : {}),
+        };
+      }),
+    ),
+    more,
+  };
+}
+
+/** `GET /api/p/:pid/elements/:eid/copies` (spec-013 §7). */
+async function elementCopiesOf(read: ProjectRead, eid: string): Promise<unknown> {
+  const holders = await holdersOf(read, eid);
+  if (!holders.some((h) => h.state === 'present')) throw notFound();
+  const recent = await mostRecent(holders);
+  return {
+    copies: holders.map((h) => ({
+      key: h.copy.key,
+      label: h.copy.label,
+      state: h.state,
+      recent: h.copy.key === recent,
+    })),
+  };
+}
+
+/** `GET /api/p/:pid/elements/:eid`, the copy of the request (spec-013 §5, §7). */
+async function elementOfCopies(read: ProjectRead, eid: string, query: Record<string, unknown>): Promise<ElementDetail> {
+  // An explicit copy, `default` included, never falls back (§7); only an absent parameter does.
+  const explicit = copyParam(query) !== undefined;
+  const picked = await targetOf(read, query);
+  try {
+    return await element(picked.read, eid, picked.target);
+  } catch (error) {
+    if (!isPlainNotFound(error)) throw error;
+    if (explicit) {
+      throw refuse(404, 'not-found', 'Not found', {
+        copy: picked.target.copy ?? { key: 'default', label: picked.target.label },
+      });
+    }
+    // The fallback (§7): the full id only, the first readable other copy that holds it, in §2's order.
+    const holder = (await holdersOf(read, eid, true)).find((h) => h.state === 'present');
+    if (holder === undefined) throw error;
+    const other = await readOfCopy(read, holder.copy);
+    return element(other.read, eid, other.target);
+  }
+}
+
 type Handler<P, Q> = (read: ProjectRead, params: P, query: Q) => Promise<unknown>;
 
 /** Register the routes of this module. */
@@ -1114,7 +1386,7 @@ export function registerProjectRoutes(app: FastifyInstance, options: ProjectRout
   const openRead = async (entry: ProjectEntry, log: FastifyBaseLogger): Promise<ProjectRead> => {
     const snapshot = await snapshots.open(entry.id, entry.path);
     const view = await snapshot.view();
-    return new ProjectRead(entry, snapshot.root, view, log, store, snapshots.sync, snapshot);
+    return new ProjectRead(entry, snapshot.root, view, log, store, snapshots.sync, snapshot, snapshots);
   };
 
   /**
@@ -1167,15 +1439,27 @@ export function registerProjectRoutes(app: FastifyInstance, options: ProjectRout
   route(`${PROJECT_PATH}/config`, config);
   route<object, Record<string, string | undefined>>(
     `${PROJECT_PATH}/elements`,
-    (read, _p, query) => elements(read, query[ARCHIVED_QUERY] === 'true'),
+    async (read, _p, query) => {
+      const picked = await targetOf(read, query);
+      return elements(picked.read, query[ARCHIVED_QUERY] === 'true', picked.target);
+    },
     { type: 'object', properties: { [ARCHIVED_QUERY]: { enum: ['true', 'false'] } } },
   );
-  route<{ eid: string }>(`${PROJECT_PATH}/elements/:eid`, (read, params) => element(read, params.eid));
-  route<{ eid: string }>(`${PROJECT_PATH}/elements/:eid/history`, async (read, params) => {
-    if (!(await read.findMatch(params.eid))) throw notFound();
-    // Commit texts (class (a), bug-027); the contract's fields only (task-048 D48-8).
-    return historyBody((await read.view.history(params.eid)).data, await read.toolText());
-  });
+  route<{ eid: string }, Record<string, unknown>>(`${PROJECT_PATH}/elements/:eid`, (read, params, query) =>
+    elementOfCopies(read, params.eid, query),
+  );
+  route<{ eid: string }>(`${PROJECT_PATH}/elements/:eid/copies`, (read, params) => elementCopiesOf(read, params.eid));
+  route(`${PROJECT_PATH}/copies`, copiesOf);
+  route<{ eid: string }, Record<string, unknown>>(
+    `${PROJECT_PATH}/elements/:eid/history`,
+    async (read, params, query) => {
+      // The same copy selection as the list and the element (spec-013 §5): `memory history` runs in it.
+      const { read: chosen } = await targetOf(read, query);
+      if (!(await chosen.findMatch(params.eid))) throw notFound();
+      // Commit texts (class (a), bug-027); the contract's fields only (task-048 D48-8).
+      return historyBody((await chosen.view.history(params.eid)).data, await chosen.toolText());
+    },
+  );
   route(`${PROJECT_PATH}/directives`, directives);
   route<{ did: string }, Record<string, string | undefined>>(
     `${PROJECT_PATH}/directives/:did`,

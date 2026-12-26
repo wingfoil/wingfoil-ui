@@ -10,6 +10,17 @@ the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and
 
 ## [Unreleased]
 
+### Added
+
+- **Worktrees of a repository, server** (task-130, dl-013, dl-030, spec-013): `GET
+  /api/p/<pid>/copies` lists the repository's worktrees (`git worktree list`, `merge-base` read)
+  with their checks (ownership, `.git` target, `.wingfoil`, no git configuration file inside any
+  working tree), `?copy=<key>` on the elements list, an element and its history, `GET
+  /api/p/<pid>/elements/<id>/copies`, the branch label of an element changed after the merge-base,
+  `git.baseBranch` in `.wingfoil/ui.yaml` and in the `ui` section of the config; other copies are
+  read-only. A console older than this one ignores a `ui.yaml` that holds the `git` key (unknown
+  key). Planned: the web part (task-131).
+
 ### Changed
 
 - **Tool messages are typed** (task-127): a branded `SafeToolMessage`, produced only by the sanitiser

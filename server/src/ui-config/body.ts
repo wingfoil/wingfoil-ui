@@ -27,6 +27,7 @@ export const ECHOED_UI_FIELDS = [
   'holds.value[].state',
   'artifacts.value[].path',
   'artifacts.value[].phase',
+  'git.baseBranch.value',
 ] as const;
 
 const echo = (text: string): string => neutralise(text);
@@ -76,6 +77,13 @@ export function uiConfigBody(effective: EffectiveUiConfig, current: ElementRef |
     artifacts: {
       value: artifacts.value.map(({ path, phase }) => ({ path: echo(path), phase: echo(phase) })),
       origin: artifacts.origin,
+    },
+    // spec-013 §3, §9: the base branch key of a valid file (declared), else none (inferred: `origin/HEAD`).
+    git: {
+      baseBranch:
+        effective.baseBranch === null || effective.baseBranch === undefined
+          ? { value: null, origin: 'inferred' }
+          : { value: echo(effective.baseBranch), origin: 'declared' },
     },
   };
 }

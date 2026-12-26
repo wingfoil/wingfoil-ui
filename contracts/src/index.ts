@@ -58,6 +58,8 @@ export type {
   DirectiveDetail,
   DirectiveList,
   DocumentationIndex,
+  BranchLabel,
+  CopyRef,
   ElementDetail,
   ElementList,
   ElementRefusalBody,
