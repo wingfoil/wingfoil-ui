@@ -402,3 +402,37 @@ worktree badges and Copies controls against ux-reference sections 4.2 and 4.4 as
 CI remains for the approval gate, not the reason for this hold.
 
 CI: pending for 321d0664c4bee2da91530fc055387aeaa9ec408a
+
+### Review round 5 (2026-12-26, reviewer; N-195)
+
+Reviewed `trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter`
+at `7fed8daa10adcb8be11abff78c0e74c48ba75bf4`. N-195 accepts the N-193 presentation
+remedies but requires the remaining narrow-screen regression fixed. Rejected for rework;
+no additional inspection question is needed for the points already accepted.
+
+- **F1 — MAJOR, unbounded intrinsic width (N-195, AC-4).** Reading
+  `web/src/copies/copies.css` confirms the shared rule still sets `max-width: none` on
+  `.filter-link .branch-chip` and `.copy-list a .branch-chip`. Reading `BranchChip.tsx`
+  confirms the name has no title or name-level truncation treatment. Both affected placements
+  remain unchanged: the Memory list's copy pills (including unreadable entries) and the
+  element page's Copies links use this badge. N-195 records measured document widths of
+  559 and 592 px respectively at a 400 px viewport, and 400 with these controls hidden;
+  those browser measurements are the approver's evidence, not a new browser run here.
+  Structural solution: constrain each control and its shared badge to the available width,
+  allow the name to shrink with ellipsis and full text in a title, or wrap it, while keeping
+  the icon visible. Check every shared badge placement, preserving the accepted N-193 UI.
+  Reading `test/e2e/worktrees.spec.ts` confirms its fixture uses short `feature-a`/`feature-b`
+  names and it has no 400 px overflow assertion. Add a long-branch regression scenario on
+  both screens, Copies open on the element page, in both themes, asserting no document
+  horizontal overflow and the icon/name treatment. This is additional coverage, not a
+  contradiction in red's tests; no red amendment or separate bug is needed.
+
+Verification in `<worktree>`: `npm run test -- test/web/copies` passed (2 files, 24 tests).
+`git diff --name-only HEAD...design/dev-loop_v0.3.3` was empty (phase ancestry passes).
+`git stash show -p stash@{0}` contains unrelated task-108 work, left untouched.
+`npx --no-install wingfoil workflow next sw-life-cycle-1-plan` in `<trunk checkout>`
+confirms this review is ready; the task has `bug: []`, so no bug synchronization is needed.
+No product or test changes were made, and no new browser or axe result is claimed.
+The finding is tracked in this review's `memory park --reason` commit.
+
+CI: pending for 7fed8daa10adcb8be11abff78c0e74c48ba75bf4
