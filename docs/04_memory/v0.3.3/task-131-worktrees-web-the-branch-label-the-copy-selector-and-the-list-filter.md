@@ -167,3 +167,16 @@ change. (2) spec-013 §6 forbids reading other copies on the default element pag
 cannot be filled on load: it opens on demand (above), which the task's AC-2 text ("lists the copies
 that hold the element") allows. (3) `ux-reference.md` has no worktree text yet: the green phase adds
 it before the approver's inspection (AC-4). Nothing here asks the approver to rule before the red.
+
+### Green (developer)
+
+Code in `<worktree>`: contract types (`CopyList`, `ElementCopies`), `copy`-aware `elementsQuery`,
+`elementQuery`, `historyQuery`, new `copiesQuery` and `elementCopiesQuery`, `web/src/copies/`
+(`model.ts`, `BranchChip`, `CopySelector`, `CopyFilter`), the two routes, `MemoryList`,
+`ElementPage`, `Candidates`, the catalogue (sorted) and the docs of AC-5. Deviation: the element
+page's read-only note reads "cannot be changed from here" and not "read-only": red's
+`getByText(/read-only/i)` also matches the existing identity banner (`Read-only: git has no
+user.email…`) the test's header stub renders, so a second "read-only" text would make it fail with
+"multiple elements". The Memory list's note keeps the word. The history read waits for the element's
+answer (design, *Fallback*). e2e spec `test/e2e/worktrees.spec.ts` and the `addWorktree` fixture
+are not part of green (red's tests are the two component files); AC-4 stays open for them.
