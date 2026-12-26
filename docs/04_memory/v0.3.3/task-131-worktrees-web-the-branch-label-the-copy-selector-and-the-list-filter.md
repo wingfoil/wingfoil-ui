@@ -292,3 +292,41 @@ Ruling requested: after inspecting these screens on this repository, does the ap
 their behavior and presentation against the updated UX reference as satisfying AC-4?
 
 CI: pending for a180bbad2d93eead81b97673de3e885fd092d919
+
+### Review round 3 (2026-12-26, reviewer; N-193)
+
+Reviewed `trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter`
+at `74fc0ae2`. N-193 accepts the inspected labels, filter, address, most recent mark and
+read-only notes, but rejects the presentation in three specific respects. The current code
+still has all three findings; this review parks the task for its start/rework step.
+
+- **F1 — MAJOR, selection visibility (N-193, AC-4).** Reading `CopyFilter.tsx`,
+  `CopySelector.tsx`, `copies.css` and `memory.css` shows both lists set `aria-current=true`
+  without a matching visible current-copy style. The default copy is affected too. Structural
+  solution: a consistent visible current-copy treatment in both lists, including default, with
+  e2e assertions of its rendered appearance. The existing e2e only asserts the filter's ARIA
+  attribute; it does not assert visible selection.
+- **F2 — MAJOR, shared worktree identity (N-193, AC-4).** Reading `BranchChip.tsx`,
+  `CopyFilter.tsx`, `CopySelector.tsx` and `shell/icons.tsx` shows text-only badges and no shared
+  worktree icon. Structural solution: one decorative inline icon in `shell/icons.tsx`
+  (`aria-hidden`, `currentColor`) through one shared badge component. Use it for branch chips
+  on Memory rows and the element page, every filter entry including unreadable copies, and
+  every selector entry; test each placement so future badges inherit the same treatment.
+- **F3 — MAJOR, control discoverability and reference alignment (N-193, AC-4/AC-5).**
+  `CopyFilter.tsx` supplies only an accessible list name, no visible Copies label;
+  `CopySelector.tsx` renders a plain quiet button without a disclosure indicator.
+  Structural solution: a visible filter label and the shared disclosure presentation used by
+  Fields. `git grep -n -A 25 -B 3 'task-131' -- docs/00_reference/ux-reference.md` confirms
+  sections 4.2 and 4.4 still omit the current-copy treatment, common badge icon and control
+  presentation: update both sections for all three points, keeping shared headers for the wave.
+
+Verification: `npm run test -- test/web/copies` passed (2 files, 21 tests). Reading
+`test/e2e/worktrees.spec.ts` confirms no rendered-selection or badge-icon assertions cover
+N-193. `git diff --name-only HEAD...design/dev-loop_v0.3.3` was empty (phase ancestry passes).
+`git stash show -p stash@{0}` contains unrelated task-108 work and was left untouched.
+No product or test changes were made; no new browser or axe result is claimed. These findings
+are within this task's change and are tracked by the park reason, with no separate bug.
+`bug: []` requires no synchronization. Rework must address all three before requesting the
+approver's inspection again; no red amendment is needed for these additional assertions.
+
+CI: pending for 74fc0ae2
