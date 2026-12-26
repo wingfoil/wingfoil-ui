@@ -11,20 +11,48 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter -->
+### N-197 · 2026-12-26 · trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-26T18:30:51Z
+- **Line:** trunk
+- **Element:** trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+- **Reason:** backlog-item.approve@task:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter waits for the approver
+- **Ready:** yes
+- **Head:** a672d062
+- **Evidence:** run task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/6 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-197 --reason 'Approved backlog-item.approve@task:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter at a672d062: run task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/6 completed'`
+
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-132-product-documents-and-backlog-partitions-after-dl-021 -->
+### N-196 · 2026-12-26 · trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
+
+- **Status:** closed 2026-12-26T21:24:32Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-26T17:52:28Z
+- **Line:** trunk
+- **Element:** trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
+- **Reason:** backlog-item.approve@task:task-132-product-documents-and-backlog-partitions-after-dl-021 waits for the approver
+- **Ready:** yes
+- **Head:** bb519e17
+- **Evidence:** run task-132-product-documents-and-backlog-partitions-after-dl-021/review/2 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a documents and backlog-data task: its checks are the backlog tools, no red-first test: no red-first criterion, red is skipped
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-196 --reason 'Approved backlog-item.approve@task:task-132-product-documents-and-backlog-partitions-after-dl-021 at bb519e17: run task-132-product-documents-and-backlog-partitions-after-dl-021/review/2 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a documents and backlog-data task: its checks are the backlog tools, no red-first test: no red-first criterion, red is skipped'`
+
 <!-- key:decision-trunk-task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/4 -->
 ### N-195 · 2026-12-26 · trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
 
-- **Status:** open
+- **Status:** closed 2026-12-26T18:08:04Z — rejected by the approver: Inspected on this repository, light and dark: the N-193 points are accepted (worktree icon on every badge, current copy marked, visible Copies label, disclosure button). One regression left: at a 400 px viewport long branch names make the page scroll sideways, which v0.3.1 excludes (task-086, bug-044). Measured scrollWidth 559 on the Memory list (.filter-copies pills) and 592 on the element page with Copies open (.copy-list links); 400 with those hidden. Cause: copies.css sets max-width none on .branch-chip inside .filter-link and .copy-list a. Let the badge shrink within its container with the name truncated by an ellipsis and its full text available as title, or wrapped, with the icon always visible. Add an e2e assertion at 400 px with a long branch name on both screens, both themes. Nothing else changes.
 - **Kind:** decision
 - **Opened:** 2026-12-26T17:23:01Z
 - **Line:** trunk
 - **Element:** trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
 - **Reason:** decision (run task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/4): After inspecting the N-193 rework for trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter, do you accept the current-copy markings, shared worktree badges and Copies controls against ux-reference sections 4.2 and 4.4 as satisfying AC-4?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-195 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:halt-trunk-rejected-task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter -->
 ### N-194 · 2026-12-26 · trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
