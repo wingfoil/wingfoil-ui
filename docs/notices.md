@@ -25,20 +25,20 @@ command it names.
 - **Evidence:** run task-132-product-documents-and-backlog-partitions-after-dl-021/review/1 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a documents and backlog-data task: its checks are the backlog tools, no red-first test: no red-first criterion, red is skipped
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-192 --reason 'Approved backlog-item.approve@task:task-132-product-documents-and-backlog-partitions-after-dl-021 at 4a8dfcf1: run task-132-product-documents-and-backlog-partitions-after-dl-021/review/1 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a documents and backlog-data task: its checks are the backlog tools, no red-first test: no red-first criterion, red is skipped'`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:blocked-trunk-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels/done/1 -->
 ### N-191 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
 
-- **Status:** open
+- **Status:** closed 2026-12-26T06:40:39Z — not shown to be a hang: the same suite takes 14 minutes on the CI (run 51843693207, coverage) and up to 30 here under load, with no output until it ends. Integrate again: run npm test in the background, wait for its end up to 35 minutes, and do not stop it for missing output
 - **Kind:** blocked
 - **Opened:** 2026-12-25T22:19:44Z
 - **Line:** trunk
 - **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
 - **Reason:** blocked (run task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels/done/1): `npm test` on the merged integration branch hung with no output for about 15 minutes, so it was stopped and the integration was rolled back
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-191 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
 ### N-189 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
