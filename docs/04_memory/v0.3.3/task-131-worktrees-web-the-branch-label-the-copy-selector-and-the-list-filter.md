@@ -180,3 +180,40 @@ user.email…`) the test's header stub renders, so a second "read-only" text wou
 "multiple elements". The Memory list's note keeps the word. The history read waits for the element's
 answer (design, *Fallback*). e2e spec `test/e2e/worktrees.spec.ts` and the `addWorktree` fixture
 are not part of green (red's tests are the two component files); AC-4 stays open for them.
+
+### Review (2026-12-26, reviewer)
+
+Reviewed `trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter`
+at `c6602317`, against spec-013, the task's design and Acceptance Criteria, and the reviewer
+directives. Rejected; the park reason records the findings in this task's own change.
+
+- **F1 — MAJOR, acceptance coverage missing (AC-4).** `rg --files test/e2e
+  test/harness/fixtures` lists no `worktrees.spec.ts` or worktree fixture helper; `git grep -n -i
+  worktree -- test/e2e test/harness/fixtures` finds only historical governance text, no executable
+  worktree scenario. The green notes explicitly leave AC-4 open. The 21 stubbed component tests
+  cannot establish the real two-worktree flow or axe results. Structural solution: add the
+  two-worktree fixture and own e2e spec covering the label, selector/recent mark, Not on state,
+  copy filter/address persistence, read-only actions and both-theme axe scans; have the own spec
+  run on all three engines through the existing gates. Record the required inspection evidence.
+  This is missing coverage, not a contradiction in red's files; no red amendment is requested.
+- **F2 — MAJOR, completion evidence missing.** The current element ends at Green: no Refactor
+  Execution Notes and no per-AC evidence lines required by `definition-of-done` (dl-042).
+  `cat docs/runs/task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter.jsonl`
+  records successful bound checks at green/2 and refactor/1 on `b8ee61a4`, but does not close
+  AC-4 or supply the missing criterion ledger. Structural solution: finish all criteria and
+  record AC-1 through AC-5 with their exact evidence and e2e closure mapping before resubmission.
+- **F3 — MINOR, shared document header ownership.** `git show c49c8aea -- docs/user-guide.md
+  docs/00_reference/ux-reference.md` shows this task bumping both Version/Date lines. The current
+  `definition-of-done` Shared headers rule reserves these to the wave gate. Restore this task's
+  header changes while retaining its feature text; let the wave gate bump them once for the wave.
+
+Local verification in `<worktree>`: `npm run test -- test/web/copies` passed (2 files, 21 tests);
+`npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run docs:api` all exited 0.
+`git diff 5da4f7de HEAD -- test/web/copies` was empty (red's files unchanged).
+`git diff --name-only HEAD...design/dev-loop_v0.3.3` was empty (phase ancestry check passed).
+No product or test files changed in review. The unrelated task-108 stash was inspected and left
+untouched. The task has `bug: []`, so no bug transition is needed. Browser behavior, axe results
+and the approver's inspection are not claimed verified by this review.
+
+CI: pending for c6602317; earlier successful bound checks are recorded above, not treated as
+evidence for the absent worktree scenarios.
