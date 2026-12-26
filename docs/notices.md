@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/4 -->
+### N-195 · 2026-12-26 · trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-26T17:23:01Z
+- **Line:** trunk
+- **Element:** trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+- **Reason:** decision (run task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/4): After inspecting the N-193 rework for trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter, do you accept the current-copy markings, shared worktree badges and Copies controls against ux-reference sections 4.2 and 4.4 as satisfying AC-4?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-195 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
