@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter -->
+### N-197 · 2026-12-26 · trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-26T18:30:51Z
+- **Line:** trunk
+- **Element:** trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+- **Reason:** backlog-item.approve@task:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter waits for the approver
+- **Ready:** yes
+- **Head:** a672d062
+- **Evidence:** run task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/6 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-197 --reason 'Approved backlog-item.approve@task:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter at a672d062: run task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/6 completed'`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-132-product-documents-and-backlog-partitions-after-dl-021 -->
 ### N-196 · 2026-12-26 · trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
 
