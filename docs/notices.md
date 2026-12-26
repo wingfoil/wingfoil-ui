@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/2 -->
+### N-193 · 2026-12-26 · trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-26T16:44:28Z
+- **Line:** trunk
+- **Element:** trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+- **Reason:** decision (run task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/2): After inspecting these screens on this repository, does the approver accept their behavior and presentation against ux-reference sections 4.2 and 4.4 as satisfying AC-4 for trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-193 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
