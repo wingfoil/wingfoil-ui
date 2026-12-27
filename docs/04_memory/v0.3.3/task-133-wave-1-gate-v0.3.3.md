@@ -77,3 +77,33 @@ each check with its evidence.
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### Design (developer, as architect)
+
+Read: this element, `definition-of-done` › *The wave gate* and *Timing failures* (dl-042),
+`.github/workflows/gates.yml`, `docs/03_backlog/X_tools/` and `docs/02_requirements/X_checks/`,
+`sprint-004` (sections: *Sprint Goal*, *Sprint Review*), bug-065 … bug-068. No spec governs a gate
+task; no tech-spec is missing, none needs a revision.
+
+Classification (flow `direct`: no red; every check runs in green and is recorded here):
+
+| AC | Kind | Who runs it | Evidence to record |
+|----|------|-------------|--------------------|
+| AC-1 wave scope on CI | characterization | approver (push, `gh workflow run gates.yml -f scope=wave`) — `RESULT: blocked decision` | run id, SHA, each job's result |
+| AC-2 timing, 3 runs | characterization | approver, machine-free slot — `RESULT: blocked decision` | the 3 results and the load |
+| AC-3 smoke, publish smoke, audit | characterization | smokes in the AC-1 run (`gates.yml`); `npm ci` then `npm audit --omit=dev` local | job results, audit output |
+| AC-4 tools | characterization | agent, local (`check_tasks.py v0.3.3`, `check_releases.py`, `check_bdd.py`) | command output |
+| AC-5 axe and UX | characterization | e2e axe specs in the AC-1 run; screens listed for the approver | per-screen list, both themes |
+| AC-6 wave record | documentation | agent | a *Wave gates* section in `sprint-004` |
+| AC-7 into `main` | integration | approver's OK for the push — `RESULT: blocked decision` | `git diff <tip> <merge>` empty |
+| AC-8 bugs | documentation | agent (close notes), approver (`resolved → closed`) | notes, pending or done |
+
+Findings for green:
+- `sprint-004` has no *Wave gates* section yet (only *Sprint Goal*, *Sprint Review*): AC-6 adds it
+  (a body edit of the sprint file, committed on its own).
+- The gate task bumps the *Shared headers* (`definition-of-done` › at every wave gate).
+- Items 5, 6, 8 (task-125, task-126, task-128) are deferred (N-167, N-188, N-168): the wave record
+  names them as not closed, not as failures.
+- Order in green: AC-4 and the audit locally first (cheap), then ask for the push and the
+  dispatch (one question per stop), then timing, then the wave record, then the merge.
+- No product code changes.
