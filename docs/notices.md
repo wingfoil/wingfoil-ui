@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-129-configuration-identity-tab/review/2 -->
+### N-202 · 2026-12-27 · trunk:task-129-configuration-identity-tab
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-27T17:42:48Z
+- **Line:** trunk
+- **Element:** trunk:task-129-configuration-identity-tab
+- **Reason:** decision (run task-129-configuration-identity-tab/review/2): Does the styled Identity tab at b6c39159 satisfy AC-3 on this repository against ux-reference and N-201, in both themes and at 400 px?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-202 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
