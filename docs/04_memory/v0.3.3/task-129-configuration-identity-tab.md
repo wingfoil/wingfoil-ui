@@ -270,3 +270,35 @@ Does the styled Configuration › Identity tab at the reviewed head, inspected o
 against ux-reference *Identity* and N-201 (member, not in team, no email; both themes and 400 px),
 satisfy the approver inspection required by AC-3?
 CI: pending for b6c39159e6074ca1be18569803e0386ab18d7e9a
+
+### Review (2026-12-27, after the approver's ruling N-202)
+
+Reviewed `trunk:task-129-configuration-identity-tab` at
+`23ec6a332b839825ede721d5daa0a4ba2f33fc5d`. No product code or tests changed by this review.
+`git stash show -p stash@{0}` shows unrelated task-108 work; left untouched.
+
+- `git show a28e94d4 -- docs/notices.md` records N-202's approval: AC-3's inspection on this
+  repository against ux-reference Identity and N-201 passed for member, not in team and no git
+  email, in both themes, wide and at 400 px without sideways scroll. The approver accepts all
+  four sources. This closes the manual-inspection checkpoint and earlier F1 evidence finding.
+- `git diff b6c39159 HEAD -- web server contracts test docs/user-guide.md
+  docs/00_reference/ux-reference.md` is empty: the inspected implementation is unchanged.
+  `git show 63a6c501 -- docs/04_memory/design/specs/spec-004-server-http-api-and-event-stream.md`
+  confirms the earlier F2 remedy defining the optional source, its four values and omission.
+  No additional finding is raised.
+- S-12.4 and S-13.4 map to the titled tests in `test/e2e/configuration-identity.spec.ts`, both
+  with `scanThemes`; browser/axe execution stays on CI. N-202 supplies the manual evidence,
+  not an automated axe result. AC-1 and AC-2 retain the identity view, server and schema tests;
+  AC-4 retains the externalised strings, user guide, UX reference and changelog documented above.
+- `git diff --name-only HEAD...design/dev-loop_v0.3.3` is empty; the phase branch is included.
+  `git diff b6c39159 HEAD --check` passes. `bug: []` leaves no bugs to synchronize.
+- Local checks on `<worktree>`: `npm run typecheck`, `npm run lint`, `npm run format:check`
+  and `npm run docs:api` all exit 0.
+- `npm run test -- test/web/configuration test/server/identity
+  test/contracts/api-identity-schema.test.ts test/server/http/project-routes.test.ts test/docs
+  test/governance`: 22 files, 344 tests passed; jsdom prints scrollTo-not-implemented notices.
+- `gh run list --commit 23ec6a33 --limit 5 --json databaseId,status,conclusion,headSha`
+  returns `[]`; no current-head CI run to judge. CI remains the approval gate's responsibility.
+
+Verdict: accepted for the runner's submit to in-review; no submit, park or approval run here.
+CI: pending for 23ec6a332b839825ede721d5daa0a4ba2f33fc5d
