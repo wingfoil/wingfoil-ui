@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-133-wave-1-gate-v0.3.3/green/1 -->
+### N-204 · 2026-12-27 · trunk:task-133-wave-1-gate-v0.3.3
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-27T20:37:16Z
+- **Line:** trunk
+- **Element:** trunk:task-133-wave-1-gate-v0.3.3
+- **Reason:** decision (run task-133-wave-1-gate-v0.3.3/green/1): Approve pushing design/dev-loop_v0.3.3 and dispatching `gh workflow run gates.yml -f scope=wave` on its tip (AC-1)? Send back the run id.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-204 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
