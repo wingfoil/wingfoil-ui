@@ -810,7 +810,22 @@ never committed, and they apply at once, without a restart.
 - **Under the Auto-update switch** the page states its risk and points to
   [Before you turn Auto-update on](#before-you-turn-auto-update-on).
 
-## Worktrees of a repository (unreleased v0.3.3, server)
+## Worktrees of a repository (unreleased v0.3.3)
+
+**On the screens (task-131).** A row of the Memory list, and the element page, show an element's
+*branch label* as a chip next to its other markers; an element that reached the branch from the base
+branch has none. When the project has other copies, a *Copies* row of the Memory list lists the main
+copy first, then each other copy by its label (a copy the console cannot read is plain text); choosing
+one lists that copy, read-only, and keeps the other filters in the address (`?copy=<key>`). When
+copies exist but no base branch resolves, a note on the Memory list says why. On an element page the
+*Copies* button opens the list of copies with the element's state in each (*on this copy*, *not on
+this copy*, *copy unreadable*) and marks the *most recent* one, if any; choosing a copy opens the same
+element from it (`?copy=<key>`, none for the main copy). A copy without the element shows *Not on
+`<branch>`* in place of the element, with the list of copies beside it; an element read from another
+copy shows no *Submit*, *Approve* or *Reject*. The *Copies* row is labelled *Copies*; the name of a
+branch or copy always appears with a small worktree icon, and the copy being shown is highlighted in
+the row and in the element page's list. Branch and copy names are shown as the server escaped
+them.
 
 A project's repository may have several git worktrees (copies). The console's API
 (`GET /api/p/<pid>/copies`) lists them — no folder path, only a key and a label (the branch, or

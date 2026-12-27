@@ -19,7 +19,13 @@ the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and
   /api/p/<pid>/elements/<id>/copies`, the branch label of an element changed after the merge-base,
   `git.baseBranch` in `.wingfoil/ui.yaml` and in the `ui` section of the config; other copies are
   read-only. A console older than this one ignores a `ui.yaml` that holds the `git` key (unknown
-  key). Planned: the web part (task-131).
+  key).
+- **Worktrees, web** (task-131): the branch label as a chip on the Memory list rows and the element
+  page; a *Copies* row on the Memory list (`?copy=<key>`, kept with the other filters, read-only
+  copies) and the note saying why no base branch resolves; on the element page a *Copies* selector
+  (state per copy, the most recent marked, read only when opened), *Not on `<branch>`* as a state
+  of the page, the address rewritten with `copy=` when the answer comes from another copy, and no
+  gate footer on another copy.
 
 ### Changed
 

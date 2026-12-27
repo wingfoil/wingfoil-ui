@@ -327,9 +327,11 @@ test.describe('US-S-24 — terminal and engine-waiting states', () => {
     const c = await consoles.start({ projects: [await copyAs(fixtures, 'custom', 'Morgan')] });
     await openPanel(page, c, 'dl-001-initialise-wingfoil-before-inception');
     await expect(footer(page)).toHaveText('Final state: no action is possible', { timeout: COLD_READ_MS });
-    // *Open document* (task-078) and *Fields* (task-112) of the summary are no footer actions.
+    // *Open document* (task-078), *Fields* (task-112) and *Copies* (task-131) are no footer actions.
     await expect(
-      drawer(page).getByRole('button').and(page.locator(':not(.element-document-open, .frontmatter-toggle)')),
+      drawer(page)
+        .getByRole('button')
+        .and(page.locator(':not(.element-document-open, .frontmatter-toggle, .copy-selector button)')),
     ).toHaveText(['Close']);
     await expect(drawer(page).locator('.state-machine [aria-current="step"] .visually-hidden')).toHaveText(
       'ready, final state',
@@ -343,9 +345,11 @@ test.describe('US-S-24 — terminal and engine-waiting states', () => {
     await expect(footer(page)).toHaveText('Waiting for the workflow engine (state: planning)', {
       timeout: COLD_READ_MS,
     });
-    // *Open document* (task-078) and *Fields* (task-112) of the summary are no footer actions.
+    // *Open document* (task-078), *Fields* (task-112) and *Copies* (task-131) are no footer actions.
     await expect(
-      drawer(page).getByRole('button').and(page.locator(':not(.element-document-open, .frontmatter-toggle)')),
+      drawer(page)
+        .getByRole('button')
+        .and(page.locator(':not(.element-document-open, .frontmatter-toggle, .copy-selector button)')),
     ).toHaveText(['Close']);
     expect(await scanThemes(page)).toEqual([]);
   });

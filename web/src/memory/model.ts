@@ -167,6 +167,8 @@ export interface ListFilters {
   figure?: string;
   /** The text filter: a part of the title or of the full id (task-109). */
   q?: string;
+  /** The other copy listed (spec-013 §5, task-131); absent for the default copy. */
+  copy?: string;
 }
 
 /**

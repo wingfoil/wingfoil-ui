@@ -410,3 +410,38 @@ export interface CopyRef {
 export interface BranchLabel {
   branch: string;
 }
+
+/** One copy of `GET /api/p/:pid/copies` (`copies.schema.json`; spec-013 §2, §5). */
+export interface CopyListItem {
+  key: string;
+  /** A repository text, escaped once by the server. */
+  label: string;
+  default: boolean;
+  readable: boolean;
+  /** Why an unreadable copy is not read. */
+  reason?: 'not-owned' | 'gitdir-outside' | 'not-wingfoil' | 'config-in-worktree' | 'unreadable';
+  head?: string;
+  labelReason?: 'no-merge-base';
+}
+
+/** `GET /api/p/:pid/copies`: the copies of the repository and the base branch (spec-013 §3, §5). */
+export interface CopyList {
+  base: { branch: string; origin: 'ui.yaml' | 'remote-head' } | null;
+  baseReason?: 'no-base-branch' | 'base-branch-missing';
+  copies: CopyListItem[];
+  more: number;
+}
+
+/** One copy of `GET /api/p/:pid/elements/:eid/copies` (`element-copies.schema.json`; spec-013 §7). */
+export interface ElementCopy {
+  key: string;
+  label: string;
+  state: 'present' | 'absent' | 'unreadable';
+  /** The most recent copy holding the element; at most one is marked. */
+  recent: boolean;
+}
+
+/** `GET /api/p/:pid/elements/:eid/copies`. */
+export interface ElementCopies {
+  copies: ElementCopy[];
+}
