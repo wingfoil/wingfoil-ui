@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:failure-trunk-pre-git_stash_push_-u_-q_-m_wingfoil-runner_interrupted_2026-12- -->
 ### N-200 · 2026-12-27 · trunk:runner
 
-- **Status:** open
+- **Status:** closed 2026-12-27T07:12:57Z — the run got past the point where the line failed before
 - **Kind:** failure
 - **Opened:** 2026-12-27T01:25:09Z
 - **Line:** trunk
 - **Element:** trunk:runner
 - **Reason:** runner failure: git stash push -u -q -m wingfoil-runner interrupted 2026-12-27T01:25:09.855Z:  (the notice closes by itself once the line runs again without a failure)
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --dry-run`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.refactor@task:task-129-configuration-identity-tab -->
 ### N-198 · 2026-12-27 · trunk:task-129-configuration-identity-tab
