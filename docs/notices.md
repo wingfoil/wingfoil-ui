@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-129-configuration-identity-tab/start/2 -->
+### N-201 · 2026-12-27 · trunk:task-129-configuration-identity-tab
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-27T07:42:32Z
+- **Line:** trunk
+- **Element:** trunk:task-129-configuration-identity-tab
+- **Reason:** decision (run task-129-configuration-identity-tab/start/2): Does the Configuration › Identity tab, inspected on this repository against ux-reference *Identity*, satisfy AC-3's approver inspection (approve to record it and resubmit task-129; reject with what differs)?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-201 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
