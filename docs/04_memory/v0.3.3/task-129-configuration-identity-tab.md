@@ -142,3 +142,94 @@ run on `gates.yml`.
 **Open point for the approver (not blocking):** `source: 'environment'` and `'system'` go beyond the
 "repository or global" of AC-1; they are kept because `GIT_AUTHOR_EMAIL` really is the first source
 the CLI reads (W-39) and omitting it would show a wrong source.
+
+### Review (2026-12-27, reviewer)
+
+Reviewed `trunk:task-129-configuration-identity-tab` at
+`ecd52de4` against its criteria, the design, the dependency tasks' Execution Notes,
+`s/identity.feature`, the Identity UX reference and the role directives. The saved stash is older
+task-108 Traceability work (`git stash show -p stash@{0}`), left untouched. No product code or red
+test was changed by review.
+
+- **F1 — acceptance evidence.** AC-3 requires the approver's inspection on this repository against
+  the UX reference. Neither the task's Execution Notes nor its notices record that inspection.
+  The refactor notes also lack the per-criterion evidence required by `definition-of-done`
+  *The criteria before the review*. The structural remedy is a complete criterion-to-evidence
+  record, including the inspection result, with any unmet criterion handled through its required
+  checkpoint before resubmission. This is not a request to wait for CI.
+- **F2 — API specification drift.** `git show 8b6deec5 -- contracts` shows the new optional
+  `Identity.source` field and its four values. `git grep -n -A 17
+  'Identity and role view (addendum' -- docs/04_memory/design/specs/spec-004-server-http-api-and-event-stream.md`
+  shows the governing API specification still lists only the old shapes. `git grep -n source --`
+  that file finds no definition of this field. The schema and exported types agree with each
+  other, but the specification does not define the addition, its values or omission semantics.
+  Update the governing specification through the supported Memory process so specification,
+  schema and exported types stay aligned.
+
+Verification on `<worktree>`:
+
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`: exit 0.
+- `npm run test -- test/server/identity test/web/configuration/identity.test.tsx
+  test/contracts/api-identity-schema.test.ts test/server/snapshot/state.test.ts
+  test/server/http/project-routes.test.ts`: 9 files, 152 tests passed.
+- `npm run test -- test/docs test/governance`: 9 files, 130 tests passed.
+- `git diff --name-only HEAD...design/dev-loop_v0.3.3`: empty; the head contains the phase branch.
+- The scenario-to-test mapping is S-12.4 and S-13.4 to
+  `test/e2e/configuration-identity.spec.ts`; both include `scanThemes`. Browser execution and the
+  approver inspection were not performed by this headless review. The earlier refactor's run
+  record reports `tests-green:pass`; it is not evidence of the missing manual inspection.
+- `bug: []` leaves no bugs to synchronize. Findings are inside this task's change and are tracked
+  by its review park reason, without new bug elements.
+- `gh run list --commit ecd52de4 --limit 5 --json databaseId,status,conclusion,headSha`: `[]`.
+
+Verdict: rejected for F1 and F2; rework and resubmit after both have evidence.
+CI: pending for ecd52de4
+
+### Start (developer, rework after the review of 2026-12-27)
+
+The stash `stash@{0}` is task-108 Traceability work, not this task's: left untouched. No product
+code changes in this step: F1 and F2 are evidence and specification points.
+
+- **F2 — specification drift (fixed).** spec-004's Process Notes gain the entry of 2026-12-27: the
+  optional `source` of the `member`, `not-in-team` and `ambiguous` identities, its four values
+  (`environment`, `repository`, `global`, `system`), its omission semantics (absent for an unknown
+  scope, never guessed; none on `no-identity`), the scoped read and that it is additive. The note
+  follows the precedent of task-130 and task-101 (dated Process Notes on an approved spec).
+  Schema (`contracts/api/identity.schema.json`), exported type (`IdentitySource`,
+  `contracts/src/api.ts`) and the spec now name the same four values;
+  `test/contracts/api-identity-schema.test.ts` holds the schema side, `test/server/identity/identity-source.test.ts`
+  the omission rule.
+- **F1 — the criteria and their evidence** (head `ecd52de4`; the review's local run: typecheck,
+  lint, format:check, docs:api exit 0; targeted identity, snapshot, HTTP-route and schema tests 9 files /
+  152 tests, docs and governance 9 files / 130 tests):
+
+| Criterion | Evidence | State |
+|---|---|---|
+| US-S-12 S-12.4 | `test/e2e/configuration-identity.spec.ts` title `S-12.4 …` (with `scanThemes`) | written; browser run is the CI's (`gates.yml`), pending for the pushed head |
+| US-S-13 S-13.4 | same file, title `S-13.4 …` | as above |
+| AC-1 the tab and its content | `test/web/configuration/identity.test.tsx`; `test/server/identity/identity-source.test.ts`; `test/server/http/project-routes.test.ts`; `test/contracts/api-identity-schema.test.ts` | met (review run) |
+| AC-2 edge states | no identity, unmatched email, several roles: `test/web/configuration/identity.test.tsx` and `test/server/identity/*.test.ts`; task-094's broken configuration: `git-email-probes.test.ts` kept green | met (review run) |
+| AC-3 e2e and axe | e2e specs above (both scan themes); 0 serious/critical axe on the tab | pending the CI run of the pushed head |
+| AC-3 approver inspection | **not done**: it is the approver's, on this repository, against `docs/00_reference/ux-reference.md` *Identity* | **open — asked of the approver, see below** |
+| AC-4 strings and docs | `settings.identity.*` in `web/src/i18n/en.json`; `CHANGELOG.md` *Unreleased*; `docs/user-guide.md`, `docs/00_reference/ux-reference.md` *Identity* | met; the two headers' bump is a gate-task matter (`definition-of-done` *Shared headers*) — to be reconciled at review |
+
+The approver's inspection cannot be carried out by an agent (`CLAUDE.md`: no approval authority;
+AC-3 names the approver). It is asked as the decision of this step.
+
+### Start (developer, rework after the approver's ruling N-201)
+
+The approver rejected the AC-3 inspection (N-201): content right in the three states (member, not in
+the team, no git email), also at 400 px; the tab had no styles (no CSS rule for `identity-tab`,
+`identity-facts`, `identity-effect`, `identity-help`). Fixed in `<worktree>` commit `439290d2`:
+
+- `web/src/configuration/IdentityView.tsx`: the section is a `settings-card` with the
+  `settings-card-title` heading and an `identity-body` wrapper; no text, source or API change.
+- `web/src/settings/settings.css`: rules for the facts as a two-column grid (label distinct and
+  aligned with the value), stacked under 600 px; spacing between rows, around the help line and above
+  the *How to join* button; the effect line as a bordered block; tokens only (both themes);
+  `overflow-wrap: anywhere` and `min-width: 0` so a long email does not scroll sideways at 400 px.
+- Checks: `npm run format:check`, `npm run lint` clean; `npm run test -- test/web/configuration`
+  6 files, 74 tests passed. No class-name change, so the e2e selectors are unaffected; the browser
+  and axe run is the CI's (`gates.yml`).
+- AC-3 inspection: the earlier rejection stands until the approver re-inspects the styled tab (the
+  four sources, environment and system, are kept). Asked again at the review.

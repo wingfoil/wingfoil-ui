@@ -15,6 +15,17 @@ command it names.
 
 <!-- runner:closed -->
 
+<!-- key:decision-trunk-task-129-configuration-identity-tab/start/2 -->
+### N-201 · 2026-12-27 · trunk:task-129-configuration-identity-tab
+
+- **Status:** closed 2026-12-27T16:56:51Z — rejected by the approver: The content is right in the three states inspected (member, not in the team, no git email), also at 400 px. What differs: the tab has no styles. No CSS rule exists for identity-tab, identity-facts, identity-effect and identity-help, so the browser's default definition list shows. Remedy: show the facts in a card like the other Configuration tabs, using the existing tokens and settings-card styles; labels visually distinct from values and aligned with them in two columns, stacked at a narrow width; space between the rows, between the text and the How to join button, and around the help line; light and dark themes; no sideways scroll at 400 px. Keep the four sources, environment and system included. No change to the API or the texts.
+- **Kind:** decision
+- **Opened:** 2026-12-27T07:42:32Z
+- **Line:** trunk
+- **Element:** trunk:task-129-configuration-identity-tab
+- **Reason:** decision (run task-129-configuration-identity-tab/start/2): Does the Configuration › Identity tab, inspected on this repository against ux-reference *Identity*, satisfy AC-3's approver inspection (approve to record it and resubmit task-129; reject with what differs)?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-201 --reason "<ruling>" [--reject]`
+
 <!-- key:failure-trunk-pre-git_stash_push_-u_-q_-m_wingfoil-runner_interrupted_2026-12- -->
 ### N-200 · 2026-12-27 · trunk:runner
 
