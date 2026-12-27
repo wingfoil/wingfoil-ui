@@ -15,6 +15,17 @@ command it names.
 
 <!-- runner:closed -->
 
+<!-- key:decision-trunk-task-129-configuration-identity-tab/review/2 -->
+### N-202 · 2026-12-27 · trunk:task-129-configuration-identity-tab
+
+- **Status:** closed 2026-12-27T17:45:32Z — approved by the approver: AC-3 satisfied: the styled Identity tab at b6c39159e6074ca1be18569803e0386ab18d7e9a was inspected on this repository against ux-reference Identity and N-201: member, not in the team and no git email, light and dark themes, wide and at 400 px, no sideways scroll. The remedy of N-201 is in and the four sources, environment and system included, are accepted. Resubmit task-129 for the review.
+- **Kind:** decision
+- **Opened:** 2026-12-27T17:42:48Z
+- **Line:** trunk
+- **Element:** trunk:task-129-configuration-identity-tab
+- **Reason:** decision (run task-129-configuration-identity-tab/review/2): Does the styled Identity tab at b6c39159 satisfy AC-3 on this repository against ux-reference and N-201, in both themes and at 400 px?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-202 --reason "<ruling>" [--reject]`
+
 <!-- key:decision-trunk-task-129-configuration-identity-tab/start/2 -->
 ### N-201 · 2026-12-27 · trunk:task-129-configuration-identity-tab
 
