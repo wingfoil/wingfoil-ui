@@ -215,3 +215,21 @@ code changes in this step: F1 and F2 are evidence and specification points.
 
 The approver's inspection cannot be carried out by an agent (`CLAUDE.md`: no approval authority;
 AC-3 names the approver). It is asked as the decision of this step.
+
+### Start (developer, rework after the approver's ruling N-201)
+
+The approver rejected the AC-3 inspection (N-201): content right in the three states (member, not in
+the team, no git email), also at 400 px; the tab had no styles (no CSS rule for `identity-tab`,
+`identity-facts`, `identity-effect`, `identity-help`). Fixed in `<worktree>` commit `439290d2`:
+
+- `web/src/configuration/IdentityView.tsx`: the section is a `settings-card` with the
+  `settings-card-title` heading and an `identity-body` wrapper; no text, source or API change.
+- `web/src/settings/settings.css`: rules for the facts as a two-column grid (label distinct and
+  aligned with the value), stacked under 600 px; spacing between rows, around the help line and above
+  the *How to join* button; the effect line as a bordered block; tokens only (both themes);
+  `overflow-wrap: anywhere` and `min-width: 0` so a long email does not scroll sideways at 400 px.
+- Checks: `npm run format:check`, `npm run lint` clean; `npm run test -- test/web/configuration`
+  6 files, 74 tests passed. No class-name change, so the e2e selectors are unaffected; the browser
+  and axe run is the CI's (`gates.yml`).
+- AC-3 inspection: the earlier rejection stands until the approver re-inspects the styled tab (the
+  four sources, environment and system, are kept). Asked again at the review.
