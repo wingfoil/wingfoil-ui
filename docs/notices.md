@@ -11,17 +11,6 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:failure-trunk-pre-git_stash_push_-u_-q_-m_wingfoil-runner_interrupted_2026-12- -->
-### N-199 · 2026-12-27 · trunk:runner
-
-- **Status:** open
-- **Kind:** failure
-- **Opened:** 2026-12-27T01:15:07Z
-- **Line:** trunk
-- **Element:** trunk:runner
-- **Reason:** runner failure: git stash push -u -q -m wingfoil-runner interrupted 2026-12-27T01:15:07.324Z:  (the notice closes by itself once the line runs again without a failure)
-- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --dry-run`
-
 <!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.refactor@task:task-129-configuration-identity-tab -->
 ### N-198 · 2026-12-27 · trunk:task-129-configuration-identity-tab
 
@@ -36,6 +25,17 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:failure-trunk-pre-git_stash_push_-u_-q_-m_wingfoil-runner_interrupted_2026-12- -->
+### N-199 · 2026-12-27 · trunk:runner
+
+- **Status:** closed 2026-12-27T01:20:21Z — the line ran again without a failure
+- **Kind:** failure
+- **Opened:** 2026-12-27T01:15:07Z
+- **Line:** trunk
+- **Element:** trunk:runner
+- **Reason:** runner failure: git stash push -u -q -m wingfoil-runner interrupted 2026-12-27T01:15:07.324Z:  (the notice closes by itself once the line runs again without a failure)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --dry-run`
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter -->
 ### N-197 · 2026-12-26 · trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
