@@ -705,3 +705,16 @@ goes away by itself when the stream reconnects. A network failure is not rendere
   elements list, element and history routes, the refusals `unknown-copy` (404) and
   `copy-unreadable` (409), and a `copy` parameter on a write route answered 400 `invalid-request`.
   The rules of this spec for the default copy are unchanged.
+- 2026-12-27 — v0.3.3, trunk:task-129-configuration-identity-tab (review F2; an addition to §3,
+  the *Identity and role view* addendum): the `member`, `not-in-team` and `ambiguous` shapes of
+  `identity` carry an optional `source`, where the git email is read from, defined by
+  `contracts/api/identity.schema.json` and exported as `IdentitySource` by `contracts/src/api.ts`.
+  1. Values: `environment` (`GIT_AUTHOR_EMAIL`), `repository` (git scope `local` or `worktree`),
+     `global` (git scope `global`), `system` (git scope `system`).
+  2. Omission: `source` is absent when the scope git reports for the winning key is none of the
+     four; it is never guessed, and `no-identity` has no `source` (no email is read).
+  3. It is read with `git config --show-scope -z --get-regexp '^(author|user)\.email$'` for the key
+     that wins in `authorEmailOfConfig` (`author.email`, else `user.email`, the last record of the
+     key); no path (`--show-origin`) and no value beyond that email is read.
+  4. A client that ignores `source` keeps working: the field is additive, the other properties of
+     each shape are unchanged, and `additionalProperties: false` stays on every shape.

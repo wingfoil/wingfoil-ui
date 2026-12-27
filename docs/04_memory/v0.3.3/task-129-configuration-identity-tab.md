@@ -184,3 +184,34 @@ Verification on `<worktree>`:
 
 Verdict: rejected for F1 and F2; rework and resubmit after both have evidence.
 CI: pending for ecd52de4
+
+### Start (developer, rework after the review of 2026-12-27)
+
+The stash `stash@{0}` is task-108 Traceability work, not this task's: left untouched. No product
+code changes in this step: F1 and F2 are evidence and specification points.
+
+- **F2 — specification drift (fixed).** spec-004's Process Notes gain the entry of 2026-12-27: the
+  optional `source` of the `member`, `not-in-team` and `ambiguous` identities, its four values
+  (`environment`, `repository`, `global`, `system`), its omission semantics (absent for an unknown
+  scope, never guessed; none on `no-identity`), the scoped read and that it is additive. The note
+  follows the precedent of task-130 and task-101 (dated Process Notes on an approved spec).
+  Schema (`contracts/api/identity.schema.json`), exported type (`IdentitySource`,
+  `contracts/src/api.ts`) and the spec now name the same four values;
+  `test/contracts/api-identity-schema.test.ts` holds the schema side, `test/server/identity/identity-source.test.ts`
+  the omission rule.
+- **F1 — the criteria and their evidence** (head `ecd52de4`; the review's local run: typecheck,
+  lint, format:check, docs:api exit 0; targeted identity, snapshot, HTTP-route and schema tests 9 files /
+  152 tests, docs and governance 9 files / 130 tests):
+
+| Criterion | Evidence | State |
+|---|---|---|
+| US-S-12 S-12.4 | `test/e2e/configuration-identity.spec.ts` title `S-12.4 …` (with `scanThemes`) | written; browser run is the CI's (`gates.yml`), pending for the pushed head |
+| US-S-13 S-13.4 | same file, title `S-13.4 …` | as above |
+| AC-1 the tab and its content | `test/web/configuration/identity.test.tsx`; `test/server/identity/identity-source.test.ts`; `test/server/http/project-routes.test.ts`; `test/contracts/api-identity-schema.test.ts` | met (review run) |
+| AC-2 edge states | no identity, unmatched email, several roles: `test/web/configuration/identity.test.tsx` and `test/server/identity/*.test.ts`; task-094's broken configuration: `git-email-probes.test.ts` kept green | met (review run) |
+| AC-3 e2e and axe | e2e specs above (both scan themes); 0 serious/critical axe on the tab | pending the CI run of the pushed head |
+| AC-3 approver inspection | **not done**: it is the approver's, on this repository, against `docs/00_reference/ux-reference.md` *Identity* | **open — asked of the approver, see below** |
+| AC-4 strings and docs | `settings.identity.*` in `web/src/i18n/en.json`; `CHANGELOG.md` *Unreleased*; `docs/user-guide.md`, `docs/00_reference/ux-reference.md` *Identity* | met; the two headers' bump is a gate-task matter (`definition-of-done` *Shared headers*) — to be reconciled at review |
+
+The approver's inspection cannot be carried out by an agent (`CLAUDE.md`: no approval authority;
+AC-3 names the approver). It is asked as the decision of this step.
