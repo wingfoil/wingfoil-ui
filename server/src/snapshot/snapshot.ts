@@ -701,7 +701,7 @@ export class ProjectSnapshot {
       const read = async () => {
         const [status, email, remotes] = await Promise.all([
           step('status', git.status()),
-          step('email', git.email()),
+          step('email', git.emailSource()),
           step('remotes', git.remotes()),
         ]);
         // spec-010 §1: a remote upstream is one whose `branch.<b>.remote` is a listed remote.
@@ -720,7 +720,8 @@ export class ProjectSnapshot {
         throw error;
       }
       alive();
-      const { status, email, remotes, branchRemote } = found;
+      const { status, email: emailRead, remotes, branchRemote } = found;
+      const email = emailRead?.email;
       // The content of the listed files too: a second edit of a modified or untracked file leaves
       // the porcelain status unchanged (review F1).
       // And the mark of ui.yaml whatever git says of it: an ignored file is in no status entry
@@ -741,6 +742,7 @@ export class ProjectSnapshot {
           remotes,
           ...(branchRemote !== undefined ? { branchRemote } : {}),
         },
+        emailRead?.source,
       );
       // Discovery next, still without touching shared state (task-121 review): what this check
       // found is collected locally and committed below, after the last await, only if it is live.

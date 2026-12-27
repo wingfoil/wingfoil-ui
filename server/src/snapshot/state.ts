@@ -9,7 +9,7 @@
  */
 import { createHash } from 'node:crypto';
 import { copyOf, type Copy, type CopyInputs } from '../git/copy.js';
-import type { WorkingTreeStatus } from '../git/git.js';
+import type { EmailSource, WorkingTreeStatus } from '../git/git.js';
 
 /** Header of the read responses carrying {@link RepoState.key} (spec-004 §5). */
 export const REPO_STATE_HEADER = 'X-Repo-State';
@@ -27,6 +27,8 @@ export interface RepoState extends Copy {
    * `author.email`, else `user.email` (repository, else global), or `undefined`.
    */
   email: string | undefined;
+  /** Where {@link RepoState.email} comes from (task-129), when git says. */
+  emailSource?: EmailSource;
   /**
    * Paths, relative to the project root, of every entry of the status — modified, staged,
    * untracked, conflicted, both sides of a rename: an element whose file is listed has local
@@ -56,6 +58,7 @@ export function repoState(
   email: string | undefined,
   prefix: string,
   remote: RemoteInputs = { remotes: [] },
+  emailSource?: EmailSource,
 ): RepoState {
   const changed = new Set<string>();
   const paths = new Set<string>();
@@ -91,6 +94,7 @@ export function repoState(
     key: `${status.head}.${statusHash}`,
     contentKey: `${status.head}.${status.hash}`,
     email,
+    ...(emailSource !== undefined ? { emailSource } : {}),
     changed,
     paths,
     branch,
@@ -101,7 +105,7 @@ export function repoState(
 
 /** True when both states are the same for the cache: same HEAD, status and identity. */
 export function sameState(a: RepoState | undefined, b: RepoState): boolean {
-  return a !== undefined && a.key === b.key && a.email === b.email;
+  return a !== undefined && a.key === b.key && a.email === b.email && a.emailSource === b.emailSource;
 }
 
 /** Value of the `X-Repo-State` header for `state`. */

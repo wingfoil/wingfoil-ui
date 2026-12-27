@@ -7,6 +7,7 @@
  * (spec-006 §3: the fallback is applied on read, never stored).
  */
 import type { DirectiveEntry, DnaMember, Identity, IdentityView } from '@wingfoil-ui/contracts';
+import type { EmailSource } from '../git/git.js';
 
 /** The comparable form of an email: trimmed and lower-cased (locale independent). */
 function emailKey(email: string): string {
@@ -17,15 +18,20 @@ function emailKey(email: string): string {
  * Match `email` (the effective `user.email`, `undefined` when unset) against `members`. A blank
  * email is no identity; a member without `email` (optional in WingFoil 0.2.2) never matches.
  */
-export function matchIdentity(email: string | undefined, members: readonly DnaMember[]): Identity {
+export function matchIdentity(
+  email: string | undefined,
+  members: readonly DnaMember[],
+  source?: EmailSource,
+): Identity {
   const shown = email?.trim() ?? '';
   if (shown === '') return { kind: 'no-identity' };
   const key = emailKey(shown);
   const matches = members.filter((m) => typeof m.email === 'string' && emailKey(m.email) === key);
-  if (matches.length === 0) return { kind: 'not-in-team', email: shown };
-  if (matches.length > 1) return { kind: 'ambiguous', email: shown, members: matches.map((m) => m.name) };
+  const from = source === undefined ? {} : { source };
+  if (matches.length === 0) return { kind: 'not-in-team', email: shown, ...from };
+  if (matches.length > 1) return { kind: 'ambiguous', email: shown, members: matches.map((m) => m.name), ...from };
   const member = matches[0]!;
-  return { kind: 'member', email: shown, name: member.name, roles: [...new Set(member.roles)] };
+  return { kind: 'member', email: shown, name: member.name, roles: [...new Set(member.roles)], ...from };
 }
 
 /**

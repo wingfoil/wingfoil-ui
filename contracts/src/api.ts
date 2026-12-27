@@ -12,6 +12,9 @@ import type { UiConfigPresetRefusalCode, WriteRefusalCode } from './writes.js';
 import type { MissingReferences } from './progress.js';
 import type { UiCategory, UiConfig } from './ui-config.js';
 
+/** Where the git email of an identity is read from (task-129, `identity.schema.json`). */
+export type IdentitySource = 'environment' | 'repository' | 'global' | 'system';
+
 /**
  * Who the user is in a project (REQ-STATE-05): the effective `git config user.email` matched,
  * case-insensitively, against `dna.team.members[].email`. Every kind but `member` is read-only.
@@ -26,12 +29,16 @@ export type Identity =
       name: string;
       /** The member's roles, in DNA order, without duplicates. */
       roles: string[];
+      /** Where the email comes from (task-129); absent when git's scope is unknown. */
+      source?: IdentitySource;
     }
   | {
       /** The email matches no member (S-13.1, S-13.3). */
       kind: 'not-in-team';
       /** The effective `user.email`, trimmed, as git gives it. */
       email: string;
+      /** Where the email comes from (task-129); absent when git's scope is unknown. */
+      source?: IdentitySource;
     }
   | {
       /** Neither the repository nor the global git configuration sets `user.email` (S-14.1). */
@@ -44,6 +51,8 @@ export type Identity =
       email: string;
       /** The names of the matching members, in DNA order (at least two). */
       members: string[];
+      /** Where the email comes from (task-129); absent when git's scope is unknown. */
+      source?: IdentitySource;
     };
 
 /** The identity part of `GET /api/p/:pid` (`contracts/api/identity.schema.json`). */

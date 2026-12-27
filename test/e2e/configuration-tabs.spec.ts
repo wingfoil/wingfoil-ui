@@ -135,7 +135,7 @@ test('D64-1, D64-16 — the tabs are links reached from the keyboard, in their o
   const c = await consoles.start({ projects: [await fixtures.get('kanban')] });
   await openTab(page, c, 'taxonomy');
   const tabs = page.getByRole('navigation', { name: 'Configuration sections' }).getByRole('link');
-  await expect(tabs).toHaveText(['UI settings', 'Taxonomy', 'Progress']);
+  await expect(tabs).toHaveText(['UI settings', 'Taxonomy', 'Progress', 'Identity']);
   await expect(tabs.nth(1)).toHaveAttribute('aria-current', 'page');
   await tabUntil(page, tabs.nth(2));
   await page.keyboard.press('Enter');

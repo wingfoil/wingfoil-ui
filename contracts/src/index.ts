@@ -70,6 +70,7 @@ export type {
   FileContent,
   FileTree,
   Identity,
+  IdentitySource,
   IdentityView,
   ListedElement,
   ProjectConfig,

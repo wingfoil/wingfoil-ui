@@ -17,7 +17,7 @@ for (const width of [1280, 400]) {
     await page.setViewportSize({ width, height: 800 });
     await openConsole(page, c, { path: `/p/${c.pids[0]}/configuration/taxonomy` });
     const tabs = page.getByRole('navigation', { name: 'Configuration sections' });
-    await expect(tabs.getByRole('link')).toHaveText(['UI settings', 'Taxonomy', 'Progress']);
+    await expect(tabs.getByRole('link')).toHaveText(['UI settings', 'Taxonomy', 'Progress', 'Identity']);
     const overflow = await tabs.evaluate((el) => ({
       vertical: el.scrollHeight - el.clientHeight,
       overflowY: getComputedStyle(el).overflowY,

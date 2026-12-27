@@ -19,7 +19,7 @@ it('a check stalled in discovery keeps the previous state and a late discovery c
       runner: { run: vi.fn() },
     });
     vi.spyOn(git, 'status').mockImplementation(async () => status);
-    vi.spyOn(git, 'email').mockResolvedValue(undefined);
+    vi.spyOn(git, 'emailSource').mockResolvedValue(undefined);
     vi.spyOn(git, 'remotes').mockResolvedValue([]);
     const missing = new CliNotFoundError(ws.dir);
     let release!: (cli: ResolvedCli) => void;

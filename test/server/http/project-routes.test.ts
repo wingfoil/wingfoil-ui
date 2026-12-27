@@ -257,7 +257,11 @@ describe('GET /api/p/:pid — the project header', () => {
       },
     });
     const res = await c.get(`/api/p/${c.pid}`);
-    expect(res.body.identity).toEqual({ kind: 'not-in-team', email: 'riley@example.test' });
+    expect(res.body.identity).toEqual({
+      kind: 'not-in-team',
+      email: 'riley@example.test',
+      source: 'repository',
+    });
     expect(res.body.readOnly).toEqual([{ code: 'not-in-team' }]);
     const elements = await c.get(`/api/p/${c.pid}/elements`);
     const verbs = elements.body.elements.flatMap((e: any) => e.descriptor.verbs);

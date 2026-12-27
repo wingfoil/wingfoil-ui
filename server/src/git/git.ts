@@ -41,6 +41,8 @@ export const GIT_READ_ARGS = {
   status: ['--no-optional-locks', 'status', '--porcelain=v2', '--branch', '-z', '--untracked-files=all'],
   // bug-029: the author's email as WingFoil resolves it (`author.email`, then `user.email`).
   email: ['--no-optional-locks', 'config', '-z', '--get-regexp', '^(author|user)\\.email$'],
+  // task-129: the same read with the scope of each setting (`scope\tkey\nvalue`), for the source.
+  emailScoped: ['--no-optional-locks', 'config', '--show-scope', '-z', '--get-regexp', '^(author|user)\\.email$'],
   layout: ['--no-optional-locks', 'rev-parse', '--show-prefix', '--absolute-git-dir', '--git-common-dir'],
   origin: ['--no-optional-locks', 'remote', 'get-url', 'origin'],
   // task-033 (spec-010 §1, §4, §5).
@@ -458,6 +460,21 @@ export class GitReads {
     // configuration (W-50, task-094); a cut output is never read.
     if (!result.drained && result.ended === 'exit' && isNoIdentityExit(result.exitCode)) return undefined;
     return authorEmailOfConfig(this.check(result).stdout);
+  }
+
+  /**
+   * {@link GitReads.email} with the source of the email (task-129): `environment` for
+   * `GIT_AUTHOR_EMAIL`, else the scope git reports; one process, the scoped read.
+   */
+  async emailSource(): Promise<{ email: string; source?: EmailSource } | undefined> {
+    const fromEnv = authorEmailVariable(this.base);
+    if (fromEnv !== undefined) {
+      const email = fromEnv.trim();
+      return email === '' ? undefined : { email, source: 'environment' };
+    }
+    const result = await this.run(GIT_READ_ARGS.emailScoped);
+    if (!result.drained && result.ended === 'exit' && isNoIdentityExit(result.exitCode)) return undefined;
+    return authorEmailWithSource(this.check(result).stdout);
   }
 
   /**
@@ -983,4 +1000,37 @@ export function authorEmailOfConfig(stdout: string): string | undefined {
     if (newline >= 0) values.set(record.slice(0, newline), record.slice(newline + 1).trim());
   }
   return values.get('author.email') || values.get('user.email') || undefined;
+}
+
+/** Where the effective author email comes from (task-129, `Identity.source`). */
+export type EmailSource = 'environment' | 'repository' | 'global' | 'system';
+
+/**
+ * The author email of a `git config --show-scope -z --get-regexp '^(author|user)\.email$'` output
+ * (`scope<NUL>key<LF>value<NUL>` per setting) with the source of the winning key: the same rule as
+ * {@link authorEmailOfConfig} (last `author.email`, else last `user.email`, a blank one falling
+ * through). `local` and `worktree` are the `repository`; an unknown scope leaves the source out.
+ */
+export function authorEmailWithSource(stdout: string): { email: string; source?: EmailSource } | undefined {
+  const values = new Map<string, { value: string; scope: string }>();
+  // With `-z` git ends the scope with a NUL, not a tab: `scope NUL key LF value NUL`.
+  let scope = '';
+  for (const token of stdout.split(String.fromCharCode(0))) {
+    const newline = token.indexOf('\n');
+    if (newline < 0) {
+      scope = token;
+      continue;
+    }
+    values.set(token.slice(0, newline), { value: token.slice(newline + 1).trim(), scope });
+  }
+  const winner = [values.get('author.email'), values.get('user.email')].find((v) => v !== undefined && v.value !== '');
+  if (winner === undefined) return undefined;
+  const scopes: Record<string, EmailSource> = {
+    local: 'repository',
+    worktree: 'repository',
+    global: 'global',
+    system: 'system',
+  };
+  const source = scopes[winner.scope];
+  return source === undefined ? { email: winner.value } : { email: winner.value, source };
 }

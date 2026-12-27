@@ -42,7 +42,7 @@ async function build(options: { readBoundMs?: number; discover?: () => Promise<R
   const git = new GitReads({ git: 'git', cwd: ws.dir, runner: { run: vi.fn() } });
   const spies = {
     status: vi.spyOn(git, 'status').mockResolvedValue(status()),
-    email: vi.spyOn(git, 'email').mockResolvedValue(undefined),
+    email: vi.spyOn(git, 'emailSource').mockResolvedValue(undefined),
     remotes: vi.spyOn(git, 'remotes').mockResolvedValue([]),
     configValue: vi.spyOn(git, 'configValue').mockResolvedValue('origin'),
   };

@@ -17,7 +17,8 @@
             "kind": { "const": "member" },
             "email": { "type": "string", "minLength": 1 },
             "name": { "type": "string" },
-            "roles": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+            "roles": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+            "source": { "enum": ["environment", "repository", "global", "system"] }
           }
         },
         {
@@ -26,7 +27,8 @@
           "additionalProperties": false,
           "properties": {
             "kind": { "const": "not-in-team" },
-            "email": { "type": "string", "minLength": 1 }
+            "email": { "type": "string", "minLength": 1 },
+            "source": { "enum": ["environment", "repository", "global", "system"] }
           }
         },
         {
@@ -44,7 +46,8 @@
           "properties": {
             "kind": { "const": "ambiguous" },
             "email": { "type": "string", "minLength": 1 },
-            "members": { "type": "array", "items": { "type": "string" }, "minItems": 2 }
+            "members": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+            "source": { "enum": ["environment", "repository", "global", "system"] }
           }
         }
       ]

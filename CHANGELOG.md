@@ -12,6 +12,11 @@ the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and
 
 ### Added
 
+- **Configuration › Identity** (task-129, US-S-12, US-S-13): a fourth, read-only tab showing the git
+  email the console reads, its source (the `GIT_AUTHOR_EMAIL` variable, repository, global or system
+  configuration — the optional `source` field of the identity in the API and its schema), the matched
+  team member with roles and role views, or "not in the team" with the read-only effect and the link
+  to *How to join*; no-identity, ambiguous and unknown-team states are rendered.
 - **Worktrees of a repository, server** (task-130, dl-013, dl-030, spec-013): `GET
   /api/p/<pid>/copies` lists the repository's worktrees (`git worktree list`, `merge-base` read)
   with their checks (ownership, `.git` target, `.wingfoil`, no git configuration file inside any

@@ -344,7 +344,11 @@ describe('error details the catalogue shows (D72-9)', () => {
     const w = await world(fx);
     worlds.push(w);
     const header = await get('', w);
-    expect(header.identity).toEqual({ kind: 'not-in-team', email: 'riley\\u202e\\x1b@example.test' });
+    expect(header.identity).toEqual({
+      kind: 'not-in-team',
+      email: 'riley\\u202e\\x1b@example.test',
+      source: 'repository',
+    });
   });
 
   it('an ambiguous identity names its members escaped', async () => {
