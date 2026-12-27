@@ -11,10 +11,14 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-129-configuration-identity-tab -->
 ### N-203 · 2026-12-27 · trunk:task-129-configuration-identity-tab
 
-- **Status:** open
+- **Status:** closed 2026-12-27T20:14:03Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-27T17:52:06Z
 - **Line:** trunk
@@ -24,10 +28,6 @@ command it names.
 - **Head:** 5c5d1ef9
 - **Evidence:** run task-129-configuration-identity-tab/review/3 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-203 --reason 'Approved backlog-item.approve@task:task-129-configuration-identity-tab at 5c5d1ef9: run task-129-configuration-identity-tab/review/3 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-129-configuration-identity-tab/review/2 -->
 ### N-202 · 2026-12-27 · trunk:task-129-configuration-identity-tab
