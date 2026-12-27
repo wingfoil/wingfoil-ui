@@ -180,14 +180,16 @@ export function IdentityView({ pid }: { pid: string }): ReactNode {
       </p>
     );
   return (
-    <section aria-labelledby={headingId} className="identity-tab">
-      <h2 id={headingId}>
+    <section aria-labelledby={headingId} className="identity-tab settings-card">
+      <h2 id={headingId} className="settings-card-title">
         <FormattedMessage id="settings.identity.title" />
       </h2>
-      <p>
-        <FormattedMessage id="settings.identity.intro" />
-      </p>
-      {content}
+      <div className="identity-body">
+        <p className="identity-intro">
+          <FormattedMessage id="settings.identity.intro" />
+        </p>
+        {content}
+      </div>
     </section>
   );
 }
