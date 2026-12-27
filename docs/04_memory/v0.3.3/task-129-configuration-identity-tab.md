@@ -233,3 +233,40 @@ the team, no git email), also at 400 px; the tab had no styles (no CSS rule for 
   and axe run is the CI's (`gates.yml`).
 - AC-3 inspection: the earlier rejection stands until the approver re-inspects the styled tab (the
   four sources, environment and system, are kept). Asked again at the review.
+
+### Review (2026-12-27, after N-201 styling rework)
+
+Reviewed `trunk:task-129-configuration-identity-tab` at
+`b6c39159e6074ca1be18569803e0386ab18d7e9a`. `git stash show -p stash@{0}` contains older
+task-108 Traceability work, left untouched. No product code or tests changed in this review.
+
+- `git show 439290d2` and the current `IdentityView.tsx` / `settings.css` show the N-201
+  remedy: shared settings card and title, two-column facts stacked below 600 px, text wrapping,
+  theme tokens and spacing. This is source inspection, not a browser or contrast measurement.
+- `git show 63a6c501 -- docs/04_memory/design/specs/spec-004-server-http-api-and-event-stream.md`
+  confirms F2's specification remedy: optional source, all four values and omission semantics.
+  The earlier F1 criterion-to-evidence table is present. AC-3's manual inspection remains open:
+  `docs/notices.md` N-201 records a rejection of the earlier unstyled tab, and the latest Start
+  notes explicitly request reinspection. The remedy needs the approver's ruling; an agent cannot
+  supply that evidence. No additional code finding is raised by this review.
+- S-12.4 and S-13.4 in `s/identity.feature` map to the corresponding titled tests in
+  `test/e2e/configuration-identity.spec.ts`; both include `scanThemes`. Browser execution and axe
+  results were not verified locally; heavy gates stay on CI under `definition-of-done`.
+
+Verification on `<worktree>`:
+
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`: exit 0.
+- `npm run test -- test/web/configuration test/server/identity
+  test/contracts/api-identity-schema.test.ts test/server/http/project-routes.test.ts`:
+  13 files, 214 tests passed (jsdom prints its scrollTo-not-implemented notices).
+- `npm run test -- test/docs test/governance`: 9 files, 130 tests passed.
+- `git diff --name-only HEAD...design/dev-loop_v0.3.3`: empty.
+- `git show 439290d2 --check` and `git show 63a6c501 --check`: exit 0.
+- `gh run list --commit b6c39159 --limit 5 --json databaseId,status,conclusion,headSha`: `[]`.
+- `bug: []`: no bugs to synchronize. The task remains in-progress; no submit or park was run.
+
+Checkpoint: blocked decision under AC-3 and `definition-of-done` *The criteria before the review*.
+Does the styled Configuration › Identity tab at the reviewed head, inspected on this repository
+against ux-reference *Identity* and N-201 (member, not in team, no email; both themes and 400 px),
+satisfy the approver inspection required by AC-3?
+CI: pending for b6c39159e6074ca1be18569803e0386ab18d7e9a
