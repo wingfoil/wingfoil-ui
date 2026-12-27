@@ -14,6 +14,7 @@ import { createQueryClient, projectHeaderQuery } from '../../../web/src/api/quer
 import en from '../../../web/src/i18n/en.json' with { type: 'json' };
 import { AppIntlProvider, type MessageId } from '../../../web/src/i18n/index.js';
 import { GitStatus } from '../../../web/src/repository/GitStatus.js';
+import { safe } from '../../harness/safe-tool-message.js';
 import { header, unavailable } from '../project/header-data.js';
 
 beforeEach(() => resetGitOperations());
@@ -149,7 +150,7 @@ describe('what the sidebar shows', () => {
         behind: 2,
         localChanges: 3,
         sync: {
-          fetch: { lastSuccessAt: null, lastError: { code: 'fetch-timeout', message: 'm', at: 'x' } },
+          fetch: { lastSuccessAt: null, lastError: { code: 'fetch-timeout', message: safe('m'), at: 'x' } },
           update: { lastError: { code: 'diverged', at: 'x' } },
         },
       }),
@@ -182,7 +183,7 @@ describe('failure lines (Y-03.1, Y-03.2, D39-4, D39-6, D39-8, D39-9)', () => {
       sync: {
         fetch: {
           lastSuccessAt,
-          lastError: { ...(code ? { code } : {}), message: 'fatal: could not read Username', at: 'x' },
+          lastError: { ...(code ? { code } : {}), message: safe('fatal: could not read Username'), at: 'x' },
         },
         update: { lastError: null },
       },
@@ -233,7 +234,11 @@ describe('failure lines (Y-03.1, Y-03.2, D39-4, D39-6, D39-8, D39-9)', () => {
         sync: {
           fetch: { lastSuccessAt: null, lastError: null },
           update: {
-            lastError: { code: 'local-changes-in-the-way', detail: { files: ['docs/a.md', 'b.md'] }, at: 'x' },
+            lastError: {
+              code: 'local-changes-in-the-way',
+              detail: { files: [safe('docs/a.md'), safe('b.md')] },
+              at: 'x',
+            },
           },
         },
       }),
@@ -248,7 +253,7 @@ describe('failure lines (Y-03.1, Y-03.2, D39-4, D39-6, D39-8, D39-9)', () => {
       withRepo({
         sync: {
           fetch: { lastSuccessAt: null, lastError: null },
-          update: { lastError: { code: 'git-refused', message: 'error: x', at: 'x' } },
+          update: { lastError: { code: 'git-refused', message: safe('error: x'), at: 'x' } },
         },
       }),
     );
@@ -320,7 +325,7 @@ describe('Fetch (Y-02.2, D39-5, D39-13)', () => {
     show(h);
     h = withRepo({
       sync: {
-        fetch: { lastSuccessAt: null, lastError: { message: 'fatal: x', at: 'x' } },
+        fetch: { lastSuccessAt: null, lastError: { message: safe('fatal: x'), at: 'x' } },
         update: { lastError: null },
       },
     });
@@ -379,7 +384,7 @@ describe('review round 1', () => {
     show(
       withRepo({
         sync: {
-          fetch: { lastSuccessAt: null, lastError: { message: 'fatal: could not read Username', at: 'x' } },
+          fetch: { lastSuccessAt: null, lastError: { message: safe('fatal: could not read Username'), at: 'x' } },
           update: { lastError: null },
         },
       }),
@@ -410,8 +415,8 @@ describe('review round 1', () => {
     show(
       withRepo({
         sync: {
-          fetch: { lastSuccessAt: null, lastError: { message: 'fatal: marker message', at: 'x' } },
-          update: { lastError: { code: 'git-refused', message: 'error: update marker', at: 'x' } },
+          fetch: { lastSuccessAt: null, lastError: { message: safe('fatal: marker message'), at: 'x' } },
+          update: { lastError: { code: 'git-refused', message: safe('error: update marker'), at: 'x' } },
         },
       }),
     );
@@ -431,7 +436,7 @@ describe('review round 2', () => {
   const failed = () =>
     withRepo({
       sync: {
-        fetch: { lastSuccessAt: null, lastError: { message: 'fatal: could not read Username', at: 'x' } },
+        fetch: { lastSuccessAt: null, lastError: { message: safe('fatal: could not read Username'), at: 'x' } },
         update: { lastError: null },
       },
     });

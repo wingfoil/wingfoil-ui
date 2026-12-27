@@ -189,7 +189,7 @@ export function directiveKind(entry: Pick<DirectiveEntry, 'path'>): 'built-in' |
  * smallest path), in the CLI's order: the winner of {@link directivesInForce} is under
  * `directives/custom/` (task-114 D114-2, R-06.6).
  */
-export function overriddenBuiltIns(list: DirectivesList): DirectiveEntry[] {
+export function overriddenBuiltIns(list: DirectivesList<string>): DirectiveEntry[] {
   const overridden = new Set<DirectiveEntry>();
   for (const winner of directivesInForce(list)) {
     if (!winner.path.startsWith(CUSTOM_DIRECTIVES)) continue;
@@ -211,7 +211,7 @@ export function overriddenBuiltIns(list: DirectivesList): DirectiveEntry[] {
  * walks (`custom/team/x.md` before `custom/team.md`). The others are dropped and nothing moves
  * (task-047 review rounds 1 nit-1, 2 N1).
  */
-export function directivesInForce(list: DirectivesList): DirectiveEntry[] {
+export function directivesInForce(list: DirectivesList<string>): DirectiveEntry[] {
   // The warnings are the sanitised text — the adapter sends the `warnings` of `directives list`
   // through `redactLocalPaths` (task-046 review round 2 d1; a backslash written `\\`, bug-017): an
   // entry's path is compared as written there too (review round 4 R4-2). Past 200 warnings the rest

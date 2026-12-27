@@ -14,6 +14,7 @@ import type {
   ProjectRefusalBody,
 } from '../../contracts/src/projects.js';
 import { REPO_ROOT } from '../harness/cli.js';
+import { safe } from '../harness/safe-tool-message.js';
 
 const load = (file: string): object =>
   JSON.parse(readFileSync(path.join(REPO_ROOT, 'contracts/api', file), 'utf8')) as object;
@@ -105,7 +106,7 @@ describe('projects.refusal.schema.json', () => {
       },
     },
     { error: { code: 'state-dir-inside-project', message: 'm', detail: { path: '/k', stateDir: '/k/.s' } } },
-    { error: { code: 'git-refused', message: 'fatal: repository not found' } },
+    { error: { code: 'git-refused', message: safe('fatal: repository not found') } },
     // bug-010 (task-033 D33-1).
     { error: { code: 'remote-not-owned', message: 'm' } },
     { error: { code: 'remote-unreadable', message: 'm' } },

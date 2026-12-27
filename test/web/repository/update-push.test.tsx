@@ -17,6 +17,7 @@ import { GitStatus } from '../../../web/src/repository/GitStatus.js';
 import { UpdateLink } from '../../../web/src/repository/UpdateLink.js';
 import { getToasts, resetToasts } from '../../../web/src/shell/toasts.js';
 import { Toasts } from '../../../web/src/shell/Toasts.js';
+import { safe } from '../../harness/safe-tool-message.js';
 import { header, riley } from '../project/header-data.js';
 
 beforeEach(() => {
@@ -618,7 +619,9 @@ describe('review round 3', () => {
         branch: 'fe\\u202eat',
         sync: {
           fetch: { lastSuccessAt: null, lastError: null },
-          update: { lastError: { code: 'local-changes-in-the-way', detail: { files: ['a\\u202eb.md'] }, at: 'x' } },
+          update: {
+            lastError: { code: 'local-changes-in-the-way', detail: { files: [safe('a\\u202eb.md')] }, at: 'x' },
+          },
         },
       }),
     );
@@ -635,7 +638,7 @@ describe('review round 4', () => {
         behind: 1,
         sync: {
           fetch: { lastSuccessAt: null, lastError: null },
-          update: { lastError: { code: 'local-changes-in-the-way', detail: { files: ['a.md'] }, at: 'x' } },
+          update: { lastError: { code: 'local-changes-in-the-way', detail: { files: [safe('a.md')] }, at: 'x' } },
         },
       }),
     );

@@ -11,11 +11,11 @@
 // terminates under a generous watchdog. The elapsed-time budgets (20 s for the worst case, 5 s for
 // the nested shapes, the growth ratio) are measured in `test/timing/alias-bound.timing.test.ts`,
 // where the load is printed (bug-068, bug-001).
-import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { MAX_DIRECT_READ_BYTES } from '../../../server/src/reads/confine.js';
 import { parseYaml } from '../../../server/src/reads/frontmatter.js';
+import { runInChild } from '../../harness/child.js';
 import { REPO_ROOT } from '../../harness/cli.js';
 
 /** `n` anchors, then `n` distinct alias keys, one per anchor: one alias per anchor stays under `yaml`'s own limit. */
@@ -53,7 +53,7 @@ describe('AC-5 bug-042 many aliases', () => {
       try { parseYaml(anchors + aliases, 'f.md'); } catch (e) { outcome = e.message.slice(0, 120); }
       process.stdout.write(JSON.stringify({ keys: i, ms: performance.now() - started, outcome }));
     `;
-      const run = spawnSync(process.execPath, ['-e', script], { encoding: 'utf8', timeout: WATCHDOG_MS });
+      const run = runInChild(script, WATCHDOG_MS);
       expect(run.signal, `killed at the ${WATCHDOG_MS / 1000} s watchdog`).toBeNull();
       const result = JSON.parse(run.stdout) as { keys: number; ms: number; outcome: string };
       expect(result.keys).toBeGreaterThan(100_000);

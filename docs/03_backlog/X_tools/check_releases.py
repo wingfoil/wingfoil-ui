@@ -19,12 +19,15 @@ is checked on its own:
 - `version` is `vX.Y.Z`, the file is `patch-vX.Y.Z.md`, and `patch-of` names an existing
   `minor-vX.Y` of the same line in status `released` (a patch corrects a shipped minor);
 - `features` is a flow list, empty (`[]`) except on the patches dl-021 Decision 2 names
-  (`PATCH_WITH_FEATURES`, task-116), whose features are not counted in the MVP coverage; a missing
+  (`PATCH_WITH_FEATURES`, task-116), whose features are not counted in the "exactly one release"
+  rule: a feature a patch lists that no minor lists (R6, R7, R8, S6 in v0.3.3, task-132) is covered
+  by the patch for the MVP coverage; a missing
   field, `null`, a block list or any other form fails (the same flow-list rule, ids bare or in a
   pair of double quotes, applies to the minors);
 - `wingfoil_min` is the patched minor's;
 - `requirements` points to the existing by-release partition of the patch's version
-  (`by-release/vX.Y.Z.json`, written by build_backlog.py, no item).
+  (`by-release/vX.Y.Z.json`, written by build_backlog.py; items only where the story map tags a
+  story `[MVP · vX.Y.Z]`).
 The sequencer comparisons (pillar, features, MVP coverage) concern the minors only.
 check_tasks.py and check_backlog.py rank a patch right after its minor (v0.3 < v0.3.1 < v0.4).
 
@@ -134,6 +137,7 @@ for p in files:
 
 minors = {p.stem: fm(p.read_text()) for p in files}
 patches = sorted((ROOT / "docs/04_memory/planning/v1").glob("patch-*.md"))
+patch_feats = {}  # version -> features of a patch that carries some (PATCH_WITH_FEATURES)
 for p in patches:
     f = fm(p.read_text())
     v = f.get("version", "")
@@ -158,6 +162,8 @@ for p in patches:
             errors.append(f"{p.name}: wingfoil_min {f.get('wingfoil_min')} != {base.get('wingfoil_min')} of {f.get('patch-of')}")
     if feature_list(p.name, f) and v not in PATCH_WITH_FEATURES:
         errors.append(f"{p.name}: a patch carries no feature, features {f.get('features')}")
+    elif v in PATCH_WITH_FEATURES:
+        patch_feats[v] = feature_list(p.name, f)
     req = f.get("requirements", "")
     if req != f"docs/03_backlog/04_backlog/by-release/{v}.json" or not (ROOT / req).is_file():
         errors.append(f"{p.name}: requirements {req!r} is not the {v} partition")
@@ -166,8 +172,10 @@ for p in patches:
 
 if sorted(expected) != sorted(fm(p.read_text()).get("version") for p in files):
     errors.append(f"releases {[p.name for p in files]} != sequencer {sorted(expected)}")
+# a feature of a patch that no minor lists (R6, R7, R8, S6 in v0.3.3, dl-021 Decision 5) is covered by it
+patch_only = {x for fs in patch_feats.values() for x in fs} - set(seen)
 errors += [f"feature {x} in {n} releases" for x, n in seen.items() if n > 1]
-errors += [f"MVP feature {x} in no release" for x in mvp if x not in seen]
+errors += [f"MVP feature {x} in no release" for x in mvp if x not in seen and x not in patch_only]
 errors += [f"feature {x} not an MVP feature" for x in seen if x not in mvp]
 
 print(f"releases: {len(files)} minor + {len(patches)} patch · features: {sum(seen.values())} / {len(mvp)} MVP")

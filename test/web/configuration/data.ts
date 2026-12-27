@@ -7,7 +7,7 @@ import type { MemoryYaml, ProjectConfig, UiConfig } from '@wingfoil-ui/contracts
 import { BASE, BO, header, projectApi } from '../dna/data.js';
 import type { FakeApi } from '../shell/render.js';
 
-const failed = { error: { code: 'internal', message: 'x' } };
+const failed = { error: { code: 'internal' as const, message: 'x' } };
 
 /** No `.wingfoil/ui.yaml`: every value inferred (spec-005 §3). */
 export const UI_INFERRED: UiConfig = {

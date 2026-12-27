@@ -459,7 +459,7 @@ it('S-24.2 — a waiting state: the engine note, no button', async () => {
     within(dialog)
       .getAllByRole('button')
       // *Open document* (task-078) and *Fields* (task-112) of the summary are no footer actions.
-      .filter((b) => !b.matches('.element-document-open, .frontmatter-toggle'))
+      .filter((b) => !b.matches('.element-document-open, .frontmatter-toggle, .copy-selector button'))
       .map((b) => b.textContent),
   ).toEqual(['Close']);
 });
@@ -475,7 +475,7 @@ it('S-24.1 — a final state: the chip says final, the note says no action, no b
     within(dialog)
       .getAllByRole('button')
       // *Open document* (task-078) and *Fields* (task-112) of the summary are no footer actions.
-      .filter((b) => !b.matches('.element-document-open, .frontmatter-toggle'))
+      .filter((b) => !b.matches('.element-document-open, .frontmatter-toggle, .copy-selector button'))
       .map((b) => b.textContent),
   ).toEqual(['Close']);
 });

@@ -12,10 +12,12 @@ import type {
   MemoryRejection,
   MemorySearch,
   MemoryTransition,
+  SafeToolMessage,
   WorkflowList,
   WorkflowList02,
 } from '@wingfoil-ui/contracts';
 import { definitionProblems, schemaProblems, type ContractSchema } from '../contracts.js';
+import { redactLocalPaths } from '../git/redact.js';
 
 /** One consumed command. */
 export interface CliCommandSpec {
@@ -133,10 +135,23 @@ export const MAX_TOOL_LINES = 200;
  * list`): at most {@link MAX_TOOL_LINES}, cut before `sanitise`, then one line counting the others
  * (review round 1 m1, round 2 d1).
  */
-export function toolLines(lines: readonly string[], sanitise: (text: string) => string, omitted = 0): string[] {
-  const kept = lines.slice(0, MAX_TOOL_LINES).map(sanitise);
-  const rest = Math.max(0, lines.length - MAX_TOOL_LINES) + omitted;
-  return rest > 0 ? [...kept, `${rest} more warnings omitted`] : kept;
+export function toolLines(
+  lines: readonly string[],
+  sanitise: (text: string) => SafeToolMessage,
+  omitted = 0,
+): SafeToolMessage[] {
+  return withCount(
+    lines.slice(0, MAX_TOOL_LINES).map((line) => sanitise(line)),
+    lines.length,
+    omitted,
+  );
+}
+
+/** `kept` (the first {@link MAX_TOOL_LINES} of `total` lines) and, when lines are left out, the count line. */
+function withCount(kept: SafeToolMessage[], total: number, omitted: number): SafeToolMessage[] {
+  const rest = Math.max(0, total - MAX_TOOL_LINES) + omitted;
+  // The count line is the adapter's own text: made by the one sanitiser too (task-127), no roots.
+  return rest > 0 ? [...kept, redactLocalPaths(`${rest} more warnings omitted`, { home: null })] : kept;
 }
 
 /**
@@ -146,11 +161,11 @@ export function toolLines(lines: readonly string[], sanitise: (text: string) => 
  */
 export interface WarningParts {
   /** The first {@link MAX_TOOL_LINES} non-empty `stderr` lines. */
-  stderr: string[];
+  stderr: SafeToolMessage[];
   /** How many non-empty `stderr` lines follow them. */
   stderrOmitted: number;
   /** One line per dropped match, all of them. */
-  dropped: string[];
+  dropped: SafeToolMessage[];
 }
 
 /**
@@ -161,9 +176,9 @@ export interface WarningParts {
  * `stderr` repeats the same lines: what their `stderr` left out is counted once, the most any of
  * them left out, never their sum; the dropped matches are all known and counted exactly.
  */
-export function mergeToolLines(parts: readonly WarningParts[]): string[] {
-  const stderr = new Set<string>();
-  const dropped = new Set<string>();
+export function mergeToolLines(parts: readonly WarningParts[]): SafeToolMessage[] {
+  const stderr = new Set<SafeToolMessage>();
+  const dropped = new Set<SafeToolMessage>();
   let stderrOmitted = 0;
   for (const part of parts) {
     for (const line of part.stderr) stderr.add(line);
@@ -171,7 +186,8 @@ export function mergeToolLines(parts: readonly WarningParts[]): string[] {
   }
   for (const part of parts) for (const line of part.dropped) if (!stderr.has(line)) dropped.add(line);
   // The texts are sanitised already: the identity, never a second sanitiser.
-  return toolLines([...stderr, ...dropped], (text) => text, stderrOmitted);
+  const all = [...stderr, ...dropped];
+  return withCount(all.slice(0, MAX_TOOL_LINES), all.length, stderrOmitted);
 }
 
 /**
@@ -219,16 +235,17 @@ export function isWorkflowList02(list: WorkflowList): list is WorkflowList02 {
  * the others counted in `diagnosticsOmitted`; and the `warnings` of `directives list`
  * ({@link toolLines}, review round 2 d1). Every other output is returned as it is.
  */
-export function toolText<T>(name: CliCommandName, data: T, sanitise: (text: string) => string): T {
+export function toolText<T>(name: CliCommandName, data: T, sanitise: (text: string) => SafeToolMessage): T {
   if (name === 'memory search') {
     // Its `message` is the CLI's text (review round 3 n2).
-    const search = data as unknown as MemorySearch;
+    const search = data as unknown as MemorySearch<string>;
     return (search.message === undefined ? data : { ...search, message: sanitise(search.message) }) as unknown as T;
   }
   if (name === 'directives list') {
     // Its `warnings` field is the CLI's text (review round 2 d1): as the stderr warnings.
-    const list = data as unknown as DirectivesList;
-    return { ...list, warnings: toolLines(list.warnings, sanitise) } as unknown as T;
+    const list = data as unknown as DirectivesList<string>;
+    const done: DirectivesList = { ...list, warnings: toolLines(list.warnings, sanitise) };
+    return done as unknown as T;
   }
   if (name !== 'workflow list') return data;
   const list = data as unknown as WorkflowList;

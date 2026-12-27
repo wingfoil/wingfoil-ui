@@ -5,6 +5,7 @@
 // with the CLI's message, and the catalogue (every text a key).
 import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { safe } from '../../harness/safe-tool-message.js';
 import { keyCatalogue } from '../../../web/scripts/catalogue.mjs';
 import { stopEventStream } from '../../../web/src/api/events.js';
 import en from '../../../web/src/i18n/en.json' with { type: 'json' };
@@ -94,7 +95,7 @@ it('shows an empty or absent section as empty and leaves absent optional fields 
 });
 
 it('confines a failed DNA read to the view, with the CLI message, the sidebar usable', async () => {
-  const error = { code: 'cli-refused', message: 'dna.yaml: bad indentation at line 3' };
+  const error = { code: 'cli-refused' as const, message: safe('dna.yaml: bad indentation at line 3') };
   stubApi(projectApi({ [`${BASE}/config`]: { status: 200, body: config({ error }) } }));
   renderApp(`/p/${PID}/dna`);
   const alert = await screen.findByRole('alert');

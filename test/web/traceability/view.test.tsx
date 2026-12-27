@@ -577,7 +577,7 @@ describe('AC-1 — missing references and notices (D67-10, D67-12)', () => {
           body: answer({
             unreadable: ['k-009-broken'],
             capped: ['k-008-big'],
-            eventsError: { code: 'git-failed', message: 'x' },
+            eventsError: { code: 'internal', message: 'x' },
           }),
         },
       }),
@@ -694,7 +694,7 @@ describe('review round 1', () => {
   });
 
   it('F-8 — a failed events read names what this page shows', async () => {
-    stubApi(api({ [CURRENT]: { status: 200, body: answer({ eventsError: { code: 'git-failed', message: 'x' } }) } }));
+    stubApi(api({ [CURRENT]: { status: 200, body: answer({ eventsError: { code: 'internal', message: 'x' } }) } }));
     await opened();
     // task-081 Q2 (b): the detail shows who must act, which is what a failed events read degrades.
     expect(screen.getByText('The repository history could not be read: who must act may be incomplete.')).toBeTruthy();

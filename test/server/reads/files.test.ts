@@ -496,7 +496,7 @@ describe('overriddenBuiltIns — the built-in directives a custom one overrides 
     ...list.entries.find((e) => e.path === 'directives/custom/testing.md')!,
     path,
   });
-  const paths = (list: DirectivesList) => overriddenBuiltIns(list).map((e) => e.path);
+  const paths = (list: DirectivesList<string>) => overriddenBuiltIns(list).map((e) => e.path);
 
   it.each(['0.2.2', '0.3.2'])('is the shadowed built-in file (WingFoil %s)', (version) => {
     const list = sample(version);

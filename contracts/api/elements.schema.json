@@ -21,6 +21,14 @@
     "message": {
       "type": "string"
     },
+    "copy": {
+      "$ref": "copies.schema.json#/definitions/ref",
+      "description": "The other copy these elements are read from (spec-013 §5); absent for the default copy."
+    },
+    "readOnly": {
+      "const": true,
+      "description": "An other copy's elements: no write action (spec-013 §5)."
+    },
     "typesError": {
       "$ref": "error.schema.json"
     },
@@ -82,6 +90,9 @@
         },
         "descriptor": {
           "$ref": "descriptor.schema.json"
+        },
+        "branch": {
+          "$ref": "copies.schema.json#/definitions/branchLabel"
         },
         "missingCategories": {
           "type": "array",

@@ -422,3 +422,8 @@ remaining non-methodology hit needs a justified inline disable.
   `when-references-done` count, a `version` field that is the empty string is no version — empty
   template fields carry `""`, so it would count every element holding one; the element is then
   referenced by its id only. No rule changes otherwise.
+- 2026-12-24 — v0.3.3, trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+  design: §1 gains the optional key `git.baseBranch` (the base branch of dl-030 A.2), defined by
+  `spec-013-worktrees-of-a-repository-copies-branch-labels-and-an-element-across-copies` §3: a
+  branch name, its semantic check a rule of §1, an invalid value ignoring the whole file (§2) as
+  every key does. A console of v0.3.2 or earlier reads a file that carries the key as invalid.

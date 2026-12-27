@@ -11,10 +11,379 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.refactor@task:task-129-configuration-identity-tab -->
+### N-198 · 2026-12-27 · trunk:task-129-configuration-identity-tab
+
+- **Status:** open
+- **Kind:** merge
+- **Opened:** 2026-12-27T01:04:35Z
+- **Line:** trunk
+- **Element:** trunk:task-129-configuration-identity-tab
+- **Reason:** backlog-item.refactor@task:task-129-configuration-identity-tab: a check asked to merge design/dev-loop_v0.3.3 into task/task-129-configuration-identity-tab, and the merge stopped (Auto-merging CHANGELOG.md); the runner undid it: merge it by hand in the worktree, then --resume
+- **Unblock:** `cd <trunk worktrees>/task-129-configuration-identity-tab && git merge --no-ff design/dev-loop_v0.3.3`
+
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter -->
+### N-197 · 2026-12-26 · trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+
+- **Status:** closed 2026-12-26T21:57:57Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-26T18:30:51Z
+- **Line:** trunk
+- **Element:** trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+- **Reason:** backlog-item.approve@task:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter waits for the approver
+- **Ready:** yes
+- **Head:** a672d062
+- **Evidence:** run task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/6 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-197 --reason 'Approved backlog-item.approve@task:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter at a672d062: run task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/6 completed'`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-132-product-documents-and-backlog-partitions-after-dl-021 -->
+### N-196 · 2026-12-26 · trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
+
+- **Status:** closed 2026-12-26T21:24:32Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-26T17:52:28Z
+- **Line:** trunk
+- **Element:** trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
+- **Reason:** backlog-item.approve@task:task-132-product-documents-and-backlog-partitions-after-dl-021 waits for the approver
+- **Ready:** yes
+- **Head:** bb519e17
+- **Evidence:** run task-132-product-documents-and-backlog-partitions-after-dl-021/review/2 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a documents and backlog-data task: its checks are the backlog tools, no red-first test: no red-first criterion, red is skipped
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-196 --reason 'Approved backlog-item.approve@task:task-132-product-documents-and-backlog-partitions-after-dl-021 at bb519e17: run task-132-product-documents-and-backlog-partitions-after-dl-021/review/2 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a documents and backlog-data task: its checks are the backlog tools, no red-first test: no red-first criterion, red is skipped'`
+
+<!-- key:decision-trunk-task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/4 -->
+### N-195 · 2026-12-26 · trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+
+- **Status:** closed 2026-12-26T18:08:04Z — rejected by the approver: Inspected on this repository, light and dark: the N-193 points are accepted (worktree icon on every badge, current copy marked, visible Copies label, disclosure button). One regression left: at a 400 px viewport long branch names make the page scroll sideways, which v0.3.1 excludes (task-086, bug-044). Measured scrollWidth 559 on the Memory list (.filter-copies pills) and 592 on the element page with Copies open (.copy-list links); 400 with those hidden. Cause: copies.css sets max-width none on .branch-chip inside .filter-link and .copy-list a. Let the badge shrink within its container with the name truncated by an ellipsis and its full text available as title, or wrapped, with the icon always visible. Add an e2e assertion at 400 px with a long branch name on both screens, both themes. Nothing else changes.
+- **Kind:** decision
+- **Opened:** 2026-12-26T17:23:01Z
+- **Line:** trunk
+- **Element:** trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+- **Reason:** decision (run task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/4): After inspecting the N-193 rework for trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter, do you accept the current-copy markings, shared worktree badges and Copies controls against ux-reference sections 4.2 and 4.4 as satisfying AC-4?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-195 --reason "<ruling>" [--reject]`
+
+<!-- key:halt-trunk-rejected-task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter -->
+### N-194 · 2026-12-26 · trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+
+- **Status:** closed 2026-12-26T17:12:23Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-26T17:11:19Z
+- **Line:** trunk
+- **Element:** trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+- **Reason:** trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter rejected 2 times in review: rule it first (npx wingfoil memory history task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:decision-trunk-task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/2 -->
+### N-193 · 2026-12-26 · trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+
+- **Status:** closed 2026-12-26T17:08:56Z — rejected by the approver: Inspected on this repository: labels, filter, address, most recent mark and read-only notes accepted. Not accepted: (1) the current copy is not visibly marked. In the Memory list's Copies row the chosen link has aria-current=true but no style (memory.css styles .filter-link only for aria-current=page, or true inside .filter-states), so it looks like the others; the element page's Copies list has no style for it either. Mark the current copy visibly in both, the default copy included, with an e2e assertion. (2) Every badge that stands for a worktree or its branch shows one and the same icon: the branch label on the Memory list's rows and on the element page, each entry of the list's Copies row (an unreadable copy included) and each entry of the element page's Copies list. One shared inline icon in web/src/shell/icons.tsx, decorative (aria-hidden, currentColor), used through one shared component so that a later worktree badge gets it too, with a test that each of these places shows it. (3) Give the list's Copies row a visible label, and make the element page's Copies button look like a disclosure, as Fields does. Update ux-reference 4.2 and 4.4 for the three points.
+- **Kind:** decision
+- **Opened:** 2026-12-26T16:44:28Z
+- **Line:** trunk
+- **Element:** trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter
+- **Reason:** decision (run task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter/review/2): After inspecting these screens on this repository, does the approver accept their behavior and presentation against ux-reference sections 4.2 and 4.4 as satisfying AC-4 for trunk:task-131-worktrees-web-the-branch-label-the-copy-selector-and-the-list-filter?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-193 --reason "<ruling>" [--reject]`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-132-product-documents-and-backlog-partitions-after-dl-021 -->
+### N-192 · 2026-12-25 · trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
+
+- **Status:** closed 2026-12-26T06:44:43Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-25T23:59:44Z
+- **Line:** trunk
+- **Element:** trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
+- **Reason:** backlog-item.approve@task:task-132-product-documents-and-backlog-partitions-after-dl-021 waits for the approver
+- **Ready:** yes
+- **Head:** 4a8dfcf1
+- **Evidence:** run task-132-product-documents-and-backlog-partitions-after-dl-021/review/1 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a documents and backlog-data task: its checks are the backlog tools, no red-first test: no red-first criterion, red is skipped
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-192 --reason 'Approved backlog-item.approve@task:task-132-product-documents-and-backlog-partitions-after-dl-021 at 4a8dfcf1: run task-132-product-documents-and-backlog-partitions-after-dl-021/review/1 completed; red skipped: pre flow-tdd failed — flow-tdd: reject: flow: direct — a documents and backlog-data task: its checks are the backlog tools, no red-first test: no red-first criterion, red is skipped'`
+
+<!-- key:blocked-trunk-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels/done/1 -->
+### N-191 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+
+- **Status:** closed 2026-12-26T06:40:39Z — not shown to be a hang: the same suite takes 14 minutes on the CI (run 51843693207, coverage) and up to 30 here under load, with no output until it ends. Integrate again: run npm test in the background, wait for its end up to 35 minutes, and do not stop it for missing output
+- **Kind:** blocked
+- **Opened:** 2026-12-25T22:19:44Z
+- **Line:** trunk
+- **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+- **Reason:** blocked (run task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels/done/1): `npm test` on the merged integration branch hung with no output for about 15 minutes, so it was stopped and the integration was rolled back
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-191 --how "<what solved it>"`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
+### N-189 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+
+- **Status:** closed 2026-12-25T22:02:39Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-25T18:29:10Z
+- **Line:** trunk
+- **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+- **Reason:** backlog-item.approve@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels waits for the approver
+- **Ready:** yes
+- **Head:** 4c7b8acf
+- **Evidence:** run task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels/review/5 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-189 --reason 'Approved backlog-item.approve@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels at 4c7b8acf: run task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels/review/5 completed'`
+
+<!-- key:blocked-trunk-task-132-product-documents-and-backlog-partitions-after-dl-021/green/1 -->
+### N-190 · 2026-12-25 · trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
+
+- **Status:** closed 2026-12-25T20:44:03Z — the seven Python tools allowed by name in config/runner.yaml at 621d36ac: run the tools and build AC-2 to AC-4
+- **Kind:** blocked
+- **Opened:** 2026-12-25T18:39:53Z
+- **Line:** trunk
+- **Element:** trunk:task-132-product-documents-and-backlog-partitions-after-dl-021
+- **Reason:** blocked (run task-132-product-documents-and-backlog-partitions-after-dl-021/green/1): cannot run build_backlog.py or the check_*.py tools in a headless run (python3 refused, no npm script wraps them); AC-2 to AC-4 cannot be built or verified. Nothing was changed or committed.
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-190 --how "<what solved it>"`
+
+<!-- key:decision-trunk-task-126-move-to-js-yaml-5/design/1 -->
+### N-188 · 2026-12-25 · trunk:task-126-move-to-js-yaml-5
+
+- **Status:** closed 2026-12-25T20:43:59Z — task-126 deferred to the release-planning of v0.4: the script runner does not start on js-yaml 5
+- **Kind:** decision
+- **Opened:** 2026-12-25T18:21:46Z
+- **Line:** trunk
+- **Element:** trunk:task-126-move-to-js-yaml-5
+- **Reason:** decision (run task-126-move-to-js-yaml-5/design/1): Can the task proceed on js-yaml 5.x? The registry check for AC-1 is refused in this headless run, so please run `npm view js-yaml versions --json`, name the stable 5.x to take, and confirm that AC-2 and AC-3 should be reframed. js-yaml is a devDependency used by the key-rule oracle test and by the scripts, and the server parses with `yaml`.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-188 --reason "<ruling>" [--reject]`
+
+<!-- key:blocked-trunk-task-124-tt-perf-02-survives-a-host-network-change-during-navigation/done/1 -->
+### N-183 · 2026-12-25 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+
+- **Status:** closed 2026-12-25T20:29:28Z — merged design/dev-loop_v0.3.3 into the branch of task-124 at 46724fc9a5bca3c0360eba8da399970d91a9ed3c: test/README.md header 0.119, the approved code unchanged; format, typecheck and 93 targeted tests passed
+- **Kind:** blocked
+- **Opened:** 2026-12-25T13:28:56Z
+- **Line:** trunk
+- **Element:** trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+- **Reason:** blocked (run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/done/1): merge conflict in test/README.md when merging design/dev-loop_v0.3.3 into the task branch; the task branch needs those changes reconciled first
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-183 --how "<what solved it>"`
+
+<!-- key:halt-trunk-rejected-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
+### N-187 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+
+- **Status:** closed 2026-12-25T18:04:51Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-25T14:19:20Z
+- **Line:** trunk
+- **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+- **Reason:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels rejected 2 times in review: rule it first (npx wingfoil memory history task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:blocked-trunk-task-123-the-alias-bound-test-passes-under-external-load/done/1 -->
+### N-182 · 2026-12-25 · trunk:task-123-the-alias-bound-test-passes-under-external-load
+
+- **Status:** closed 2026-12-25T17:49:52Z — merged design/dev-loop_v0.3.3 into the branch of task-123 at 4f7ab5c22f0438f56e9db3137b085d12b2ccbcc3: both CHANGELOG entries kept, test/README.md header 0.118; format, typecheck and 83 targeted tests passed
+- **Kind:** blocked
+- **Opened:** 2026-12-25T13:28:22Z
+- **Line:** trunk
+- **Element:** trunk:task-123-the-alias-bound-test-passes-under-external-load
+- **Reason:** blocked (run task-123-the-alias-bound-test-passes-under-external-load/done/1): merge conflict in CHANGELOG.md and test/README.md when merging design/dev-loop_v0.3.3 into the task-123 integration branch
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-182 --how "<what solved it>"`
+
+<!-- key:failure-trunk-pre-git_stash_push_-u_-q_-m_wingfoil-runner_interrupted_2026-12- -->
+### N-186 · 2026-12-25 · trunk:runner
+
+- **Status:** closed 2026-12-25T14:13:42Z — the run got past the point where the line failed before
+- **Kind:** failure
+- **Opened:** 2026-12-25T14:08:32Z
+- **Line:** trunk
+- **Element:** trunk:runner
+- **Reason:** runner failure: git stash push -u -q -m wingfoil-runner interrupted 2026-12-25T14:08:32.034Z:  (the notice closes by itself once the line runs again without a failure)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --dry-run`
+
+<!-- key:refresh-trunk-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
+### N-184 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+
+- **Status:** closed 2026-12-25T14:13:42Z — task/task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels merged with design/dev-loop_v0.3.3
+- **Kind:** refresh
+- **Opened:** 2026-12-25T13:59:19Z
+- **Line:** trunk
+- **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+- **Reason:** task/task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels not updated with design/dev-loop_v0.3.3 before backlog-item.review@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels: merging design/dev-loop_v0.3.3 into it conflicts (Auto-merging CHANGELOG.md), and backlog-item.review@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels would see a stale branch; the step waits
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --check-git && cd <trunk worktrees>/task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.ext.allow=never -c protocol.fd.allow=never merge refs/heads/design/dev-loop_v0.3.3 (solve the conflict and commit in the task's worktree; the next run brings it level and launches backlog-item.review@task:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels)`
+
+<!-- key:failure-trunk-pre-git_stash_push_-u_-q_-m_wingfoil-runner_interrupted_2026-12- -->
+### N-185 · 2026-12-25 · trunk:runner
+
+- **Status:** closed 2026-12-25T14:05:01Z — the line ran again without a failure
+- **Kind:** failure
+- **Opened:** 2026-12-25T13:59:51Z
+- **Line:** trunk
+- **Element:** trunk:runner
+- **Reason:** runner failure: git stash push -u -q -m wingfoil-runner interrupted 2026-12-25T13:59:51.931Z:  (the notice closes by itself once the line runs again without a failure)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --dry-run`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-123-the-alias-bound-test-passes-under-external-load -->
+### N-178 · 2026-12-25 · trunk:task-123-the-alias-bound-test-passes-under-external-load
+
+- **Status:** closed 2026-12-25T13:11:41Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-25T09:51:35Z
+- **Line:** trunk
+- **Element:** trunk:task-123-the-alias-bound-test-passes-under-external-load
+- **Reason:** backlog-item.approve@task:task-123-the-alias-bound-test-passes-under-external-load waits for the approver
+- **Ready:** yes
+- **Head:** c01be626
+- **Evidence:** run task-123-the-alias-bound-test-passes-under-external-load/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-178 --reason 'Approved backlog-item.approve@task:task-123-the-alias-bound-test-passes-under-external-load at c01be626: run task-123-the-alias-bound-test-passes-under-external-load/review/3 completed'`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-124-tt-perf-02-survives-a-host-network-change-during-navigation -->
+### N-179 · 2026-12-25 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+
+- **Status:** closed 2026-12-25T13:11:41Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-25T09:53:40Z
+- **Line:** trunk
+- **Element:** trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+- **Reason:** backlog-item.approve@task:task-124-tt-perf-02-survives-a-host-network-change-during-navigation waits for the approver
+- **Ready:** yes
+- **Head:** 7f2f5781
+- **Evidence:** run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-179 --reason 'Approved backlog-item.approve@task:task-124-tt-perf-02-survives-a-host-network-change-during-navigation at 7f2f5781: run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/review/3 completed'`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire -->
+### N-180 · 2026-12-25 · trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire
+
+- **Status:** closed 2026-12-25T13:11:41Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-25T10:07:54Z
+- **Line:** trunk
+- **Element:** trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire
+- **Reason:** backlog-item.approve@task:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire waits for the approver
+- **Ready:** yes
+- **Head:** 0d431246
+- **Evidence:** run task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-180 --reason 'Approved backlog-item.approve@task:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire at 0d431246: run task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire/review/3 completed'`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing -->
+### N-177 · 2026-12-25 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+
+- **Status:** closed 2026-12-25T12:17:55Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-25T09:49:07Z
+- **Line:** trunk
+- **Element:** trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+- **Reason:** backlog-item.approve@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing waits for the approver
+- **Ready:** yes
+- **Head:** 08645045
+- **Evidence:** run task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-177 --reason 'Approved backlog-item.approve@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing at 08645045: run task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/review/3 completed'`
+
+<!-- key:halt-trunk-rejected-task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels -->
+### N-181 · 2026-12-25 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+
+- **Status:** closed 2026-12-25T12:17:43Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-25T11:03:48Z
+- **Line:** trunk
+- **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+- **Reason:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels rejected 2 times in review: rule it first (npx wingfoil memory history task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:halt-trunk-submit-task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing-review-2 -->
+### N-176 · 2026-12-25 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+
+- **Status:** closed 2026-12-25T09:46:55Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-25T07:15:15Z
+- **Line:** trunk
+- **Element:** trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+- **Reason:** backlog-item.review@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing ran memory submit (no id), which its phase does not hold: that element may now be past a phase that never ran; look at the state (npx wingfoil memory history task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing) and move it back if needed
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:refresh-trunk-task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing -->
+### N-174 · 2026-12-25 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+
+- **Status:** closed 2026-12-25T07:12:32Z — task/task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing merged with design/dev-loop_v0.3.3
+- **Kind:** refresh
+- **Opened:** 2026-12-25T06:57:20Z
+- **Line:** trunk
+- **Element:** trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+- **Reason:** task/task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing not updated with design/dev-loop_v0.3.3 before backlog-item.review@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing: merging design/dev-loop_v0.3.3 into it conflicts (Auto-merging CHANGELOG.md), and backlog-item.review@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing would see a stale branch; the step waits
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --check-git && cd <trunk worktrees>/task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.ext.allow=never -c protocol.fd.allow=never merge refs/heads/design/dev-loop_v0.3.3 (solve the conflict and commit in the task's worktree; the next run brings it level and launches backlog-item.review@task:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing)`
+
+<!-- key:halt-trunk-submit-task-123-the-alias-bound-test-passes-under-external-load-review-2 -->
+### N-175 · 2026-12-25 · trunk:task-123-the-alias-bound-test-passes-under-external-load
+
+- **Status:** closed 2026-12-25T07:02:53Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-25T07:00:22Z
+- **Line:** trunk
+- **Element:** trunk:task-123-the-alias-bound-test-passes-under-external-load
+- **Reason:** backlog-item.review@task:task-123-the-alias-bound-test-passes-under-external-load ran memory submit (no id), which its phase does not hold: that element may now be past a phase that never ran; look at the state (npx wingfoil memory history task-123-the-alias-bound-test-passes-under-external-load) and move it back if needed
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:halt-trunk-rejected-task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire -->
+### N-173 · 2026-12-24 · trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire
+
+- **Status:** closed 2026-12-25T06:56:31Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-24T18:59:14Z
+- **Line:** trunk
+- **Element:** trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire
+- **Reason:** trunk:task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire rejected 2 times in review: rule it first (npx wingfoil memory history task-127-a-typed-safetoolmessage-in-place-of-the-source-scanning-tripwire)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:blocked-trunk-task-124-tt-perf-02-survives-a-host-network-change-during-navigation/review/2 -->
+### N-172 · 2026-12-24 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+
+- **Status:** closed 2026-12-25T06:56:25Z — The runner added the attribution pair to the bug commit after the step (1f9aa6e1): nothing to amend. The second review accepted the change and bug-067 is already in-review: complete the review
+- **Kind:** blocked
+- **Opened:** 2026-12-24T17:35:51Z
+- **Line:** trunk
+- **Element:** trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+- **Reason:** blocked (run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/review/2): CLI-generated bug commit lacks required citation and trailers; corrective git amendment was refused
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-172 --how "<what solved it>"`
+
+<!-- key:decision-trunk-task-123-the-alias-bound-test-passes-under-external-load/start/2 -->
+### N-171 · 2026-12-24 · trunk:task-123-the-alias-bound-test-passes-under-external-load
+
+- **Status:** closed 2026-12-25T06:56:20Z — approved by the approver: Accepted: AC-2's bound on the parse's own duration is the 20 s budget of test/timing/alias-bound.timing.test.ts, measured inside the child (2599 ms at load 4.4 on 2026-12-24, on task-122's head 8b4bcf2c). The default suite keeps the refusal, the termination under the 180 s watchdog and the test of the test, with no wall-clock budget, so it does not depend on the machine's load (bug-068). Record this ruling in the Execution Notes and submit task-123.
+- **Kind:** decision
+- **Opened:** 2026-12-24T17:32:06Z
+- **Line:** trunk
+- **Element:** trunk:task-123-the-alias-bound-test-passes-under-external-load
+- **Reason:** decision (run task-123-the-alias-bound-test-passes-under-external-load/start/2): Do you accept that AC-2's "bound the parse's own duration" half is satisfied by the existing timing suite (`test/timing/alias-bound.timing.test.ts`, 20 s budget, passed at load 7.7 and 12.8) instead of a default-suite assertion, since task-118 and `determinism` moved wall-clock budgets out of the default gate on purpose? Approve to close AC-2 on that basis. Reject to require a default-suite parse-duration assertion.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-171 --reason "<ruling>" [--reject]`
+
+<!-- key:decision-trunk-task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/start/2 -->
+### N-164 · 2026-12-24 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+
+- **Status:** closed 2026-12-25T06:56:06Z — approved by the approver: Measured by the main session for the approver. The 200 ms bound stays. AC-2 red on dd38218c (2026-12-24 11:36, load 9 at start, about 14 during the shapes): 3 failed, distributed-star 560, 393, 220 ms; on a quiet machine the red is bug-066 run 3 (259, 242, 215 ms). AC-3 on 8b4bcf2c, 2026-12-25, no runner loop active, three full npm run test:timing in a row, all exit 0 (11 vitest, 3 shapes, 32 Playwright passed each): 06:09 load 1.34, longest distributed shape 108 ms; 06:32 load 1.35, 118 ms; 06:56 load 1.09, 107 ms. Under load 4 to 5 (2026-12-24 evening, other loops active) the same head failed 3 of 4 runs, up to 323 ms: record in the Execution Notes and in test/README.md that the bound holds only with the machine free. Then submit task-122.
+- **Kind:** decision
+- **Opened:** 2026-12-24T10:01:51Z
+- **Line:** trunk
+- **Element:** trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+- **Reason:** decision (run task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/start/2): May the approver run in their own terminal, in the machine-free slot, the strict `WFUI_STRICT_REFRESH=1 npm run test:timing` measurements of AC-2 (red on the phase head, then green on this branch) and AC-3 (three consecutive runs with start time, load and per-shape longest task), so I can record them and submit task-122?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-164 --reason "<ruling>" [--reject]`
+
+<!-- key:halt-trunk-environment -->
+### N-170 · 2026-12-24 · trunk:task-123-the-alias-bound-test-passes-under-external-load
+
+- **Status:** closed 2026-12-24T16:35:27Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-24T16:11:33Z
+- **Line:** trunk
+- **Element:** trunk:task-123-the-alias-bound-test-passes-under-external-load
+- **Reason:** a check reported a fault of the machine, not of the code (tests-green: environment: check tests-green: the GitHub API cannot be reached (curl exit 6: curl: (6) Could not resolve host: api.github.com)): fix the environment (for example reinstall what the check needs), then --resume; the step runs again
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:decision-trunk-task-124-tt-perf-02-survives-a-host-network-change-during-navigation/start/2 -->
+### N-166 · 2026-12-24 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+
+- **Status:** closed 2026-12-24T16:35:19Z — approved by the approver: AC-3 met: gates.yml run 51619058482 (workflow_dispatch, scope=task, specs=test/e2e/performance.spec.ts, engine chromium, repeat=20) on a0a7dddfe4fe6ead45d45f96d16917d15a6adb6c, job repeat success: 320 passed in 14.7 min, TT-PERF-02 approve and submit 20 times each, no navigation retried. Record it and submit task-124.
+- **Kind:** decision
+- **Opened:** 2026-12-24T14:05:45Z
+- **Line:** trunk
+- **Element:** trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
+- **Reason:** decision (run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/start/2): Please run `gates.yml` `repeat` (spec `test/e2e/performance.spec.ts`, 20 runs) on the task-124 branch head and record the run id, SHA and outcome, or rule on how AC-3 is evidenced. I cannot push or run `gh`, so I could not obtain it.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-166 --reason "<ruling>" [--reject]`
+
 <!-- key:decision-trunk-task-128-memory-a-note-on-where-the-selected-type-s-elements-come-from/red/1 -->
 ### N-168 · 2026-12-24 · trunk:task-128-memory-a-note-on-where-the-selected-type-s-elements-come-from
 
-- **Status:** open
+- **Status:** closed 2026-12-24T16:35:11Z — task-128 deferred to the release-planning of v0.4: workflow list carries no phases on WingFoil 0.3.x
 - **Kind:** decision
 - **Opened:** 2026-12-24T14:09:37Z
 - **Line:** trunk
@@ -25,7 +394,7 @@ command it names.
 <!-- key:decision-trunk-task-125-move-to-typescript-7/design/1 -->
 ### N-167 · 2026-12-24 · trunk:task-125-move-to-typescript-7
 
-- **Status:** open
+- **Status:** closed 2026-12-24T16:35:03Z — task-125 deferred to the release-planning of v0.4: typescript-eslint and typedoc do not accept TypeScript 7 yet
 - **Kind:** decision
 - **Opened:** 2026-12-24T14:07:02Z
 - **Line:** trunk
@@ -33,21 +402,10 @@ command it names.
 - **Reason:** decision (run task-125-move-to-typescript-7/design/1): Can task-125 be re-run with npm registry read access (`npm view typescript versions --json`, `typescript-eslint` and `typedoc` peer ranges) to settle AC-1? The installed `typescript-eslint` and `typedoc` accept TypeScript only up to 6.0.x.
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-167 --reason "<ruling>" [--reject]`
 
-<!-- key:decision-trunk-task-124-tt-perf-02-survives-a-host-network-change-during-navigation/start/2 -->
-### N-166 · 2026-12-24 · trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
-
-- **Status:** open
-- **Kind:** decision
-- **Opened:** 2026-12-24T14:05:45Z
-- **Line:** trunk
-- **Element:** trunk:task-124-tt-perf-02-survives-a-host-network-change-during-navigation
-- **Reason:** decision (run task-124-tt-perf-02-survives-a-host-network-change-during-navigation/start/2): Please run `gates.yml` `repeat` (spec `test/e2e/performance.spec.ts`, 20 runs) on the task-124 branch head and record the run id, SHA and outcome, or rule on how AC-3 is evidenced. I cannot push or run `gh`, so I could not obtain it.
-- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-166 --reason "<ruling>" [--reject]`
-
 <!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.refactor@task:task-123-the-alias-bound-test-passes-under-external-load -->
 ### N-165 · 2026-12-24 · trunk:task-123-the-alias-bound-test-passes-under-external-load
 
-- **Status:** open
+- **Status:** closed 2026-12-24T16:11:35Z — phase branch merged by hand into the task branch (db10e266), both CHANGELOG entries kept
 - **Kind:** merge
 - **Opened:** 2026-12-24T13:06:09Z
 - **Line:** trunk
@@ -55,20 +413,16 @@ command it names.
 - **Reason:** backlog-item.refactor@task:task-123-the-alias-bound-test-passes-under-external-load: a check asked to merge design/dev-loop_v0.3.3 into task/task-123-the-alias-bound-test-passes-under-external-load, and the merge stopped (Auto-merging CHANGELOG.md); the runner undid it: merge it by hand in the worktree, then --resume
 - **Unblock:** `cd <trunk worktrees>/task-123-the-alias-bound-test-passes-under-external-load && git merge --no-ff design/dev-loop_v0.3.3`
 
-<!-- key:decision-trunk-task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/start/2 -->
-### N-164 · 2026-12-24 · trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
+<!-- key:halt-trunk-environment -->
+### N-169 · 2026-12-24 · trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
 
-- **Status:** open
-- **Kind:** decision
-- **Opened:** 2026-12-24T10:01:51Z
+- **Status:** closed 2026-12-24T15:53:06Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-24T14:57:30Z
 - **Line:** trunk
-- **Element:** trunk:task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing
-- **Reason:** decision (run task-122-give-the-distributed-shapes-render-bound-a-margin-under-test-timing/start/2): May the approver run in their own terminal, in the machine-free slot, the strict `WFUI_STRICT_REFRESH=1 npm run test:timing` measurements of AC-2 (red on the phase head, then green on this branch) and AC-3 (three consecutive runs with start time, load and per-shape longest task), so I can record them and submit task-122?
-- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-164 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
+- **Element:** trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+- **Reason:** a check reported a fault of the machine, not of the code (tests-green: environment: check tests-green: the GitHub API cannot be reached (curl exit 6: curl: (6) Could not resolve host: api.github.com)): fix the environment (for example reinstall what the check needs), then --resume; the step runs again
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it -->
 ### N-163 · 2026-12-24 · trunk:task-121-a-project-s-reads-stall-after-a-write-locate-the-cause-and-fix-it

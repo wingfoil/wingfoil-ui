@@ -698,3 +698,10 @@ goes away by itself when the stream reconnects. A network failure is not rendere
      `overridden`. The file is read as spec-001 §4.3 reads any path of `directives list`; no
      command is added.
   4. `directives.schema.json` and `directive.schema.json` require `kind` and `overridden`.
+- 2026-12-24 — v0.3.3, trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+  design: an addition to §3 and §5, defined by
+  `spec-013-worktrees-of-a-repository-copies-branch-labels-and-an-element-across-copies` §5, §7 and
+  §9: `GET /copies` and `GET /elements/:eid/copies`, the optional `copy` query parameter of the
+  elements list, element and history routes, the refusals `unknown-copy` (404) and
+  `copy-unreadable` (409), and a `copy` parameter on a write route answered 400 `invalid-request`.
+  The rules of this spec for the default copy are unchanged.

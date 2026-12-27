@@ -7,6 +7,7 @@
  *
  * @packageDocumentation
  */
+export type { SafeToolMessage } from './tool-message.js';
 export type {
   DirectiveEntry,
   DirectiveFrontmatter,
@@ -44,12 +45,25 @@ export type {
   ApiCapabilityReason,
   ApiDirectiveEntry,
   ApiError,
+  ApiFixedError,
+  ApiToolError,
+  ApiCliRefusedError,
+  ApiGitRefusedError,
+  ApiLocalChangesError,
+  FixedRefusalCode,
+  ToolRefusalCode,
   ApiRange,
   ApiWingfoilVersion,
   ConfigSection,
   DirectiveDetail,
   DirectiveList,
   DocumentationIndex,
+  BranchLabel,
+  CopyRef,
+  CopyList,
+  CopyListItem,
+  ElementCopies,
+  ElementCopy,
   ElementDetail,
   ElementList,
   ElementRefusalBody,

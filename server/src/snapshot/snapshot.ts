@@ -37,7 +37,15 @@
  */
 import { lstat } from 'node:fs/promises';
 import path from 'node:path';
-import type { DirectivesList, DnaPaths, DnaShow, MemoryMatch, MemoryYaml, WorkflowList } from '@wingfoil-ui/contracts';
+import type {
+  DirectivesList,
+  DnaPaths,
+  DnaShow,
+  MemoryMatch,
+  MemoryYaml,
+  SafeToolMessage,
+  WorkflowList,
+} from '@wingfoil-ui/contracts';
 import { CliOutputError, CliRefusedError, type CliOutput, type WingfoilCli } from '../cli/adapter.js';
 import type { WarningParts } from '../cli/commands.js';
 import type { CliCommandOutputs } from '../cli/commands.js';
@@ -168,11 +176,11 @@ export interface MarkedElement {
 export interface ElementList {
   matches: MarkedElement[];
   /** The CLI's warnings (stderr lines) and the dropped matches, as the API passes them on. */
-  warnings: string[];
+  warnings: SafeToolMessage[];
   /** The same in their parts, to merge several searches (task-070 review round 2 R2-F1). */
   warningParts: WarningParts;
   /** The CLI's message when nothing matched. */
-  message?: string;
+  message?: SafeToolMessage;
 }
 
 /** An element read with its marker. */

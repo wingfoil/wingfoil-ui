@@ -98,6 +98,7 @@ export function effectiveUiConfig(
   const holds = file?.holds;
   return {
     status,
+    baseBranch: file?.git?.baseBranch ?? null,
     categories,
     patterns: either(
       patterns?.map(({ match, category }) => ({ match, category, regex: new RegExp(match, 'u') })),

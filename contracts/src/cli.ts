@@ -3,6 +3,7 @@
  * (captured from wingfoil 0.2.2). Only the fields the UI reads are declared; a newer CLI may add
  * others.
  */
+import type { SafeToolMessage } from './tool-message.js';
 
 /** A member of `dna.team.members`. */
 export interface DnaMember {
@@ -90,10 +91,13 @@ export interface DirectiveEntry {
 }
 
 /** `wingfoil directives list`. */
-export interface DirectivesList {
+export interface DirectivesList<W extends string = SafeToolMessage> {
   entries: DirectiveEntry[];
-  /** E.g. a directive id defined by two files, and which one is in force. */
-  warnings: string[];
+  /**
+   * E.g. a directive id defined by two files, and which one is in force. The adapter's result
+   * carries the sanitised form (the default); the CLI's own JSON is `DirectivesList<string>`.
+   */
+  warnings: W[];
 }
 
 /** One phase of a workflow (`workflow list`). */
@@ -184,11 +188,11 @@ export interface MemoryMatch {
 }
 
 /** `wingfoil memory search` (archived elements only with `--status`, W-19). */
-export interface MemorySearch {
+export interface MemorySearch<M extends string = SafeToolMessage> {
   query: string;
   matches: MemoryMatch[];
-  /** Present when `matches` is empty. */
-  message?: string;
+  /** Present when `matches` is empty: the CLI's text, sanitised by the adapter (the default type). */
+  message?: M;
 }
 
 /**

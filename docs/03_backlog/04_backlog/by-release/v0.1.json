@@ -2,8 +2,8 @@
   "version": 1,
   "release": "v0.1",
   "generated_from": {
-    "story_map": "docs/02_requirements/01_user_story_map/02_story-map.md v0.8",
-    "bdd": "docs/02_requirements/02_bdd/00_conventions.md v0.14",
+    "story_map": "docs/02_requirements/01_user_story_map/02_story-map.md v0.9",
+    "bdd": "docs/02_requirements/02_bdd/00_conventions.md v0.15",
     "sard": "docs/02_requirements/03_sard/00_sard.md v0.11"
   },
   "items": [
@@ -882,6 +882,22 @@
             "When the fixture's `git config user.email` is changed to \"morgan@example.test\"",
             "Then within 5 seconds the shell shows the current user \"Morgan\""
           ]
+        },
+        {
+          "id": "S-12.4",
+          "title": "Show the recognised identity in Configuration › Identity",
+          "file": "docs/02_requirements/02_bdd/features/s/identity.feature",
+          "release": "v0.3.3",
+          "kind": "edge",
+          "fixture": "kanban",
+          "steps": [
+            "Given the console is running with the kanban fixture added",
+            "Given I am Jordan and the kanban fixture is open",
+            "When I open Configuration and select the \"Identity\" tab",
+            "Then the tab shows the email \"jordan@example.test\" with its source, the repository or the global git configuration",
+            "And the tab shows the team member \"Jordan\" with the role \"developer\"",
+            "And the tab offers no field to edit"
+          ]
         }
       ],
       "dependencies": [
@@ -946,6 +962,22 @@
             "When I open the element panel of \"task-001-login-form\"",
             "Then the panel shows no action footer",
             "And the panel shows \"Read-only: riley@example.test is not in the team — How to join\""
+          ]
+        },
+        {
+          "id": "S-13.4",
+          "title": "Explain in Configuration › Identity the effect of an email outside the team",
+          "file": "docs/02_requirements/02_bdd/features/s/identity.feature",
+          "release": "v0.3.3",
+          "kind": "edge",
+          "fixture": "kanban",
+          "steps": [
+            "Given the console is running with the kanban fixture added",
+            "Given I am Riley and the kanban fixture is open",
+            "When I open Configuration and select the \"Identity\" tab",
+            "Then the tab shows \"riley@example.test\" with the badge \"not in team\"",
+            "And the tab states that the Memory, DNA, Directives, Team and Documentation views are read-only for this user",
+            "And the tab links to \"How to join\""
           ]
         }
       ],
@@ -4615,7 +4647,7 @@
           "id": "R-10.2",
           "title": "Mark a file that differs from HEAD",
           "file": "docs/02_requirements/02_bdd/features/r/files.feature",
-          "release": "v0.4",
+          "release": "v0.3.3",
           "kind": "edge",
           "fixture": "custom",
           "steps": [
@@ -5668,7 +5700,7 @@
       "area": "INT",
       "wingfoil_min": "0.2.2",
       "requirement": "REQ-INT-06",
-      "description": "The server runs only these git operations: read (`rev-parse`, `status --porcelain`, `log`, `rev-list --count`, `ls-tree`, `ls-files --stage`, `hash-object` (no `-w`: nothing written), `diff-tree`, `config` — `author.email` and `user.email` (one `--get-regexp`, the identity of REQ-STATE-05), `core.sshCommand`, `branch.<b>.remote`/`.merge` —, `remote`), `clone` (adding a remote project, into a new empty folder), `fetch`, `pull --ff-only` (manual update), `merge --ff-only` (automatic update, local fast-forward to the fetched upstream — spec-010 §4), `push`, and `add -- .wingfoil/ui.yaml` + `commit -- .wingfoil/ui.yaml` for presets. It never creates a merge commit, rebases, resets, stashes or checks out. Git's error message is shown verbatim on failure. Memory events (Timeline, Recent activity) are parsed from `wf(…)` subjects; `add` and `submit` subjects carry no transition, so a submit's `from → to` is read from the element file's `status` before and after the commit (project-wide views: one `git log -p` over the Memory directories; element panel: `memory history <id>`, which carries the states — `spec-002-memory-events-from-git`).",
+      "description": "The server runs only these git operations: read (`rev-parse`, `status --porcelain`, `log`, `rev-list --count`, `ls-tree`, `ls-files --stage`, `hash-object` (no `-w`: nothing written), `diff-tree`, `merge-base` (read), `worktree list` (the list form only; the process audit refuses `add`, `remove`, `prune`, `lock` and every other form), `config` — `author.email` and `user.email` (one `--get-regexp`, the identity of REQ-STATE-05), `core.sshCommand`, `branch.<b>.remote`/`.merge` —, `remote`), `clone` (adding a remote project, into a new empty folder), `fetch`, `pull --ff-only` (manual update), `merge --ff-only` (automatic update, local fast-forward to the fetched upstream — spec-010 §4), `push`, and `add -- .wingfoil/ui.yaml` + `commit -- .wingfoil/ui.yaml` for presets. It never creates a merge commit, rebases, resets, stashes or checks out. Git's error message is shown verbatim on failure. Memory events (Timeline, Recent activity) are parsed from `wf(…)` subjects; `add` and `submit` subjects carry no transition, so a submit's `from → to` is read from the element file's `status` before and after the commit (project-wide views: one `git log -p` over the Memory directories; element panel: `memory history <id>`, which carries the states — `spec-002-memory-events-from-git`).",
       "fit_criterion": "[percentage] 100 % of the git processes started during the e2e suite use a subcommand of the allowed list (process audit), and every `merge` process carries `--ff-only`.",
       "verified_by": "e2e (process audit)",
       "stories": [
@@ -6418,7 +6450,7 @@
           "id": "R-11.1",
           "title": "Refuse a path that climbs out of the repository",
           "file": "docs/02_requirements/02_bdd/features/r/files.feature",
-          "release": "v0.4",
+          "release": "v0.3.3",
           "kind": "nominal",
           "fixture": "custom",
           "steps": [
@@ -6433,7 +6465,7 @@
           "id": "R-11.2",
           "title": "Refuse a symlink that escapes the repository",
           "file": "docs/02_requirements/02_bdd/features/r/files.feature",
-          "release": "v0.4",
+          "release": "v0.3.3",
           "kind": "edge",
           "fixture": "custom",
           "steps": [

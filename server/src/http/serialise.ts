@@ -30,11 +30,11 @@ import type {
   ProjectListItem,
   WorkflowList,
 } from '@wingfoil-ui/contracts';
-import { neutralise, redactLocalPaths, type LocalRoots } from '../git/redact.js';
+import { neutralise, redactLocalPaths, type LocalRoots, type SafeToolMessage } from '../git/redact.js';
 import { REJECTION_REASON_FIELD } from '../presets/wingfoil.js';
 
 /** The rule of class (a): one text in, the sanitised text out. */
-export type TextSanitiser = (text: string) => string;
+export type TextSanitiser = (text: string) => SafeToolMessage;
 
 /** Class (b): `text` with every unsafe character as a visible escape and a backslash doubled. */
 export function repositoryText(text: string): string {
@@ -46,7 +46,7 @@ export function repositoryText(text: string): string {
  * home directory by default): `redactLocalPaths`, each distinct text sanitised once.
  */
 export function toolTextSanitiser(roots: LocalRoots): TextSanitiser {
-  const done = new Map<string, string>();
+  const done = new Map<string, SafeToolMessage>();
   return (text) => {
     let out = done.get(text);
     if (out === undefined) done.set(text, (out = redactLocalPaths(text, roots)));

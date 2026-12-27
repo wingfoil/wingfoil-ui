@@ -810,6 +810,40 @@ never committed, and they apply at once, without a restart.
 - **Under the Auto-update switch** the page states its risk and points to
   [Before you turn Auto-update on](#before-you-turn-auto-update-on).
 
+## Worktrees of a repository (unreleased v0.3.3)
+
+**On the screens (task-131).** A row of the Memory list, and the element page, show an element's
+*branch label* as a chip next to its other markers; an element that reached the branch from the base
+branch has none. When the project has other copies, a *Copies* row of the Memory list lists the main
+copy first, then each other copy by its label (a copy the console cannot read is plain text); choosing
+one lists that copy, read-only, and keeps the other filters in the address (`?copy=<key>`). When
+copies exist but no base branch resolves, a note on the Memory list says why. On an element page the
+*Copies* button opens the list of copies with the element's state in each (*on this copy*, *not on
+this copy*, *copy unreadable*) and marks the *most recent* one, if any; choosing a copy opens the same
+element from it (`?copy=<key>`, none for the main copy). A copy without the element shows *Not on
+`<branch>`* in place of the element, with the list of copies beside it; an element read from another
+copy shows no *Submit*, *Approve* or *Reject*. The *Copies* row is labelled *Copies*; the name of a
+branch or copy always appears with a small worktree icon, and the copy being shown is highlighted in
+the row and in the element page's list. Branch and copy names are shown as the server escaped
+them.
+
+A project's repository may have several git worktrees (copies). The console's API
+(`GET /api/p/<pid>/copies`) lists them — no folder path, only a key and a label (the branch, or
+`detached at <commit>`) — and every other copy is checked before it is read: owned by you, its
+`.git` pointing into the repository, a `.wingfoil` folder, and no git configuration file inside any
+working tree of the repository; a copy that fails is listed as unreadable with its reason and not
+read. The main checkout stays the project's copy for views, events and writes; an element read
+from an other copy (`?copy=<key>`) is read-only and offers no action. An element carries its branch
+label only when its file changed on that branch after the merge-base with the base branch: the
+base branch is `git.baseBranch` of `.wingfoil/ui.yaml`, else the remote's HEAD, else none (the API
+says why). An element found only in an other copy is served from the first such copy; a copy
+without it answers *not found* for that copy.
+
+`git.baseBranch` is a new key of `.wingfoil/ui.yaml` (the *Configuration* views are unchanged in
+this task). A console older than v0.3.3 reading a `ui.yaml` that has the key ignores the whole file
+as a file with an unknown key and uses its inferred values; keep the key out of a project that
+older consoles open.
+
 ## Taxonomy and progress (ui.yaml)
 
 Two more tabs of *Configuration*, after *UI settings*, show how the console

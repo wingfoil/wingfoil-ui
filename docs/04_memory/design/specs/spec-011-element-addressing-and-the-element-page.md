@@ -300,3 +300,9 @@ remember across the session exchange, and where, is adr-003's.
   element page. §6 holds as written: the value is only the `<eid>` of `GET /api/p/<pid>/elements/…`
   and its history, never a link, a navigation target or a page title; the two rewrites write the
   server's `element.id` or a candidate's id (`web/src/element/{side-panel.ts,SidePanel.tsx}`).
+- 2026-12-24 — v0.3.3, trunk:task-130-worktrees-server-a-project-reads-its-repository-s-worktrees-with-branch-labels
+  design: the `copy=<key>` search parameter of the element page and the not-found state *not on
+  `<branch>`* (404 `not-found` with `detail.copy`) are defined by
+  `spec-013-worktrees-of-a-repository-copies-branch-labels-and-an-element-across-copies` §5 and §7;
+  the server answers (task-130), the page is built by task-131. The addressing rules of §3 for the
+  default copy are unchanged.

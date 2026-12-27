@@ -7,6 +7,7 @@ import type { ElementList, ListedElement } from '@wingfoil-ui/contracts';
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { safe } from '../../harness/safe-tool-message.js';
 import { keyCatalogue } from '../../../web/scripts/catalogue.mjs';
 import { stopEventStream } from '../../../web/src/api/events.js';
 import en from '../../../web/src/i18n/en.json' with { type: 'json' };
@@ -154,7 +155,7 @@ it('shows the cards without pending gates when the elements cannot be read', asy
 it('shows a failed DNA read with the CLI message', async () => {
   stubApi({
     ...API,
-    [`${BASE}/config`]: { status: 200, body: config({ error: { code: 'cli-refused', message: 'bad dna' } }) },
+    [`${BASE}/config`]: { status: 200, body: config({ error: { code: 'cli-refused', message: safe('bad dna') } }) },
   });
   renderApp(`/p/${PID}/team`);
   const alert = await screen.findByRole('alert');

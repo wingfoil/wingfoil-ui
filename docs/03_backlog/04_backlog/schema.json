@@ -22,7 +22,7 @@
     "items": { "type": "array", "items": { "$ref": "#/$defs/item" } }
   },
   "$defs": {
-    "release": { "type": "string", "enum": ["v0.1", "v0.2", "v0.3", "v0.4", "v1.0"] },
+    "release": { "type": "string", "enum": ["v0.1", "v0.2", "v0.3", "v0.3.1", "v0.3.2", "v0.3.3", "v0.4", "v1.0"] },
     "scenario": {
       "type": "object",
       "required": ["id", "title", "file", "release", "kind", "fixture", "steps"],

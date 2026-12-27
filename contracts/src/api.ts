@@ -5,7 +5,10 @@
 import type { DirectiveEntry, DirectiveFrontmatter, DnaPaths, DnaShow, MemoryMatch, WorkflowList } from './cli.js';
 import type { ActionDescriptor } from './descriptor.js';
 import type { ElementFrontmatter, MemoryYaml, StateMachine } from './files.js';
-import type { ProjectCondition, RepositoryStatus } from './git.js';
+import type { GitRefusalCode, ProjectCondition, RepositoryStatus } from './git.js';
+import type { ProjectRefusalCode } from './projects.js';
+import type { SafeToolMessage } from './tool-message.js';
+import type { UiConfigPresetRefusalCode, WriteRefusalCode } from './writes.js';
 import type { MissingReferences } from './progress.js';
 import type { UiCategory, UiConfig } from './ui-config.js';
 
@@ -76,8 +79,62 @@ export interface RoleViewRequest {
 // --- The v0.1 read routes (spec-004 §3; task-012) -------------------------------------------------
 
 /** The `error` of the spec-004 §5 envelope `{ error: { code, message, detail? } }`. */
-export interface ApiError {
-  code: string;
+export type ApiError = ApiToolError | ApiFixedError | ApiLocalChangesError;
+
+/**
+ * The codes whose `message` is git's or the CLI's own text, sanitised (task-127). `cli-output` and
+ * `cli-timeout` carry the adapter's fixed texts and are in {@link FixedRefusalCode}.
+ */
+export type ToolRefusalCode = 'git-refused' | 'cli-refused';
+
+/** A refusal that carries a tool's text: only the sanitiser's {@link SafeToolMessage} is accepted. */
+export type ApiToolError = ApiCliRefusedError | ApiGitRefusedError;
+
+/** `cli-refused`: the CLI's message and, from WingFoil 0.3.x, its reasons: tool text too, so branded. */
+export interface ApiCliRefusedError {
+  code: 'cli-refused';
+  message: SafeToolMessage;
+  detail?: { reasons: SafeToolMessage[] };
+}
+
+/** `git-refused`: git's message; no `detail`. */
+export interface ApiGitRefusedError {
+  code: 'git-refused';
+  message: SafeToolMessage;
+  detail?: undefined;
+}
+
+/**
+ * `local-changes-in-the-way` (spec-010 §5): `detail.files` are repository paths, so tool text: only
+ * {@link SafeToolMessage} is accepted, and no variant with an open `detail` shares the code.
+ */
+export interface ApiLocalChangesError {
+  code: 'local-changes-in-the-way';
+  message: string;
+  detail?: { files: SafeToolMessage[] };
+}
+
+/**
+ * The closed set of the other codes: each has a fixed catalogue message (no tool text). A tool code
+ * is not in it, so a raw `string` message under `git-refused` or `cli-refused` does not compile.
+ */
+export type FixedRefusalCode =
+  | Exclude<ProjectRefusalCode | WriteRefusalCode | GitRefusalCode | UiConfigPresetRefusalCode, ToolRefusalCode>
+  | 'ambiguous-id'
+  | 'forbidden'
+  | 'precondition-failed'
+  | 'range-not-satisfiable'
+  | 'client-error'
+  | 'fetch-timeout'
+  | 'config-in-worktree'
+  | 'merge-not-fast-forward'
+  | 'unknown-copy'
+  | 'copy-unreadable'
+  | 'internal';
+
+/** A refusal with a fixed catalogue message. */
+export interface ApiFixedError {
+  code: Exclude<FixedRefusalCode, 'local-changes-in-the-way'>;
   message: string;
   detail?: unknown;
 }
@@ -176,7 +233,7 @@ export interface UnavailableProjectHeader extends Omit<ProjectHeader, 'repositor
 export type ProjectHeaderResponse = ProjectHeader | UnavailableProjectHeader;
 
 /** One section of `GET /config`: the read, or its error (a failure stays in its section). */
-export type ConfigSection<T> = { data: T; warnings?: string[] } | { error: ApiError };
+export type ConfigSection<T> = { data: T; warnings?: SafeToolMessage[] } | { error: ApiError };
 
 /** `GET /api/p/:pid/config` (`contracts/api/config.schema.json`). */
 export interface ProjectConfig {
@@ -200,6 +257,8 @@ export interface ListedElement extends MemoryMatch {
   shortId?: string;
   /** Absent when `memory.yaml` cannot be read (`typesError`). */
   descriptor?: ActionDescriptor;
+  /** The branch label (spec-013 §4); absent when the element's file did not change on the branch. */
+  branch?: BranchLabel;
   /**
    * The categories `taxonomy.requires` names for the element's type that it carries no reference
    * of, in `requires` order (spec-012 §5, v0.3); absent when none is missing or not computed.
@@ -211,15 +270,19 @@ export interface ListedElement extends MemoryMatch {
 export interface ElementList {
   elements: ListedElement[];
   /** The CLI's warnings. */
-  warnings: string[];
+  warnings: SafeToolMessage[];
   /** The CLI's message when nothing matched. */
-  message?: string;
+  message?: SafeToolMessage;
   /** Why the descriptors are missing (an unreadable `memory.yaml`, spec-004 §5). */
   typesError?: ApiError;
   /** Why the descriptors were computed without events (a failed `git log`): actors fall back. */
   eventsError?: ApiError;
   /** The missing-reference filter (spec-012 §5, v0.3); absent with `typesError`. */
   missingReferences?: MissingReferences;
+  /** The other copy read (spec-013 §5); absent for the default copy. */
+  copy?: CopyRef;
+  /** True for an other copy: no write action. */
+  readOnly?: true;
 }
 
 /** A required field of the element's type (`template.frontmatter.required`, G-01.3). */
@@ -238,6 +301,12 @@ export interface ElementDetail {
   body: string;
   /** Absent when `memory.yaml` cannot be read. */
   descriptor?: ActionDescriptor;
+  /** The other copy the element is read from (spec-013 §5, §7); absent for the default copy. */
+  copy?: CopyRef;
+  /** The branch label (spec-013 §4). */
+  branch?: BranchLabel;
+  /** True for an other copy. */
+  readOnly?: true;
   /** Absent when `memory.yaml` cannot be read. */
   required?: RequiredField[];
   /**
@@ -299,7 +368,7 @@ export type ApiDirectiveEntry = DirectiveEntry & {
 export interface DirectiveList {
   /** Each entry with `mine`: bound to the current role view or global ("only mine", S-22.1). */
   entries: (ApiDirectiveEntry & { mine: boolean })[];
-  warnings: string[];
+  warnings: SafeToolMessage[];
 }
 
 /** `GET /api/p/:pid/directives/:did` (`contracts/api/directive.schema.json`). */
@@ -338,4 +407,50 @@ export interface FileContent {
   size: number;
   /** UTF-8 text. */
   content: string;
+}
+
+/** A copy of the project's repository, as a body names it (`copies.schema.json`; spec-013 §1). */
+export interface CopyRef {
+  key: string;
+  label: string;
+}
+
+/** The branch label of an element (spec-013 §4). */
+export interface BranchLabel {
+  branch: string;
+}
+
+/** One copy of `GET /api/p/:pid/copies` (`copies.schema.json`; spec-013 §2, §5). */
+export interface CopyListItem {
+  key: string;
+  /** A repository text, escaped once by the server. */
+  label: string;
+  default: boolean;
+  readable: boolean;
+  /** Why an unreadable copy is not read. */
+  reason?: 'not-owned' | 'gitdir-outside' | 'not-wingfoil' | 'config-in-worktree' | 'unreadable';
+  head?: string;
+  labelReason?: 'no-merge-base';
+}
+
+/** `GET /api/p/:pid/copies`: the copies of the repository and the base branch (spec-013 §3, §5). */
+export interface CopyList {
+  base: { branch: string; origin: 'ui.yaml' | 'remote-head' } | null;
+  baseReason?: 'no-base-branch' | 'base-branch-missing';
+  copies: CopyListItem[];
+  more: number;
+}
+
+/** One copy of `GET /api/p/:pid/elements/:eid/copies` (`element-copies.schema.json`; spec-013 §7). */
+export interface ElementCopy {
+  key: string;
+  label: string;
+  state: 'present' | 'absent' | 'unreadable';
+  /** The most recent copy holding the element; at most one is marked. */
+  recent: boolean;
+}
+
+/** `GET /api/p/:pid/elements/:eid/copies`. */
+export interface ElementCopies {
+  copies: ElementCopy[];
 }
