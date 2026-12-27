@@ -1,7 +1,7 @@
 # Features — WingFoil UI
 
-**Version:** 0.11
-**Date:** 2026-12-09 (0.2: journey coverage completed by the coherence audit; 0.3: external review — session 7; 0.4: S8 row completed — specification session 1; 0.5: permissions left to WingFoil — specification session 3; 0.6: X4 wording — coherence audit of the specification — session 6; 0.7: S3 supported range rule — dev-loop task-006; 0.8: S8 content fingerprint, Key Decisions rows split — audit follow-up of the Wave 2 amendments; 0.9: *Update* is `git pull --ff-only`, the automatic update a fast-forward `merge --ff-only` of the fetched upstream — dev-loop task-040, D40-8; 0.10: L10 the git worktrees of one repository read as one project, in v0.3.3 — dl-013, dl-021, dl-030; 0.11: S2, T1, G1, M1, M2, R1, R2, R5 take the behaviour `patch-v0.3.2` adds, no row changes release — task-099, dl-021 Decision 4)
+**Version:** 0.12
+**Date:** 2026-12-25 (0.12: S6, R6, R7, R8 in v0.3.3, the rest of v0.4 unchanged — task-132, dl-021 Decision 5; 0.2: journey coverage completed by the coherence audit; 0.3: external review — session 7; 0.4: S8 row completed — specification session 1; 0.5: permissions left to WingFoil — specification session 3; 0.6: X4 wording — coherence audit of the specification — session 6; 0.7: S3 supported range rule — dev-loop task-006; 0.8: S8 content fingerprint, Key Decisions rows split — audit follow-up of the Wave 2 amendments; 0.9: *Update* is `git pull --ff-only`, the automatic update a fast-forward `merge --ff-only` of the fetched upstream — dev-loop task-040, D40-8; 0.10: L10 the git worktrees of one repository read as one project, in v0.3.3 — dl-013, dl-021, dl-030; 0.11: S2, T1, G1, M1, M2, R1, R2, R5 take the behaviour `patch-v0.3.2` adds, no row changes release — task-099, dl-021 Decision 4)
 **Status:** Accepted in lean-inception session 4 (2026-10-01)
 **Input:** `05_journeys.md` (steps and gaps) · `04_personas.md` · `02_product-vision.md` ·
 `03_is-isnot.md` · **Evidence:** `docs/00_reference/ux-reference.md`, the prototype,
@@ -26,7 +26,7 @@ know how to build it (H/M/L).
 | S3 | WingFoil version and capabilities | J0, J3 | all | Detect the project's WingFoil version against the supported range (declared minimum 0.2.2 → the caret line of the latest contract-tested version, e.g. 0.2.2 to 0.2.x): outside it the project is read-only with the reason; no CLI found → not opened, with install instructions. Per capability: **read-only with the reason** when it applies to the project but the version or the role lacks it, **hidden** when it does not apply (GAP J0/J3) | 0.2.2 | 3 | 2 | 2 | M |
 | S4 | Identity and role views | J1–J6 | all | User from `git config user.email` → `dna.team.members`; role-view switch for multi-role members; "not in team" badge. No git email → read-only ("no identity"); email matching several members → read-only with a warning | 0.2.2 | 3 | 1 | 3 | H |
 | S5 | All-roles summary | J5 | Alex | In Today, per role held: count and top items requiring it (GAP J5) | 0.2.2 | 2 | 1 | 2 | H |
-| S6 | Command palette (⌘K) | J5, J7 | all | Navigate, open any element, start an ingestion, switch project, pending actions | 0.2.2 | 2 | 2 | 3 | H |
+| S6 | Command palette (⌘K) | J5, J7 | all | Navigate, open any element, start an ingestion, switch project, pending actions. In v0.3.3 (dl-021 Decision 5); the ingestion start joins with G5 in v0.4 | 0.2.2 | 2 | 2 | 3 | H |
 | S7 | In-app notifications | J1 | Morgan, Casey | Bell with count: *To unblock* (same as Requires you) and *Updates* | 0.2.2 | 2 | 1 | 2 | H |
 | S8 | Live refresh and snapshot | all | all | The project as the CLI reads it (working tree); elements with uncommitted changes marked *local changes*. Cache keyed on git HEAD **and** the working-tree status (`git status --porcelain`, plus a content fingerprint of changed entries); re-read on change and file watch | 0.2.2 | 3 | 2 | 2 | M |
 | S9 | Action descriptor | J1–J4, J7 | all | For each element, derived from `memory.yaml` (sequence, gates, waiting), the workflows and the CLI version: available verbs, reject targets, role required (0.2.2: `approver` for every gate), terminal and engine-waiting states. Unknown states get a generic **"Action required"** fallback. Basis of T1, G1–G3 | 0.2.2 | 3 | 2 | 2 | M |
@@ -69,9 +69,9 @@ know how to build it (H/M/L).
 | R3 | Team view | J1, J6 | Morgan | Member cards, roles, pending gates per member; agents "never approve" | 0.2.2 | 2 | 1 | 2 | H |
 | R4 | Documentation | J2, J6 | Casey, Riley | Index of `paths.docs` **excluding Memory/plan files** (Q9); Markdown rendered in the UI; links stay in the UI | 0.2.2 | 2 | 2 | 2 | H |
 | R5 | Traceability | J2 | Casey, Morgan | Reference → linked elements, completion (Q8), coverage, missing references. v0.3.2: rows of uniform height, truncated text with the full content reachable; a checkbox that hides linked bugs, each percentage returned with and without bugs, bugs shown by default | 0.2.2 | 3 | 3 | 2 | M |
-| R6 | Timeline — time axis | J2 | Casey | Memory creations and state changes per day, parsed from `wf(…)` commits | 0.2.2 | 2 | 2 | 2 | M |
-| R7 | Timeline — git tree | J8 | Morgan, Alex | Commits with lanes and filters; Memory commits marked; commit → files, element | — | 1 | 2 | 1 | M |
-| R8 | Files (read-only) | J6, J9 | all | Tree + viewer of the **working tree**, files differing from HEAD marked; highlighting and Markdown preview; New/Edit/Delete shown as "coming"; no path outside the repository | — | 2 | 2 | 1 | H |
+| R6 | Timeline — time axis | J2 | Casey | Memory creations and state changes per day, parsed from `wf(…)` commits. In v0.3.3 (dl-021 Decision 5) | 0.2.2 | 2 | 2 | 2 | M |
+| R7 | Timeline — git tree | J8 | Morgan, Alex | Commits with lanes and filters; Memory commits marked; commit → files, element. In v0.3.3 (dl-021 Decision 5) | — | 1 | 2 | 1 | M |
+| R8 | Files (read-only) | J6, J9 | all | Tree + viewer of the **working tree**, files differing from HEAD marked; highlighting and Markdown preview; New/Edit/Delete shown as "coming"; no path outside the repository. In v0.3.3 (dl-021 Decision 5) | — | 2 | 2 | 1 | H |
 
 ## Area A — Agents
 

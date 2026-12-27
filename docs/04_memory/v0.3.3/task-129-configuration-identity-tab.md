@@ -131,6 +131,14 @@ Taxonomy, Progress, Identity (the landing tab stays UI settings); the three-tab 
 **Size check.** About one active day: one server parser, one schema field, one view, one route,
 tests. No split needed.
 
+### Refactor (developer)
+
+Code read again (`IdentityView.tsx`, `identity-model.ts`, the server parser): no change needed.
+Docs added (AC-4): `CHANGELOG.md` *Unreleased › Added*, `docs/user-guide.md` 0.72 (*Configuration*,
+*Identity*), `docs/00_reference/ux-reference.md` 1.47. Gates: `npm run typecheck`, `lint`,
+`format:check` clean; `npm test` 337 files passed, 5760 tests passed. Heavy gates (e2e, contract)
+run on `gates.yml`.
+
 **Open point for the approver (not blocking):** `source: 'environment'` and `'system'` go beyond the
 "repository or global" of AC-1; they are kept because `GIT_AUTHOR_EMAIL` really is the first source
 the CLI reads (W-39) and omitting it would show a wrong source.
