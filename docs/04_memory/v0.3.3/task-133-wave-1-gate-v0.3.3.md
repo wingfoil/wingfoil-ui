@@ -107,3 +107,17 @@ Findings for green:
 - Order in green: AC-4 and the audit locally first (cheap), then ask for the push and the
   dispatch (one question per stop), then timing, then the wave record, then the merge.
 - No product code changes.
+
+### Green (developer) — first stop
+
+Checks run locally on `<worktree>` at `61a18a11` (the phase branch's tip after task-129's merge):
+
+- **AC-4 tools — passed.** `python3 docs/03_backlog/X_tools/check_tasks.py v0.3.3` → "24 tasks · 6
+  backlog items · 6 listed … OK" (task-125, task-126, task-128 left out as deferred);
+  `check_releases.py` → "releases: 5 minor + 3 patch · features: 40 / 44 MVP … OK";
+  `docs/02_requirements/X_checks/check_bdd.py` → "344 scenarios · 111 stories … all checks passed".
+- **AC-3 audit — 0.** `npm audit --omit=dev` → "found 0 vulnerabilities" (run on the installed
+  tree, not after a fresh `npm ci`; the smokes are in the AC-1 run).
+- **Not run, need the approver:** AC-1 (push of the phase branch, `gh workflow run gates.yml -f
+  scope=wave`), AC-2 (three `test:timing` runs through the machine-free slot), then AC-5 … AC-8.
+  AC-1 is asked for first with `RESULT: blocked decision`.
