@@ -142,3 +142,45 @@ run on `gates.yml`.
 **Open point for the approver (not blocking):** `source: 'environment'` and `'system'` go beyond the
 "repository or global" of AC-1; they are kept because `GIT_AUTHOR_EMAIL` really is the first source
 the CLI reads (W-39) and omitting it would show a wrong source.
+
+### Review (2026-12-27, reviewer)
+
+Reviewed `trunk:task-129-configuration-identity-tab` at
+`ecd52de4` against its criteria, the design, the dependency tasks' Execution Notes,
+`s/identity.feature`, the Identity UX reference and the role directives. The saved stash is older
+task-108 Traceability work (`git stash show -p stash@{0}`), left untouched. No product code or red
+test was changed by review.
+
+- **F1 — acceptance evidence.** AC-3 requires the approver's inspection on this repository against
+  the UX reference. Neither the task's Execution Notes nor its notices record that inspection.
+  The refactor notes also lack the per-criterion evidence required by `definition-of-done`
+  *The criteria before the review*. The structural remedy is a complete criterion-to-evidence
+  record, including the inspection result, with any unmet criterion handled through its required
+  checkpoint before resubmission. This is not a request to wait for CI.
+- **F2 — API specification drift.** `git show 8b6deec5 -- contracts` shows the new optional
+  `Identity.source` field and its four values. `git grep -n -A 17
+  'Identity and role view (addendum' -- docs/04_memory/design/specs/spec-004-server-http-api-and-event-stream.md`
+  shows the governing API specification still lists only the old shapes. `git grep -n source --`
+  that file finds no definition of this field. The schema and exported types agree with each
+  other, but the specification does not define the addition, its values or omission semantics.
+  Update the governing specification through the supported Memory process so specification,
+  schema and exported types stay aligned.
+
+Verification on `<worktree>`:
+
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`: exit 0.
+- `npm run test -- test/server/identity test/web/configuration/identity.test.tsx
+  test/contracts/api-identity-schema.test.ts test/server/snapshot/state.test.ts
+  test/server/http/project-routes.test.ts`: 9 files, 152 tests passed.
+- `npm run test -- test/docs test/governance`: 9 files, 130 tests passed.
+- `git diff --name-only HEAD...design/dev-loop_v0.3.3`: empty; the head contains the phase branch.
+- The scenario-to-test mapping is S-12.4 and S-13.4 to
+  `test/e2e/configuration-identity.spec.ts`; both include `scanThemes`. Browser execution and the
+  approver inspection were not performed by this headless review. The earlier refactor's run
+  record reports `tests-green:pass`; it is not evidence of the missing manual inspection.
+- `bug: []` leaves no bugs to synchronize. Findings are inside this task's change and are tracked
+  by its review park reason, without new bug elements.
+- `gh run list --commit ecd52de4 --limit 5 --json databaseId,status,conclusion,headSha`: `[]`.
+
+Verdict: rejected for F1 and F2; rework and resubmit after both have evidence.
+CI: pending for ecd52de4
