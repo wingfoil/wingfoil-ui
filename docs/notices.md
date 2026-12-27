@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.refactor@task:task-129-configuration-identity-tab -->
+### N-198 · 2026-12-27 · trunk:task-129-configuration-identity-tab
+
+- **Status:** open
+- **Kind:** merge
+- **Opened:** 2026-12-27T01:04:35Z
+- **Line:** trunk
+- **Element:** trunk:task-129-configuration-identity-tab
+- **Reason:** backlog-item.refactor@task:task-129-configuration-identity-tab: a check asked to merge design/dev-loop_v0.3.3 into task/task-129-configuration-identity-tab, and the merge stopped (Auto-merging CHANGELOG.md); the runner undid it: merge it by hand in the worktree, then --resume
+- **Unblock:** `cd <trunk worktrees>/task-129-configuration-identity-tab && git merge --no-ff design/dev-loop_v0.3.3`
+
 ## Closed
 
 <!-- runner:closed -->
