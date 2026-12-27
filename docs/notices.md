@@ -22,20 +22,20 @@ command it names.
 - **Reason:** runner failure: git stash push -u -q -m wingfoil-runner interrupted 2026-12-27T01:25:09.855Z:  (the notice closes by itself once the line runs again without a failure)
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --dry-run`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.refactor@task:task-129-configuration-identity-tab -->
 ### N-198 · 2026-12-27 · trunk:task-129-configuration-identity-tab
 
-- **Status:** open
+- **Status:** closed 2026-12-27T07:12:29Z — merged design/dev-loop_v0.3.3 into the branch of task-129 at 1479fa6eb4ac44cc36e3055271a3af5be87aefe8: every CHANGELOG entry kept, ux-reference header 1.48; typecheck, lint and format pass; npm test 5852 passed, its one failure (uncommitted merge files) passes after the commit
 - **Kind:** merge
 - **Opened:** 2026-12-27T01:04:35Z
 - **Line:** trunk
 - **Element:** trunk:task-129-configuration-identity-tab
 - **Reason:** backlog-item.refactor@task:task-129-configuration-identity-tab: a check asked to merge design/dev-loop_v0.3.3 into task/task-129-configuration-identity-tab, and the merge stopped (Auto-merging CHANGELOG.md); the runner undid it: merge it by hand in the worktree, then --resume
 - **Unblock:** `cd <trunk worktrees>/task-129-configuration-identity-tab && git merge --no-ff design/dev-loop_v0.3.3`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:failure-trunk-pre-git_stash_push_-u_-q_-m_wingfoil-runner_interrupted_2026-12- -->
 ### N-199 · 2026-12-27 · trunk:runner
