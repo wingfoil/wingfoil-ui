@@ -288,7 +288,11 @@ test.describe('US-S-13 — not in team', () => {
     await actAs(kanban, 'Riley');
     const c = await consoles.start({ projects: [kanban] });
     const header = await openProject(page, c);
-    expect(header.identity).toEqual({ kind: 'not-in-team', email: 'riley@example.test' });
+    expect(header.identity).toEqual({
+      kind: 'not-in-team',
+      email: 'riley@example.test',
+      source: 'repository',
+    });
     await expect(currentUser(page)).toHaveAccessibleName('Current user: riley@example.test, not in team');
     await expect(currentUser(page).getByText('riley@example.test', { exact: true })).toBeVisible();
     await expect(currentUser(page).getByText('not in team', { exact: true })).toBeVisible();
@@ -343,7 +347,11 @@ test.describe('US-S-13 — not in team', () => {
     const c = await consoles.start({ projects: [kanban] });
     const header = await openProject(page, c);
     expect(header.dnaError).toBeDefined();
-    expect(header.identity).toEqual({ kind: 'not-in-team', email: 'jordan@example.test' });
+    expect(header.identity).toEqual({
+      kind: 'not-in-team',
+      email: 'jordan@example.test',
+      source: 'repository',
+    });
     await expect(currentUser(page)).toHaveAccessibleName('Current user: jordan@example.test, team unknown');
     await expect(currentUser(page).getByText('team unknown', { exact: true })).toBeVisible();
     await expect(currentUser(page).getByText('not in team')).toHaveCount(0);
@@ -395,7 +403,12 @@ test.describe('US-S-15 — ambiguous identity', () => {
     const kanban = await shared(fixtures);
     const c = await consoles.start({ projects: [kanban] });
     const header = await openProject(page, c);
-    expect(header.identity).toEqual({ kind: 'ambiguous', email: 'shared@example.test', members: ['Jordan', 'Sam'] });
+    expect(header.identity).toEqual({
+      kind: 'ambiguous',
+      email: 'shared@example.test',
+      members: ['Jordan', 'Sam'],
+      source: 'repository',
+    });
     await expect(currentUser(page)).toHaveAccessibleName('Current user: shared@example.test, ambiguous identity');
     await expect(currentUser(page).getByText('Ambiguous identity', { exact: true })).toBeVisible();
     await expect(notices(page)).toHaveText([
