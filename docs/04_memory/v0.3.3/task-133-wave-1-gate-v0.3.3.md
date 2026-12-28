@@ -278,3 +278,41 @@ Local checks on `<worktree>`: `npm run typecheck`, `npm run lint`, `npm run form
 timing were not rerun by this review. The review rejects on F1 and F2; no state is submitted.
 
 CI: pending for 9690be77ae490391624544e0000aca82a8fcde8a.
+
+### Review (reviewer, 2026-12-28) — accepted, round 2
+
+Reviewed `trunk:task-133-wave-1-gate-v0.3.3` at
+`f711272f4cdbfaef967a1b31047bfab028e978fb`. Both findings from round 1 are resolved:
+
+- **F1 (AC-6):** `git grep -c '"phase":"review"' -- 'docs/runs/task-12*.jsonl'
+  'docs/runs/task-13*.jsonl'` reproduces every count now recorded in `sprint-004`: 2, 2, 3, 3,
+  3, 3, 3, 5, 6, 2 for task-120, 121, 122, 123, 124, 127, 129, 130, 131, 132 respectively.
+  `git diff 9690be77 HEAD -- docs/04_memory/sprints/sprint-004.md` confirms that the source is
+  now the run records and the audit points to the complete sequence.
+- **F2 (AC-3):** the fifth-stop notes record the install and audit in the same checkout and
+  environment, and correct the earlier claim. Independently repeated in `<worktree>` on the
+  reviewed head: `npm ci` exit 0 (712 packages added, 716 audited), immediately followed by
+  `npm audit --omit=dev` exit 0, "found 0 vulnerabilities". The install's all-dependency
+  summary reported 23 vulnerabilities (4 low, 19 moderate); this is separate from the production
+  audit. `git diff --stat dba11694 HEAD -- package.json package-lock.json` is empty.
+
+The remaining gate evidence was checked against the approver's recorded rulings:
+`git show 7c3d6ba6 -- docs/notices.md` (N-204, wave CI and three timing runs),
+`git show abae15eb -- docs/notices.md` (N-205, inspection and the accepted bug-072 limit), and
+`git show 50afb9c1 -- docs/notices.md` (N-206, main merge, push and publishing rehearsal).
+`git diff --name-only 61a18a11 dba11694` lists only the task file, notices and its run record;
+the timing revision therefore carries the tested product. `git show --format=fuller --no-patch
+edc72142` confirms both merge parents, and `git diff --name-only dba11694 edc72142` lists only
+the two named main-only files. `git diff 61a18a11 HEAD -- docs/04_memory/bugs
+docs/user-guide.md docs/00_reference/ux-reference.md` confirms the close notes and shared headers.
+bug-065 remains planned and the approvals of bug-066 … bug-068 remain the approver's, as N-206
+states. No new finding; no product code or tests changed in this gate.
+
+Local checks on `<worktree>`: `npm run typecheck`, `npm run lint`, `npm run format:check` exit 0;
+`npm run test -- test/docs test/governance` passes 9 files and 130 tests. The heavy suites and
+timing remain the N-204 evidence, not rerun here. `git diff --name-only
+HEAD...design/dev-loop_v0.3.3` is empty. `git stash show -p stash@{0}` holds task-108's work and
+was left untouched. `bug: []` requires no bug state sync. Accepted for the runner's
+`memory submit`; the reviewer runs no state transition.
+
+CI: pending for f711272f4cdbfaef967a1b31047bfab028e978fb.
