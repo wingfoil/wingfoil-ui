@@ -216,3 +216,39 @@ is clean in `<trunk checkout>` and `<worktree>`. The docs of this gate (the *Wav
 were reread against the Execution Notes above and need no change. The stash entry left by an
 earlier run holds task-108's CHANGELOG and ux-reference edits, not this step's work; it was left
 as it is.
+
+### Review (reviewer, 2026-12-28) — rejected
+
+Reviewed `trunk:task-133-wave-1-gate-v0.3.3` at task head `9690be77`. The stash is task-108's
+work, not this review's (`git stash show -p stash@{0}`), and was left untouched. No product code
+or tests changed.
+
+- **F1 — inaccurate acceptance evidence (AC-6).** `sprint-004` counts `### Review` headings and
+  records task-121, task-124 and task-127 as having zero review rounds. Checking every listed
+  wave task with `git grep -c '"phase":"review"' -- 'docs/runs/task-12*.jsonl'
+  'docs/runs/task-13*.jsonl'` shows 2, 3 and 3 respectively; the other listed counts match.
+  Derive the wave's review counts from the run records, rather than optional prose headings,
+  and correct all affected entries before claiming AC-6 met.
+- **F2 — incomplete clean-install evidence (AC-3).** The first-stop notes explicitly say the
+  audit ran on the installed tree without a fresh `npm ci`; the summary nevertheless marks
+  AC-3 met. `git grep -n -e 'npm ci' -e audit .github/workflows/gates.yml` finds clean installs
+  but no audit step: the separate CI install does not establish that the recorded audit followed
+  a clean install in its environment. Record `npm ci` followed by `npm audit --omit=dev` on the
+  tested revision in the same checkout/environment (using the approver checkpoint if required),
+  with both outcomes, then correct the AC-3 evidence and summary. Keep gate evidence tied to
+  the revision and environment where the required sequence actually ran.
+
+Other evidence checked: `git diff --name-only HEAD...design/dev-loop_v0.3.3` is empty;
+`git show --format=fuller --no-patch edc72142` confirms its two parents and
+`git diff --name-only dba11694 edc72142` lists only `.wingfoil/directives/custom/wingfoil-cli.md`
+and `config/runner.yaml`. Rulings N-204, N-205 and N-206 were read in commits `7c3d6ba6`,
+`abae15eb` and `50afb9c1`: CI, timing, inspection and publication remain attributed to the
+approver. The bug close notes and shared-header changes were checked with
+`git diff 61a18a11 HEAD -- docs/04_memory/bugs docs/user-guide.md docs/00_reference/ux-reference.md`.
+The accepted layout limit remains tracked as bug-072; `bug: []` requires no bug state sync.
+
+Local checks on `<worktree>`: `npm run typecheck`, `npm run lint`, `npm run format:check` passed;
+`npm run test -- test/docs test/governance` passed (9 files, 130 tests). The heavy suites and
+timing were not rerun by this review. The review rejects on F1 and F2; no state is submitted.
+
+CI: pending for 9690be77ae490391624544e0000aca82a8fcde8a.
