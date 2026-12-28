@@ -207,3 +207,12 @@ Recorded from the approver's ruling N-204 (done by the approver; the agent ran n
   N-206.
 - AC-8 — met for the notes: close notes of bug-065 … bug-068 written; bug-065 stays `planned`; the
   approver's `resolved → closed` of bug-066, bug-067 and bug-068 is pending.
+
+### Refactor (developer)
+
+A gate task changes no product code, so there is nothing to clean in code or tests: `git status`
+is clean in `<trunk checkout>` and `<worktree>`. The docs of this gate (the *Wave gates* section of
+`sprint-004`, the shared headers of `docs/user-guide.md` and `docs/00_reference/ux-reference.md`)
+were reread against the Execution Notes above and need no change. The stash entry left by an
+earlier run holds task-108's CHANGELOG and ux-reference edits, not this step's work; it was left
+as it is.
