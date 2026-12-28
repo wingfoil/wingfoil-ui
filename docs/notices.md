@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-133-wave-1-gate-v0.3.3/green/2 -->
+### N-205 · 2026-12-28 · trunk:task-133-wave-1-gate-v0.3.3
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-28T10:44:05Z
+- **Line:** trunk
+- **Element:** trunk:task-133-wave-1-gate-v0.3.3
+- **Reason:** decision (run task-133-wave-1-gate-v0.3.3/green/2): Do you accept the AC-5 inspection (task-129's *Configuration › Identity*, plus the project list, copy selector, list filter and switcher/header from task-130 and task-131, in both themes, against `docs/00_reference/ux-reference.md`), so I can go on with AC-7 and AC-8?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-205 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
