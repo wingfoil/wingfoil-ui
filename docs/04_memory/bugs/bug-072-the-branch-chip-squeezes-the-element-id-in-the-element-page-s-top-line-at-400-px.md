@@ -3,11 +3,11 @@ id: bug-072-the-branch-chip-squeezes-the-element-id-in-the-element-page-s-top-li
 type: bug
 title: "The branch chip squeezes the element id in the element page's top line at 400 px"              # REQUIRED — short description, e.g. "Approve dialog loses the reason on server error"
 status: draft          # auto-set by wingfoil; memory.submit → open
-severity: ""           # REQUIRED — critical | high | medium | low
-release-origin: ""     # optional — release where the bug was FOUND, e.g. "v0.1"
+severity: "low"           # REQUIRED — critical | high | medium | low
+release-origin: "v0.3.3"     # optional — release where the bug was FOUND, e.g. "v0.1"
 release: ""            # optional — fix/implementation release, stamped by release-planning/build-backlog; required once closed, unless closed by a reject
 feature: ""            # optional — related feature ID from docs/01_vision/06_features.md
-module: ""             # optional — server | web | contracts
+module: "web"             # optional — server | web | contracts
 wingfoil_version: ""   # optional — `wingfoil --version` of the OBSERVED project (the UI drives its CLI)
 browser: ""            # optional — for `web`: browser name + version, e.g. "Firefox 131"
 contributor: ""        # optional — who originated this contribution, if not the git author; credited for AI-generated work derived from it
@@ -17,38 +17,38 @@ tmpl_version: 260703   # Orignal template version
 
 ## Summary
 
-<!-- One-sentence description of the defect. -->
+At a 400 px window the branch chip in the element page's top line (`.drawer-topline`, task-131)
+squeezes the element id (`.element-id`) until it is unreadable.
 
 ## Steps to Reproduce
 
-<!-- Start from the observed project's state (WingFoil version, branch, the elements involved),
-     then the numbered steps in the UI or against the server API.
-  1. ...
-  2. ...
-  3. ... -->
+1. On the tip of `design/dev-loop_v0.3.3` after task-129 … task-132 (`61a18a11`), open a project
+   that has a worktree copy (task-130, task-131).
+2. Narrow the window to 400 px, light or dark theme.
+3. Open an element page on the current copy, then on another copy.
 
 ## Expected Behavior
 
-<!-- What should happen. -->
+The element id stays readable at 400 px, for example with the branch chip on a line of its own.
 
 ## Actual Behavior
 
-<!-- What actually happens. Include error messages or stack traces if available. -->
+The `.element-id` is 34 px wide on the current copy and the line is 157 px high (34 px without the
+chip). With a longer branch name the id is not visible and a blank area is left.
 
 ## Evidence
 
-<!-- Screenshot or recording (web), browser console output, server log lines, the CLI command the
-     server ran and its JSON output. Never paste secrets (directive security-secrets). -->
+The approver's inspection of AC-5 of `trunk:task-133-wave-1-gate-v0.3.3` (ruling N-205), light and
+dark, at 1360 and 400 px: no console error, no sideways scroll; the defect above only.
 
 ## Notes
 
-<!-- Optional: environment details, related ADRs, suspected root cause, or workaround. -->
+- Found at the Wave 1 gate of v0.3.3; no product code changed in the gate. Named in the wave
+  record (`sprint-004` *Wave gates*) as a limit of the wave.
+- Introduced by task-131 (the branch label and the copy selector).
+- For the approver's triage.
 
 ## Triage & Execution Notes
 
-<!-- Running log, not the retrospective itself.
-     - triage (bug-ingest): severity call, wontfix/duplicate rationale if rejected to `closed`.
-     - fix: once fix task(s) exist (release-planning/build-backlog), day-to-day execution notes
-       live on those tasks (docs/04_memory/{release}/{id}.md, `bug: {this id}`, their own
-       Execution Notes section) — this section only needs a pointer plus anything that doesn't
-       belong on a specific fix task (e.g. why 2 tasks were needed instead of 1). -->
+Raised by `trunk:task-133-wave-1-gate-v0.3.3` (Wave 1 gate of v0.3.3), AC-5. Severity low proposed:
+a layout defect at a narrow width, no function lost. No fix, approval or release assignment made.

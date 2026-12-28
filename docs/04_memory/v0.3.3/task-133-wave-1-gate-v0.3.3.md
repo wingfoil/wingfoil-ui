@@ -154,3 +154,24 @@ Recorded from the approver's ruling N-204 (done by the approver; the agent ran n
 - **AC-7 — not done:** the merge into `main` and its push stay the approver's decision.
 - **AC-8 — bugs:** the close notes of bug-065 … bug-068 are not written in this stop (the bugs'
   own verbs); pending, listed for the next stop.
+
+### Green (developer) — third stop: AC-5 accepted (N-205), AC-8, AC-7 pending
+
+- **AC-5 — accepted by the approver (N-205)** on `61a18a11`, light and dark, at 1360 and 400 px:
+  *Configuration › Identity*, the Memory list with the copies filter, the element page with the
+  copy selector on the current copy and on another copy; no console error, no sideways scroll.
+  Correction to the list above: the project switcher, the header and the home page have no code
+  change in this wave. One defect (task-131), filed as **bug-072** (draft, severity low, module web,
+  release-origin v0.3.3) for the approver's triage: at 400 px the branch chip in `.drawer-topline`
+  squeezes `.element-id` (34 px wide, the line 157 px high instead of 34 px). Named in `sprint-004`
+  *Wave gates* as a limit; no product code changed in this gate.
+- **AC-8 — close notes written** in the Triage & Execution Notes of the bugs: bug-066 (fix task-122;
+  three timing runs in a row, 153 / 165 / 146 ms), bug-067 (fix task-124; TT-PERF-02 passed in all
+  three runs), bug-068 (fix task-123; `checks` and `coverage` green in run 52172650404),
+  bug-065 (task-121 bounded the check path; **not resolved**, no occurrence names the read: stays
+  `planned`). The approver's `resolved → closed` of bug-066, bug-067 and bug-068 is **pending**
+  (they are `in-review`: review, then resolve, then close are the approver's verbs); bug-065 is not
+  offered for closing.
+- **AC-6 — the wave record** in `sprint-004` *Wave gates* now carries the AC-5 result and bug-072.
+- **AC-7 — pending, asked for next:** the merge of `design/dev-loop_v0.3.3` into `main` with
+  `--no-ff` and its push are the approver's decision; the agent merges nothing and pushes nothing.

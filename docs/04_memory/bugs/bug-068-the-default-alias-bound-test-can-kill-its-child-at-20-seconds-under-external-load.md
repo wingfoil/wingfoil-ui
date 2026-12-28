@@ -88,3 +88,9 @@ This finding concerns the default YAML alias watchdog, so none is treated as an 
 
 Reported by task-118 review third pass. Medium proposed because a required default gate fails;
 no product defect or browser impact is established. No fix, approval or release assignment made.
+
+Close note (`trunk:task-133-wave-1-gate-v0.3.3`, AC-8, 2026-12-28): the fix is task-123 (the
+alias-bound test passes under external load). The `gates.yml` run 52172650404 (`scope=wave`) on
+`dba11694` passed its `checks` and `coverage` jobs, which run the default suite including
+`test/server/reads/alias-bound.test.ts`; the three `test:timing` runs passed too. The approver's
+`in-review → resolved → closed` is pending.

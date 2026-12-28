@@ -62,8 +62,13 @@ Before this Sprint's planning:
 - **Timing:** `test:timing` three runs in a row, exit 0, longest render task 153, 165, 146 ms
   (bound 200 ms): bug-066's exit criterion met.
 - **Audit:** `npm audit --omit=dev` → 0 vulnerabilities.
-- **Deviations or limits:** none beyond the three deferrals; one first dispatch was cancelled by the
-  push's run, not by a failure.
+- **Accessibility and UX (AC-5):** the approver's inspection (N-205) of *Configuration › Identity*,
+  the Memory list with the copies filter and the element page's copy selector, light and dark, at
+  1360 and 400 px: accepted; no console error, no sideways scroll.
+- **Deviations or limits:** the three deferrals; one first dispatch was cancelled by the push's run,
+  not by a failure. One limit: bug-072 (task-131), at 400 px the branch chip in the element page's
+  top line squeezes the element id; severity low, filed for the approver's triage, no product code
+  changed in the gate.
 
 ## Sprint Review
 
