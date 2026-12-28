@@ -133,8 +133,9 @@ Recorded from the approver's ruling N-204 (done by the approver; the agent ran n
   wave scope. A first dispatch, run 52169210172, was cancelled by the push's own run (one run per
   ref), not by a failure. No intermittent failure, so no bug.
 - **AC-3 — smokes passed** (`smoke`, `publish-smoke` jobs of the run above); the audit is the
-  first stop's `npm audit --omit=dev` → 0 vulnerabilities (installed tree; the `checks` job's
-  `npm ci` is the clean install).
+  first stop's `npm audit --omit=dev` → 0 vulnerabilities (installed tree). Superseded after review
+  round 1 (F2): the `checks` job's `npm ci` is not the audit's clean install; the evidence is the
+  `npm ci` then audit sequence of the fifth stop.
 - **AC-2 — passed.** `npm run test:timing` three times in a row on 2026-12-28 through the
   machine-free slot, on `61a18a113c357df4a13c8514358becbf8a7b0877` (the pushed tip differs only in
   this task file, `docs/notices.md` and `docs/runs`), node v24.22.3, no runner loop working, no
@@ -197,8 +198,10 @@ Recorded from the approver's ruling N-204 (done by the approver; the agent ran n
 - AC-1 — met: run 52172650404 on `dba11694`, every wave job success (first stop and N-204 above).
 - AC-2 — met: three `test:timing` runs in a row, exit 0, longest render task 153 / 165 / 146 ms
   (bound 200 ms), N-204.
-- AC-3 — met: `smoke` and `publish-smoke` success in run 52172650404; `npm audit --omit=dev` → 0
-  vulnerabilities.
+- AC-3 — met (corrected after review round 1, F2): `smoke` and `publish-smoke` success in run
+  52172650404; `npm ci` then `npm audit --omit=dev` run in sequence in `<worktree>` at `9690be77`
+  (fifth stop below): 712 packages added, then 0 vulnerabilities. The first stop's audit, on an
+  installed tree, is not the evidence.
 - AC-4 — met: `check_tasks.py v0.3.3`, `check_releases.py`, `check_bdd.py` OK (first stop).
 - AC-5 — met with one limit: axe green on three engines in the run; inspection accepted (N-205);
   bug-072 filed (400 px branch chip, severity low) for the approver's triage.
@@ -208,6 +211,29 @@ Recorded from the approver's ruling N-204 (done by the approver; the agent ran n
 - AC-8 — met for the notes: close notes of bug-065 … bug-068 written; bug-065 stays `planned`; the
   approver's `resolved → closed` of bug-066, bug-067 and bug-068 is pending.
 
+### Green (developer) — fifth stop: review round 1, F1 and F2
+
+- **F2 — clean install, then audit, in one checkout.** In `<worktree>` (branch
+  `task/task-133-wave-1-gate-v0.3.3`) at `9690be77ae490391624544e0000aca82a8fcde8a`, node
+  v22.23.5, 2026-12-28, two commands in sequence, each its own call:
+  1. `npm ci` → exit 0, "added 712 packages, and audited 716 packages in 30s" (its own summary
+     counts 20 vulnerabilities, 1 low and 19 moderate, over all dependencies, development ones
+     included);
+  2. `npm audit --omit=dev` → "found 0 vulnerabilities".
+  The revision tested by the CI run (`dba11694`) and this one share `package.json` and
+  `package-lock.json`: `git diff --stat dba11694 HEAD -- package.json package-lock.json` is empty,
+  so the install resolves the same tree. The first stop's audit (installed tree, no fresh
+  `npm ci`) is superseded by this one. `gates.yml` has `npm ci` steps but no audit step, so the CI
+  run is not audit evidence; AC-3's audit evidence is this sequence only. No approver checkpoint
+  was needed: both commands ran headless. Rule for the gate's evidence: a check's result is
+  recorded with the revision and environment where its whole required sequence ran.
+- **F1 — review rounds from the run records.** `git grep -c '"phase":"review"' --
+  'docs/runs/task-12*.jsonl' 'docs/runs/task-13*.jsonl'` gives: task-120 2, task-121 2, task-122 3,
+  task-123 3, task-124 3, task-127 3, task-129 3, task-130 5, task-131 6, task-132 2 (task-133: 1,
+  this gate's own, not part of the wave record). `sprint-004` *Wave gates* now carries these
+  counts and says they come from the run records; the old counts of `### Review` headings
+  (task-121, task-124, task-127 at 0) are removed. Its *Audit* line points here.
+
 ### Refactor (developer)
 
 A gate task changes no product code, so there is nothing to clean in code or tests: `git status`
@@ -216,3 +242,39 @@ is clean in `<trunk checkout>` and `<worktree>`. The docs of this gate (the *Wav
 were reread against the Execution Notes above and need no change. The stash entry left by an
 earlier run holds task-108's CHANGELOG and ux-reference edits, not this step's work; it was left
 as it is.
+
+### Review (reviewer, 2026-12-28) — rejected
+
+Reviewed `trunk:task-133-wave-1-gate-v0.3.3` at task head `9690be77`. The stash is task-108's
+work, not this review's (`git stash show -p stash@{0}`), and was left untouched. No product code
+or tests changed.
+
+- **F1 — inaccurate acceptance evidence (AC-6).** `sprint-004` counts `### Review` headings and
+  records task-121, task-124 and task-127 as having zero review rounds. Checking every listed
+  wave task with `git grep -c '"phase":"review"' -- 'docs/runs/task-12*.jsonl'
+  'docs/runs/task-13*.jsonl'` shows 2, 3 and 3 respectively; the other listed counts match.
+  Derive the wave's review counts from the run records, rather than optional prose headings,
+  and correct all affected entries before claiming AC-6 met.
+- **F2 — incomplete clean-install evidence (AC-3).** The first-stop notes explicitly say the
+  audit ran on the installed tree without a fresh `npm ci`; the summary nevertheless marks
+  AC-3 met. `git grep -n -e 'npm ci' -e audit .github/workflows/gates.yml` finds clean installs
+  but no audit step: the separate CI install does not establish that the recorded audit followed
+  a clean install in its environment. Record `npm ci` followed by `npm audit --omit=dev` on the
+  tested revision in the same checkout/environment (using the approver checkpoint if required),
+  with both outcomes, then correct the AC-3 evidence and summary. Keep gate evidence tied to
+  the revision and environment where the required sequence actually ran.
+
+Other evidence checked: `git diff --name-only HEAD...design/dev-loop_v0.3.3` is empty;
+`git show --format=fuller --no-patch edc72142` confirms its two parents and
+`git diff --name-only dba11694 edc72142` lists only `.wingfoil/directives/custom/wingfoil-cli.md`
+and `config/runner.yaml`. Rulings N-204, N-205 and N-206 were read in commits `7c3d6ba6`,
+`abae15eb` and `50afb9c1`: CI, timing, inspection and publication remain attributed to the
+approver. The bug close notes and shared-header changes were checked with
+`git diff 61a18a11 HEAD -- docs/04_memory/bugs docs/user-guide.md docs/00_reference/ux-reference.md`.
+The accepted layout limit remains tracked as bug-072; `bug: []` requires no bug state sync.
+
+Local checks on `<worktree>`: `npm run typecheck`, `npm run lint`, `npm run format:check` passed;
+`npm run test -- test/docs test/governance` passed (9 files, 130 tests). The heavy suites and
+timing were not rerun by this review. The review rejects on F1 and F2; no state is submitted.
+
+CI: pending for 9690be77ae490391624544e0000aca82a8fcde8a.
