@@ -175,3 +175,35 @@ Recorded from the approver's ruling N-204 (done by the approver; the agent ran n
 - **AC-6 — the wave record** in `sprint-004` *Wave gates* now carries the AC-5 result and bug-072.
 - **AC-7 — pending, asked for next:** the merge of `design/dev-loop_v0.3.3` into `main` with
   `--no-ff` and its push are the approver's decision; the agent merges nothing and pushes nothing.
+
+### Green (developer) — fourth stop: AC-7 recorded (N-206), shared headers, AC summary
+
+- **AC-7 — done by the approver (N-206).** Merge `edc721424f8e6aa8f7b7bb346886d4b3a351558d` on
+  `main`, `--no-ff`, parents `621d36ac798ec9ec6d116ce82a2383ef54855a69` (`main`) and
+  `dba116944b2757633eaf920e2daaf2673a35ed1d` (the tested wave tip, `gates.yml` run 52172650404).
+  `git diff dba11694 edc72142` changes only the two files `main` alone carries:
+  `.wingfoil/directives/custom/wingfoil-cli.md` and `config/runner.yaml`. `main` pushed by the
+  approver on 2026-12-28. `publish.yml` rehearsal by `workflow_dispatch` on `main` at `edc72142`:
+  run 52296071823, success; `gate` and `stage` success, `promote` and `release` skipped as expected
+  without a tag. The agent merged and pushed nothing. The gate's later records reach `main` with a
+  separate merge after done.
+- **Shared headers** bumped once for the wave (`definition-of-done` › *Shared headers*):
+  `docs/user-guide.md` 0.72 → 0.73 (task-129, task-130, task-131, task-132) and
+  `docs/00_reference/ux-reference.md` 1.48 → 1.49 (task-129, task-131, task-132), both dated
+  2026-12-28.
+
+**Acceptance Criteria, one line each**
+
+- AC-1 — met: run 52172650404 on `dba11694`, every wave job success (first stop and N-204 above).
+- AC-2 — met: three `test:timing` runs in a row, exit 0, longest render task 153 / 165 / 146 ms
+  (bound 200 ms), N-204.
+- AC-3 — met: `smoke` and `publish-smoke` success in run 52172650404; `npm audit --omit=dev` → 0
+  vulnerabilities.
+- AC-4 — met: `check_tasks.py v0.3.3`, `check_releases.py`, `check_bdd.py` OK (first stop).
+- AC-5 — met with one limit: axe green on three engines in the run; inspection accepted (N-205);
+  bug-072 filed (400 px branch chip, severity low) for the approver's triage.
+- AC-6 — met: `sprint-004` *Wave gates* carries the wave record, AC-5 result and bug-072.
+- AC-7 — met: merge `edc72142`, diff against the tested tip limited to the two `main`-only files,
+  N-206.
+- AC-8 — met for the notes: close notes of bug-065 … bug-068 written; bug-065 stays `planned`; the
+  approver's `resolved → closed` of bug-066, bug-067 and bug-068 is pending.
