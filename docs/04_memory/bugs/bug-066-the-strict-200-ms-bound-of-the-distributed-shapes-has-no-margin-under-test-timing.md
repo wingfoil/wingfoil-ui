@@ -70,3 +70,9 @@ over (element page, 229 ms).
        belong on a specific fix task (e.g. why 2 tasks were needed instead of 1). -->
 
 Raised by `trunk:task-106-wave-1-gate-v0.3.2` (Wave 1 gate of v0.3.2), AC-2.
+
+Close note (`trunk:task-133-wave-1-gate-v0.3.3`, AC-8, 2026-12-28): the fix is task-122 (the bound
+given a margin under test timing). The exit criterion, three `npm run test:timing` runs in a row
+through the machine-free slot, is met on `61a18a11`: exit 0 each, longest render task 153, 165 and
+146 ms (bound 200 ms), 11 Vitest and 3 + 32 Playwright tests passed per run (task-133 *Execution
+Notes*, ruling N-204). The approver's `in-review → resolved → closed` is pending.

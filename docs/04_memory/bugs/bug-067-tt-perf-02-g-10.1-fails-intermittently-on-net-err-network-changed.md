@@ -57,3 +57,9 @@ bug-066 and TT-PERF-02 G-10.1), 31 passed.
        belong on a specific fix task (e.g. why 2 tasks were needed instead of 1). -->
 
 Raised by `trunk:task-106-wave-1-gate-v0.3.2` (Wave 1 gate of v0.3.2), AC-2.
+
+Close note (`trunk:task-133-wave-1-gate-v0.3.3`, AC-8, 2026-12-28): the fix is task-124 (TT-PERF-02
+survives a host network change during navigation). In the three `test:timing` runs of 2026-12-28
+TT-PERF-02 passed each time (exit 0, 3 + 32 Playwright tests passed per run). No occurrence of
+`ERR_NETWORK_CHANGED` was seen in them, which is not proof of the retry itself: that is task-124's
+own test. The approver's `in-review → resolved → closed` is pending.

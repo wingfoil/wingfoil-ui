@@ -15,6 +15,39 @@ command it names.
 
 <!-- runner:closed -->
 
+<!-- key:decision-trunk-task-133-wave-1-gate-v0.3.3/green/3 -->
+### N-206 · 2026-12-28 · trunk:task-133-wave-1-gate-v0.3.3
+
+- **Status:** closed 2026-12-28T13:09:24Z — approved by the approver: AC-7 approved and done, do not merge or ask again. Merge edc721424f8e6aa8f7b7bb346886d4b3a351558d on main, --no-ff, parents 621d36ac798ec9ec6d116ce82a2383ef54855a69 (main) and dba116944b2757633eaf920e2daaf2673a35ed1d (the tested wave tip, gates.yml run 52172650404). git diff dba11694 edc72142 changes only the two files main alone carries: .wingfoil/directives/custom/wingfoil-cli.md and config/runner.yaml. main pushed by the approver on 2026-12-28. publish.yml rehearsal by workflow_dispatch on main at edc72142: run 52296071823, success, gate and stage success, promote and release skipped as expected without a tag. Record these in the Execution Notes. Before the review, bump the shared headers once for the wave, naming its tasks (definition-of-done, Shared headers), and end the notes with one line per Acceptance Criterion with its evidence. The gate's later records reach main with a separate merge after done. bug-065 stays planned; the resolved and closed approvals of bug-066, bug-067 and bug-068 are pending with the approver.
+- **Kind:** decision
+- **Opened:** 2026-12-28T11:26:17Z
+- **Line:** trunk
+- **Element:** trunk:task-133-wave-1-gate-v0.3.3
+- **Reason:** decision (run task-133-wave-1-gate-v0.3.3/green/3): Do you approve AC-7, the merge of `design/dev-loop_v0.3.3` into `main` with `git merge --no-ff`, followed by `git diff <tip> <merge>` to show no file changes except those only `main` carries, with the push of `main` left to you?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-206 --reason "<ruling>" [--reject]`
+
+<!-- key:decision-trunk-task-133-wave-1-gate-v0.3.3/green/2 -->
+### N-205 · 2026-12-28 · trunk:task-133-wave-1-gate-v0.3.3
+
+- **Status:** closed 2026-12-28T11:08:20Z — approved by the approver: AC-5 inspection accepted, with one defect to record as a bug. Inspected on 61a18a113c357df4a13c8514358becbf8a7b0877, light and dark, at 1360 and 400 px: Configuration > Identity, the Memory list with the copies filter, the element page with the copy selector on the current copy and on another copy; no console error, no sideways scroll. The project switcher, the header and the home page have no code change in this wave: correct the AC-5 list. Defect (task-131): at 400 px the branch chip in the element page's top line (.drawer-topline) squeezes the element id (.element-id): 34 px wide on the current copy, the line 157 px high instead of 34 px without the chip; with a longer branch name the id is not visible and a blank area is left. Expected: the id stays readable at 400 px, for example with the chip on a line of its own. File it with memory add as a bug found in v0.3.3, severity low, for the approver's triage, and name it in the wave record as a limit; no product code changes in this gate. Then go on with AC-8 (the close notes of bug-065 to bug-068) and AC-7; ask before the merge into main, and the push stays the approver's.
+- **Kind:** decision
+- **Opened:** 2026-12-28T10:44:05Z
+- **Line:** trunk
+- **Element:** trunk:task-133-wave-1-gate-v0.3.3
+- **Reason:** decision (run task-133-wave-1-gate-v0.3.3/green/2): Do you accept the AC-5 inspection (task-129's *Configuration › Identity*, plus the project list, copy selector, list filter and switcher/header from task-130 and task-131, in both themes, against `docs/00_reference/ux-reference.md`), so I can go on with AC-7 and AC-8?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-205 --reason "<ruling>" [--reject]`
+
+<!-- key:decision-trunk-task-133-wave-1-gate-v0.3.3/green/1 -->
+### N-204 · 2026-12-27 · trunk:task-133-wave-1-gate-v0.3.3
+
+- **Status:** closed 2026-12-28T10:43:04Z — approved by the approver: Approved and done by the approver. AC-1: design/dev-loop_v0.3.3 pushed at dba116944b2757633eaf920e2daaf2673a35ed1d; gates.yml run 52172650404 (workflow_dispatch, scope=wave) on that commit: checks, coverage, contract, smoke, publish-smoke, e2e-wave chromium 1 and 2, firefox 1 and 2, webkit 1 and 2 success; e2e-chromium, own-specs and repeat skipped as expected. A first dispatch, run 52169210172, was cancelled by the run of the push (one run per ref), not by a failure. AC-2: npm run test:timing three times in a row on 2026-12-28 through the machine-free slot, on 61a18a113c357df4a13c8514358becbf8a7b0877 (the pushed tip differs from it only in the task file, docs/notices.md and docs/runs), node v24.22.3, no runner loop working and no other test run: run 1 09:44-10:10 exit 0, load at start 1.12, max 5.25, longest render task 153 ms; run 2 10:10-10:35 exit 0, load 1.55, max 3.53, 165 ms; run 3 10:35-11:01 exit 0, load 1.12, max 3.79, 146 ms (bound 200 ms); each run 11 Vitest and 3 + 32 Playwright tests passed. Do not ask for AC-2 again: record these results and go on with AC-5 to AC-8, one question per stop. The merge into main and its push stay the approver's decision.
+- **Kind:** decision
+- **Opened:** 2026-12-27T20:37:16Z
+- **Line:** trunk
+- **Element:** trunk:task-133-wave-1-gate-v0.3.3
+- **Reason:** decision (run task-133-wave-1-gate-v0.3.3/green/1): Approve pushing design/dev-loop_v0.3.3 and dispatching `gh workflow run gates.yml -f scope=wave` on its tip (AC-1)? Send back the run id.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-204 --reason "<ruling>" [--reject]`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-129-configuration-identity-tab -->
 ### N-203 · 2026-12-27 · trunk:task-129-configuration-identity-tab
 
