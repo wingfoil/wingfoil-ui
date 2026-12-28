@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-133-wave-1-gate-v0.3.3/green/2 -->
 ### N-205 · 2026-12-28 · trunk:task-133-wave-1-gate-v0.3.3
 
-- **Status:** open
+- **Status:** closed 2026-12-28T11:08:20Z — approved by the approver: AC-5 inspection accepted, with one defect to record as a bug. Inspected on 61a18a113c357df4a13c8514358becbf8a7b0877, light and dark, at 1360 and 400 px: Configuration > Identity, the Memory list with the copies filter, the element page with the copy selector on the current copy and on another copy; no console error, no sideways scroll. The project switcher, the header and the home page have no code change in this wave: correct the AC-5 list. Defect (task-131): at 400 px the branch chip in the element page's top line (.drawer-topline) squeezes the element id (.element-id): 34 px wide on the current copy, the line 157 px high instead of 34 px without the chip; with a longer branch name the id is not visible and a blank area is left. Expected: the id stays readable at 400 px, for example with the chip on a line of its own. File it with memory add as a bug found in v0.3.3, severity low, for the approver's triage, and name it in the wave record as a limit; no product code changes in this gate. Then go on with AC-8 (the close notes of bug-065 to bug-068) and AC-7; ask before the merge into main, and the push stays the approver's.
 - **Kind:** decision
 - **Opened:** 2026-12-28T10:44:05Z
 - **Line:** trunk
 - **Element:** trunk:task-133-wave-1-gate-v0.3.3
 - **Reason:** decision (run task-133-wave-1-gate-v0.3.3/green/2): Do you accept the AC-5 inspection (task-129's *Configuration › Identity*, plus the project list, copy selector, list filter and switcher/header from task-130 and task-131, in both themes, against `docs/00_reference/ux-reference.md`), so I can go on with AC-7 and AC-8?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-205 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-133-wave-1-gate-v0.3.3/green/1 -->
 ### N-204 · 2026-12-27 · trunk:task-133-wave-1-gate-v0.3.3
