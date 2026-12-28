@@ -54,14 +54,18 @@ Before this Sprint's planning:
   task-130, task-131, task-132.
 - **Not closed, deferred to the release-planning of v0.4:** task-125 (TypeScript 7, N-167),
   task-126 (js-yaml 5, N-188), task-128 (the Memory note, N-168): `backlog`, not failures.
-- **Review rounds** (count of `### Review` sections in each task's Execution Notes, dl-020
-  action 4): task-120 2, task-121 0, task-122 3, task-123 3, task-124 0, task-127 0, task-129 3,
-  task-130 5, task-131 6, task-132 2.
+- **Review rounds** (dl-020 action 4), counted from the run records, not from the prose headings of
+  the Execution Notes (a task may carry fewer `### Review` sections than review steps): the lines
+  with `"phase":"review"` in each task's `docs/runs/<task>.jsonl`
+  (`git grep -c '"phase":"review"' -- 'docs/runs/task-12*.jsonl' 'docs/runs/task-13*.jsonl'`, at the
+  phase branch's state after the gate's first review): task-120 2, task-121 2, task-122 3,
+  task-123 3, task-124 3, task-127 3, task-129 3, task-130 5, task-131 6, task-132 2.
 - **CI:** `gates.yml` run 52172650404, `scope=wave`, on `dba116944b2757633eaf920e2daaf2673a35ed1d`:
   every job success (e2e on Chromium, Firefox and WebKit).
 - **Timing:** `test:timing` three runs in a row, exit 0, longest render task 153, 165, 146 ms
   (bound 200 ms): bug-066's exit criterion met.
-- **Audit:** `npm audit --omit=dev` → 0 vulnerabilities.
+- **Audit:** `npm ci` then `npm audit --omit=dev` in one checkout: see the gate's Execution Notes
+  (*Green — fifth stop*) for the revision, the environment and both outcomes.
 - **Accessibility and UX (AC-5):** the approver's inspection (N-205) of *Configuration › Identity*,
   the Memory list with the copies filter and the element page's copy selector, light and dark, at
   1360 and 400 px: accepted; no console error, no sideways scroll.
