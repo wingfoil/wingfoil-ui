@@ -121,3 +121,36 @@ Checks run locally on `<worktree>` at `61a18a11` (the phase branch's tip after t
 - **Not run, need the approver:** AC-1 (push of the phase branch, `gh workflow run gates.yml -f
   scope=wave`), AC-2 (three `test:timing` runs through the machine-free slot), then AC-5 … AC-8.
   AC-1 is asked for first with `RESULT: blocked decision`.
+
+### Green (developer) — second stop: AC-1, AC-2 recorded (N-204), AC-5 and AC-6
+
+Recorded from the approver's ruling N-204 (done by the approver; the agent ran none of it):
+
+- **AC-1 — passed.** `design/dev-loop_v0.3.3` pushed at `dba116944b2757633eaf920e2daaf2673a35ed1d`;
+  `gates.yml` run **52172650404** (`workflow_dispatch`, `scope=wave`) on that commit: `checks`,
+  `coverage`, `contract`, `smoke`, `publish-smoke`, `e2e-wave` chromium 1 and 2, firefox 1 and 2,
+  webkit 1 and 2 — success; `e2e-chromium`, `own-specs` and `repeat` skipped as expected for the
+  wave scope. A first dispatch, run 52169210172, was cancelled by the push's own run (one run per
+  ref), not by a failure. No intermittent failure, so no bug.
+- **AC-3 — smokes passed** (`smoke`, `publish-smoke` jobs of the run above); the audit is the
+  first stop's `npm audit --omit=dev` → 0 vulnerabilities (installed tree; the `checks` job's
+  `npm ci` is the clean install).
+- **AC-2 — passed.** `npm run test:timing` three times in a row on 2026-12-28 through the
+  machine-free slot, on `61a18a113c357df4a13c8514358becbf8a7b0877` (the pushed tip differs only in
+  this task file, `docs/notices.md` and `docs/runs`), node v24.22.3, no runner loop working, no
+  other test run: run 1 09:44–10:10 exit 0, load at start 1.12, max 5.25, longest render task
+  153 ms; run 2 10:10–10:35 exit 0, load 1.55, max 3.53, 165 ms; run 3 10:35–11:01 exit 0, load
+  1.12, max 3.79, 146 ms (bound 200 ms); each run 11 Vitest and 3 + 32 Playwright tests passed.
+  bug-066's exit criterion (three in a row) is met.
+- **AC-5 — axe in the run, screens listed for inspection.** The `e2e-wave` jobs run the axe specs
+  (`test/e2e/support/axe.ts`; `configuration-identity.spec.ts`, `worktrees.spec.ts`,
+  `projects.spec.ts`, `project-header.spec.ts`, `accessibility.spec.ts`) on three engines: all
+  green, so 0 serious/critical violations on them. Screens a wave 1 task touched, for the approver's
+  inspection against `docs/00_reference/ux-reference.md`, light and dark: *Configuration › Identity*
+  (task-129); the project list with the branch label and the copy selector, the list filter, and
+  the project switcher/header where a worktree copy shows (task-130, task-131). task-121 … 124 and
+  127 changed no screen; task-132 changed documents only. The inspection itself is the approver's.
+- **AC-6 — the wave record** written in `sprint-004` *Wave gates* (own commit).
+- **AC-7 — not done:** the merge into `main` and its push stay the approver's decision.
+- **AC-8 — bugs:** the close notes of bug-065 … bug-068 are not written in this stop (the bugs'
+  own verbs); pending, listed for the next stop.
