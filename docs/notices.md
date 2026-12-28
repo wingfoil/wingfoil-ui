@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-133-wave-1-gate-v0.3.3/green/3 -->
+### N-206 · 2026-12-28 · trunk:task-133-wave-1-gate-v0.3.3
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-28T11:26:17Z
+- **Line:** trunk
+- **Element:** trunk:task-133-wave-1-gate-v0.3.3
+- **Reason:** decision (run task-133-wave-1-gate-v0.3.3/green/3): Do you approve AC-7, the merge of `design/dev-loop_v0.3.3` into `main` with `git merge --no-ff`, followed by `git diff <tip> <merge>` to show no file changes except those only `main` carries, with the push of `main` left to you?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-206 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
