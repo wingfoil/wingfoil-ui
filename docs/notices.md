@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-133-wave-1-gate-v0.3.3/green/3 -->
 ### N-206 · 2026-12-28 · trunk:task-133-wave-1-gate-v0.3.3
 
-- **Status:** open
+- **Status:** closed 2026-12-28T13:09:24Z — approved by the approver: AC-7 approved and done, do not merge or ask again. Merge edc721424f8e6aa8f7b7bb346886d4b3a351558d on main, --no-ff, parents 621d36ac798ec9ec6d116ce82a2383ef54855a69 (main) and dba116944b2757633eaf920e2daaf2673a35ed1d (the tested wave tip, gates.yml run 52172650404). git diff dba11694 edc72142 changes only the two files main alone carries: .wingfoil/directives/custom/wingfoil-cli.md and config/runner.yaml. main pushed by the approver on 2026-12-28. publish.yml rehearsal by workflow_dispatch on main at edc72142: run 52296071823, success, gate and stage success, promote and release skipped as expected without a tag. Record these in the Execution Notes. Before the review, bump the shared headers once for the wave, naming its tasks (definition-of-done, Shared headers), and end the notes with one line per Acceptance Criterion with its evidence. The gate's later records reach main with a separate merge after done. bug-065 stays planned; the resolved and closed approvals of bug-066, bug-067 and bug-068 are pending with the approver.
 - **Kind:** decision
 - **Opened:** 2026-12-28T11:26:17Z
 - **Line:** trunk
 - **Element:** trunk:task-133-wave-1-gate-v0.3.3
 - **Reason:** decision (run task-133-wave-1-gate-v0.3.3/green/3): Do you approve AC-7, the merge of `design/dev-loop_v0.3.3` into `main` with `git merge --no-ff`, followed by `git diff <tip> <merge>` to show no file changes except those only `main` carries, with the push of `main` left to you?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-206 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:decision-trunk-task-133-wave-1-gate-v0.3.3/green/2 -->
 ### N-205 · 2026-12-28 · trunk:task-133-wave-1-gate-v0.3.3
