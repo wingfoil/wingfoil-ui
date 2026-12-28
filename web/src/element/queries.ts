@@ -3,7 +3,7 @@
  * `queryKeys.project` (the `repo` event refreshes them, S-26.2). Shared by the element page and,
  * from task-077, the side panel.
  */
-import type { ElementDetail, MemoryHistory } from '@wingfoil-ui/contracts';
+import type { ElementCopies, ElementDetail, MemoryHistory } from '@wingfoil-ui/contracts';
 import { queryOptions } from '@tanstack/react-query';
 import { ApiError, apiGet } from '../api/client.js';
 import { queryKeys } from '../api/query-keys.js';
@@ -36,17 +36,30 @@ export function elementPath(pid: string, eid: string): string {
 }
 
 /** `GET /api/p/:pid/elements/:eid` — a full id, or a short id the server resolves (spec-011 §3). */
-export function elementQuery(pid: string, eid: string) {
+export function elementQuery(pid: string, eid: string, copy?: string) {
   return queryOptions({
-    queryKey: elementKeys.detail(pid, eid),
-    queryFn: async ({ signal }) => apiGet<ElementDetail>(elementPath(pid, eid), signal),
+    queryKey: copy === undefined ? elementKeys.detail(pid, eid) : [...elementKeys.detail(pid, eid), { copy }],
+    queryFn: async ({ signal }) => apiGet<ElementDetail>(`${elementPath(pid, eid)}${copyParam(copy)}`, signal),
   });
 }
 
 /** `GET /api/p/:pid/elements/:eid/history` — the full id only (spec-011 §3). */
-export function historyQuery(pid: string, eid: string) {
+export function historyQuery(pid: string, eid: string, copy?: string) {
   return queryOptions({
-    queryKey: elementKeys.history(pid, eid),
-    queryFn: async ({ signal }) => apiGet<MemoryHistory>(`${elementPath(pid, eid)}/history`, signal),
+    queryKey: copy === undefined ? elementKeys.history(pid, eid) : [...elementKeys.history(pid, eid), { copy }],
+    queryFn: async ({ signal }) => apiGet<MemoryHistory>(`${elementPath(pid, eid)}/history${copyParam(copy)}`, signal),
   });
+}
+
+/** `GET /api/p/:pid/elements/:eid/copies` — the copies that hold the element (spec-013 §7). */
+export function elementCopiesQuery(pid: string, eid: string) {
+  return queryOptions({
+    queryKey: [...elementKeys.detail(pid, eid), 'copies'],
+    queryFn: async ({ signal }) => apiGet<ElementCopies>(`${elementPath(pid, eid)}/copies`, signal),
+  });
+}
+
+/** The `copy` query parameter: the key is only ever a query value, encoded (spec-013 §5). */
+function copyParam(copy: string | undefined): string {
+  return copy === undefined ? '' : `?copy=${encodeURIComponent(copy)}`;
 }

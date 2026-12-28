@@ -24,6 +24,8 @@ process.env['WFUI_STRICT_REFRESH'] = '1';
 export default defineConfig({
   ...base,
   grep: /@live-refresh|@perf/,
+  // task-122 (bug-066): the shapes spec runs first, alone, through playwright.timing-shapes.config.ts.
+  testIgnore: /render-responsive\.spec\.ts$/,
   projects: (base.projects ?? []).filter((p) => p.name === 'chromium'),
   workers: 1,
   fullyParallel: false,

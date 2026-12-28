@@ -17,6 +17,7 @@ import { createLogger } from '../../../server/src/logging.js';
 import { createMemoryStateStore } from '../../../server/src/state/memory-store.js';
 import type { StateStore } from '../../../server/src/state/store.js';
 import type { Identity } from '@wingfoil-ui/contracts';
+import { safe } from '../../harness/safe-tool-message.js';
 
 const security = { authentication: createTokenAuthentication('test-token'), port: () => 80 };
 const AUTH = { authorization: 'Bearer test-token' };
@@ -188,7 +189,7 @@ describe('PUT /api/p/:pid/role-view', () => {
   });
 
   it('maps a CLI failure of the identity read with the CLI envelope (422 cli-refused)', async () => {
-    const refused = new CliRefusedError({ words: ['dna', 'show'], options: [] }, 'invalid DNA');
+    const refused = new CliRefusedError({ words: ['dna', 'show'], options: [] }, safe('invalid DNA'));
     const { kanban } = await setUp(refused);
     const res = await put(kanban.id, { role: 'developer' });
     expect(res.statusCode).toBe(422);

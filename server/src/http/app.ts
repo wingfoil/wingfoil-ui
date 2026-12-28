@@ -11,6 +11,14 @@ import path from 'node:path';
 import { contentSecurityPolicy } from './csp.js';
 import { GitReadError } from '../git/git.js';
 import type { Logger } from 'pino';
+import type {
+  ApiCliRefusedError,
+  ApiError,
+  ApiLocalChangesError,
+  FixedRefusalCode,
+  SafeToolMessage,
+  ToolRefusalCode,
+} from '@wingfoil-ui/contracts';
 import {
   hasOwnOrigin,
   isAllowedFetchSite,
@@ -36,15 +44,29 @@ export interface AppOptions {
 
 /** The error envelope of every refusal (spec-004 §5). */
 export interface ErrorEnvelope {
-  error: { code: string; message: string; detail?: unknown };
+  error: ApiError;
 }
 
 /** Path prefix of the files of the `web/` build (Vite's `assets/`): never a client-side route. */
 export const ASSETS_PREFIX = '/assets/';
 
 /** The error envelope with `code` and `message` (the message is never shown to the user). */
-export function envelope(code: string, message: string): ErrorEnvelope {
-  return { error: { code, message } };
+export function envelope(
+  code: ApiCliRefusedError['code'],
+  message: SafeToolMessage,
+  detail: NonNullable<ApiCliRefusedError['detail']>,
+): ErrorEnvelope;
+export function envelope(
+  code: ApiLocalChangesError['code'],
+  message: string,
+  detail: NonNullable<ApiLocalChangesError['detail']>,
+): ErrorEnvelope;
+export function envelope(code: ToolRefusalCode, message: SafeToolMessage): ErrorEnvelope;
+export function envelope(code: Exclude<FixedRefusalCode, 'local-changes-in-the-way'>, message: string): ErrorEnvelope;
+export function envelope(code: string, message: string, detail?: unknown): ErrorEnvelope {
+  // The overloads are the type boundary (task-127): a tool code takes only a `SafeToolMessage`, and
+  // the two details that hold tool text take only arrays of them.
+  return { error: { code, message, ...(detail !== undefined ? { detail } : {}) } as ApiError };
 }
 
 /**
@@ -62,7 +84,7 @@ function notFound(reply: FastifyReply): FastifyReply {
  * the approver's Q3 a): a code that matches the status, `client-error` for any other 4xx. 400 is
  * `invalid-request` and 404 `not-found`, as before.
  */
-const CLIENT_ERROR_CODES: Readonly<Record<number, string>> = {
+const CLIENT_ERROR_CODES: Readonly<Record<number, Exclude<FixedRefusalCode, 'local-changes-in-the-way'>>> = {
   400: 'invalid-request',
   403: 'forbidden',
   404: 'not-found',
@@ -73,7 +95,7 @@ const CLIENT_ERROR_CODES: Readonly<Record<number, string>> = {
 };
 
 /** The body code of the client error `status` (4xx). */
-export function clientErrorCode(status: number): string {
+export function clientErrorCode(status: number): Exclude<FixedRefusalCode, 'local-changes-in-the-way'> {
   return CLIENT_ERROR_CODES[status] ?? 'client-error';
 }
 

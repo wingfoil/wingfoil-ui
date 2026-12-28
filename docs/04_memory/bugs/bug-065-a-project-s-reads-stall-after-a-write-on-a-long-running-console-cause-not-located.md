@@ -61,6 +61,15 @@ occurrence is expected to show as a warn entry `read pending past its bound: dro
   one console, the `/api/events` stream and a browser client.
 - Suspected area (bug-064 *Notes*), still not confirmed: the per-state memo of
   `server/src/snapshot/snapshot.ts` (`ProjectSnapshot.view()`).
+- Finding of task-121's design (2026-12-24, ruling N-161 (a), AC-3): the check path is not covered by
+  task-117's bound — `runCheck()` (the file reads of the fingerprint and the ui mark, the discovery
+  of `cliFoundAgain()`), the `check()` a write awaits under its lock, and the watcher start awaited
+  by `Snapshots.open()`. It is a located **gap** read from the code, not the proven cause: its
+  signature fits bug-064's (all reads of one project, an approve's `POST` before its lock, the other
+  projects answering). Evidence against an occurrence so far: a console with the task-117 bound, 22
+  hours and 3 active projects on 2026-12-23 and 24, logged no dropped read. Task-121 bounds that
+  path and names the step still pending in the warn entry; this bug stays open until an occurrence
+  names the read.
 
 ## Triage & Execution Notes
 

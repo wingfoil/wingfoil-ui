@@ -4,6 +4,7 @@
 import type { RepositoryStatus } from '@wingfoil-ui/contracts';
 import { describe, expect, it } from 'vitest';
 import { gitStatusView, lastFetched } from '../../../web/src/repository/model.js';
+import { safe } from '../../harness/safe-tool-message.js';
 
 const HEAD = '41c0e2a' + '9'.repeat(33);
 
@@ -86,7 +87,7 @@ describe('failure lines (Y-03.1, Y-03.2, D39-6)', () => {
         sync: {
           fetch: {
             lastSuccessAt: '2026-10-16T10:02:00.000Z',
-            lastError: { message: 'fatal: unable to access', at: '2026-10-16T10:05:00.000Z' },
+            lastError: { message: safe('fatal: unable to access'), at: '2026-10-16T10:05:00.000Z' },
           },
           update: { lastError: null },
         },
@@ -104,7 +105,7 @@ describe('failure lines (Y-03.1, Y-03.2, D39-6)', () => {
     const v = gitStatusView(
       repo({
         sync: {
-          fetch: { lastSuccessAt: null, lastError: { code: 'config-in-worktree', message: '', at: 'x' } },
+          fetch: { lastSuccessAt: null, lastError: { code: 'config-in-worktree', message: safe(''), at: 'x' } },
           update: { lastError: null },
         },
       }),

@@ -41,6 +41,8 @@ export const GIT_READ_ARGS = {
   status: ['--no-optional-locks', 'status', '--porcelain=v2', '--branch', '-z', '--untracked-files=all'],
   // bug-029: the author's email as WingFoil resolves it (`author.email`, then `user.email`).
   email: ['--no-optional-locks', 'config', '-z', '--get-regexp', '^(author|user)\\.email$'],
+  // task-129: the same read with the scope of each setting (`scope\tkey\nvalue`), for the source.
+  emailScoped: ['--no-optional-locks', 'config', '--show-scope', '-z', '--get-regexp', '^(author|user)\\.email$'],
   layout: ['--no-optional-locks', 'rev-parse', '--show-prefix', '--absolute-git-dir', '--git-common-dir'],
   origin: ['--no-optional-locks', 'remote', 'get-url', 'origin'],
   // task-033 (spec-010 §1, §4, §5).
@@ -160,6 +162,9 @@ export const GIT_ALLOWED_SUBCOMMANDS: readonly string[] = [
   'ls-tree',
   'ls-files',
   'diff-tree',
+  // task-130 (spec-013 §9, REQ-INT-06): `merge-base`, and `worktree` with `list` only.
+  'merge-base',
+  'worktree',
   // task-034 (SARD REQ-INT-06 v0.10, RP-41): the automatic update, `merge --ff-only` only.
   'merge',
 ];
@@ -412,6 +417,17 @@ export interface GitReadsOptions {
   env?: NodeJS.ProcessEnv;
 }
 
+/** One entry of `git worktree list --porcelain -z` (spec-013 §2). */
+export interface WorktreeEntry {
+  path: string;
+  head?: string;
+  /** `refs/heads/<name>`. */
+  branch?: string;
+  detached?: boolean;
+  bare: boolean;
+  prunable: boolean;
+}
+
 /** The git reads of one project. */
 export class GitReads {
   /** The reads' environment: {@link base} with {@link READ_GIT_ENV} (no transport, D46-7). */
@@ -444,6 +460,21 @@ export class GitReads {
     // configuration (W-50, task-094); a cut output is never read.
     if (!result.drained && result.ended === 'exit' && isNoIdentityExit(result.exitCode)) return undefined;
     return authorEmailOfConfig(this.check(result).stdout);
+  }
+
+  /**
+   * {@link GitReads.email} with the source of the email (task-129): `environment` for
+   * `GIT_AUTHOR_EMAIL`, else the scope git reports; one process, the scoped read.
+   */
+  async emailSource(): Promise<{ email: string; source?: EmailSource } | undefined> {
+    const fromEnv = authorEmailVariable(this.base);
+    if (fromEnv !== undefined) {
+      const email = fromEnv.trim();
+      return email === '' ? undefined : { email, source: 'environment' };
+    }
+    const result = await this.run(GIT_READ_ARGS.emailScoped);
+    if (!result.drained && result.ended === 'exit' && isNoIdentityExit(result.exitCode)) return undefined;
+    return authorEmailWithSource(this.check(result).stdout);
   }
 
   /**
@@ -650,6 +681,114 @@ export class GitReads {
   /** The paths the commit `sha` changes (against its first parent), relative to the repository's top level. */
   async changedPaths(sha: string): Promise<string[]> {
     return splitNul((await this.read([...GIT_READ_ARGS.changedPaths, commitArg(sha)])).stdout);
+  }
+
+  /**
+   * spec-013 §2: the worktrees `git worktree list --porcelain -z` reports, in its order (git >= 2.36).
+   * `worktree list` is the only form of `worktree` the server runs (REQ-INT-06).
+   */
+  async worktreeList(): Promise<WorktreeEntry[]> {
+    const fields = (await this.read(['--no-optional-locks', 'worktree', 'list', '--porcelain', '-z'])).stdout.split(
+      '\0',
+    );
+    const entries: WorktreeEntry[] = [];
+    let current: WorktreeEntry | undefined;
+    for (const field of fields) {
+      if (field === '') {
+        if (current) entries.push(current);
+        current = undefined;
+      } else if (field.startsWith('worktree ')) {
+        current = { path: field.slice('worktree '.length), bare: false, prunable: false };
+      } else if (current) {
+        if (field.startsWith('HEAD ')) current.head = field.slice('HEAD '.length);
+        else if (field.startsWith('branch ')) current.branch = field.slice('branch '.length);
+        else if (field === 'bare') current.bare = true;
+        else if (field === 'detached') current.detached = true;
+        else if (field === 'prunable' || field.startsWith('prunable ')) current.prunable = true;
+      }
+    }
+    if (current) entries.push(current);
+    return entries;
+  }
+
+  /** The commit `ref` names (`rev-parse --verify --quiet`), or `undefined`. `ref` is the server's own. */
+  async commitOf(ref: string): Promise<string | undefined> {
+    const result = await this.run([
+      '--no-optional-locks',
+      'rev-parse',
+      '--verify',
+      '--quiet',
+      '--end-of-options',
+      `${ref}^{commit}`,
+    ]);
+    if (result.ended === 'exit' && result.exitCode !== 0) return undefined;
+    return this.check(result).stdout.trim() || undefined;
+  }
+
+  /** The full name `refs/remotes/origin/HEAD` points to, or `undefined` (absent or not symbolic). */
+  async originHeadTarget(): Promise<string | undefined> {
+    const result = await this.run([
+      '--no-optional-locks',
+      'rev-parse',
+      '--symbolic-full-name',
+      'refs/remotes/origin/HEAD',
+    ]);
+    if (result.ended === 'exit' && result.exitCode !== 0) return undefined;
+    const name = this.check(result).stdout.trim();
+    return name.startsWith('refs/remotes/origin/') && name !== 'refs/remotes/origin/HEAD' ? name : undefined;
+  }
+
+  /** `git merge-base a b` of two commits, or `undefined` when they share none. */
+  async mergeBase(a: string, b: string): Promise<string | undefined> {
+    const result = await this.run(['--no-optional-locks', 'merge-base', commitArg(a), commitArg(b)]);
+    if (result.ended === 'exit' && result.exitCode !== 0) return undefined;
+    return this.check(result).stdout.trim() || undefined;
+  }
+
+  /** spec-013 §4: the paths changed from `from` to `to`, relative to the top level. */
+  async changedBetween(from: string, to: string): Promise<Set<string>> {
+    const args = [
+      '--no-optional-locks',
+      'diff-tree',
+      '-r',
+      '--name-only',
+      '-z',
+      '--no-renames',
+      commitArg(from),
+      commitArg(to),
+    ];
+    return new Set(splitNul((await this.read(args)).stdout));
+  }
+
+  /** spec-013 §7: whether `file` (relative to the project folder) has uncommitted changes (`status --porcelain`). */
+  async hasUncommitted(file: string): Promise<boolean> {
+    const args = ['--no-optional-locks', '--literal-pathspecs', 'status', '--porcelain', '-z', '--', file];
+    return (await this.read(args)).stdout !== '';
+  }
+
+  /** spec-013 §7: the blob of `file` (relative to the project folder) at HEAD, or `undefined`. */
+  async blobOf(file: string): Promise<string | undefined> {
+    const result = await this.run(['--no-optional-locks', 'rev-parse', '--verify', '--quiet', `HEAD:./${file}`]);
+    if (result.ended === 'exit' && result.exitCode !== 0) return undefined;
+    return this.check(result).stdout.trim() || undefined;
+  }
+
+  /** spec-013 §7: the committer time of the last commit of HEAD that touches `file`, or `undefined`. */
+  async lastCommitTime(file: string): Promise<number | undefined> {
+    const args = [
+      '--no-optional-locks',
+      '--literal-pathspecs',
+      '-c',
+      'log.showSignature=false',
+      'log',
+      '-1',
+      '--format=%ct',
+      'HEAD',
+      '--',
+      file,
+    ];
+    const out = (await this.read(args)).stdout.trim();
+    return out === '' ? undefined : Number(out);
   }
 
   /** `core.fileMode` (default `true`): whether git tracks the executable bit. */
@@ -861,4 +1000,37 @@ export function authorEmailOfConfig(stdout: string): string | undefined {
     if (newline >= 0) values.set(record.slice(0, newline), record.slice(newline + 1).trim());
   }
   return values.get('author.email') || values.get('user.email') || undefined;
+}
+
+/** Where the effective author email comes from (task-129, `Identity.source`). */
+export type EmailSource = 'environment' | 'repository' | 'global' | 'system';
+
+/**
+ * The author email of a `git config --show-scope -z --get-regexp '^(author|user)\.email$'` output
+ * (`scope<NUL>key<LF>value<NUL>` per setting) with the source of the winning key: the same rule as
+ * {@link authorEmailOfConfig} (last `author.email`, else last `user.email`, a blank one falling
+ * through). `local` and `worktree` are the `repository`; an unknown scope leaves the source out.
+ */
+export function authorEmailWithSource(stdout: string): { email: string; source?: EmailSource } | undefined {
+  const values = new Map<string, { value: string; scope: string }>();
+  // With `-z` git ends the scope with a NUL, not a tab: `scope NUL key LF value NUL`.
+  let scope = '';
+  for (const token of stdout.split(String.fromCharCode(0))) {
+    const newline = token.indexOf('\n');
+    if (newline < 0) {
+      scope = token;
+      continue;
+    }
+    values.set(token.slice(0, newline), { value: token.slice(newline + 1).trim(), scope });
+  }
+  const winner = [values.get('author.email'), values.get('user.email')].find((v) => v !== undefined && v.value !== '');
+  if (winner === undefined) return undefined;
+  const scopes: Record<string, EmailSource> = {
+    local: 'repository',
+    worktree: 'repository',
+    global: 'global',
+    system: 'system',
+  };
+  const source = scopes[winner.scope];
+  return source === undefined ? { email: winner.value } : { email: winner.value, source };
 }

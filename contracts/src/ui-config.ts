@@ -58,4 +58,6 @@ export interface UiConfig {
   };
   holds: UiValued<{ type: string; state: string; approve: 'never' | 'when-references-done' }[]>;
   artifacts: UiValued<{ path: string; phase: string }[]>;
+  /** spec-013 §3: `git.baseBranch`; `null` and `inferred` when the file names none (the remote's HEAD decides). */
+  git?: { baseBranch: UiValued<string | null> };
 }

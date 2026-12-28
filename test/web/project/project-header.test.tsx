@@ -7,6 +7,7 @@ import type { ProjectHeader } from '@wingfoil-ui/contracts';
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { safe } from '../../harness/safe-tool-message.js';
 import { keyCatalogue } from '../../../web/scripts/catalogue.mjs';
 import { stopEventStream } from '../../../web/src/api/events.js';
 import en from '../../../web/src/i18n/en.json' with { type: 'json' };
@@ -136,7 +137,7 @@ it('marks a user not in the team with the email, the badge and the notice (S-13.
 });
 
 it('says the team is unknown when the DNA could not be read (W4-22)', async () => {
-  stub({ ...riley(), dnaError: { code: 'cli-refused', message: 'x' } });
+  stub({ ...riley(), dnaError: { code: 'cli-refused', message: safe('x') } });
   renderApp('/p/p_a/dna');
   const chip = await screen.findByRole('group', { name: 'Current user: riley@example.test, team unknown' });
   expect(within(chip).getByText('team unknown')).toBeTruthy();

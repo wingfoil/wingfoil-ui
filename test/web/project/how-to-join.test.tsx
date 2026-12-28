@@ -8,6 +8,7 @@ import type { DnaShow, ProjectConfig, ProjectHeader } from '@wingfoil-ui/contrac
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { safe } from '../../harness/safe-tool-message.js';
 import { keyCatalogue } from '../../../web/scripts/catalogue.mjs';
 import { stopEventStream } from '../../../web/src/api/events.js';
 import en from '../../../web/src/i18n/en.json' with { type: 'json' };
@@ -48,10 +49,10 @@ const TEAM: DnaShow['team'] = {
 
 /** `GET /config` with `team` (or a DNA read error). */
 function config(team: DnaShow['team'] | 'error' = TEAM): ProjectConfig {
-  const failed = { error: { code: 'internal', message: 'x' } };
+  const failed = { error: { code: 'internal' as const, message: 'x' } };
   const dna: ProjectConfig['dna'] =
     team === 'error'
-      ? { error: { code: 'cli-refused', message: 'dna.yaml is broken' } }
+      ? { error: { code: 'cli-refused' as const, message: safe('dna.yaml is broken') } }
       : { data: { version: 1, modules: [], stacks: {}, team, paths: {} } as unknown as DnaShow };
   return { dna, paths: failed, workflows: failed, types: failed };
 }
@@ -237,7 +238,7 @@ it('names a tech lead without an email by the name alone', async () => {
 });
 
 it('offers no panel for a team unknown, no identity or a member (D35-8, F7)', async () => {
-  stub(() => ({ ...riley(), dnaError: { code: 'cli-refused', message: 'x' } }));
+  stub(() => ({ ...riley(), dnaError: { code: 'cli-refused', message: safe('x') } }));
   renderApp('/p/p_a/memory');
   const chip = await screen.findByRole('group', { name: 'Current user: riley@example.test, team unknown' });
   expect(within(chip).queryByRole('button')).toBeNull();
@@ -307,7 +308,7 @@ it('says How to join no longer applies when git has no email any more (F1)', asy
 });
 
 it('says How to join no longer applies when the DNA can no longer be read (F1)', async () => {
-  const { d } = await openThenChange({ ...riley(), dnaError: { code: 'cli-refused', message: 'x' } });
+  const { d } = await openThenChange({ ...riley(), dnaError: { code: 'cli-refused', message: safe('x') } });
   await expectChange(d, NOT_APPLICABLE);
 });
 

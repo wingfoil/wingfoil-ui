@@ -10,6 +10,61 @@ the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and
 
 ## [Unreleased]
 
+### Added
+
+- **Configuration › Identity** (task-129, US-S-12, US-S-13): a fourth, read-only tab showing the git
+  email the console reads, its source (the `GIT_AUTHOR_EMAIL` variable, repository, global or system
+  configuration — the optional `source` field of the identity in the API and its schema), the matched
+  team member with roles and role views, or "not in the team" with the read-only effect and the link
+  to *How to join*; no-identity, ambiguous and unknown-team states are rendered.
+- **Worktrees of a repository, server** (task-130, dl-013, dl-030, spec-013): `GET
+  /api/p/<pid>/copies` lists the repository's worktrees (`git worktree list`, `merge-base` read)
+  with their checks (ownership, `.git` target, `.wingfoil`, no git configuration file inside any
+  working tree), `?copy=<key>` on the elements list, an element and its history, `GET
+  /api/p/<pid>/elements/<id>/copies`, the branch label of an element changed after the merge-base,
+  `git.baseBranch` in `.wingfoil/ui.yaml` and in the `ui` section of the config; other copies are
+  read-only. A console older than this one ignores a `ui.yaml` that holds the `git` key (unknown
+  key).
+- **Worktrees, web** (task-131): the branch label as a chip on the Memory list rows and the element
+  page; a *Copies* row on the Memory list (`?copy=<key>`, kept with the other filters, read-only
+  copies) and the note saying why no base branch resolves; on the element page a *Copies* selector
+  (state per copy, the most recent marked, read only when opened), *Not on `<branch>`* as a state
+  of the page, the address rewritten with `copy=` when the answer comes from another copy, and no
+  gate footer on another copy.
+
+### Changed
+
+- **Tool messages are typed** (task-127): a branded `SafeToolMessage`, produced only by the sanitiser
+  `redactLocalPaths` (its forms `message`, `line`, `file-name`), is required by the API fields that
+  carry git and CLI text — the `git-refused` and `cli-refused` messages, the `detail.reasons` of
+  `cli-refused` and the `detail.files` of `local-changes-in-the-way`, every `warnings` list, the
+  sync status and a write's `push` — so the compiler refuses an unsanitised producer there. The
+  `workflow list` diagnostics and the commit text of the history stay typed `string` and keep the
+  source scan of `tool-messages.test.ts` as their second line. The API's output does not change.
+
+### Fixed
+
+- **TT-PERF-02 survives a host network change during navigation** (task-124, bug-067): a navigation
+  of `performance.spec.ts` that precedes a measurement (every setup `openConsole` and `page.goto`,
+  through one boundary; the timed reads and writes are never retried) that fails with `net::ERR_NETWORK_CHANGED` is retried once and the retry is
+  logged (`navigation retried after net::ERR_NETWORK_CHANGED: <message>`); any other error and a
+  second failure still fail the test, and the retry is not in a measured time. Test code only.
+- **A project's check is bounded like its reads** (task-121, bug-065): the check of a project's
+  state (the git reads, the file fingerprint, the CLI discovery) now rejects after 120 seconds
+  instead of waiting for ever, frees the project for the next request, and a write whose check
+  stalls releases its lock; a check dropped at its bound stores and publishes nothing when it
+  settles late. The watcher's set-up at the project's opening is bounded too: past the bound the
+  project goes on opening without it and the stall is logged. The warn entry
+  `read pending past its bound: dropped` names the `step` still pending. This is a gap found by
+  reading the code, not the proven cause of bug-065, which stays open until an entry names the read.
+- **The shapes' 200 ms render bound has a margin under `test:timing`** (task-122, bug-066): the
+  `distributed-star` and `distributed-underscore` checks of `render-responsive.spec.ts` run first
+  and alone, in their own Playwright invocation, so earlier `@perf` runs no longer share their
+  process; the bound is unchanged.
+- The default alias-bound test (`test/server/reads/alias-bound.test.ts`) runs its child through a
+  helper, `runInChild`, whose own test shows that a non-terminating child is killed by the watchdog
+  and that a slow start inside it is not (bug-068, task-123).
+
 ## [0.3.2] - 2026-12-23
 
 **New features on the screens already shipped.** A patch of v0.3 that carries features, a

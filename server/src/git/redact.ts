@@ -3,6 +3,7 @@
  * refusal (`cli-refused`, REQ-INT-04) and git's error (`git-refused`, `sync.*.lastError`,
  * REQ-INT-06) stay verbatim except for the folders of this machine they quote — the pinned CLI
  * wraps a failed git command as `Command failed: git -C <root> …`, git names `<root>/.git/index.lock`.
+ * The result is a `SafeToolMessage` (task-127): the type API fields that carry tool text require.
  *
  * | Found | Becomes |
  * |-------|---------|
@@ -43,6 +44,9 @@
 import { realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
+import type { SafeToolMessage } from '@wingfoil-ui/contracts';
+
+export type { SafeToolMessage };
 
 /** Most characters of a tool message the API sends. */
 export const MAX_MESSAGE = 4_000;
@@ -77,12 +81,34 @@ function inside(child: string, parent: string): boolean {
   return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
 }
 
-/** `text` with the local folders of `roots` replaced, URL userinfo removed, capped (D33-5). */
-export function redactLocalPaths(raw: string, roots: LocalRoots): string {
+/**
+ * What the text is: a `message` (git's or the CLI's own text: folders and userinfo redacted,
+ * neutralised, capped); a `line` (a message written on one line — a newline, carriage return or tab
+ * as `\x0a`, `\x0d`, `\x09`, after the sanitiser so the escape keeps its one backslash —, capped
+ * again, the cap's own omission line set off by spaces); a `file-name` (a path relative to the
+ * repository, as git reports it: no folder of this machine to redact and no userinfo to remove —
+ * a name like `a:b@c` stays as written —, neutralised and capped).
+ */
+export type ToolTextForm = 'message' | 'line' | 'file-name';
+
+/**
+ * `text` made safe to send, as a {@link SafeToolMessage} (D33-5): the one constructor of the brand
+ * (task-127) and the one cast of `server/src`; every form passes through the neutraliser and the cap.
+ */
+export function redactLocalPaths(raw: string, roots: LocalRoots, form: ToolTextForm = 'message'): SafeToolMessage {
+  if (form === 'file-name') return cap(neutralise(raw)) as SafeToolMessage;
   const bounded = boundParts(raw);
-  if (bounded === undefined) return cap(sanitise(raw, roots));
-  // Each side on its own (the cuts are line breaks: no path or URL spans them), one omission line.
-  return joinCapped(sanitise(bounded.head, roots), bounded.marker, sanitise(bounded.tail, roots));
+  const text =
+    bounded === undefined
+      ? cap(sanitise(raw, roots))
+      : // Each side on its own (the cuts are line breaks: no path or URL spans them), one omission line.
+        joinCapped(sanitise(bounded.head, roots), bounded.marker, sanitise(bounded.tail, roots));
+  return (form === 'line' ? cap(oneLine(text)).replace(/\n/g, ' ') : text) as SafeToolMessage;
+}
+
+/** `text` on one line: newline, carriage return and tab as `\x0a`, `\x0d`, `\x09` (review round 1 F1). */
+function oneLine(text: string): string {
+  return text.replace(/[\n\r\t]/g, (ch) => `\\x${ch.charCodeAt(0).toString(16).padStart(2, '0')}`);
 }
 
 /** `text` with the folders of `roots` and URL userinfo redacted, then neutralised (no cap). */

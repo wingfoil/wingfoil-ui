@@ -4,7 +4,7 @@ type: task
 title: "Memory: a note on where the selected type's elements come from"              # REQUIRED — e.g. "Today view: pending gates list (REQ-UI-03)"
 status: backlog          # auto-set by wingfoil
 release: "v0.3.3"            # REQUIRED — target release version, e.g. "v0.1"
-sprint: "sprint-004"             # REQUIRED — the Sprint that selects it (sprint-NNN), or "n/a — <reason>" until one does (methodology/scrum)
+sprint: "n/a — deferred to the release-planning of v0.4 (N-168)"             # REQUIRED — the Sprint that selects it (sprint-NNN), or "n/a — <reason>" until one does (methodology/scrum)
 module: "web"             # optional — server | web | contracts (dna.yaml modules)
 priority: "medium"           # optional — high | medium | low
 tags: ["v0.3.3", "memory"]               # optional — additional labels, e.g. [today, a11y]
@@ -29,6 +29,12 @@ add an element of that type), never from a list in the console (ux-reference *Pr
 Planned in `sprint-planning-rel-v0.3.3-plan` (Sprint `sprint-004`).
 
 **Backlog items:** US-M-01
+
+**Deferred** (N-168, 2026-12-24) to the release-planning of v0.4, which takes it as an input with
+the workflow views (W1, W2). On WingFoil 0.3.x `workflow list` carries no phases (spec-001 §3), so
+the design's source, the phases' `actions` in `/config`, does not exist there; `workflow show
+<name>` carries them, one CLI process per workflow. The scenario M-01.8 is written with the task,
+not by task-132.
 
 ## Acceptance Criteria
 
@@ -65,3 +71,38 @@ Planned in `sprint-planning-rel-v0.3.3-plan` (Sprint `sprint-004`).
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### Design (developer, as architect)
+
+Read: ux-reference §4.4; `web/src/memory/MemoryList.tsx` (it already takes `config: Read<ProjectConfig>`
+and `typesOf(config.data)`); `contracts/cli/workflow-list.schema.json` (each phase carries
+`actions: string[]`); the project's workflows (`.wingfoil/workflows/built-in/*.yaml`, `custom/`),
+whose adding actions read `memory.add(type: <type>[, tags: …])`.
+
+- **No server or contract change.** `/config` already serves `workflows` (`workflowsBody`) with the
+  phases' `actions`; the note is derived in the web from `config.data.workflows`. Implementation
+  Notes' branch "the snapshot does not carry the actions" does not apply. `npm run test:contract`
+  is not needed.
+- **D128-1 — derivation.** A pure function `typeSources(workflows, type)` in `web/src/memory/`:
+  every phase whose `actions` hold `memory.add(type: <type>` (the type matched whole, followed by
+  `,` or `)`) is a source, labelled `<workflow name> › <phase name>`, deduplicated, in the order of
+  `workflow list`. No workflow kind or name convention is read (ingestion and main-workflow steps
+  alike come out of the actions; a sub-workflow adding the type is listed too). No source: the
+  string "Added by hand (`memory add`)".
+- **D128-2 — rendering.** One line under the type filters, only with a type selected (hidden with
+  *All types*, and while `/config` is unsettled or its `workflows` section failed: no wrong note).
+  Names rendered as text, escaped by `keyText`; strings through the message catalogue (react-intl).
+- **D128-3 — UX reference.** §4.4 gets the wording ("Added by: a, b" / the hand-added line) at the
+  green step.
+
+Classification (red first unless noted):
+- US-M-01 / M-01.8 e2e (task-132 writes the scenario): red first — no note exists.
+- AC-1 note shown with a type, absent with *All types*: red first (component test + e2e).
+- AC-2 `typeSources` unit test: ingestion source, workflow step, both, none: red first.
+- AC-3 axe on the Memory list: characterization (the existing axe scenario re-run with a type
+  selected; the note is a plain paragraph).
+- AC-4 strings, user-guide *Memory*, ux-reference §4.4, CHANGELOG *Unreleased*: documentation, no
+  test beyond the strings-catalogue test that already exists.
+
+Size: about one day, one component, one pure function, no server work. Security probes: none (the
+names are escaped text of data the console already shows).

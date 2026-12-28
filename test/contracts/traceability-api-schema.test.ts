@@ -131,10 +131,11 @@ describe('contracts/api/traceability.schema.json', () => {
     }
   });
 
-  it('the element item names every /elements row key but missingCategories, plus done, inScope and bug', () => {
+  it('the element item names every /elements row key but missingCategories and branch, plus done, inScope and bug', () => {
     const row = read('elements.schema.json').definitions.row;
     const item = read('traceability.schema.json').properties.elements.items;
-    const keys = Object.keys(row.properties).filter((k) => k !== 'missingCategories');
+    // `branch` (spec-013 §4) labels a copy's rows of /elements; the traceability answer carries none.
+    const keys = Object.keys(row.properties).filter((k) => k !== 'missingCategories' && k !== 'branch');
     expect(Object.keys(item.properties)).toEqual([...keys, 'done', 'inScope', 'bug']);
     expect(item.required).toEqual([...row.required, 'done', 'inScope', 'bug']);
   });

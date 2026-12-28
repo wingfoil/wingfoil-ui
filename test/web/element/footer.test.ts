@@ -91,7 +91,7 @@ describe('footerView', () => {
     expect(
       footerView(GATE, {
         ...header({ kind: 'not-in-team', email: 'z@x.test' }),
-        dnaError: { code: 'x', message: 'x' },
+        dnaError: { code: 'internal', message: 'x' },
       }),
     ).toEqual({ kind: 'readOnly' });
     expect(footerView(GATE, header({ kind: 'no-identity' }))).toEqual({ kind: 'readOnly' });

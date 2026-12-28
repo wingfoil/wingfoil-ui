@@ -145,6 +145,24 @@ export function TeamIcon(): ReactNode {
   );
 }
 
+/** A branch fork: the badge of a worktree or branch (task-131); decorative, coloured by `currentColor`. */
+export function WorktreeIcon(): ReactNode {
+  return (
+    <svg className="worktree-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <circle cx="4.5" cy="3.5" r="1.7" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="4.5" cy="12.5" r="1.7" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="11.5" cy="5.5" r="1.7" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <path
+        d="M4.5 5.2v5.6M11.5 7.2c0 2.6-3.5 2.2-6.2 4.3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 /** A folder: the Paths card. */
 export function FolderIcon(): ReactNode {
   return (

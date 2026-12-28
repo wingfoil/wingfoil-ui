@@ -14,6 +14,9 @@ import type { DirectiveList, ElementDetail, MemoryHistory, ProjectHeaderResponse
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { Button } from 'react-aria-components';
 import { FormattedMessage } from 'react-intl';
+import { BranchChip } from '../copies/BranchChip.js';
+import { CopySelector } from '../copies/CopySelector.js';
+import { notOnCopy } from '../copies/model.js';
 import { ambiguousDetail, Candidates } from './Candidates.js';
 import { ElementDirectives } from './Directives.js';
 import { ElementFooter } from './ElementFooter.js';
@@ -36,6 +39,8 @@ export interface ElementPageProps {
   header: Pick<UseQueryResult<ProjectHeaderResponse>, 'data'>;
   /** Opened from Today: the gate footer's reason takes the focus (task-037, G-04.3, D37-1). */
   focusReason?: boolean;
+  /** The copy the address names (`?copy=`); absent for the default copy (task-131). */
+  copy?: string | undefined;
   /** Called once the reason took that focus (the route forgets the request, review F7). */
   onFocusReasonUsed?(): void;
   onClose(): void;
@@ -50,6 +55,7 @@ export function ElementPage({
   directives,
   header,
   focusReason = false,
+  copy,
   onFocusReasonUsed,
   onClose,
 }: ElementPageProps): ReactNode {
@@ -60,6 +66,9 @@ export function ElementPage({
   // content shown — never the answer of another address held by a stale render.
   const shown = detail !== undefined && detail.element.id === eid ? detail : undefined;
   const ambiguous = ambiguousDetail(element.error);
+  // A copy without the element: a state of the page, not a redirect (task-131, dl-030 B.1).
+  const notOn = notOnCopy(element.error);
+  const branch = shown?.branch?.branch;
 
   // The heading takes the focus when the page opens (as the drawer's did), unless the focus is
   // already inside the page (e.g. the footer's reason, D37-1).
@@ -87,6 +96,7 @@ export function ElementPage({
           {/* The address's value is isolated from the text around it (bidi; task-078 AC-7, as the side
               panel's, task-077 F-5). */}
           <span className="element-id">{shown ? keyText(shown.element.id) : <bdi>{keyText(eid)}</bdi>}</span>
+          {branch !== undefined && <BranchChip branch={branch} />}
           <Button className="button button-quiet" onPress={onClose}>
             <FormattedMessage id="common.action.close" />
           </Button>
@@ -96,6 +106,8 @@ export function ElementPage({
               review F-3); a refusal keeps the address's id as the heading. */}
           {shown ? (
             shown.element.title
+          ) : notOn ? (
+            <FormattedMessage id="element.notOn.title" values={{ branch: <bdi>{notOn.label}</bdi> }} />
           ) : element.error ? (
             <bdi>{keyText(eid)}</bdi>
           ) : (
@@ -112,8 +124,20 @@ export function ElementPage({
         )}
       </div>
       <div className="element-page-body">
+        {!ambiguous && (
+          <CopySelector pid={pid} eid={eid} copy={copy} forceOpen={copy !== undefined || notOn !== undefined} />
+        )}
+        {shown?.readOnly && shown.copy && (
+          <p className="memory-notice">
+            <FormattedMessage id="element.copy.readOnly" values={{ branch: <bdi>{shown.copy.label}</bdi> }} />
+          </p>
+        )}
         {ambiguous ? (
-          <Candidates pid={pid} eid={eid} detail={ambiguous} />
+          <Candidates pid={pid} eid={eid} detail={ambiguous} copy={copy} />
+        ) : notOn ? (
+          <p className="memory-notice" role="status">
+            <FormattedMessage id="element.notOn.explain" values={{ branch: <bdi>{notOn.label}</bdi> }} />
+          </p>
         ) : element.error ? (
           <QueryError error={element.error} />
         ) : shown ? (
@@ -126,7 +150,7 @@ export function ElementPage({
           </p>
         )}
       </div>
-      {shown && !element.error && (
+      {shown && !element.error && !shown.readOnly && (
         <ElementFooter
           key={`${pid}:${eid}`}
           pid={pid}

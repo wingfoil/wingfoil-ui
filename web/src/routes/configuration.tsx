@@ -9,6 +9,7 @@
 import { createRoute, Link, Outlet, redirect } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
+import { IdentityView } from '../configuration/IdentityView.js';
 import { ProgressView } from '../configuration/ProgressView.js';
 import { TaxonomyView } from '../configuration/TaxonomyView.js';
 import { UiSettingsView } from '../settings/UiSettingsView.js';
@@ -51,6 +52,14 @@ function ConfigurationLayout(): ReactNode {
           activeProps={{ 'aria-current': 'page' }}
         >
           <FormattedMessage id="settings.tab.progress" />
+        </Link>
+        <Link
+          className="settings-tab"
+          to="/p/$pid/configuration/identity"
+          params={{ pid }}
+          activeProps={{ 'aria-current': 'page' }}
+        >
+          <FormattedMessage id="settings.tab.identity" />
         </Link>
       </nav>
       <Outlet />
@@ -108,10 +117,24 @@ export const progressRoute = createRoute({
   component: ProgressPage,
 });
 
+/** The Identity tab (task-129). */
+function IdentityPage(): ReactNode {
+  const { pid } = identityRoute.useParams();
+  return <IdentityView key={pid} pid={pid} />;
+}
+
+/** `/p/$pid/configuration/identity`: the Identity tab (task-129). */
+export const identityRoute = createRoute({
+  getParentRoute: () => configurationRoute,
+  path: 'identity',
+  component: IdentityPage,
+});
+
 /** The Configuration route with its tabs (one line of `PROJECT_ROUTES`). */
 export const configurationRoutes = configurationRoute.addChildren([
   configurationIndexRoute,
   uiSettingsRoute,
   taxonomyRoute,
   progressRoute,
+  identityRoute,
 ]);

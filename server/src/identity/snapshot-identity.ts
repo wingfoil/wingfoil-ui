@@ -12,7 +12,7 @@ import type { IdentitySource } from './project-identity.js';
 
 /** Who the user is in the state of `view`, against `members` (none when `dna show` failed). */
 export function identityOf(view: SnapshotView, members: readonly DnaMember[]): Identity {
-  return matchIdentity(view.state.email, members);
+  return matchIdentity(view.state.email, members, view.state.emailSource);
 }
 
 /**

@@ -2,6 +2,7 @@
 // gets the panel, the tech leads of the DNA, and the command with the user's email.
 import type { DnaShow } from '@wingfoil-ui/contracts';
 import { describe, expect, it } from 'vitest';
+import { safe } from '../../harness/safe-tool-message.js';
 import { TECH_LEAD_ROLE as SERVER_TECH_LEAD } from '../../../server/src/presets/wingfoil.js';
 import {
   doubleQuoted,
@@ -35,7 +36,7 @@ describe('joinEmail (D35-8)', () => {
     expect(
       joinEmail(header({ identity: { kind: 'ambiguous', email: 'a@x.test', members: ['A', 'B'] } })),
     ).toBeUndefined();
-    expect(joinEmail({ ...riley(), dnaError: { code: 'cli-refused', message: 'x' } })).toBeUndefined();
+    expect(joinEmail({ ...riley(), dnaError: { code: 'cli-refused', message: safe('x') } })).toBeUndefined();
   });
 });
 

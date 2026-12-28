@@ -9,6 +9,7 @@ import { CliOutputError, cliErrorEnvelope, WingfoilCli } from '../../../server/s
 import { MAX_TOOL_LINES, mergeToolLines } from '../../../server/src/cli/commands.js';
 import { MAX_MESSAGE } from '../../../server/src/git/redact.js';
 import { FakeProcessRunner } from '../process/fake-runner.js';
+import { safe } from '../../harness/safe-tool-message.js';
 
 const CLI = { source: 'project' as const, projectRoot: '/p', file: process.execPath, prefixArgs: ['/x/cli.js'] };
 
@@ -136,11 +137,11 @@ describe('review round 1 (F1, F5, F2)', () => {
   });
 
   it('F2, R2-F1: the searches merged under one cap and one count line, each text once, counted once', () => {
-    const lines = (prefix: string, n: number) => Array.from({ length: n }, (_, i) => `${prefix} ${i}`);
+    const lines = (prefix: string, n: number) => Array.from({ length: n }, (_, i) => safe(`${prefix} ${i}`));
     // Each search's dropped matches are all known: counted exactly, each text once.
     const dropped = mergeToolLines([
       { stderr: [], stderrOmitted: 0, dropped: lines('live', 201) },
-      { stderr: [], stderrOmitted: 0, dropped: [...lines('deprecated', 201), 'live 0'] },
+      { stderr: [], stderrOmitted: 0, dropped: [...lines('deprecated', 201), safe('live 0')] },
     ]);
     expect(dropped).toHaveLength(MAX_TOOL_LINES + 1);
     expect(dropped.slice(0, 2)).toEqual(['live 0', 'live 1']);
@@ -155,8 +156,8 @@ describe('review round 1 (F1, F5, F2)', () => {
     // Stderr first, then the dropped matches; a CLI line that reads like a count line is a warning.
     expect(
       mergeToolLines([
-        { stderr: ['a', '3 more warnings omitted'], stderrOmitted: 0, dropped: ['x'] },
-        { stderr: ['a', 'b'], stderrOmitted: 0, dropped: ['x', 'y'] },
+        { stderr: [safe('a'), safe('3 more warnings omitted')], stderrOmitted: 0, dropped: [safe('x')] },
+        { stderr: [safe('a'), safe('b')], stderrOmitted: 0, dropped: [safe('x'), safe('y')] },
       ]),
     ).toEqual(['a', '3 more warnings omitted', 'b', 'x', 'y']);
   });

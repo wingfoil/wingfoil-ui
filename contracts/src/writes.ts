@@ -3,6 +3,7 @@
  * (`contracts/api/element.submit.request.schema.json`, `element.decision.request.schema.json`) and
  * the success body (`contracts/api/write.response.schema.json`).
  */
+import type { SafeToolMessage } from './tool-message.js';
 
 /** `POST /api/p/:pid/elements/:eid/submit`. */
 export interface ElementSubmitRequest {
@@ -34,7 +35,7 @@ export interface WritePush {
    */
   code?: string;
   /** On `failed`: git's message, verbatim. */
-  message?: string;
+  message?: SafeToolMessage;
 }
 
 /** 200 of a governed write. */

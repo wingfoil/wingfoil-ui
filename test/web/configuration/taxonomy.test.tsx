@@ -129,7 +129,7 @@ it('D64-1 — the tab links in order, Taxonomy current', async () => {
   renderApp(PAGE);
   const nav = await screen.findByRole('navigation', { name: 'Configuration sections' });
   const links = within(nav).getAllByRole('link');
-  expect(links.map((l) => l.textContent)).toEqual(['UI settings', 'Taxonomy', 'Progress']);
+  expect(links.map((l) => l.textContent)).toEqual(['UI settings', 'Taxonomy', 'Progress', 'Identity']);
   expect(links[1]!.getAttribute('aria-current')).toBe('page');
   expect(links[1]!.getAttribute('href')).toBe(`/p/${PID}/configuration/taxonomy`);
   expect(links[2]!.getAttribute('href')).toBe(`/p/${PID}/configuration/progress`);
