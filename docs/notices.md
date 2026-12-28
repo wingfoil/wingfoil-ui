@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-133-wave-1-gate-v0.3.3/green/1 -->
 ### N-204 · 2026-12-27 · trunk:task-133-wave-1-gate-v0.3.3
 
-- **Status:** open
+- **Status:** closed 2026-12-28T10:43:04Z — approved by the approver: Approved and done by the approver. AC-1: design/dev-loop_v0.3.3 pushed at dba116944b2757633eaf920e2daaf2673a35ed1d; gates.yml run 52172650404 (workflow_dispatch, scope=wave) on that commit: checks, coverage, contract, smoke, publish-smoke, e2e-wave chromium 1 and 2, firefox 1 and 2, webkit 1 and 2 success; e2e-chromium, own-specs and repeat skipped as expected. A first dispatch, run 52169210172, was cancelled by the run of the push (one run per ref), not by a failure. AC-2: npm run test:timing three times in a row on 2026-12-28 through the machine-free slot, on 61a18a113c357df4a13c8514358becbf8a7b0877 (the pushed tip differs from it only in the task file, docs/notices.md and docs/runs), node v24.22.3, no runner loop working and no other test run: run 1 09:44-10:10 exit 0, load at start 1.12, max 5.25, longest render task 153 ms; run 2 10:10-10:35 exit 0, load 1.55, max 3.53, 165 ms; run 3 10:35-11:01 exit 0, load 1.12, max 3.79, 146 ms (bound 200 ms); each run 11 Vitest and 3 + 32 Playwright tests passed. Do not ask for AC-2 again: record these results and go on with AC-5 to AC-8, one question per stop. The merge into main and its push stay the approver's decision.
 - **Kind:** decision
 - **Opened:** 2026-12-27T20:37:16Z
 - **Line:** trunk
 - **Element:** trunk:task-133-wave-1-gate-v0.3.3
 - **Reason:** decision (run task-133-wave-1-gate-v0.3.3/green/1): Approve pushing design/dev-loop_v0.3.3 and dispatching `gh workflow run gates.yml -f scope=wave` on its tip (AC-1)? Send back the run id.
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-204 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-129-configuration-identity-tab -->
 ### N-203 · 2026-12-27 · trunk:task-129-configuration-identity-tab
