@@ -147,3 +147,13 @@ beyond AC-1's wording, read as above.
 tests passed, red's tests untouched. `typecheck`, `lint`, `format:check` clean. The schema's state
 enum is `shown | not-in-team | unavailable`. Not run here: `test:contract`, `docs:api`, the index's
 size on this repository (spec-016 §2) — left to the gates run and refactor/review.
+
+### refactor (2026-12-29, developer)
+
+`trunk:task-134-command-palette-server-the-palette-s-index`. One change, in `<worktree>`: the
+palette route is registered beside `/progress`, and traceability's `D74-3` comment is back above its
+own route (`server/src/http/project-routes.ts`). The `todayRowsOf` extraction was already done at
+green; `today-routes.test.ts` is untouched and green. Gates: `npm run typecheck`, `lint`,
+`format:check` clean; `npm test` 553 passed, 3 skipped, 27 files; `npm run test:contract` and
+`npm run docs:api` ran clean (no generated file changed in git). Not run here: the index's size on
+this repository (spec-016 §2), `test:e2e`, the smokes (CI gates, no UI or packaging change).
