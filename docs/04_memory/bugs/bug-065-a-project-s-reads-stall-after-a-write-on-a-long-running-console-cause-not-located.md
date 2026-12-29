@@ -79,3 +79,8 @@ occurrence is expected to show as a warn entry `read pending past its bound: dro
        live on those tasks (docs/04_memory/{release}/{id}.md, `bug: {this id}`, their own
        Execution Notes section) — this section only needs a pointer plus anything that doesn't
        belong on a specific fix task (e.g. why 2 tasks were needed instead of 1). -->
+
+Close note (`trunk:task-133-wave-1-gate-v0.3.3`, AC-8, 2026-12-28): task-121 (done in Wave 1) bounded
+the check path and names the pending step in the warn entry. The bug is not resolved: no occurrence
+has named the read that stalled, so it stays `planned` (as its *Notes* say: open until an occurrence
+names the read). Nothing for the approver to close at this gate.

@@ -43,6 +43,37 @@ Before this Sprint's planning:
   `governance-evolution` runs (facilitator); they are not items of this Sprint Backlog, and this
   record rules none of their options.
 
+## Wave gates
+
+### Wave 1 — gate `trunk:task-133-wave-1-gate-v0.3.3`
+
+- **Dates:** the phase branch's task-120 was added 2026-12-21; the gate's evidence is of
+  2026-12-28 (timing runs 09:44–11:01). Active days used: 8 (2026-12-21 … 2026-12-28, calendar days
+  between the first task and the gate; the runner keeps no finer count).
+- **Tasks closed (`done`):** task-120, task-121, task-122, task-123, task-124, task-127, task-129,
+  task-130, task-131, task-132.
+- **Not closed, deferred to the release-planning of v0.4:** task-125 (TypeScript 7, N-167),
+  task-126 (js-yaml 5, N-188), task-128 (the Memory note, N-168): `backlog`, not failures.
+- **Review rounds** (dl-020 action 4), counted from the run records, not from the prose headings of
+  the Execution Notes (a task may carry fewer `### Review` sections than review steps): the lines
+  with `"phase":"review"` in each task's `docs/runs/<task>.jsonl`
+  (`git grep -c '"phase":"review"' -- 'docs/runs/task-12*.jsonl' 'docs/runs/task-13*.jsonl'`, at the
+  phase branch's state after the gate's first review): task-120 2, task-121 2, task-122 3,
+  task-123 3, task-124 3, task-127 3, task-129 3, task-130 5, task-131 6, task-132 2.
+- **CI:** `gates.yml` run 52172650404, `scope=wave`, on `dba116944b2757633eaf920e2daaf2673a35ed1d`:
+  every job success (e2e on Chromium, Firefox and WebKit).
+- **Timing:** `test:timing` three runs in a row, exit 0, longest render task 153, 165, 146 ms
+  (bound 200 ms): bug-066's exit criterion met.
+- **Audit:** `npm ci` then `npm audit --omit=dev` in one checkout: see the gate's Execution Notes
+  (*Green — fifth stop*) for the revision, the environment and both outcomes.
+- **Accessibility and UX (AC-5):** the approver's inspection (N-205) of *Configuration › Identity*,
+  the Memory list with the copies filter and the element page's copy selector, light and dark, at
+  1360 and 400 px: accepted; no console error, no sideways scroll.
+- **Deviations or limits:** the three deferrals; one first dispatch was cancelled by the push's run,
+  not by a failure. One limit: bug-072 (task-131), at 400 px the branch chip in the element page's
+  top line squeezes the element id; severity low, filed for the approver's triage, no product code
+  changed in the gate.
+
 ## Sprint Review
 
 <!-- What the Increment showed the stakeholders, and what changes in the Product Backlog. -->
