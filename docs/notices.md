@@ -11,10 +11,14 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-134-command-palette-server-the-palette-s-index -->
 ### N-211 · 2026-12-29 · trunk:task-134-command-palette-server-the-palette-s-index
 
-- **Status:** open
+- **Status:** closed 2026-12-29T20:34:42Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-29T19:12:41Z
 - **Line:** trunk
@@ -24,10 +28,6 @@ command it names.
 - **Head:** 969dcc27
 - **Evidence:** run task-134-command-palette-server-the-palette-s-index/review/3 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-211 --reason 'Approved backlog-item.approve@task:task-134-command-palette-server-the-palette-s-index at 969dcc27: run task-134-command-palette-server-the-palette-s-index/review/3 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:halt-trunk-rejected-task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
 ### N-212 · 2026-12-29 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
