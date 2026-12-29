@@ -31,7 +31,7 @@ function exact(source: string, reason: string): AllowEntry {
 export const ALLOWED: readonly AllowEntry[] = [
   // Fictitious users: Alex of the BDD conventions and spec-006, the scenario's "test" user, and
   // the one-letter or "secret" homes of unit tests; `/home/…` elides a fixture folder.
-  entry(String.raw`/home/(?:alex|test|a|secret|…)`, 'fictitious users of the BDD conventions, specs and unit tests'),
+  entry(String.raw`/home/(?:alex|test|a|x|secret|…)`, 'fictitious users of the BDD conventions, specs and unit tests'),
   entry(String.raw`/Users/alex`, 'the fictitious BDD user Alex on macOS (state location tests)', 'i'),
   entry(String.raw`[A-Z]:[\\/]Users[\\/]alex`, 'the fictitious BDD user Alex on Windows (state location tests)', 'i'),
 
