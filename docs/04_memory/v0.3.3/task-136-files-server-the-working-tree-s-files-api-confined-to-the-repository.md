@@ -329,4 +329,10 @@ test/contracts/api-files-schema.test.ts test/contracts/api-files-review.test.ts`
 60 tests passed. These findings are inside this task's change and are tracked by the park reason;
 no bug or red amendment is needed.
 
+The pinned `memory park` completed (`in-progress → backlog`) with F7–F9 in its reason. Its commit
+has the CLI's WingFoil trailer but no attribution pair: the headless policy refused
+`git commit --amend --no-edit --trailer ...` (approval required, approval policy never). No
+alternative history rewrite was attempted. The hand-written review commits carry the requested
+pair.
+
 CI: pending for e91e416c1a613ac53d570a74b47d641fabdfc75a
