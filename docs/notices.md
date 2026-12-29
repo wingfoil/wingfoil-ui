@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:halt-trunk-errors -->
+### N-213 · 2026-12-29 · trunk:task-135-command-palette-web-the-k-dialog
+
+- **Status:** open
+- **Kind:** halt
+- **Opened:** 2026-12-29T23:48:49Z
+- **Line:** trunk
+- **Element:** trunk:task-135-command-palette-web-the-k-dialog
+- **Reason:** 3 errors in a row, the last: tests-green: reject: the CI of 7369cab1 failed: gates failure (https://github.com/wingfoil/wingfoil-ui/actions/runs/52637477329); fix the cause first (npx wingfoil agent list)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 ## Closed
 
 <!-- runner:closed -->
