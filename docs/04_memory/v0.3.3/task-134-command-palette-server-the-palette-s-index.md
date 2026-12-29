@@ -157,3 +157,39 @@ green; `today-routes.test.ts` is untouched and green. Gates: `npm run typecheck`
 `format:check` clean; `npm test` 553 passed, 3 skipped, 27 files; `npm run test:contract` and
 `npm run docs:api` ran clean (no generated file changed in git). Not run here: the index's size on
 this repository (spec-016 §2), `test:e2e`, the smokes (CI gates, no UI or packaging change).
+
+### review (2026-12-29, reviewer)
+
+`trunk:task-134-command-palette-server-the-palette-s-index`. Reviewed head
+`8af4da9a13d3d5e27007d39c2fd52c851090e69a` against spec-016 and the Definition of Done.
+`git stash show -p stash@{0}` contains unrelated task-108/109/110 work: left untouched.
+`git diff --name-only HEAD...design/dev-loop_v0.3.3` is empty. Read the nine changed files
+listed by `git diff design/dev-loop_v0.3.3...HEAD --stat`, the current task on the line,
+spec-016, and spec-004's palette rows and Process Note.
+
+**Checks:** `npm run test -- test/server/http/palette-routes.test.ts
+test/server/http/palette-probes.test.ts test/contracts/api-palette-schema.test.ts
+test/server/http/today-routes.test.ts`: 4 files, 42 tests passed. `npm run typecheck`,
+`npm run lint`, `npm run format:check`: exit 0. No source or test changed in review.
+
+**Rejected findings (both within this task's change; tracked by the park reason):**
+
+- **R134-1, verification coverage (AC-1/AC-2).** `rg palette test` and reading the complete
+  palette route/probe tests show no 501-action cap probe, no N-versus-2N title-processing cost
+  probe, and no unreadable-`memory.yaml` palette fallback test. The design requires these;
+  the probe file's opening comment explicitly defers the first two to green, but they were
+  not supplied. Add supplemental tests in new files (leave red's files untouched), proving
+  500 actions plus `actionsMore: 1`, bounded growth through the actual cut-and-escape path,
+  and elements still answering with `actionsState: unavailable` when the types read fails.
+  This closes the missing verification for both action bounds and partial-read degradation;
+  the existing element-cap and refused-DNA/events tests do not cover those cases.
+- **R134-2, incomplete acceptance evidence (AC-2 and Definition of Done before review).**
+  Spec-016 §2 requires the body's size on this repository as evidence for browser search.
+  The green and refactor notes explicitly leave it unmeasured, and refactor has no closing
+  line per AC with evidence. Measure the actual palette response on this repository, record
+  encoded bytes and row counts with the reproducible command, and close AC-1 through AC-4
+  with their evidence before resubmission. No product decision or red amendment is needed.
+
+`bug: []`: no bug state to synchronise. CI was not queried; this rejection rests on the local
+checks and the missing required verification above.
+CI: pending for 8af4da9a13d3d5e27007d39c2fd52c851090e69a
