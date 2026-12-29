@@ -183,3 +183,62 @@ and `confine-swap.test.ts`, tests red wrote and the `red-tests-untouched` check 
 reviewer or a later task. The stash `stash@{0}` of the worktree belongs to task-109, not to this
 step, and was left alone. The heavy gates (`test:coverage`, `test:contract`, e2e, smokes) run on
 `gates.yml` after the push.
+
+### review (2026-12-29)
+
+Independent review of trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository:
+**REJECT**. Reviewed the task, spec-014 and its confinement, git, content and contract rules,
+the role directives, and the implementation and tests. `git stash show -p stash@{0}` confirms
+unrelated traceability work; the stash was left alone. `git diff --name-only
+HEAD...design/dev-loop_v0.3.3` is empty: the task includes the line's changes.
+
+**Evidence.** `npm run test -- test/server/http/files-routes.test.ts
+test/contracts/api-files-schema.test.ts`: 46 passed. `npm run docs:api` passed.
+`npm run typecheck`, `npm run lint`, `npm run format:check` and `git diff --check` passed,
+including the added review tests.
+The independent regression command `npm run test -- test/server/reads/files-review-probe.test.ts
+test/server/http/files-review-http.test.ts test/contracts/api-files-review.test.ts` fails all
+5 tests for the findings below. The tests are retained, intentionally red for rework, in task
+branch commits `77dec963` and `9a2e37cf`; no product code or original red test was changed.
+
+**Findings and required structural fixes** (recorded in the park reason as well):
+
+- **F1 — MAJOR, TOCTOU / descriptor validation (AC-3, spec-014 §2).** Replacing the checked file
+  with a hard link to an outside file after `fs.links` makes `readFileView` return the outside
+  content as text. `readRegularBytes` checks only `isFile` on the opened descriptor; the link
+  count and size checks are earlier path checks, and the required descriptor/path `(dev, ino)`
+  comparison is absent. Inspection covered the new bytes helper and its text wrapper, the new
+  content path including metadata and oversized returns, and the old documentation reader.
+  Put the new Files read's regular-file, link-count, size and inode checks on the descriptor
+  whose bytes it reads (metadata must use the same checked descriptor without reading bytes),
+  preserving no-follow/nonblocking flags and post-read confinement. Test replacement and growth
+  at the open boundary. This is a new Files implementation finding, not a request to weaken the
+  approved race checks or amend red.
+- **F2 — MAJOR, incomplete ancestor traversal (AC-1, spec-014 §3).** With a deleted row
+  `old/nested/dead.txt` and both directories absent, listing `old/nested` throws `missing: old`.
+  The fallback checks only the immediate parent. Walk to the nearest existing ancestor through
+  the read port, continuing only on ENOENT, rejecting broken links and other errors, then apply
+  confinement and construct the deleted listing from git. Cover more than one missing level.
+- **F3 — MINOR, lexical/resolved scope divergence (REQ-ARC-04, spec-014 §1, §3).** Listing
+  `alias` linked to `.wingfoil` omits `governed: true` from `dna.yaml`. Both the disk-entry and
+  deleted-entry builders use only lexical `entryPath`, discarding the resolved governed state.
+  Derive entry scope from both lexical and resolved ancestry, sharing that judgment with content
+  confinement; keep listings free of content reads. Cover governance and Memory aliases.
+- **F4 — MINOR, incomplete schema discrimination (AC-4, spec-014 §4–§5).** The content schema
+  accepts `{path, label, size, content, lines}` without `type`. The text and binary/too-large
+  branches are guarded, but metadata is not. Make the metadata, text and non-text variants
+  exhaustive and mutually constrained; content and lines must occur only with `type: text`.
+- **F5 — MAJOR, fallback behind a failing prerequisite (AC-1, spec-014 §3, §7).** The real HTTP
+  probe against a folder without git returns 500 `internal`, not a usable listing with
+  `git: unavailable`. The route opens a git-dependent snapshot before it can enter `rowsOf`'s
+  fallback. Give Files a safe route-level degraded read path, preserving confinement and the
+  governed scope rules, when repository status is unavailable. Cover non-git, submodule and
+  status-failure cases at the HTTP boundary.
+- **F6 — MAJOR, required verification deferred (Definition of Done).** The green/refactor notes
+  explicitly leave the sub-folder-prefix and submodule cases, `GIT_TRACE` and `.git` snapshot
+  probes, and N/2N parser growth probe unverified; refactor has no final AC-by-AC evidence table.
+  Complete those planned checks and record each AC's evidence before resubmission. Passing the
+  original red files does not establish these omitted spec-014 §7 scenarios. No red amendment is
+  needed: add coverage in new files and leave the original red files intact.
+
+CI: pending for 9a2e37cf2205b72c109799d4e6636aa8780b6e25
