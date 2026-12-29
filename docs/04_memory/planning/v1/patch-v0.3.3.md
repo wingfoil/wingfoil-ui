@@ -44,7 +44,10 @@ smallest first:
 12. R8 — Files, read-only: tree and viewer of the working tree, no path outside the repository;
 13. R6 — Timeline, time axis (Memory creations and state changes per day from `wf(…)` commits);
 14. R7 — Timeline, git tree (commits with lanes and filters);
-15. the automatic update spike (dl-009 action 3): findings recorded, no shipped behaviour change.
+15. the automatic update spike (dl-009 action 3): findings recorded, no shipped behaviour change;
+16. bug-072 — the branch chip squeezes the element id in the element page's top line at 400 px (low,
+    introduced by item 10): added on 2026-12-28 by the approver's triage after the Wave 1 gate, as
+    task-144 in Wave 2.
 
 **Deferred** (2026-12-24, item 6 on 2026-12-25) to the release-planning of v0.4, which takes them
 as inputs: item 5 (task-125, N-167: `typescript-eslint` and `typedoc` do not accept TypeScript 7
@@ -84,6 +87,8 @@ Each criterion names its check (dl-020 action 1); `pre-release-checks` records e
 - bug-066: `test:timing` passes three runs in a row through the machine-free slot (dl-009 action
   6) with the bound the task's design chooses;
 - bug-067, bug-068: the named test passes 20 runs in a row (`gates.yml` `repeat`);
+- bug-072: the e2e test task-144 names passes on the three engines, and the approver inspects the
+  element page at 400 px;
 - item 15: the spike's findings recorded in a decision-log or a note the task names;
 - each bug reaches `closed` through the approver;
 - `python3 docs/03_backlog/X_tools/check_releases.py` passes with `patch-v0.3.3` present;
