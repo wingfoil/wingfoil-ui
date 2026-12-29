@@ -27,14 +27,7 @@ const BINARY_SNIFF_BYTES = 8 * 1024;
 
 /** The git state of an entry (spec-014 §3). */
 export type FileStatus =
-  | 'unchanged'
-  | 'modified'
-  | 'added'
-  | 'deleted'
-  | 'untracked'
-  | 'conflicted'
-  | 'changed'
-  | 'ignored';
+  'unchanged' | 'modified' | 'added' | 'deleted' | 'untracked' | 'conflicted' | 'changed' | 'ignored';
 
 /** One row of `git status --porcelain=v1 -z`, its path relative to the project folder. */
 export interface StatusRow {
@@ -166,7 +159,12 @@ export async function listFiles(
         if (!isNotFound(cause)) throw error;
       },
     );
-    missing = await confineFiles(root, path.posix.dirname(lexical) === '.' ? '' : path.posix.dirname(lexical), scope, fs);
+    missing = await confineFiles(
+      root,
+      path.posix.dirname(lexical) === '.' ? '' : path.posix.dirname(lexical),
+      scope,
+      fs,
+    );
   }
   const base = lexical === '.' ? '' : lexical;
   let disk: { name: string; kind: EntryKind }[] = [];

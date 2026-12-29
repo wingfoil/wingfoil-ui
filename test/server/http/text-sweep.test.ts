@@ -183,7 +183,9 @@ const RULES: readonly Rule[] = [
   },
   { pattern: /^docs \.documents\[\]\.label$/, cls: 'b', note: BUG_035 },
   { pattern: /^file-tree \.(?:path|entries\[\]\.path)$/, cls: 'c' },
-  { pattern: /^file-tree \.entries\[\]\.name$/, cls: 'b', note: BUG_035 },
+  // spec-014 §5 (task-136): `name` is a key, `label` its display string.
+  { pattern: /^file-tree \.entries\[\]\.name$/, cls: 'c' },
+  { pattern: /^file-tree \.entries\[\]\.label$/, cls: 'b', note: BUG_035 },
   { pattern: /^file-content \.path$/, cls: 'c' },
   { pattern: /^file-content \.label$/, cls: 'b', note: BUG_035 },
   { pattern: /^file-content \.content$/, cls: 'd' },

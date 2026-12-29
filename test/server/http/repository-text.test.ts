@@ -295,10 +295,11 @@ describe('documentation and files (D72-6, D72-7)', () => {
     expect(content).toMatchObject({ path: DOC, label: DOC_LABEL, content: '# A hostile document\n' });
   });
 
-  it('a file-tree entry name is escaped; its path stays the address', async () => {
+  it('a file-tree entry label is escaped; its name and path stay keys (spec-014 §5)', async () => {
     const tree = await get(`/files/tree?path=${encodeURIComponent('docs/guide')}`);
     const entry = tree.entries.find((e: any) => e.path === DOC);
-    expect(entry.name).toBe(`${escapedMark('doc')}.md`);
+    expect(entry.label).toBe(`${escapedMark('doc')}.md`);
+    expect(entry.name).toBe(DOC.split('/').pop());
   });
 });
 

@@ -12,6 +12,14 @@ the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and
 
 ### Added
 
+- **Files, server** (task-136, R8, spec-014): `GET /api/p/<pid>/files/tree` and `/files/content` serve
+  the project's whole working tree, not only documents — each entry with its git status (`git status
+  --porcelain=v1`, ignored entries and `.git` not listed, at most 5 000 entries and `more`), a file
+  with its `type` (`text`, `binary`, or `too-large` above 1 MiB, now a 200 body and no longer a 404),
+  `lines` and `status`, `meta=true` for a size check without a read; every path is confined (`..`,
+  absolute, encoded separators, links out of the project, `.git`, a parent swapped after the check),
+  and the governed folders are listed but never read. An entry's `name` is now the raw key and
+  `label` its escaped display string (`file-tree.schema.json`, `file-content.schema.json`).
 - **Configuration › Identity** (task-129, US-S-12, US-S-13): a fourth, read-only tab showing the git
   email the console reads, its source (the `GIT_AUTHOR_EMAIL` variable, repository, global or system
   configuration — the optional `source` field of the identity in the API and its schema), the matched
