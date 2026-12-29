@@ -223,3 +223,45 @@ AC-3 — `contracts/api/palette.schema.json`, `api-palette-schema.test.ts`; `npm
 and `npm run docs:api` ran clean at refactor. AC-4 — spec-004 §3 rows and Process Note, CHANGELOG
 *Unreleased*. Run: palette-routes, palette-probes, palette-supplement, palette-size,
 api-palette-schema, today-routes: 6 files, 46 passed; `typecheck`, `lint`, `format:check` clean.
+
+### review round 2 (2026-12-29, reviewer)
+
+`trunk:task-134-command-palette-server-the-palette-s-index`. Accepted on reviewed head
+`3b47e09b67e5ff7e52eb6cee2b0ae934c189f55c`. Read the eleven changed files listed by
+`git diff design/dev-loop_v0.3.3...HEAD --stat`, spec-016, spec-004's endpoint rows and Process
+Note, the current task on the line and the reviewer directives. `git diff --name-only
+HEAD...design/dev-loop_v0.3.3` is empty: the head includes the phase branch. `git stash show -p
+stash@{0}` and its stat identify unrelated task-108/109/110 changes: left untouched. No source
+or test changed during review.
+
+**Earlier findings resolved:** R134-1's missing verification is supplied by
+`palette-supplement.test.ts`: the 500-action cap and overflow count/order, N-versus-2N hostile
+title processing, and unreadable types with elements still available. Read the other palette
+tests for the same coverage class: the title, field, element and byte bounds and DNA/events
+degradation are covered there. R134-2's acceptance evidence is now in the start-after-review
+notes, one line per AC; the size test measures the actual route on this repository.
+
+**Checks run in `<worktree>`:**
+
+- `npm run test -- test/server/http/palette-routes.test.ts test/server/http/palette-probes.test.ts
+  test/server/http/palette-supplement.test.ts test/server/http/palette-size.test.ts
+  test/contracts/api-palette-schema.test.ts test/server/http/today-routes.test.ts`:
+  6 files, 46 tests passed. This verifies AC-1, AC-2 and the new response schema for AC-3.
+- `npm run test -- test/server/http/text-sweep.test.ts`: 1 file, 10 tests passed; the new route
+  participates in the repository-text sweep.
+- `npm run test -- test/server/http/palette-size.test.ts --silent=false`:
+  `palette-size: status=200 bytes=64642 elements=384 elementsMore=0 actions=0 actionsMore=0`;
+  1 test passed. The response fits without truncation, supporting browser search (spec-016 §2).
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`:
+  exit 0. `git diff --check` and `git status --short` were empty after the checks.
+
+AC-4 is present in spec-004 §3 and its dated Process Note, and CHANGELOG *Unreleased*; the
+approved spec-016 explicitly assigns projects/pages to the web task and explains the reading
+of AC-1. No UI or packaging change in the eleven-file diff, so no additional UI or smoke run
+here. The full contract suite was reported clean at refactor; this review ran the new schema
+tests locally. No outstanding finding. `bug: []`: no bug state to synchronise. The runner
+performs the task's submit after this completed review.
+
+`gh run list --commit 3b47e09b67e5ff7e52eb6cee2b0ae934c189f55c --workflow gates.yml
+--json databaseId,headSha,status,conclusion` returned `[]`; no CI run to judge on this head.
+CI: pending for 3b47e09b67e5ff7e52eb6cee2b0ae934c189f55c
