@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-134-command-palette-server-the-palette-s-index -->
+### N-209 · 2026-12-29 · trunk:task-134-command-palette-server-the-palette-s-index
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-29T14:15:15Z
+- **Line:** trunk
+- **Element:** trunk:task-134-command-palette-server-the-palette-s-index
+- **Reason:** backlog-item.approve@task:task-134-command-palette-server-the-palette-s-index waits for the approver
+- **Ready:** yes
+- **Head:** ffa56e3a
+- **Evidence:** run task-134-command-palette-server-the-palette-s-index/review/2 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-209 --reason 'Approved backlog-item.approve@task:task-134-command-palette-server-the-palette-s-index at ffa56e3a: run task-134-command-palette-server-the-palette-s-index/review/2 completed'`
+
 ## Closed
 
 <!-- runner:closed -->
