@@ -266,3 +266,44 @@ performs the task's submit after this completed review.
 `gh run list --commit 3b47e09b67e5ff7e52eb6cee2b0ae934c189f55c --workflow gates.yml
 --json databaseId,headSha,status,conclusion` returned `[]`; no CI run to judge on this head.
 CI: pending for 3b47e09b67e5ff7e52eb6cee2b0ae934c189f55c
+
+### review round 3 (2026-12-29, reviewer)
+
+`trunk:task-134-command-palette-server-the-palette-s-index`. Accepted on reviewed head
+`6490233654e7ecb44fbc73d5bce55c57c7a6b74e`. Read the current task on the line, the reviewer
+directives, spec-016, spec-004, and the twelve-file change listed by
+`git diff design/dev-loop_v0.3.3...HEAD --stat`. `git diff --name-only
+HEAD...design/dev-loop_v0.3.3` is empty. `git stash show -p stash@{0}` and its stat identify
+unrelated task-108/109/110 work: left untouched. No code or test changed in this review.
+
+**Approver rejection addressed.** `git show c8372c5e --
+test/server/http/palette-supplement.test.ts` establishes that the remedy is already committed:
+the 500-action test starts one console, repeats the real matches in that console, and retains
+the overflow count and first-500 ordering assertions against `/today`. The title-cost test
+retains four fresh consoles because it measures first reads of a memoised body; its test body
+has the required `one-console-per-test: kept` reason and `binTestMs(4)`. Reading every test body
+in the supplement and running the repository-wide console lint checks the whole finding class.
+No product code change was needed for this rejection.
+
+**Checks in `<worktree>`:**
+
+- `npm test -- test/lint`: 5 files, 121 tests passed, including the default-suite
+  `one-console-per-test` scan that failed the rejected head's coverage job.
+- `npm run test -- test/server/http/palette-routes.test.ts test/server/http/palette-probes.test.ts
+  test/server/http/palette-supplement.test.ts test/server/http/palette-size.test.ts
+  test/contracts/api-palette-schema.test.ts test/server/http/today-routes.test.ts`:
+  6 files, 46 tests passed.
+- `npm run test -- test/server/http/text-sweep.test.ts`: 1 file, 10 tests passed.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`: exit 0.
+  `git diff --check` and the worktree's `git status --short`: empty.
+
+AC-1 is covered by the route's equality and no-extra-process tests; AC-2 by the hostile-text,
+element/byte/action-cap and cost probes, with the size evidence in the earlier notes and the
+passing size test. AC-3's schema tests pass; the full contract suite remains the refactor/CI
+gate. AC-4 is present in spec-004's endpoint rows and Process Note and CHANGELOG *Unreleased*.
+The spec assigns projects/pages to task-135. No outstanding finding; `bug: []` means no bug
+state to synchronise. The runner performs the task's submit after this completed review.
+
+`gh run list --commit 64902336 --workflow gates.yml --json
+databaseId,headSha,status,conclusion` returned `[]`; no CI run to judge on this reviewed head.
+CI: pending for 6490233654e7ecb44fbc73d5bce55c57c7a6b74e
