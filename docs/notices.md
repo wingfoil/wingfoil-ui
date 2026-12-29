@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:halt-trunk-environment -->
+### N-208 · 2026-12-29 · trunk:task-134-command-palette-server-the-palette-s-index
+
+- **Status:** open
+- **Kind:** halt
+- **Opened:** 2026-12-29T09:48:09Z
+- **Line:** trunk
+- **Element:** trunk:task-134-command-palette-server-the-palette-s-index
+- **Reason:** a check reported a fault of the machine, not of the code (tests-green: environment: the CI of cd518085 still runs after 45 min: gates): fix the environment (for example reinstall what the check needs), then --resume; the step runs again
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 ## Closed
 
 <!-- runner:closed -->
