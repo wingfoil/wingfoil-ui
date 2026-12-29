@@ -15,6 +15,31 @@ command it names.
 
 <!-- runner:closed -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-134-command-palette-server-the-palette-s-index -->
+### N-211 · 2026-12-29 · trunk:task-134-command-palette-server-the-palette-s-index
+
+- **Status:** closed 2026-12-29T20:34:42Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-29T19:12:41Z
+- **Line:** trunk
+- **Element:** trunk:task-134-command-palette-server-the-palette-s-index
+- **Reason:** backlog-item.approve@task:task-134-command-palette-server-the-palette-s-index waits for the approver
+- **Ready:** yes
+- **Head:** 969dcc27
+- **Evidence:** run task-134-command-palette-server-the-palette-s-index/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-211 --reason 'Approved backlog-item.approve@task:task-134-command-palette-server-the-palette-s-index at 969dcc27: run task-134-command-palette-server-the-palette-s-index/review/3 completed'`
+
+<!-- key:halt-trunk-rejected-task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
+### N-212 · 2026-12-29 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+
+- **Status:** closed 2026-12-29T20:34:21Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-29T20:27:13Z
+- **Line:** trunk
+- **Element:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+- **Reason:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository rejected 2 times in review: rule it first (npx wingfoil memory history task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 <!-- key:decision-trunk-task-134-command-palette-server-the-palette-s-index/refactor/5 -->
 ### N-210 · 2026-12-29 · trunk:task-134-command-palette-server-the-palette-s-index
 
