@@ -171,3 +171,15 @@ snapshot); a project in a sub-folder has the prefix `P` removed in `parseTreeSta
 `GIT_TRACE` or `.git` snapshot test and no parser-growth probe. The v0.1 `listDirectory` and
 `readWorkingTreeFile` stay exported and tested but the routes no longer use them: refactor may remove
 them.
+
+### refactor (2026-12-29)
+
+No code change. Checked on the task branch: `npm run typecheck`, `npm run lint`,
+`npm run format:check` pass; `npm test` 350 files passed (1 skipped), 5 899 tests passed (4 skipped).
+`listDirectory` and `readWorkingTreeFile` (`server/src/reads/working-tree.ts`) were kept: the
+documentation index and `inDocumentationScope` still use that module's types and `WorkingTreeError`,
+and removing the two functions means deleting their cases in `test/server/reads/working-tree.test.ts`
+and `confine-swap.test.ts`, tests red wrote and the `red-tests-untouched` check guards. Left for the
+reviewer or a later task. The stash `stash@{0}` of the worktree belongs to task-109, not to this
+step, and was left alone. The heavy gates (`test:coverage`, `test:contract`, e2e, smokes) run on
+`gates.yml` after the push.
