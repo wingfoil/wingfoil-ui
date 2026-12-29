@@ -192,7 +192,11 @@ export async function listFiles(
   const resolvedDir = resolvedBase === '.' ? '' : resolvedBase;
   /** Governed as written, as the directory resolves, or (a link) as the entry resolves (REQ-ARC-04). */
   const entryGoverned = async (name: string, entryPath: string, kind: EntryKind): Promise<boolean> => {
-    if (governed(scope, entryPath) || (found?.governed ?? false) || governed(scope, resolvedDir === '' ? name : `${resolvedDir}/${name}`)) {
+    if (
+      governed(scope, entryPath) ||
+      (found?.governed ?? false) ||
+      governed(scope, resolvedDir === '' ? name : `${resolvedDir}/${name}`)
+    ) {
       return true;
     }
     if (kind !== 'symlink' || found === undefined) return false;
