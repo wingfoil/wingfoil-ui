@@ -157,3 +157,69 @@ green; `today-routes.test.ts` is untouched and green. Gates: `npm run typecheck`
 `format:check` clean; `npm test` 553 passed, 3 skipped, 27 files; `npm run test:contract` and
 `npm run docs:api` ran clean (no generated file changed in git). Not run here: the index's size on
 this repository (spec-016 §2), `test:e2e`, the smokes (CI gates, no UI or packaging change).
+
+### review (2026-12-29, reviewer)
+
+`trunk:task-134-command-palette-server-the-palette-s-index`. Reviewed head
+`8af4da9a13d3d5e27007d39c2fd52c851090e69a` against spec-016 and the Definition of Done.
+`git stash show -p stash@{0}` contains unrelated task-108/109/110 work: left untouched.
+`git diff --name-only HEAD...design/dev-loop_v0.3.3` is empty. Read the nine changed files
+listed by `git diff design/dev-loop_v0.3.3...HEAD --stat`, the current task on the line,
+spec-016, and spec-004's palette rows and Process Note.
+
+**Checks:** `npm run test -- test/server/http/palette-routes.test.ts
+test/server/http/palette-probes.test.ts test/contracts/api-palette-schema.test.ts
+test/server/http/today-routes.test.ts`: 4 files, 42 tests passed. `npm run typecheck`,
+`npm run lint`, `npm run format:check`: exit 0. No source or test changed in review.
+
+**Rejected findings (both within this task's change; tracked by the park reason):**
+
+- **R134-1, verification coverage (AC-1/AC-2).** `rg palette test` and reading the complete
+  palette route/probe tests show no 501-action cap probe, no N-versus-2N title-processing cost
+  probe, and no unreadable-`memory.yaml` palette fallback test. The design requires these;
+  the probe file's opening comment explicitly defers the first two to green, but they were
+  not supplied. Add supplemental tests in new files (leave red's files untouched), proving
+  500 actions plus `actionsMore: 1`, bounded growth through the actual cut-and-escape path,
+  and elements still answering with `actionsState: unavailable` when the types read fails.
+  This closes the missing verification for both action bounds and partial-read degradation;
+  the existing element-cap and refused-DNA/events tests do not cover those cases.
+- **R134-2, incomplete acceptance evidence (AC-2 and Definition of Done before review).**
+  Spec-016 §2 requires the body's size on this repository as evidence for browser search.
+  The green and refactor notes explicitly leave it unmeasured, and refactor has no closing
+  line per AC with evidence. Measure the actual palette response on this repository, record
+  encoded bytes and row counts with the reproducible command, and close AC-1 through AC-4
+  with their evidence before resubmission. No product decision or red amendment is needed.
+
+`bug: []`: no bug state to synchronise. CI was not queried; this rejection rests on the local
+checks and the missing required verification above.
+CI: pending for 8af4da9a13d3d5e27007d39c2fd52c851090e69a
+
+### start, after review round 1 (2026-12-29, developer)
+
+`trunk:task-134-command-palette-server-the-palette-s-index`. Both findings answered in
+`<worktree>`, in new test files only (red's files untouched, no product code changed):
+
+- **R134-1.** `test/server/http/palette-supplement.test.ts`: (a) 501 cloned *Requires you* rows
+  for Morgan → `actions` holds 500, `actionsMore` is `/today`'s count minus 500, the order is
+  `/today`'s; (b) the cost of the cut-and-escape path on 1 000 versus 2 000 titles of 150 escapes
+  plus 5 000 characters: the 2N first read stays within 3 × the N read plus 750 ms (best of two);
+  (c) `.wingfoil/memory.yaml` made unparseable after a first read (the cached search kept) →
+  200, `actionsState: unavailable`, `actions: []`, `actionsMore: 0`, elements still listed. The
+  class: every bound of spec-016 §2 (title, field, 5 000 elements, 500 actions, 4 MiB) and both
+  degradations of §3 (refused `dna show`/events, failed types read) now has a test.
+- **R134-2.** `test/server/http/palette-size.test.ts` measures the palette on this repository.
+  Command: `npm run test -- test/server/http/palette-size.test.ts --silent=false`. Result:
+  `palette-size: status=200 bytes=64642 elements=384 elementsMore=0 actions=0 actionsMore=0`
+  (the worktree's repository; actions 0 because the run has no team identity). 64 642 bytes is
+  1.5 % of the 4 MiB cap and 7.7 % of the 5 000-element cap: search stays in the browser. The test
+  asserts under 1 MiB and no cut.
+
+**Closing evidence per AC** (head of `<worktree>` after this step):
+AC-1 — `palette-routes.test.ts` (live elements with short ids, Morgan's rows equal `/today`'s,
+a second read and a read after `/elements` and `/today` spawn no process).
+AC-2 — `palette-probes.test.ts` (cut at 200 code points, escapes whole, ids over 256 dropped, 5 001
+elements, 4 MiB) and `palette-supplement.test.ts` (500 actions, linear cost, degradation).
+AC-3 — `contracts/api/palette.schema.json`, `api-palette-schema.test.ts`; `npm run test:contract`
+and `npm run docs:api` ran clean at refactor. AC-4 — spec-004 §3 rows and Process Note, CHANGELOG
+*Unreleased*. Run: palette-routes, palette-probes, palette-supplement, palette-size,
+api-palette-schema, today-routes: 6 files, 46 passed; `typecheck`, `lint`, `format:check` clean.
