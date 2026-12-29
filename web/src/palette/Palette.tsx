@@ -65,10 +65,19 @@ export function Palette({ pid }: PaletteProps): ReactNode {
     setOpen(true);
   }, []);
   /** Closes; the focus returns to the opener unless the palette closes to navigate (spec-016 §6). */
+  const restore = useRef(false);
   const close = useCallback((restoreFocus = true) => {
+    restore.current = restoreFocus;
     setOpen(false);
-    if (restoreFocus) requestAnimationFrame(() => opener.current?.focus());
   }, []);
+  useEffect(() => {
+    if (open || !restore.current) return;
+    restore.current = false;
+    // Once the dialog is unmounted: at once, and again after the overlay's own focus handling.
+    opener.current?.focus();
+    const frame = requestAnimationFrame(() => opener.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [open]);
   useShortcut(useCallback(() => (isOpen.current ? close() : show()), [show, close]));
   const mac = isMac();
   return (
