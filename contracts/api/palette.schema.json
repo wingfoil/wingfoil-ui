@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://wingfoil-ui.local/contracts/api/palette.schema.json",
+  "title": "GET /api/p/:pid/palette",
+  "description": "The command palette's index (spec-016 §2): the live elements and the pending actions of the Requires you list, bounded (5 000 elements, 500 actions, 4 MiB encoded); titles cut to 200 code points and escaped as repository texts. The listed projects and the pages are not in it (spec-016 §4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["elements", "elementsMore", "actions", "actionsState", "actionsMore"],
+  "properties": {
+    "elements": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/entry" }
+    },
+    "elementsMore": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The elements left out: over the cap, over the size, or with an id, short id, type or state over 256 UTF-16 units."
+    },
+    "actions": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/actionEntry" }
+    },
+    "actionsState": {
+      "enum": ["shown", "not-in-team", "unavailable"]
+    },
+    "actionsMore": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "definitions": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "type", "status"],
+      "properties": {
+        "id": { "type": "string" },
+        "shortId": { "type": "string", "minLength": 1 },
+        "title": { "type": "string" },
+        "type": { "type": "string" },
+        "status": { "type": "string" }
+      }
+    },
+    "actionEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "type", "status", "action"],
+      "properties": {
+        "id": { "type": "string" },
+        "shortId": { "type": "string", "minLength": 1 },
+        "title": { "type": "string" },
+        "type": { "type": "string" },
+        "status": { "type": "string" },
+        "action": { "enum": ["submit", "rework", "review", "approve", "resolve"] }
+      }
+    }
+  }
+}

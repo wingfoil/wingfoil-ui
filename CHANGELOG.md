@@ -12,6 +12,12 @@ the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and
 
 ### Added
 
+- **Command palette, server** (task-134, spec-016, spec-004 §3): `GET /api/p/<pid>/palette`
+  answers the palette's index for the current project from the snapshot the server already holds
+  (no process spawned on a warm read): the live elements (id, short id, title, type, state) and the
+  *Requires you* actions of *Today*, with `actionsState` (`shown`, `not-in-team`, `unavailable`).
+  Bounded: titles cut at 200 code points and escaped, 5 000 elements, 500 actions, 4 MiB; what is
+  left out is counted (`elementsMore`, `actionsMore`). Schema `contracts/api/palette.schema.json`.
 - **Configuration › Identity** (task-129, US-S-12, US-S-13): a fourth, read-only tab showing the git
   email the console reads, its source (the `GIT_AUTHOR_EMAIL` variable, repository, global or system
   configuration — the optional `source` field of the identity in the API and its schema), the matched
