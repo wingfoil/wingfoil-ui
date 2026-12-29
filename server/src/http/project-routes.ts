@@ -1620,9 +1620,9 @@ export function registerProjectRoutes(app: FastifyInstance, options: ProjectRout
   );
   // task-059 (v0.3): no query parameter, checked in the handler after the project lookup.
   route<object, Record<string, unknown>>(`${PROJECT_PATH}/progress`, (read, _p, query) => progressOf(read, query));
-  // task-074 (v0.3): `scope` checked in the handler after the project lookup (D74-3).
   // task-134 (v0.3.3): no query parameter, checked in the handler after the project lookup.
   route<object, Record<string, unknown>>(`${PROJECT_PATH}/palette`, (read, _p, query) => paletteOf(read, query));
+  // task-074 (v0.3): `scope` checked in the handler after the project lookup (D74-3).
   route<object, Record<string, unknown>>(`${PROJECT_PATH}/traceability`, (read, _p, query) =>
     traceabilityOf(read, query),
   );
