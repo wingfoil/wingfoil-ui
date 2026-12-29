@@ -33,6 +33,18 @@
   },
   "allOf": [
     {
+      "if": { "required": ["type"], "properties": { "type": {} } },
+      "else": {
+        "properties": { "content": {}, "lines": {} },
+        "not": {
+          "anyOf": [
+            { "required": ["content"], "properties": { "content": {} } },
+            { "required": ["lines"], "properties": { "lines": {} } }
+          ]
+        }
+      }
+    },
+    {
       "if": { "required": ["type"], "properties": { "type": { "const": "text" } } },
       "then": { "required": ["content", "lines"], "properties": { "content": {}, "lines": {} } }
     },

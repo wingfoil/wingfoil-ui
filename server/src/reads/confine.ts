@@ -4,7 +4,7 @@
  * realpath, so neither `..` nor a symlink leads out), and the error of a failed direct read.
  */
 import { constants } from 'node:fs';
-import { open, realpath, stat } from 'node:fs/promises';
+import { lstat, open, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
 
 /** The file-system operations a direct read needs — reads only. */
@@ -41,17 +41,9 @@ const CHUNK = 64 * 1024;
  * without blocking on a FIFO, `fstat`-ed (a regular file only), then read from the descriptor —
  * the object checked is the object read — at most `limit` bytes.
  */
-export async function readRegularBytes(file: string, limit: number): Promise<Buffer> {
-  let handle;
+export async function readRegularBytes(file: string, limit: number, sole = false): Promise<Buffer> {
+  const handle = await openRegular(file, sole);
   try {
-    handle = await open(file, OPEN_FLAGS);
-  } catch (error) {
-    // ELOOP: the last component is a symlink (O_NOFOLLOW).
-    if ((error as NodeJS.ErrnoException).code === 'ELOOP') throw new NotRegularFileError(file);
-    throw error;
-  }
-  try {
-    if (!(await handle.stat()).isFile()) throw new NotRegularFileError(file);
     const chunks: Buffer[] = [];
     let total = 0;
     while (total < limit) {
@@ -64,6 +56,47 @@ export async function readRegularBytes(file: string, limit: number): Promise<Buf
     return Buffer.concat(chunks, total);
   } finally {
     await handle.close();
+  }
+}
+
+/** The size of a regular file from its checked descriptor, no byte read (`sole`: see {@link openRegular}). */
+export async function regularSize(file: string, sole = false): Promise<number> {
+  const handle = await openRegular(file, sole);
+  try {
+    return (await handle.stat()).size;
+  } finally {
+    await handle.close();
+  }
+}
+
+/**
+ * The descriptor of `file`, opened without following a last-component symlink and without blocking,
+ * a regular file only. With `sole` (the Files routes, REQ-SEC-06) it must also have one link and be
+ * the object the path names now (same device and inode): a file replaced between the checks and the
+ * open by a hard link or a link out is a {@link NotRegularFileError}.
+ */
+async function openRegular(file: string, sole: boolean): Promise<Awaited<ReturnType<typeof open>>> {
+  let handle;
+  try {
+    handle = await open(file, OPEN_FLAGS);
+  } catch (error) {
+    // ELOOP: the last component is a symlink (O_NOFOLLOW).
+    if ((error as NodeJS.ErrnoException).code === 'ELOOP') throw new NotRegularFileError(file);
+    throw error;
+  }
+  try {
+    const opened = await handle.stat();
+    if (!opened.isFile()) throw new NotRegularFileError(file);
+    if (sole) {
+      const named = await lstat(file);
+      if (opened.nlink !== 1 || named.dev !== opened.dev || named.ino !== opened.ino) {
+        throw new NotRegularFileError(file);
+      }
+    }
+    return handle;
+  } catch (error) {
+    await handle.close();
+    throw error;
   }
 }
 

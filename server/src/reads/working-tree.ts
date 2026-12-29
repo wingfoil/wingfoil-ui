@@ -24,6 +24,7 @@ import {
   NotRegularFileError,
   readConfined,
   readRegularBytes,
+  regularSize,
   type ReadFs,
 } from './confine.js';
 
@@ -51,12 +52,15 @@ function kindOf(entry: Pick<Dirent, 'isFile' | 'isDirectory' | 'isSymbolicLink'>
 export interface FilesFs extends TreeFs {
   /** The bytes of a regular file, at most `limit` (default 1 MiB + 1), same descriptor rules as `readFile`. */
   readBytes(file: string, limit?: number): Promise<Buffer>;
+  /** The size from the checked descriptor, no byte read: one link, the object the path names (REQ-SEC-06). */
+  inspect?(file: string): Promise<number>;
 }
 
 /** {@link TreeFs} on the local file system, with the bytes read of {@link FilesFs}. */
 export const nodeTreeFs: FilesFs = {
   ...nodeReadFs,
-  readBytes: (file, limit = 1024 * 1024 + 1) => readRegularBytes(file, limit),
+  readBytes: (file, limit = 1024 * 1024 + 1) => readRegularBytes(file, limit, true),
+  inspect: (file) => regularSize(file, true),
   kind: async (file) => kindOf(await lstat(file)),
   list: async (dir) => (await readdir(dir, { withFileTypes: true })).map((d) => ({ name: d.name, kind: kindOf(d) })),
   links: async (file) => (await lstat(file)).nlink,

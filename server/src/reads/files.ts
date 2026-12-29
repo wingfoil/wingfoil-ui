@@ -132,6 +132,39 @@ const isNotFound = (error: unknown): boolean => (error as NodeJS.ErrnoException 
 
 const byName = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
+/**
+ * The nearest existing ancestor of the deleted folder `lexical`, walking up through the read port:
+ * only ENOENT passes to the next level; a broken link, another error or an ancestor that is not a
+ * directory refuses with `refusal`; confinement applies to the ancestor found (spec-014 §3).
+ */
+async function nearestAncestor(
+  root: string,
+  lexical: string,
+  scope: DocumentationScope,
+  fs: FilesFs,
+  refusal: WorkingTreeError,
+): Promise<{ confined: Confined; rest: string }> {
+  const realRoot = await fs.realpath(root);
+  let current = lexical;
+  const rest: string[] = [];
+  while (current !== '.') {
+    const parent = path.posix.dirname(current);
+    rest.unshift(path.posix.basename(current));
+    current = parent;
+    const kind = await fs.kind(path.join(realRoot, current)).catch((cause: unknown) => {
+      if (isNotFound(cause)) return undefined;
+      throw refusal;
+    });
+    if (kind === undefined) continue;
+    const confined = await confineFiles(root, current === '.' ? '' : current, scope, fs).catch((cause: unknown) => {
+      throw cause instanceof WorkingTreeError ? cause : refusal;
+    });
+    if ((await fs.kind(confined.real).catch(() => 'missing')) !== 'directory') throw refusal;
+    return { confined, rest: rest.join('/') };
+  }
+  throw refusal;
+}
+
 /** The directory `rel` of the working tree (spec-014 §3). */
 export async function listFiles(
   root: string,
@@ -142,37 +175,34 @@ export async function listFiles(
 ): Promise<FileListing> {
   let found: Confined | undefined;
   let lexical: string;
-  let missing: Confined | undefined;
+  /** The resolved path (project-relative) the listed directory has, or would have, on the disk. */
+  let resolvedBase: string;
   try {
     found = await confineFiles(root, rel, scope, fs);
     lexical = found.lexical;
+    resolvedBase = relativeTo(found.realRoot, found.real);
   } catch (error) {
     if (!(error instanceof WorkingTreeError) || error.kind !== 'missing') throw error;
-    // A folder deleted from the disk: confined by its nearest existing ancestor, only on ENOENT.
+    // A folder deleted from the disk: confined through its nearest existing ancestor.
     lexical = normalise(rel) ?? '.';
-    const realRoot = await fs.realpath(root);
-    await fs.kind(path.join(realRoot, lexical)).then(
-      () => {
-        throw error;
-      },
-      (cause: unknown) => {
-        if (!isNotFound(cause)) throw error;
-      },
-    );
-    missing = await confineFiles(
-      root,
-      path.posix.dirname(lexical) === '.' ? '' : path.posix.dirname(lexical),
-      scope,
-      fs,
-    );
+    const ancestor = await nearestAncestor(root, lexical, scope, fs, error);
+    resolvedBase = path.posix.join(relativeTo(ancestor.confined.realRoot, ancestor.confined.real), ancestor.rest);
   }
   const base = lexical === '.' ? '' : lexical;
+  const resolvedDir = resolvedBase === '.' ? '' : resolvedBase;
+  /** Governed as written, as the directory resolves, or (a link) as the entry resolves (REQ-ARC-04). */
+  const entryGoverned = async (name: string, entryPath: string, kind: EntryKind): Promise<boolean> => {
+    if (governed(scope, entryPath) || (found?.governed ?? false) || governed(scope, resolvedDir === '' ? name : `${resolvedDir}/${name}`)) {
+      return true;
+    }
+    if (kind !== 'symlink' || found === undefined) return false;
+    const target = await fs.realpath(path.join(found.real, name)).catch(() => undefined);
+    return target !== undefined && governed(scope, relativeTo(found.realRoot, target));
+  };
   let disk: { name: string; kind: EntryKind }[] = [];
   if (found) {
     if ((await fs.kind(found.real).catch(() => 'missing')) !== 'directory') throw new WorkingTreeError('missing', rel);
     disk = (await fs.list(found.real)).filter((e) => !isGit(e.name));
-  } else if (missing === undefined) {
-    throw new WorkingTreeError('missing', rel);
   }
   const rows = await statusRows(base === '' ? '.' : base);
   if (found === undefined && (rows === undefined || !rows.some((r) => r.path.startsWith(`${base}/`)))) {
@@ -192,7 +222,7 @@ export async function listFiles(
       path: entryPath,
       kind: e.kind,
       ...(status === undefined ? {} : { status }),
-      ...(governed(scope, entryPath) ? { governed: true as const } : {}),
+      ...((await entryGoverned(e.name, entryPath, e.kind)) ? { governed: true as const } : {}),
     });
   }
   // Deleted files, and folders gone from the disk, whose parent is the listed directory.
@@ -207,7 +237,7 @@ export async function listFiles(
       path: entryPath,
       kind: rest.length > 0 ? 'directory' : 'file',
       status: 'deleted',
-      ...(governed(scope, entryPath) ? { governed: true as const } : {}),
+      ...((await entryGoverned(name, entryPath, 'file')) ? { governed: true as const } : {}),
     });
   }
   entries.sort((a, b) => Number(b.kind === 'directory') - Number(a.kind === 'directory') || byName(a.name, b.name));
@@ -262,24 +292,43 @@ export async function readFileView(
   const kind = await fs.kind(c.real).catch(() => 'missing' as const);
   if (kind === 'other') throw new WorkingTreeError('not-allowed', rel);
   if (kind !== 'file') throw new WorkingTreeError('missing', rel);
-  // A hard link may be a file of anywhere else on the disk (REQ-SEC-06).
+  // One link, a regular file, the object the path names: checked on the opened descriptor, never on
+  // the path alone, so a swap after the checks is refused (a hard link may be anywhere on the disk).
+  // The link count of the path first (an early refusal, never the check the bytes rely on).
   if ((await fs.links(c.real).catch(() => 2)) !== 1) throw new WorkingTreeError('not-allowed', rel);
-  const size = await fs.size(c.real).catch(() => Promise.reject(new WorkingTreeError('missing', rel)));
-  if (meta) return { path: c.lexical, size };
+  const inspect =
+    fs.inspect?.bind(fs) ??
+    (async (file: string): Promise<number> => {
+      // A port without descriptor access (a test double): the path checks only.
+      return fs.size(file);
+    });
+  const size = await inspect(c.real).catch((error: unknown) => {
+    throw new WorkingTreeError(error instanceof NotRegularFileError ? 'not-allowed' : 'missing', rel);
+  });
+  // The path resolved again after the descriptor was read: a parent swapped for a link out drops it.
+  const stillInside = async (): Promise<void> => {
+    const again = await confine(root, rel, fs).catch(() => undefined);
+    if (again !== c.real) throw new WorkingTreeError('outside', rel);
+  };
+  if (meta) {
+    await stillInside();
+    return { path: c.lexical, size };
+  }
   const dir = path.posix.dirname(c.lexical);
   const rows = await statusRows(dir);
   const status = rows === undefined ? undefined : statusFor(rows, c.lexical, false);
   const head = { path: c.lexical, size, ...(status === undefined ? {} : { status }) };
-  if (size > MAX_FILE_VIEW_BYTES) return { ...head, type: 'too-large' };
+  if (size > MAX_FILE_VIEW_BYTES) {
+    await stillInside();
+    return { ...head, type: 'too-large' };
+  }
   let bytes: Buffer;
   try {
     bytes = await fs.readBytes(c.real);
   } catch (error) {
     throw new WorkingTreeError(error instanceof NotRegularFileError ? 'not-allowed' : 'missing', rel);
   }
-  // The path resolved again after the read: a parent swapped for a link out drops the bytes.
-  const again = await confine(root, rel, fs).catch(() => undefined);
-  if (again !== c.real) throw new WorkingTreeError('outside', rel);
+  await stillInside();
   if (bytes.length > MAX_FILE_VIEW_BYTES) return { ...head, size: bytes.length, type: 'too-large' };
   let text: string | undefined;
   if (!bytes.subarray(0, BINARY_SNIFF_BYTES).includes(0)) {
