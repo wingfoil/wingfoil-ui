@@ -163,6 +163,15 @@ function PaletteDialog({ pid, onClose }: PaletteProps & { onClose(restoreFocus?:
     void router.navigate({ href: item.key });
   };
 
+  // An Enter pressed while the index is still loading acts on the first result once it arrives.
+  const enterPending = useRef(false);
+  useEffect(() => {
+    if (!enterPending.current || index.isPending) return;
+    enterPending.current = false;
+    act(results[0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index.isPending, results]);
+
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
@@ -171,7 +180,8 @@ function PaletteDialog({ pid, onClose }: PaletteProps & { onClose(restoreFocus?:
       setActive((Math.max(current, 0) + step + results.length) % results.length);
     } else if (event.key === 'Enter') {
       event.preventDefault();
-      act(results[current]);
+      if (results.length === 0 && index.isPending) enterPending.current = true;
+      else act(results[current]);
     }
   };
 
@@ -197,6 +207,7 @@ function PaletteDialog({ pid, onClose }: PaletteProps & { onClose(restoreFocus?:
           onChange={(event) => {
             setQuery(event.target.value);
             setActive(0);
+            enterPending.current = false;
           }}
           onKeyDown={onKeyDown}
         />
