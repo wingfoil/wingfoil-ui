@@ -725,3 +725,11 @@ goes away by itself when the stream reconnects. A network failure is not rendere
   `GET /api/p/:pid/palette` added to §3's two tables (v0.3.3); its body, bounds and failures are
   defined once in spec-016 §2, §3 and §8 (approved, N-152), not repeated here. No other row or text
   of this spec changes.
+- 2026-12-29 — `trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository`
+  design: `GET /api/p/:pid/files/tree` and `/files/content` widen from the documentation scope to the
+  project's working tree, defined once by
+  `spec-014-files-the-working-tree-read-only-its-tree-and-a-file-s-content-confined-to-the-project`
+  §2–§5: the confinement of every path, the git status, `label`, `size`, `governed` and `more` of a
+  tree entry (its `name` raw), `type`, `lines` and `status` of a file's content, the `meta=true`
+  query parameter of `/files/content`, and the kind `too-large` retired from the 404 set of §5 (a
+  file above 1 MiB answers 200 `type: "too-large"`). The text of §3 and §5 stays as approved.
