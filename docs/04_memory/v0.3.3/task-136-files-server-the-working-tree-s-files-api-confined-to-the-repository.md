@@ -150,3 +150,24 @@ characterization of what must stay.
 spec-014 §3 names; `name` becomes raw and `label` escaped — the existing route test that expects an
 escaped `name` (`test/server/http/project-routes.test.ts`, `repository-text.test.ts`,
 `text-sweep.test.ts`) is amended by green, as spec-014 §5 changes the contract.
+
+### green (2026-12-29)
+
+Implemented on the task branch (`<worktree>`): `server/src/reads/files.ts` (`listFiles`,
+`readFileView`, `parseTreeStatus`: §2 confinement with the re-resolution after the read, §3 tree
+and statuses, §4 content, type and bounds), `GitReads.treeStatus` with `GIT_READ_ARGS.treeStatus`
+(`status --porcelain=v1 -z --no-renames --untracked-files=normal --ignored=matching`,
+`--no-optional-locks`, `--literal-pathspecs`, the directory after `--`), `FilesFs.readBytes` and
+`readRegularBytes`, the optional `treeFs` seam of `registerProjectRoutes`, the two routes and
+schemas, `CHANGELOG.md` *Unreleased*. `npm run test -- <the two red files>`: 46 of 46 pass. The full
+`npm test` had 5 failures, all assertions that spec-014 changes, amended: `project-routes.test.ts`
+(the tree lists the whole working tree), `repository-text.test.ts` and `text-sweep.test.ts` (`name` a
+key, `label` the escaped string), `public-text.allow-list.ts` (the `/home/x` of red's schema test);
+the four files re-run green. Typecheck, lint and format:check pass.
+
+**Left, as red had left it:** `git: "unavailable"` is returned only when `status` fails on a
+repository the snapshot opened (a project that is not a git repository fails earlier, at the
+snapshot); a project in a sub-folder has the prefix `P` removed in `parseTreeStatus` but no test; no
+`GIT_TRACE` or `.git` snapshot test and no parser-growth probe. The v0.1 `listDirectory` and
+`readWorkingTreeFile` stay exported and tested but the routes no longer use them: refactor may remove
+them.
