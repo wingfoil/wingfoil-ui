@@ -11,10 +11,25 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-134-command-palette-server-the-palette-s-index/refactor/5 -->
+### N-210 · 2026-12-29 · trunk:task-134-command-palette-server-the-palette-s-index
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-29T17:36:44Z
+- **Line:** trunk
+- **Element:** trunk:task-134-command-palette-server-the-palette-s-index
+- **Reason:** decision (run task-134-command-palette-server-the-palette-s-index/refactor/5): coverage fails only on test/docs/public-text.test.ts, because the merged task-136 note names `/home/x` at line 165 and task-136's allow-list entry isn't on this branch. Approve rewording that note in the Memory checkout (or bringing task-136's allow-list change in) so the gates can pass?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-210 --reason "<ruling>" [--reject]`
+
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-134-command-palette-server-the-palette-s-index -->
 ### N-209 · 2026-12-29 · trunk:task-134-command-palette-server-the-palette-s-index
 
-- **Status:** open
+- **Status:** closed 2026-12-29T16:34:33Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-29T14:15:15Z
 - **Line:** trunk
@@ -24,10 +39,6 @@ command it names.
 - **Head:** ffa56e3a
 - **Evidence:** run task-134-command-palette-server-the-palette-s-index/review/2 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-209 --reason 'Approved backlog-item.approve@task:task-134-command-palette-server-the-palette-s-index at ffa56e3a: run task-134-command-palette-server-the-palette-s-index/review/2 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:halt-trunk-environment -->
 ### N-208 · 2026-12-29 · trunk:task-134-command-palette-server-the-palette-s-index
