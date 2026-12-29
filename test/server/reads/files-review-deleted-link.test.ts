@@ -12,13 +12,9 @@ it('does not treat a broken link at the requested directory as an absent deleted
     await mkdir(path.join(root, 'present'));
     await symlink('missing-target', path.join(root, 'present', 'deleted'));
     await expect(
-      listFiles(
-        root,
-        'present/deleted',
-        { roots: [], memory: [], governance: ['.wingfoil'] },
-        nodeTreeFs,
-        async () => [{ xy: ' D', path: 'present/deleted/file.txt' }],
-      ),
+      listFiles(root, 'present/deleted', { roots: [], memory: [], governance: ['.wingfoil'] }, nodeTreeFs, async () => [
+        { xy: ' D', path: 'present/deleted/file.txt' },
+      ]),
     ).rejects.toMatchObject({ kind: 'missing' });
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -44,13 +40,7 @@ it('reads no bytes when the descriptor opened for content is already oversized (
         return bytes;
       },
     };
-    const result = await readFileView(
-      root,
-      'grow.txt',
-      { roots: [], memory: [], governance: [] },
-      fs,
-      async () => [],
-    );
+    const result = await readFileView(root, 'grow.txt', { roots: [], memory: [], governance: [] }, fs, async () => []);
     expect(result.type).toBe('too-large');
     expect(bytesRead).toBe(0);
     expect(result.size).toBe(MAX_FILE_VIEW_BYTES * 2);
