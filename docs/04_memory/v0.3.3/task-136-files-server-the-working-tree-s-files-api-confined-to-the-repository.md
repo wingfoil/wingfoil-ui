@@ -292,7 +292,7 @@ Independent review of trunk:task-136-files-server-the-working-tree-s-files-api-c
 the rework in `7cbdeed1` and `a01d21c7`. The unrelated traceability stash was inspected and left
 alone. `git diff --name-only HEAD...design/dev-loop_v0.3.3` was empty at review entry.
 
-New regression tests are committed as `049c3e91` (formatted in `e91e416c`) in
+New regression tests are committed as `049c3e91` (final formatting in `77a7b7df`) in
 `test/server/reads/files-review-deleted-link.test.ts`; no product code or original red test changed.
 `npm run test -- test/server/reads/files-review-deleted-link.test.ts`: both tests fail for the
 findings below.
@@ -321,8 +321,9 @@ findings below.
   then run the documentation build with warnings treated as errors.
 
 Local checks: `npm run typecheck`, `npm run lint` and `git diff --check` pass. The initial
-`npm run format:check` passed; the new test's long call was subsequently wrapped after the next
-format check flagged it. The existing regressions pass: `npm run test --
+`npm run format:check` passed; the new test was subsequently formatted with
+`npm run format -- test/server/reads/files-review-deleted-link.test.ts` (exit 0; only that test
+changed), after a format check flagged it. The existing regressions pass: `npm run test --
 test/server/http/files-routes.test.ts test/server/http/files-review-http.test.ts
 test/server/http/files-verification.test.ts test/server/reads/files-review-probe.test.ts
 test/contracts/api-files-schema.test.ts test/contracts/api-files-review.test.ts`: 6 files,
@@ -335,4 +336,4 @@ has the CLI's WingFoil trailer but no attribution pair: the headless policy refu
 alternative history rewrite was attempted. The hand-written review commits carry the requested
 pair.
 
-CI: pending for e91e416c1a613ac53d570a74b47d641fabdfc75a
+CI: pending for 77a7b7df62a93fac98dcab8781b792598b88811e
