@@ -62,3 +62,78 @@ scenarios S-20.1 … S-20.5; the story is listed by task-135, so that one task l
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### design (2026-12-29, developer as architect)
+
+`trunk:task-134-command-palette-server-the-palette-s-index`. No code in this step.
+
+**Read:** the task; `depends_on` task-133 (a gate task, no constraint on this route);
+spec-016 §2, §3, §8, §9 (approved, N-152), spec-004 §3, spec-003 §5, spec-011 §1; the code the route
+reuses: `server/src/http/project-routes.ts` (`elements`, `todayOf`, the `today rows` derivation,
+`progressOf`'s no-parameter check, `invalidRequest`), `server/src/descriptor/today.ts`,
+`server/src/http/serialise.ts` (`repositoryText`). The stash `stash@{0}` of the earlier run holds
+task-108/109/110 work, not this step's: left as it is.
+
+**Specs:** spec-016 is the approved spec for the route, the schema's shape and the bounds (AC-2's
+"stated in spec-004": spec-004 §3 now has the route's row in both tables and a dated Process Note
+naming spec-016; a body edit committed on the trunk checkout, no state change, for the approver to
+see in the diff). No ADR needed; no new spec.
+
+**Reading of AC-1** (spec-016 *Consequences*): "the listed projects, the pages" are not in the
+index. The page takes them from `GET /api/projects` and the route tree (spec-016 §4); the index
+carries `elements` and `actions` only. Recorded here as the spec asks.
+
+**Design of the route** (`GET /api/p/:pid/palette`, a new `paletteOf(read, query)` in
+`project-routes.ts`, registered beside `/progress`):
+
+1. Any query parameter, `copy` included → `invalidRequest()`, after the 404 of an unknown `:pid`.
+2. Elements: `view.elements()` (the cached live list, as `/elements` without `archived`); a failure
+   answers as `/elements` does. Row `{ id, shortId?, title, type, status }` with `shortIdField`.
+3. Actions: the `today rows` memo → `today(...)` in the remembered role view; `requiresYou` rows
+   become `{ id, shortId?, title, type, status, action }`. `dna show`, `descriptorInputs` or events
+   failing → `actions: []`, `actionsState: "unavailable"` (settled, logged by kind only); `view: null`
+   → `not-in-team`. To avoid copying `todayOf`, its row derivation is extracted into a helper both
+   use (a refactor under the existing today tests, a characterization).
+4. Texts: title cut to 200 code points (`Array.from`, `…` appended after a cut), then
+   `repositoryText`. Rows whose `id`, `shortId`, `type` or `status` exceed 256 UTF-16 units are
+   dropped and counted. Caps 500 actions, 5 000 elements; then the 4 MiB encoded cap, rows added
+   actions first and measured by `Buffer.byteLength(JSON.stringify(row))` plus separators, the first
+   row past the cap ends the list, the rest counted.
+5. Body once per state through `view.derived('palette body', …)` so a second read in the same state
+   spawns no process (the memo keys on the repository state).
+6. Search stays in the browser (task-135). Index size on this repository: measured at green and
+   recorded in the Execution Notes there (spec-016 §2).
+
+**Classification of the acceptance criteria**
+
+| AC | Class | Why |
+|----|-------|-----|
+| AC-1 — the index, no extra CLI call on a warm read | red-first | the route does not exist |
+| AC-2 — bounds and sanitising | red-first | new behaviour; the probes of spec-016 §8 |
+| AC-3 — contract | red-first | `palette.schema.json` does not exist; `npm run test:contract` |
+| AC-4 — docs | characterization | spec-004 row and Process Note done here; CHANGELOG *Unreleased* and `docs:api` at green |
+| the extracted rows helper | characterization | `test/server/http/today-routes.test.ts` stays green untouched |
+
+**Test plan for red** (scenario → file; the harness of `test/server/http/progress-routes.test.ts`,
+fixtures as `today-routes.test.ts`):
+
+- `test/server/http/palette-routes.test.ts`: the kanban fixture lists its live elements with short
+  ids and Alex's *Requires you* rows with their action (AC-1); a second read in the same state adds
+  no spawned process (`c.runner.spawned.length` unchanged, AC-1); a user not in the team →
+  `not-in-team`; unreadable `memory.yaml` and refused `dna show` → `unavailable`, elements listed;
+  `copy=x`, `q=x` → 400; unknown `:pid` → 404.
+- `test/server/http/palette-probes.test.ts` (spec-016 §8): control and bidi characters escaped, no
+  escape split by the cut; a 10 000-character title cut at 200; 300 astral characters cut at a code
+  point, no lone surrogate; an id of 300 characters dropped and counted; 5 001 elements →
+  `elementsMore: 1`; 501 actions → `actionsMore: 1`; rows past 4 MiB counted. A cost probe of the
+  cut and escape: N versus 2N titles grow linearly (dl-020 action 2: the only text work is the
+  slice and `repositoryText`).
+- `test/contracts/api-palette-schema.test.ts`: valid and invalid bodies against
+  `contracts/api/palette.schema.json` (`additionalProperties: false`; `actionsState` enum;
+  `action` enum of `today.schema.json`) and the `@wingfoil-ui/contracts` type in `contracts/src/api.ts`.
+
+**Security probes:** none beyond the sanitiser and the hostile-text tests above (the route reads what
+`/elements` and `/today` read, no parser of repository text added, no git process).
+
+**Size:** about one active day; no split proposed. No gap or contradiction between task and spec
+beyond AC-1's wording, read as above.

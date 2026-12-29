@@ -96,6 +96,7 @@ JSON; every request and response body has a schema in `contracts/api/`.
 | `GET /api/settings`, `PUT /api/settings` | UI settings (C4, local state) | v0.2 |
 | `GET /api/p/:pid/progress` | progress card figures (spec-005 §4): body spec-012 §3 | v0.3 |
 | `GET /api/p/:pid/traceability?scope=` | traceability (R5): `scope` ∈ `current` (default), `project`; body spec-012 §4 | v0.3 |
+| `GET /api/p/:pid/palette` | the command palette's index (S6): the live elements and the *Requires you* actions of the remembered role view, bounded (5 000 elements, 500 actions, 4 MiB encoded) and written as repository texts; body and bounds spec-016 §2 | v0.3.3 |
 | `GET /api/p/:pid/events/memory?before=&limit=` | Memory events (spec-002 §3) | v0.2 (Updates), v0.3 (Recent activity, `limit=5`, spec-012 §6), v0.4 (Timeline, R6 — moved from v0.3, RP3-7) |
 | `GET /api/p/:pid/git/log?branch=&author=&q=&before=` | git tree (R7) | v0.4 (moved from v0.3, RP3-7) |
 | `POST /api/p/:pid/ingestions/:workflow` `{title, fields}` | ingestion start: `memory add` + `memory submit` (G5) | v0.4 (moved from v0.3, RP3-7) |
@@ -170,6 +171,7 @@ read → 500 `internal` (details in the log only).
 | Route | Schema |
 |-------|--------|
 | `GET /api/p/:pid/progress` | `progress.schema.json` (spec-012 §3); no query parameter (any → 400 `invalid-request`) |
+| `GET /api/p/:pid/palette` | `palette.schema.json` (spec-016 §2); no query parameter (any, `copy` included → 400 `invalid-request`, after the 404 of an unknown `:pid`); the elements and actions it cannot hold are counted in `elementsMore` / `actionsMore`; a refused action read answers `actionsState: "unavailable"`, never an error |
 | `GET /api/p/:pid/traceability?scope=` | `traceability.schema.json` (spec-012 §4); another `scope` value or parameter → 400 `invalid-request`, after the 404 of an unknown `:pid` |
 | `GET /api/p/:pid/elements` | `elements.schema.json` gains `missingCategories` per element and `missingReferences {shown, unreadable, capped}` (spec-012 §5) |
 | `GET /api/p/:pid/config` | `config.schema.json` gains `ui` (`ui-config.schema.json`, spec-012 §2: the effective values with their origin and the `ui.yaml` status and warning) |
@@ -718,3 +720,8 @@ goes away by itself when the stream reconnects. A network failure is not rendere
      key); no path (`--show-origin`) and no value beyond that email is read.
   4. A client that ignores `source` keeps working: the field is additive, the other properties of
      each shape are unchanged, and `additionalProperties: false` stays on every shape.
+
+- 2026-12-29 — `trunk:task-134-command-palette-server-the-palette-s-index` design: the route
+  `GET /api/p/:pid/palette` added to §3's two tables (v0.3.3); its body, bounds and failures are
+  defined once in spec-016 §2, §3 and §8 (approved, N-152), not repeated here. No other row or text
+  of this spec changes.
