@@ -109,9 +109,9 @@ async function start(options: { failLog?: boolean; failSearch?: boolean; failDna
 }
 
 describe('GET /api/p/:pid/palette — the index (spec-016 §2)', () => {
-  it("lists the live elements as /elements does, with short ids, and Alex's Requires you rows with their action", async () => {
+  it("lists the live elements as /elements does, with short ids, and Morgan's Requires you rows with their action", async () => {
     const c = await start();
-    await c.become(memberByName('Alex').email);
+    await c.become(memberByName('Morgan').email);
     const list = await c.get(`/api/p/${c.pid}/elements`);
     const today = await c.get(`/api/p/${c.pid}/today`);
     const res = await c.get(`/api/p/${c.pid}/palette`);
