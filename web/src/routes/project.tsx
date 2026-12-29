@@ -87,7 +87,7 @@ function ProjectLayout(): ReactNode {
         <Outlet />
       </main>
       {panel !== undefined && !onElementPage && <SidePanel key={pid} pid={pid} eid={panel} />}
-      <Palette key={pid} pid={pid} />
+      <Palette key={`palette-${pid}`} pid={pid} />
     </HowToJoinProvider>
   );
 }
