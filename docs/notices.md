@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:decision-trunk-task-134-command-palette-server-the-palette-s-index/refactor/5 -->
 ### N-210 · 2026-12-29 · trunk:task-134-command-palette-server-the-palette-s-index
 
-- **Status:** open
+- **Status:** closed 2026-12-29T18:11:40Z — approved by the approver: Approved: bring the allow-list change of task-136 into this branch, the same one-line edit of test/docs/public-text.allow-list.ts, byte for byte. Do not reword the note of task-136: the same example path is now also in docs/notices.md and in the run record, so rewording alone leaves the test red. Merge the phase branch last, then run npm test -- test/docs/public-text.test.ts and npm test -- test/lint before handing back.
 - **Kind:** decision
 - **Opened:** 2026-12-29T17:36:44Z
 - **Line:** trunk
 - **Element:** trunk:task-134-command-palette-server-the-palette-s-index
 - **Reason:** decision (run task-134-command-palette-server-the-palette-s-index/refactor/5): coverage fails only on test/docs/public-text.test.ts, because the merged task-136 note names `/home/x` at line 165 and task-136's allow-list entry isn't on this branch. Approve rewording that note in the Memory checkout (or bringing task-136's allow-list change in) so the gates can pass?
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-210 --reason "<ruling>" [--reject]`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-134-command-palette-server-the-palette-s-index -->
 ### N-209 · 2026-12-29 · trunk:task-134-command-palette-server-the-palette-s-index
