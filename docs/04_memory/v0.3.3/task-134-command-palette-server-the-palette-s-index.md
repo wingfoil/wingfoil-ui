@@ -137,3 +137,13 @@ fixtures as `today-routes.test.ts`):
 
 **Size:** about one active day; no split proposed. No gap or contradiction between task and spec
 beyond AC-1's wording, read as above.
+
+### green (2026-12-29, developer)
+
+`trunk:task-134-command-palette-server-the-palette-s-index`. Code at `e42d47d2` (route
+`GET /api/p/:pid/palette` in `project-routes.ts`, `todayRowsOf` shared with `todayOf`,
+`contracts/api/palette.schema.json`, `PaletteResponse`), CHANGELOG *Unreleased* in the commit after.
+`npm run test -- <palette-routes, palette-probes, api-palette-schema, today-routes>`: 4 files, 42
+tests passed, red's tests untouched. `typecheck`, `lint`, `format:check` clean. The schema's state
+enum is `shown | not-in-team | unavailable`. Not run here: `test:contract`, `docs:api`, the index's
+size on this repository (spec-016 §2) — left to the gates run and refactor/review.
