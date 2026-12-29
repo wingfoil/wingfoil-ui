@@ -11,17 +11,6 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:halt-trunk-rejected-task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
-### N-212 · 2026-12-29 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
-
-- **Status:** open
-- **Kind:** halt
-- **Opened:** 2026-12-29T20:27:13Z
-- **Line:** trunk
-- **Element:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
-- **Reason:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository rejected 2 times in review: rule it first (npx wingfoil memory history task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository)
-- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
-
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-134-command-palette-server-the-palette-s-index -->
 ### N-211 · 2026-12-29 · trunk:task-134-command-palette-server-the-palette-s-index
 
@@ -39,6 +28,17 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:halt-trunk-rejected-task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
+### N-212 · 2026-12-29 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+
+- **Status:** closed 2026-12-29T20:34:21Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-29T20:27:13Z
+- **Line:** trunk
+- **Element:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+- **Reason:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository rejected 2 times in review: rule it first (npx wingfoil memory history task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
 
 <!-- key:decision-trunk-task-134-command-palette-server-the-palette-s-index/refactor/5 -->
 ### N-210 · 2026-12-29 · trunk:task-134-command-palette-server-the-palette-s-index
