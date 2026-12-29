@@ -8,6 +8,7 @@ import type {
   DirectiveList,
   ElementList,
   MemoryEventsPage,
+  PaletteResponse,
   ProjectConfig,
   ProjectHeaderResponse,
   ProjectListResponse,
@@ -174,5 +175,16 @@ export function progressQuery(pid: string) {
   return queryOptions({
     queryKey: queryKeys.project(pid, 'progress'),
     queryFn: ({ signal }) => apiGet<Progress>(`${projectPath(pid)}/progress`, signal),
+  });
+}
+
+/**
+ * `GET /api/p/:pid/palette`: the command palette's index, the live elements and the pending actions
+ * (spec-016 §2). Read when the palette first opens; a `repo` event refetches it like the other reads.
+ */
+export function paletteQuery(pid: string) {
+  return queryOptions({
+    queryKey: queryKeys.project(pid, 'palette'),
+    queryFn: ({ signal }) => apiGet<PaletteResponse>(`${projectPath(pid)}/palette`, signal),
   });
 }

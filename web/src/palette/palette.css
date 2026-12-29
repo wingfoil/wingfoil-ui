@@ -1,0 +1,79 @@
+/* The command palette (task-135): the header button and the dialog. */
+
+.palette-keys {
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--color-text-2);
+}
+
+.palette-modal {
+  width: min(640px, 100%);
+}
+
+.palette {
+  gap: var(--space-2);
+}
+
+.palette-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.palette-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.palette-input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.palette-notes p {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: 13px;
+}
+
+.palette-notes .muted {
+  color: var(--color-text-muted);
+}
+
+.palette-list {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.palette-option {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.palette-option[aria-selected='true'] {
+  background: var(--color-surface-2);
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.palette-option[aria-disabled='true'] {
+  cursor: default;
+}
+
+.palette-option .muted {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.palette-soon {
+  margin-inline-start: var(--space-2);
+}

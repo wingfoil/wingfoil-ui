@@ -45,6 +45,8 @@ export const AREAS = [
   'common',
   // task-067: Traceability (spec-008 §2, an area added the same way).
   'traceability',
+  // task-135: the command palette (spec-016).
+  'palette',
 ];
 
 /**
