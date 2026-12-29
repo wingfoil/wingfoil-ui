@@ -111,3 +111,16 @@ Classification of the acceptance criteria:
 
 Size check: about one active day, within one task. Security probes: none beyond the rendering
 probe above (the server's probes are task-134's).
+
+### Green (developer)
+
+`web/src/palette/` (`rank.ts`, `entries.ts`, `Palette.tsx`, `palette.css`), `paletteQuery` in
+`api/queries.ts`, the `palette.*` strings (area `palette` added to `web/scripts/catalogue.mjs`),
+`<Palette>` mounted in the project layout (`routes/project.tsx`). `npm run test -- test/web/palette`:
+31 passed (rank 13, dialog 18); `npm run typecheck` and `npm run lint` clean. Findings:
+React Aria's `Dialog` and `Button` do not forward `aria-modal` / `aria-keyshortcuts`, so the dialog
+sets `aria-modal` through a ref and the header button is a plain `<button>`; the focus returns to the
+opener by an explicit restore (a click outside moves the focus to `body`, where React Aria's restore
+is lost), and Escape also closes from a document listener for the same reason. Not done in this
+step (later phases): the e2e run on the three engines, `docs/user-guide.md`, `ux-reference.md` and
+`CHANGELOG.md` (AC-4).
