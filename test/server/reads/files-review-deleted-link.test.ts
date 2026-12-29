@@ -44,7 +44,13 @@ it('reads no bytes when the descriptor opened for content is already oversized (
         return bytes;
       },
     };
-    const result = await readFileView(root, 'grow.txt', { roots: [], memory: [], governance: [] }, fs, async () => []);
+    const result = await readFileView(
+      root,
+      'grow.txt',
+      { roots: [], memory: [], governance: [] },
+      fs,
+      async () => [],
+    );
     expect(result.type).toBe('too-large');
     expect(bytesRead).toBe(0);
     expect(result.size).toBe(MAX_FILE_VIEW_BYTES * 2);
