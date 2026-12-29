@@ -14,7 +14,7 @@ bug: []                # optional — LIST of bug ids this task closes. Two case
                        # task already owns the ground. Each bug listed moves with its own verbs (`.wingfoil/memory.yaml`):
                        # the approver's `memory approve` triaged -> planned, `memory submit` planned -> in-progress when
                        # this task starts and in-progress -> in-review at its review (`bug.sync_state`, R-10, dl-025), then the approver's approves
-depends_on: ["task-134-command-palette-server-the-palette-s-index", "task-135-command-palette-web-the-k-dialog", "task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository", "task-137-files-web-the-tree-and-the-read-only-viewer", "task-138-timeline-server-memory-changes-per-day-from-wf-commits", "task-139-timeline-web-the-time-axis", "task-140-git-tree-server-commits-with-lanes", "task-141-git-tree-web-lanes-filters-and-the-commit-s-files-and-element", "task-142-spike-a-structural-guard-for-the-automatic-update"]         # optional — ids of tasks whose Execution Notes constrain this one; authored at planning time, may be appended during design
+depends_on: ["task-134-command-palette-server-the-palette-s-index", "task-135-command-palette-web-the-k-dialog", "task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository", "task-137-files-web-the-tree-and-the-read-only-viewer", "task-138-timeline-server-memory-changes-per-day-from-wf-commits", "task-139-timeline-web-the-time-axis", "task-140-git-tree-server-commits-with-lanes", "task-141-git-tree-web-lanes-filters-and-the-commit-s-files-and-element", "task-142-spike-a-structural-guard-for-the-automatic-update", "task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width"]         # optional — ids of tasks whose Execution Notes constrain this one; authored at planning time, may be appended during design
 flow: "direct — a wave gate task: no red-first criterion, its checks run in green"               # optional — "direct — <reason>" for a task with no red-first criterion (a gate task, a characterization-only task): the runner skips its red (dl-028); empty = test-first
 tmpl_version: 260703   # Orignal template version
 ---
@@ -23,12 +23,13 @@ tmpl_version: 260703   # Orignal template version
 
 The gate of Wave 2, the last wave of `patch-v0.3.3` — items 11 … 15 of the scope approved as N-146
 (the command palette, Files, the timeline's time axis and git tree, the automatic update spike;
-task-134 … task-142) — run by the script runner as a task (`release-planning` › *build-backlog*,
-dl-025). It checks the phase branch `design/dev-loop_v0.3.3` after the wave's last merge, records
-the wave, brings the phase branch into `main`, and, as the last wave's gate, moves the runner's line
-back to `main` before `pre-release-checks` (`wingfoil-cli` rule 13). When WingFoil v0.4 is released
-before this wave ends, what is finished closes v0.3.3 and the rest moves to v0.4.1 (dl-021 Decision
-5): the gate then runs on what the wave finished, and names what moved.
+task-134 … task-142) and item 16, the fix of bug-072 (task-144) — run by the script runner as a task
+(`release-planning` › *build-backlog*, dl-025). It checks the phase branch `design/dev-loop_v0.3.3`
+after the wave's last merge, records the wave, brings the phase branch into `main`, and, as the last
+wave's gate, moves the runner's line back to `main` before `pre-release-checks` (`wingfoil-cli` rule
+13). When WingFoil v0.4 is released before this wave ends, what is finished closes v0.3.3 and the
+rest moves to v0.4.1 (dl-021 Decision 5): the gate then runs on what the wave finished, and names
+what moved.
 
 **Backlog items:** GOV (the wave gate, dl-020 actions 3 and 4, dl-025)
 
