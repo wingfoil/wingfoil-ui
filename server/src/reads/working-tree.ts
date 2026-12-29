@@ -23,6 +23,7 @@ import {
   nodeReadFs,
   NotRegularFileError,
   readConfined,
+  readRegularBytes,
   type ReadFs,
 } from './confine.js';
 
@@ -46,9 +47,16 @@ function kindOf(entry: Pick<Dirent, 'isFile' | 'isDirectory' | 'isSymbolicLink'>
   return 'other';
 }
 
-/** {@link TreeFs} on the local file system. */
-export const nodeTreeFs: TreeFs = {
+/** {@link TreeFs} plus the raw bytes of a file (task-136, spec-014 §4): the Files routes' port. */
+export interface FilesFs extends TreeFs {
+  /** The bytes of a regular file, at most `limit` (default 1 MiB + 1), same descriptor rules as `readFile`. */
+  readBytes(file: string, limit?: number): Promise<Buffer>;
+}
+
+/** {@link TreeFs} on the local file system, with the bytes read of {@link FilesFs}. */
+export const nodeTreeFs: FilesFs = {
   ...nodeReadFs,
+  readBytes: (file, limit = 1024 * 1024 + 1) => readRegularBytes(file, limit),
   kind: async (file) => kindOf(await lstat(file)),
   list: async (dir) => (await readdir(dir, { withFileTypes: true })).map((d) => ({ name: d.name, kind: kindOf(d) })),
   links: async (file) => (await lstat(file)).nlink,
@@ -101,7 +109,7 @@ const HIDDEN_DIRS = new Set(['.git', 'node_modules']);
 const GOVERNANCE_DIR = '.wingfoil';
 
 /** `rel` normalised (POSIX, NFC, no trailing `/`), or `undefined` when it leaves the project. */
-function normalise(rel: string): string | undefined {
+export function normalise(rel: string): string | undefined {
   if (rel.includes('\0') || path.posix.isAbsolute(rel) || path.win32.isAbsolute(rel)) return undefined;
   const clean = path.posix.normalize(rel.normalize('NFC').replace(/\/+$/, '') || '.');
   return clean === '..' || clean.startsWith('../') ? undefined : clean;
@@ -124,7 +132,7 @@ export function documentationScope(input: {
   };
 }
 
-const under = (rel: string, dir: string): boolean => dir === '.' || rel === dir || rel.startsWith(`${dir}/`);
+export const under = (rel: string, dir: string): boolean => dir === '.' || rel === dir || rel.startsWith(`${dir}/`);
 
 /**
  * True when the folder `rel` (normalised, project-relative) is a documentation folder: under a root,
@@ -143,12 +151,12 @@ export function inDocumentationScope(scope: DocumentationScope, rel: string): bo
 }
 
 /** `rel` of `real` against the real root, POSIX. */
-function relativeTo(realRoot: string, real: string): string {
+export function relativeTo(realRoot: string, real: string): string {
   return path.relative(realRoot, real).split(path.sep).join('/') || '.';
 }
 
 /** The confined real path of `rel`, or a {@link WorkingTreeError} (`outside` / `missing`). */
-async function confine(root: string, rel: string, fs: ReadFs): Promise<string> {
+export async function confine(root: string, rel: string, fs: ReadFs): Promise<string> {
   try {
     return await confinedPath(root, root, rel, fs);
   } catch (error) {

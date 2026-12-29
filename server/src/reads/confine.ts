@@ -41,7 +41,7 @@ const CHUNK = 64 * 1024;
  * without blocking on a FIFO, `fstat`-ed (a regular file only), then read from the descriptor —
  * the object checked is the object read — at most `limit` bytes.
  */
-async function readRegularFile(file: string, limit: number): Promise<string> {
+export async function readRegularBytes(file: string, limit: number): Promise<Buffer> {
   let handle;
   try {
     handle = await open(file, OPEN_FLAGS);
@@ -61,10 +61,14 @@ async function readRegularFile(file: string, limit: number): Promise<string> {
       chunks.push(buffer.subarray(0, bytesRead));
       total += bytesRead;
     }
-    return Buffer.concat(chunks, total).toString('utf8');
+    return Buffer.concat(chunks, total);
   } finally {
     await handle.close();
   }
+}
+
+async function readRegularFile(file: string, limit: number): Promise<string> {
+  return (await readRegularBytes(file, limit)).toString('utf8');
 }
 
 /** {@link ReadFs} on the local file system. */

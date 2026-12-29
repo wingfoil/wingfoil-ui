@@ -94,13 +94,14 @@ import { DirectReadError } from '../reads/confine.js';
 import { shortIdsOf, type ShortIds } from '../reads/short-id.js';
 import { resolveStates } from '../reads/memory-yaml.js';
 import { directiveKind, directivesInForce, overriddenBuiltIns, ProjectReads } from '../reads/project-reads.js';
+import { listFiles, parseTreeStatus, readFileView, type StatusRows } from '../reads/files.js';
 import {
   documentationIndex,
   documentationScope,
-  listDirectory,
-  readWorkingTreeFile,
+  nodeTreeFs,
   WorkingTreeError,
   type DocumentationScope,
+  type FilesFs,
 } from '../reads/working-tree.js';
 import type { ElementEvents, ProjectSnapshot, SnapshotView } from '../snapshot/snapshot.js';
 import { REPO_STATE_HEADER, repoStateHeader, type RepoState } from '../snapshot/state.js';
@@ -146,6 +147,8 @@ export interface ProjectRoutesOptions {
    * without it the summary route is not registered.
    */
   projects?: ProjectList;
+  /** The read port of the Files routes (default: the local file system); the tests' seam (task-136). */
+  treeFs?: FilesFs;
 }
 
 /** A read that failed in a way the API reports (spec-004 §5), with its HTTP status. */
@@ -1467,23 +1470,43 @@ export function registerProjectRoutes(app: FastifyInstance, options: ProjectRout
     { type: 'object', properties: { overridden: { enum: ['true', 'false'] } } },
   );
   route(`${PROJECT_PATH}/docs`, docs);
+  // task-136 (spec-014): the git status rows under a directory, or none when git cannot say.
+  const rowsOf =
+    (read: ProjectRead): StatusRows =>
+    async (dir) => {
+      try {
+        return parseTreeStatus(await read.snapshot.git.treeStatus(dir), read.snapshot.prefix);
+      } catch (error) {
+        if (!(error instanceof GitReadError)) throw error;
+        read.log.warn(gitReadLog(error), 'files: git status unavailable');
+        return undefined;
+      }
+    };
+  const filesFs = options.treeFs ?? nodeTreeFs;
   route<object, { path?: string }>(
     `${PROJECT_PATH}/files/tree`,
     async (read, _p, query) => {
-      const tree = await listDirectory(read.root, query.path ?? '', await read.documentationScope());
-      // An entry's name is shown, its path is the address (task-072 D72-7).
-      return { ...tree, entries: tree.entries.map((e) => ({ ...e, name: repositoryText(e.name) })) };
+      const tree = await listFiles(read.root, query.path ?? '', await read.documentationScope(), filesFs, rowsOf(read));
+      // `name` and `path` are keys, `label` is what the page shows (spec-014 §5).
+      return { ...tree, entries: tree.entries.map((e) => ({ ...e, label: repositoryText(e.name) })) };
     },
-    pathQuery(false),
+    { ...pathQuery(false), properties: { path: { type: 'string' }, meta: { not: {} } } },
   );
-  route<object, { path: string }>(
+  route<object, { path: string; meta?: string }>(
     `${PROJECT_PATH}/files/content`,
     async (read, _p, query) => {
-      const file = await readWorkingTreeFile(read.root, query.path, await read.documentationScope());
+      const file = await readFileView(
+        read.root,
+        query.path,
+        await read.documentationScope(),
+        filesFs,
+        rowsOf(read),
+        query.meta === 'true',
+      );
       // The path is the address; the label is what the page shows (task-072 D72-6).
       return { ...file, label: repositoryText(file.path) };
     },
-    pathQuery(true),
+    { ...pathQuery(true), properties: { path: { type: 'string' }, meta: { enum: ['true'] } } },
   );
   // task-031 (v0.2): query parameters checked in the handlers, after the project lookup (404 first).
   route<object, Record<string, unknown>>(`${PROJECT_PATH}/today`, (read, _p, query) => todayOf(read, query));

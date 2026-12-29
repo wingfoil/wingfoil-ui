@@ -2,9 +2,9 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://wingfoil-ui.local/contracts/api/file-content.schema.json",
   "title": "GET /api/p/:pid/files/content",
-  "description": "The content of one file of the documentation scope (v0.1), confined to the repository (REQ-SEC-06). A refused path is a 404 not-found with detail.kind outside, missing, not-allowed or too-large.",
+  "description": "One file of the project's working tree (R8, spec-014 §4), confined to the project (REQ-SEC-06). type is text, binary or too-large (absent with meta=true); content and lines only for text. A refused path is a 404 not-found with detail.kind outside, missing or not-allowed.",
   "type": "object",
-  "required": ["path", "label", "size", "content"],
+  "required": ["path", "label", "size"],
   "properties": {
     "path": {
       "type": "string"
@@ -17,9 +17,37 @@
       "type": "integer",
       "minimum": 0
     },
+    "type": {
+      "enum": ["text", "binary", "too-large"]
+    },
     "content": {
       "type": "string"
+    },
+    "lines": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "status": {
+      "enum": ["unchanged", "modified", "added", "deleted", "untracked", "conflicted", "changed", "ignored"]
     }
   },
+  "allOf": [
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "text" } } },
+      "then": { "required": ["content", "lines"], "properties": { "content": {}, "lines": {} } }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "enum": ["binary", "too-large"] } } },
+      "then": {
+        "properties": { "content": {}, "lines": {} },
+        "not": {
+          "anyOf": [
+            { "required": ["content"], "properties": { "content": {} } },
+            { "required": ["lines"], "properties": { "lines": {} } }
+          ]
+        }
+      }
+    }
+  ],
   "additionalProperties": false
 }

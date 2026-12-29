@@ -39,6 +39,17 @@ export const UNBORN_HEAD = '0'.repeat(40);
 /** The arguments of each read: the closed list this module runs. */
 export const GIT_READ_ARGS = {
   status: ['--no-optional-locks', 'status', '--porcelain=v2', '--branch', '-z', '--untracked-files=all'],
+  // task-136 (spec-014 §3): the rows of one directory of the working tree, ignored ones included.
+  treeStatus: [
+    '--no-optional-locks',
+    '--literal-pathspecs',
+    'status',
+    '--porcelain=v1',
+    '-z',
+    '--no-renames',
+    '--untracked-files=normal',
+    '--ignored=matching',
+  ],
   // bug-029: the author's email as WingFoil resolves it (`author.email`, then `user.email`).
   email: ['--no-optional-locks', 'config', '-z', '--get-regexp', '^(author|user)\\.email$'],
   // task-129: the same read with the scope of each setting (`scope\tkey\nvalue`), for the source.
@@ -445,6 +456,15 @@ export class GitReads {
   /** HEAD and the working tree (one process). */
   async status(): Promise<WorkingTreeStatus> {
     return parseStatus((await this.read(GIT_READ_ARGS.status)).stdout);
+  }
+
+  /**
+   * The raw `status --porcelain=v1 -z` rows under `dir` (task-136, spec-014 §3): `dir` is relative to
+   * the project folder (`.` for the root), a literal pathspec after `--`; paths of the output are
+   * relative to the repository's top level.
+   */
+  async treeStatus(dir: string): Promise<string> {
+    return (await this.read([...GIT_READ_ARGS.treeStatus, '--', dir])).stdout;
   }
 
   /**
