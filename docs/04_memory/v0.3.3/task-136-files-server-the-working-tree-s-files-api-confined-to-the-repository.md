@@ -128,6 +128,24 @@ repository text. Its cost is bounded by the listing's 5 000 entries and one `sta
 red's `files-tree.test.ts` asserts the growth between N and 2N rows of the output (the parse is
 linear: one pass, a map by first path segment).
 
+### red (2026-12-29)
+
+Tests committed on the task branch: `test/server/http/files-routes.test.ts` (AC-1 tree and status, AC-2
+content, AC-3 confinement on both routes, the parent-directory swap, FIFO, hard link, governed link;
+real git on a copy of the `custom` fixture) and `test/contracts/api-files-schema.test.ts` (AC-4
+schemas). 30 of 46 fail, for the missing feature (a run of both files).
+
+**Seam for green (fixed by the tests):** `registerProjectRoutes(app, { store, snapshots, treeFs })`
+takes an optional `treeFs` (the `TreeFs` port plus `readBytes(file): Promise<Buffer>`); every byte
+the two routes read goes through it (the recording port and the swap are built on it). The
+snapshot's `fs` option does not reach these routes today. Left to the green phase and not red here:
+the `git: "unavailable"` cases (not a git repository, a submodule), a project in a sub-folder (prefix
+`P`), `GIT_TRACE` and the `.git` snapshot, the parser growth probe and the amended assertions of
+`working-tree.test.ts`, `project-routes.test.ts`, `repository-text.test.ts`, `text-sweep.test.ts` —
+they need a fixture or a test seam the design leaves to green's first stop. A few tests pass already
+(a doubly encoded separator → `missing`, `.wingfoil/` → `not-allowed`, schema rejections): they are
+characterization of what must stay.
+
 **Findings for red:** the spec's `status` values `ignored` and `changed` appear only in the cases
 spec-014 §3 names; `name` becomes raw and `label` escaped — the existing route test that expects an
 escaped `name` (`test/server/http/project-routes.test.ts`, `repository-text.test.ts`,
