@@ -18,7 +18,7 @@ import { createLogger } from '../../../server/src/logging.js';
 import type { Snapshots } from '../../../server/src/snapshot/snapshots.js';
 import { createMemoryStateStore } from '../../../server/src/state/memory-store.js';
 import { buildFixture, copyFixture, memberByName, type Fixture } from '../../harness/fixtures/index.js';
-import { HEAVY_MS } from '../../harness/load.js';
+import { binTestMs, HEAVY_MS } from '../../harness/load.js';
 import { git } from '../../harness/run.js';
 import { TempWorkspace } from '../../harness/temp-workspace.js';
 import { auditedSnapshots } from '../snapshot/support.js';
@@ -106,19 +106,19 @@ describe('GET /api/p/:pid/palette — the action cap (spec-016 §2, R134-1)', ()
     'lists 500 actions and counts the rest in actionsMore',
     async () => {
       const email = memberByName('Morgan').email;
-      // The Requires you ids of the real fixture, as /today answers them, are the templates to repeat.
-      const probe = await start({ email });
-      const today = await probe.get('today');
-      const templates = new Set<string>(today.body.requiresYou.map((r: any) => r.element.id));
-      expect(templates.size).toBeGreaterThan(0);
+      // One console: every real match is repeated 501 times, so whichever rows /today lists under
+      // Requires you (the ones the identity may act on) come out more than 500 times.
       const c = await start({
         email,
         matches: (real) => [
           ...real,
-          ...Array.from({ length: 501 }, (_, i) => {
-            const base = real.find((m) => templates.has(m.id))!;
-            return { ...base, id: `${base.id}-copy-${String(i)}`, title: `Copy ${String(i)}` };
-          }),
+          ...real.flatMap((base) =>
+            Array.from({ length: 501 }, (_, i) => ({
+              ...base,
+              id: `${base.id}-copy-${String(i)}`,
+              title: `Copy ${String(i)}`,
+            })),
+          ),
         ],
       });
       const full = await c.get('today');
@@ -164,11 +164,12 @@ describe('GET /api/p/:pid/palette — the cost of the cut and the escape (spec-0
   it(
     '2N titles cost at most 3 × the N titles plus a constant',
     async () => {
+      // one-console-per-test: kept — a first read is memoised per console, so each measured size needs fresh consoles (two runs of each).
       const base = await firstRead(1_000);
       const doubled = await firstRead(2_000);
       expect(doubled).toBeLessThanOrEqual(3 * base + 750);
     },
-    HEAVY_MS,
+    binTestMs(4),
   );
 });
 
