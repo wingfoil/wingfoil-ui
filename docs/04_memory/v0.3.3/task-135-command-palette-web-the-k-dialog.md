@@ -65,3 +65,49 @@ v0.4 and later). Planned in `sprint-planning-rel-v0.3.3-plan` (Sprint `sprint-00
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### Design (developer, as architect)
+
+Read: spec-016 §4–§6, §9 (approved); `command-palette.feature` (S-20.1 … S-20.5);
+`contracts/src/palette.ts` (task-134's `PaletteResponse`, done); `web/src/routes/nav.ts`
+(`staticData.nav`), `web/src/shell/Shell.tsx` (header: `ProjectSwitcher`, `HeaderSlotTarget`),
+`shell/switch-target.ts`, `element/SidePanel.tsx` (`trackPanel`, the opener's focus return),
+`configuration/UsePreset.tsx` and `shell/RemoveProjectDialog.tsx` (the `Modal`/`ModalOverlay`
+dialogs). No tech-spec is missing: spec-016 defines the entries, ranking, shortcut, pattern and
+dismissal. The existing `keydown` handlers are Escape-only (spec-016 §6), so the ⌘K rule does not
+collide with a field.
+
+Reading recorded (spec-016 *Consequences*): AC-2 "the backdrop close" is not built — the palette
+closes with Close and Escape only (`ux-reference.md` §5 *Modal dismissal*).
+
+Plan (`web/src/palette/`):
+- `rank.ts` — pure ranking of spec-016 §5 (ranks 1–4, kind tie order, empty query, cap 50, total).
+- `entries.ts` — builds pages (from the route tree), projects (`/api/projects`, `ok`, not the
+  current one, key from `switchTarget`), the disabled ingestion entry, elements and actions
+  (from `GET /api/p/:pid/palette`; path segments through `encodeURIComponent`).
+- `PaletteDialog.tsx` — `ModalOverlay` with `isDismissable={false}`, `role=dialog`, combobox input
+  plus listbox (`aria-activedescendant`, `aria-selected`, `aria-disabled`), texts outside the
+  listbox, polite live region "N results" after 200 ms; Escape stopped so an element panel below
+  stays; Enter closes then navigates; focus returns to the opener.
+- `use-palette-shortcut.ts` + a header *Search* button (`aria-keyshortcuts`), only under
+  `/p/<pid>/…`; Ctrl/⌘+K at the document, `preventDefault`, not taken in another text field.
+- `paletteQuery(pid)` in `api/queries.ts`, refetched on the state-change event; strings in
+  `i18n`; `docs/user-guide.md`, `ux-reference.md`, `CHANGELOG.md` *Unreleased*.
+
+Classification of the acceptance criteria:
+- US-S-20 / AC-1 — S-20.1, S-20.2, S-20.4, S-20.5: **red first**, one e2e each titled with its
+  scenario id (kanban fixture + custom fixture). S-20.3: **red first**, but it needs task-139's
+  *Timeline* route; if absent when this task runs, the e2e is written against a page that exists
+  and S-20.3 is verified at the Wave 2 gate task-143 (spec-016 §9).
+- `rank.ts` unit tests (ranks, ties, empty query, cap 50): **red first** (new pure code).
+- AC-2 — dialog behaviour (Close and Escape, no outside-click close, focus return, Escape over
+  the panel, arrow keys wrapping, `aria-activedescendant`, count announced, shortcut not taken in
+  a field, closes when pressed in the palette's input): **red first** (component and e2e).
+- AC-3 — axe with the palette open, both themes (0 serious/critical): **red first** (e2e); the
+  three-engine run and the approver's inspection are gate evidence.
+- AC-4 — strings, docs, CHANGELOG: **characterization** (a string-catalogue test and a docs
+  check; no behaviour to drive red).
+- Page test: a title `<img src=x onerror=…>` shown as text: **red first**.
+
+Size check: about one active day, within one task. Security probes: none beyond the rendering
+probe above (the server's probes are task-134's).
