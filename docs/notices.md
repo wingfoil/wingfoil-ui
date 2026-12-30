@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:halt-trunk-stalled -->
+### N-214 · 2026-12-30 · trunk:task-135-command-palette-web-the-k-dialog
+
+- **Status:** open
+- **Kind:** halt
+- **Opened:** 2026-12-30T10:09:49Z
+- **Line:** trunk
+- **Element:** trunk:task-135-command-palette-web-the-k-dialog
+- **Reason:** trunk:task-135-command-palette-web-the-k-dialog failed its checks twice for the same reason with the head unchanged (1d53c4c2), line design/dev-loop_v0.3.3 at 32c6125a: tests-green: reject: the CI of 1d53c4c2 failed: gates failure (https://github.com/wingfoil/wingfoil-ui/actions/runs/52718152287); do what the check asks by hand, or fix the check, then --resume (with loop.on_halt: wait the line goes on by itself once the element's branch or the line moves)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 ## Closed
 
 <!-- runner:closed -->
