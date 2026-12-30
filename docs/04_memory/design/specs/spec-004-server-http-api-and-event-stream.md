@@ -733,3 +733,8 @@ goes away by itself when the stream reconnects. A network failure is not rendere
   tree entry (its `name` raw), `type`, `lines` and `status` of a file's content, the `meta=true`
   query parameter of `/files/content`, and the kind `too-large` retired from the 404 set of §5 (a
   file above 1 MiB answers 200 `type: "too-large"`). The text of §3 and §5 stays as approved.
+- 2026-12-30 — `trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits` design: the
+  route `GET /api/p/:pid/timeline/days` (days of Memory events, `skipped`, `truncated`, `first`) is
+  defined once by
+  `spec-015-timeline-and-git-tree-memory-events-per-day-and-commits-with-lanes` §2 and §6; the text
+  of §3 stays as approved.
