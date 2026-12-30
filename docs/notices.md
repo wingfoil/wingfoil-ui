@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:halt-trunk-errors -->
 ### N-213 · 2026-12-29 · trunk:task-135-command-palette-web-the-k-dialog
 
-- **Status:** open
+- **Status:** closed 2026-12-30T07:56:07Z — resumed by the approver
 - **Kind:** halt
 - **Opened:** 2026-12-29T23:48:49Z
 - **Line:** trunk
 - **Element:** trunk:task-135-command-palette-web-the-k-dialog
 - **Reason:** 3 errors in a row, the last: tests-green: reject: the CI of 7369cab1 failed: gates failure (https://github.com/wingfoil/wingfoil-ui/actions/runs/52637477329); fix the cause first (npx wingfoil agent list)
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-134-command-palette-server-the-palette-s-index -->
 ### N-211 · 2026-12-29 · trunk:task-134-command-palette-server-the-palette-s-index
