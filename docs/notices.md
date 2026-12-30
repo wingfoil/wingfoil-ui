@@ -33,20 +33,20 @@ command it names.
 - **Reason:** task/task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository not updated with design/dev-loop_v0.3.3 before backlog-item.review@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository: merging design/dev-loop_v0.3.3 into it conflicts (Auto-merging CHANGELOG.md), and backlog-item.review@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository would see a stale branch; the step waits
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --check-git && cd <trunk worktrees>/task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.ext.allow=never -c protocol.fd.allow=never merge refs/heads/design/dev-loop_v0.3.3 (solve the conflict and commit in the task's worktree; the next run brings it level and launches backlog-item.review@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository)`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:blocked-trunk-task-135-command-palette-web-the-k-dialog/refactor/4 -->
 ### N-215 · 2026-12-30 · trunk:task-135-command-palette-web-the-k-dialog
 
-- **Status:** open
+- **Status:** closed 2026-12-30T14:30:18Z — flaky test today-progress.spec.ts:257, not caused by this branch: same failure in run 51583270391 on another branch; failed job of run 52718152287 re-run
 - **Kind:** blocked
 - **Opened:** 2026-12-30T10:52:06Z
 - **Line:** trunk
 - **Element:** trunk:task-135-command-palette-web-the-k-dialog
 - **Reason:** blocked (run task-135-command-palette-web-the-k-dialog/refactor/4): cannot read the failing CI log (gh run view refused in this headless run) and the failure does not reproduce locally in 321 Chromium e2e tests
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-215 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:halt-trunk-stalled -->
 ### N-214 · 2026-12-30 · trunk:task-135-command-palette-web-the-k-dialog
