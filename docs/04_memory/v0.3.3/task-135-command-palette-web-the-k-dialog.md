@@ -124,3 +124,12 @@ opener by an explicit restore (a click outside moves the focus to `body`, where 
 is lost), and Escape also closes from a document listener for the same reason. Not done in this
 step (later phases): the e2e run on the three engines, `docs/user-guide.md`, `ux-reference.md` and
 `CHANGELOG.md` (AC-4).
+
+### Refactor (developer)
+
+Reviewed `web/src/palette/` for clean-up: the dialog, `rank.ts` and `entries.ts` are single-purpose
+and need no restructuring (no behaviour change in this step). The AC-4 documents were written:
+`docs/user-guide.md` 0.74 (*The command palette*), `ux-reference.md` 1.50 (§3 *Search / ⌘K* as
+shipped), `CHANGELOG.md` *Unreleased*. Checks in the worktree: `npm run test -- test/web/palette`
+31 passed, `npm run typecheck`, `npm run lint` and `npm run format:check` clean. The three-engine
+e2e and axe runs are gate evidence (`gates.yml`), not run here.
