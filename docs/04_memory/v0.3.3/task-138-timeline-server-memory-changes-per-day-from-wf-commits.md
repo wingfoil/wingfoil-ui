@@ -64,3 +64,11 @@ task-139, so that one task lists each)
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+**Design (2026-12-30, developer as architect).**
+
+- Specs: `spec-015-timeline-and-git-tree-memory-events-per-day-and-commits-with-lanes` (approved) §1, §2, §6, §8, §9 define the route, the bounds and the tests; no spec is missing or needs revision. Process Notes added to spec-004 (§3) and spec-002 (§2, §4) as spec-015 Consequences ask. AC-4 "submitted at design" is met by spec-015.
+- Classification: AC-1 red-first (the day grouping, `GET /timeline/days`, do not exist); AC-2 red-first (fixture with each verb, merge, rewritten subject, damaged record, `wf(task): approve` -> `skipped: 2`; `parseMemoryLog` has no `skipped` list yet); AC-3 red-first (366/367 dates, 200 events per day, 2 000 per response, `wf(__proto__)` row, control and bidi characters, `TZ` day boundary); AC-4 characterization plus red-first for the schema (`timeline-days.schema.json` through `npm run test:contract`), CHANGELOG *Unreleased* and the docs.
+- Bounds chosen: range 366 dates; 200 events per day cut at a commit boundary; 2 000 events per response filled from the newest day; the git reads are the parse of spec-002, two processes per HEAD, run with the existing guards.
+- Security probes recorded: subject and author with control or bidi characters; `wf(__proto__): add x` as one more `byType` row; a hostile git configuration (guards of spec-010 hold for the parse); a huge history (the parse cap).
+- To record at green: first-open time of `/timeline/days` on the large fixture (spec-015 §2).

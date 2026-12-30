@@ -209,3 +209,8 @@ For each record:
   transition (W-15); §1 an event's `author`, `approver` and `reason` sanitised where the API
   serialises them, after the email matching (D13, bug-027). Review round 1 (the approver's OK):
   §4 the incremental reads move to v0.4 with R6; §1 rewrapped.
+- 2026-12-30 — `trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits` design: §2 and §4
+  stay as approved. The Timeline is served from this parse (two git processes per HEAD, no new
+  read), `parseMemoryLog` gains a `skipped` list apart from `warnings`, kept in the cached snapshot
+  (`spec-015-timeline-and-git-tree-memory-events-per-day-and-commits-with-lanes` §2); the incremental
+  reads of §4 stay deferred.
