@@ -11,16 +11,19 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:halt-trunk-rejected-task-138-timeline-server-memory-changes-per-day-from-wf-commits -->
-### N-217 · 2026-12-30 · trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-135-command-palette-web-the-k-dialog -->
+### N-220 · 2026-12-30 · trunk:task-135-command-palette-web-the-k-dialog
 
 - **Status:** open
-- **Kind:** halt
-- **Opened:** 2026-12-30T13:02:17Z
+- **Kind:** gate
+- **Opened:** 2026-12-30T18:03:45Z
 - **Line:** trunk
-- **Element:** trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
-- **Reason:** trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits rejected 2 times in review: rule it first (npx wingfoil memory history task-138-timeline-server-memory-changes-per-day-from-wf-commits)
-- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+- **Element:** trunk:task-135-command-palette-web-the-k-dialog
+- **Reason:** backlog-item.approve@task:task-135-command-palette-web-the-k-dialog waits for the approver
+- **Ready:** yes
+- **Head:** 222d7b2e
+- **Evidence:** run task-135-command-palette-web-the-k-dialog/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-220 --reason 'Approved backlog-item.approve@task:task-135-command-palette-web-the-k-dialog at 222d7b2e: run task-135-command-palette-web-the-k-dialog/review/3 completed'`
 
 <!-- key:refresh-trunk-task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
 ### N-216 · 2026-12-30 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
@@ -33,20 +36,53 @@ command it names.
 - **Reason:** task/task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository not updated with design/dev-loop_v0.3.3 before backlog-item.review@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository: merging design/dev-loop_v0.3.3 into it conflicts (Auto-merging CHANGELOG.md), and backlog-item.review@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository would see a stale branch; the step waits
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --check-git && cd <trunk worktrees>/task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.ext.allow=never -c protocol.fd.allow=never merge refs/heads/design/dev-loop_v0.3.3 (solve the conflict and commit in the task's worktree; the next run brings it level and launches backlog-item.review@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository)`
 
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:decision-trunk-task-135-command-palette-web-the-k-dialog/start/3 -->
+### N-219 · 2026-12-30 · trunk:task-135-command-palette-web-the-k-dialog
+
+- **Status:** closed 2026-12-30T17:55:30Z — approved by the approver: Inspected by the approver on this repository at 592762ae, light and dark, 1360 and 400 px, against ux-reference section 3 (Search / Ctrl+K) and section 5 (Modal dismissal): accepted. The AC-3 inspection is satisfied, not deferred to task-143. It stays valid at 0f11bb07, which changes only test/e2e/command-palette-scroll.spec.ts. Cite this ruling in the AC-3 evidence line and resubmit task-135.
+- **Kind:** decision
+- **Opened:** 2026-12-30T17:50:04Z
+- **Line:** trunk
+- **Element:** trunk:task-135-command-palette-web-the-k-dialog
+- **Reason:** decision (run task-135-command-palette-web-the-k-dialog/start/3): Do you inspect the command palette on this repository against ux-reference §3/§5 and record the result, or rule in writing that AC-3's inspection is deferred to the Wave 2 gate task-143, so task-135 can be resubmitted?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-219 --reason "<ruling>" [--reject]`
+
+<!-- key:halt-trunk-rejected-task-135-command-palette-web-the-k-dialog -->
+### N-218 · 2026-12-30 · trunk:task-135-command-palette-web-the-k-dialog
+
+- **Status:** closed 2026-12-30T17:47:28Z — Inspected by the approver on this repository at 592762ae, light and dark, 1360 and 400 px, against ux-reference section 3 (Search / Ctrl+K) and section 5 (Modal dismissal): accepted, AC-3 inspection satisfied (R135-4); it stays valid for a rework that changes tests only. R135-5: change only test/e2e/command-palette-scroll.spec.ts, wait for the loaded index and its expected entries before counting the options, no fixed sleep.
+- **Kind:** halt
+- **Opened:** 2026-12-30T17:15:02Z
+- **Line:** trunk
+- **Element:** trunk:task-135-command-palette-web-the-k-dialog
+- **Reason:** trunk:task-135-command-palette-web-the-k-dialog rejected 2 times in review: rule it first (npx wingfoil memory history task-135-command-palette-web-the-k-dialog)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:halt-trunk-rejected-task-138-timeline-server-memory-changes-per-day-from-wf-commits -->
+### N-217 · 2026-12-30 · trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
+
+- **Status:** closed 2026-12-30T14:30:29Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-30T13:02:17Z
+- **Line:** trunk
+- **Element:** trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
+- **Reason:** trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits rejected 2 times in review: rule it first (npx wingfoil memory history task-138-timeline-server-memory-changes-per-day-from-wf-commits)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 <!-- key:blocked-trunk-task-135-command-palette-web-the-k-dialog/refactor/4 -->
 ### N-215 · 2026-12-30 · trunk:task-135-command-palette-web-the-k-dialog
 
-- **Status:** open
+- **Status:** closed 2026-12-30T14:30:18Z — flaky test today-progress.spec.ts:257, not caused by this branch: same failure in run 51583270391 on another branch; failed job of run 52718152287 re-run
 - **Kind:** blocked
 - **Opened:** 2026-12-30T10:52:06Z
 - **Line:** trunk
 - **Element:** trunk:task-135-command-palette-web-the-k-dialog
 - **Reason:** blocked (run task-135-command-palette-web-the-k-dialog/refactor/4): cannot read the failing CI log (gh run view refused in this headless run) and the failure does not reproduce locally in 321 Chromium e2e tests
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-215 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:halt-trunk-stalled -->
 ### N-214 · 2026-12-30 · trunk:task-135-command-palette-web-the-k-dialog
