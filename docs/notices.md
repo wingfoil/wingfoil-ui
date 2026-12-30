@@ -11,17 +11,6 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:halt-trunk-rejected-task-135-command-palette-web-the-k-dialog -->
-### N-218 · 2026-12-30 · trunk:task-135-command-palette-web-the-k-dialog
-
-- **Status:** open
-- **Kind:** halt
-- **Opened:** 2026-12-30T17:15:02Z
-- **Line:** trunk
-- **Element:** trunk:task-135-command-palette-web-the-k-dialog
-- **Reason:** trunk:task-135-command-palette-web-the-k-dialog rejected 2 times in review: rule it first (npx wingfoil memory history task-135-command-palette-web-the-k-dialog)
-- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
-
 <!-- key:refresh-trunk-task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
 ### N-216 · 2026-12-30 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
 
@@ -36,6 +25,17 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:halt-trunk-rejected-task-135-command-palette-web-the-k-dialog -->
+### N-218 · 2026-12-30 · trunk:task-135-command-palette-web-the-k-dialog
+
+- **Status:** closed 2026-12-30T17:47:28Z — Inspected by the approver on this repository at 592762ae, light and dark, 1360 and 400 px, against ux-reference section 3 (Search / Ctrl+K) and section 5 (Modal dismissal): accepted, AC-3 inspection satisfied (R135-4); it stays valid for a rework that changes tests only. R135-5: change only test/e2e/command-palette-scroll.spec.ts, wait for the loaded index and its expected entries before counting the options, no fixed sleep.
+- **Kind:** halt
+- **Opened:** 2026-12-30T17:15:02Z
+- **Line:** trunk
+- **Element:** trunk:task-135-command-palette-web-the-k-dialog
+- **Reason:** trunk:task-135-command-palette-web-the-k-dialog rejected 2 times in review: rule it first (npx wingfoil memory history task-135-command-palette-web-the-k-dialog)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
 
 <!-- key:halt-trunk-rejected-task-138-timeline-server-memory-changes-per-day-from-wf-commits -->
 ### N-217 · 2026-12-30 · trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
