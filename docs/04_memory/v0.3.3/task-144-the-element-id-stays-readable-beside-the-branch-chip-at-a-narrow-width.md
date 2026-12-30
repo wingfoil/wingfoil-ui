@@ -63,3 +63,37 @@ copy, not visible with a longer branch name.
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### Design (developer, as architect)
+
+Read: `web/src/element/ElementPage.tsx` (top line, lines 92-103: type tag, category tag, `.element-id`,
+`BranchChip`, Close button), `web/src/element/element.css` (`.drawer-topline` is a nowrap flex row;
+`.element-id` is `flex: 1; min-width: 0` and the element page lets it wrap), `web/src/copies/copies.css`
+(`.branch-chip`: `max-width: min(16rem, 100%)`, `white-space: nowrap`, does not shrink below its
+content width on the id's account), `test/e2e/worktrees.spec.ts` (opens the element page on two copies;
+N-195 already sets a 400 px viewport). No spec states the top line's layout; AC-4 adds it to
+`ux-reference.md`.
+
+Cause: the id is the only flexible item, so every fixed item (tags, chip up to 16 rem, Close) is paid
+for out of the id's width: 34 px at 400 px.
+
+Change (no DOM reorder, so the keyboard order is unchanged): in `element.css`, under a narrow
+container width (`@media (max-width: 36rem)`), `.element-page .drawer-topline` gets
+`flex-wrap: wrap` and `.element-page .element-id` gets `flex: 1 0 100%` (the id takes a line of its
+own; the chip and Close wrap to the next line, Close pushed right). Scope is `.element-page`, so the
+side panel (`ElementSidePanel.tsx`, no chip) keeps its rule. At 1360 px nothing applies.
+
+Classification of the acceptance criteria:
+
+- AC-1: red-first. New e2e in `test/e2e/worktrees.spec.ts`, three cases (current copy, other copy,
+  long branch name) at 400 px: the id's box is at least as wide as its scroll width (not clipped), does
+  not intersect the chip or the tags, `document.scrollingElement.scrollWidth <= 400`. Fails on the head
+  (id 34 px wide), on Chromium, Firefox and WebKit.
+- AC-2: characterization. At 1360 px, with and without the chip, measure that the tags, id, chip and
+  Close sit on one row (same vertical centre); the side panel's top line on one row at 400 and 1360 px.
+  Passes before and after.
+- AC-3: characterization. Axe on the element page at 400 and 1360 px, both themes (extends the
+  existing axe test); DOM order of the top line asserted. The approver's inspection is at the review.
+- AC-4: docs, no test: `ux-reference.md` and `CHANGELOG.md` *Unreleased*.
+
+Tech-specs: none missing. Size: under one active day. Security probes: none.
