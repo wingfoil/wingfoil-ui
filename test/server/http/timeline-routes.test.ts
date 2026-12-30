@@ -161,7 +161,7 @@ describe('GET /api/p/:pid/timeline/days (spec-015 §2)', () => {
     expect(c.runner.spawned.length).toBe(before);
   });
 
-  it('answers as /events/memory does when memory.yaml is unreadable (502) or the parse fails (500)', async () => {
+  it('answers as /events/memory does when memory.yaml is unreadable (502)', async () => {
     const fs: ReadFs = {
       ...nodeReadFs,
       readFile: (f: string) =>
@@ -174,6 +174,9 @@ describe('GET /api/p/:pid/timeline/days (spec-015 §2)', () => {
       code: 'read-error',
       detail: { file: '.wingfoil/memory.yaml', kind: 'missing' },
     });
+  });
+
+  it('answers as /events/memory does when the parse fails (500)', async () => {
     const failing = await start({ failLog: true });
     const b = await failing.get(`/api/p/${failing.pid}/timeline/days`);
     expect(b.status).toBe(500);
