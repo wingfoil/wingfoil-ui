@@ -223,3 +223,87 @@ S-20.3 uses Traceability until task-139 supplies Timeline, as spec-016 section 9
 `gh run list --commit 5e11cd43 --workflow gates.yml --json
 databaseId,headSha,status,conclusion` returned `[]`; no run to judge on the reviewed head.
 CI: pending for 5e11cd431d8b083fd8126cce7aa572ecf2027de7
+
+### Review round 2 (2026-12-30, reviewer)
+
+`trunk:task-135-command-palette-web-the-k-dialog`. Reviewed head
+`592762aea9d3e31a45f43bd1fecfc6791c2d645c`: read the sixteen-file change listed by
+`git diff design/dev-loop_v0.3.3...HEAD --stat`, spec-016, task-134's Execution Notes,
+the current task on the line and the reviewer directives. `git diff --name-only
+HEAD...design/dev-loop_v0.3.3` is empty. `git stash show -p stash@{0}` and its stat identify
+unrelated task-108/109/110 work: left untouched. No source or test changed in this review.
+
+**Earlier findings:** `git show c7bc262f` and reading the complete palette files establish
+R135-1's active-option scrolling is implemented on selection/results changes, R135-2's empty-query
+description now matches spec-016 section 5, and R135-3's shared headers match the phase branch.
+`git diff c7bc262f^ c7bc262f -- test/web/palette test/e2e/command-palette.spec.ts` is empty:
+red's files were untouched. R135-4 now has a scenario-to-test map, but the inspection evidence
+remains missing, as below.
+
+**Checks in `<worktree>`:** `npm run test -- test/web/palette test/docs test/governance`:
+11 files, 161 tests passed (31 palette tests). `npm run typecheck`, `npm run lint`,
+`npm run format:check`, `npm run docs:api`: exit 0. `git diff --check` and
+`git status --short`: empty. Browser/axe checks were not run locally; the heavy gates belong to
+`gates.yml`. `gh run list --commit 592762ae --workflow gates.yml --json
+databaseId,headSha,status,conclusion` returned `[]`. No CI result to judge on this head.
+
+**Rejected findings, both within this change, recorded in the park reason:**
+
+- **R135-5 — test determinism, asynchronous result-list snapshot.** `cat
+  test/e2e/command-palette-scroll.spec.ts web/src/palette/Palette.tsx` shows the new browser test
+  waits only for the dialog to be visible before taking `options.count()`. The dialog initially
+  lists pages while its index loads; the successful index inserts pending actions before those
+  pages. The loop retains the initial count while locating the live results and expecting the
+  next ArrowDown to wrap to the first option. An index arriving during the loop changes the list
+  size and invalidates that expectation independently of the scrolling implementation. This is
+  a source-level race finding, not a reproduced browser failure. Structurally, establish that
+  the index has finished successfully and the fixture's expected entries are present before
+  capturing count, overflow and selection; retain the visibility and focus assertions and use
+  no fixed sleep. Read both palette browser specs for this class: the new scroll test is the
+  only count-driven traversal. Change the supplemental spec only; no red amendment is needed.
+- **R135-4 remains — incomplete acceptance evidence (AC-3).** Reading the current task's
+  start-after-park notes establishes that the approver's inspection is explicitly unperformed
+  and left open. The previous park requested inspection evidence or an existing approver ruling;
+  neither is supplied in the closure map. Definition of Done, *The criteria before the review*,
+  requires evidence per criterion and a blocked decision for a criterion that cannot be met.
+  Record the approver's actual inspection on this repository against the UX reference, or obtain
+  and cite an explicit ruling on that requirement before resubmitting. This is distinct from
+  the permitted CI handoff (rule 12) and the Timeline handoff (spec-016 section 9); neither
+  supplies inspection evidence. Checked all AC closure entries for this class: those are the
+  other expressly deferred checks. The review does not claim an axe or browser pass.
+
+`bug: []`: no bug state to synchronise. No outside-change defect or decision was raised.
+CI: pending for 592762aea9d3e31a45f43bd1fecfc6791c2d645c
+
+### Start after the second park (developer, 2026-12-30)
+
+`trunk:task-135-command-palette-web-the-k-dialog`.
+
+- **R135-5** — fixed in `test/e2e/command-palette-scroll.spec.ts` only (commit `0f11bb07` on the task
+  branch; red files untouched). Before the count, overflow and selection are taken the test waits for
+  the index to settle: the *Loading elements…* note hidden, no error alert, and the live region's
+  announced count (capped at 50) equal to the number of rendered options, polled with
+  `expect.poll` (no fixed sleep); the first option is selected. The visibility and focus assertions
+  are unchanged. The only count-driven traversal of the two palette browser specs is this one. Local
+  checks: `npm run format:check`, `npm run typecheck`, `npm run lint` exit 0; the spec is not run
+  locally (browser suites belong to `gates.yml`).
+- **R135-4 (AC-3 inspection)** — not closed. The approver's inspection of the palette on this
+  repository against the updated ux-reference is the approver's act; an agent cannot perform or
+  claim it, and no approver ruling on it exists in the repository. The task is therefore not
+  resubmitted: the question for the approver is below.
+
+### Start after the approver's ruling (developer, 2026-12-30)
+
+`trunk:task-135-command-palette-web-the-k-dialog`.
+
+- **R135-5** — closed by `0f11bb07` (see above): the scroll spec waits for the index to settle before
+  it captures the count, overflow and selection; the red files are untouched.
+- **R135-4 / AC-3 inspection** — closed by the approver's ruling N-219: the approver inspected the
+  command palette on this repository at `592762ae`, light and dark, at 1360 and 400 px, against
+  `ux-reference.md` §3 (*Search / Ctrl+K*) and §5 (*Modal dismissal*) and accepted it. The inspection
+  is satisfied, not deferred to the Wave 2 gate task-143. It stays valid at `0f11bb07`, whose only
+  change is `test/e2e/command-palette-scroll.spec.ts`. The agent performed no inspection and claims
+  none; the evidence is N-219.
+- Closing line per criterion, unchanged otherwise: **US-S-20 / AC-1** and **AC-2** as in the earlier
+  closure map; **AC-3** — axe and the three-engine run are `gates.yml`'s (handoff), the inspection is
+  N-219; **AC-4** as above.
