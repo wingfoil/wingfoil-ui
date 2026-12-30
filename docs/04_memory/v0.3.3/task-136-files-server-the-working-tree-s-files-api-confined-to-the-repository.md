@@ -284,3 +284,83 @@ AC-4: `api-files-schema.test.ts`, `api-files-review.test.ts`. Run: those files p
 the step: its one failure so far, `git-routes.test.ts` TT-SEC-08 (a 30 s timeout under load, a file
 this task does not touch), is not re-checked here. Left for the heavy gates after the push:
 `test:coverage`, `test:contract`, e2e, smokes, `docs:api`.
+
+### review, round 2 (2026-12-29)
+
+Independent review of trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository:
+**REJECT**. Read the current task, spec-014, the reviewer directives, the previous findings and
+the rework in `7cbdeed1` and `a01d21c7`. The unrelated traceability stash was inspected and left
+alone. `git diff --name-only HEAD...design/dev-loop_v0.3.3` was empty at review entry.
+
+New regression tests are committed as `049c3e91` (final formatting in `77a7b7df`) in
+`test/server/reads/files-review-deleted-link.test.ts`; no product code or original red test changed.
+`npm run test -- test/server/reads/files-review-deleted-link.test.ts`: both tests fail for the
+findings below.
+
+- **F7 — MAJOR, split-descriptor size validation (AC-2, spec-014 §4; remaining F1 class).**
+  `inspect` closes its descriptor before `readBytes` opens another. A file grown to 2 MiB between
+  those operations is already oversized when the content descriptor opens, but 1,048,577 bytes
+  are read before returning `too-large`; the returned size is the truncated bytes count rather
+  than the descriptor's size. Inspection covered metadata, early oversized returns, the byte
+  helper and its text wrapper. Structurally, use one checked descriptor for Files size and
+  optional content: reject oversize from that descriptor's `fstat` without reading bytes, retain
+  its real size, and cap reads at the approved bound if it grows while open. Keep the existing
+  regular-file/link/inode and post-read confinement protections. The new growth test asserts
+  zero bytes and the actual size; the earlier growth test asserts only the returned type.
+- **F8 — MINOR, lossy error classification before deleted-directory fallback (AC-1, spec-014
+  §3; remaining F2 class).** A broken symlink at the requested directory `present/deleted`, with
+  a deleted git row beneath it, returns a successful synthetic listing. `listFiles` catches the
+  generic `missing` from `confineFiles`, then `nearestAncestor` starts at the parent, so the
+  requested object itself is never checked with `lstat`. The rework tests cover a broken link
+  among ancestors but omit the requested leaf. Apply the ENOENT-only rule to the requested path
+  and every ancestor through the read port, preserving the original failure category; broken
+  links, access errors and non-directories must never enter the deleted-folder fallback.
+- **F9 — MINOR, public documentation build failure (Definition of Done).** `npm run docs:api`
+  exits 4: the `regularSize` comment links to private `openRegular`, which TypeDoc does not include.
+  Keep the helper private and document the exported contract without a link to an excluded symbol,
+  then run the documentation build with warnings treated as errors.
+
+Local checks: `npm run typecheck`, `npm run lint` and `git diff --check` pass. The initial
+`npm run format:check` passed; the new test was subsequently formatted with
+`npm run format -- test/server/reads/files-review-deleted-link.test.ts` (exit 0; only that test
+changed), after a format check flagged it. The existing regressions pass: `npm run test --
+test/server/http/files-routes.test.ts test/server/http/files-review-http.test.ts
+test/server/http/files-verification.test.ts test/server/reads/files-review-probe.test.ts
+test/contracts/api-files-schema.test.ts test/contracts/api-files-review.test.ts`: 6 files,
+60 tests passed. These findings are inside this task's change and are tracked by the park reason;
+no bug or red amendment is needed.
+
+The pinned `memory park` completed (`in-progress → backlog`) with F7–F9 in its reason. Its commit
+has the CLI's WingFoil trailer but no attribution pair: the headless policy refused
+`git commit --amend --no-edit --trailer ...` (approval required, approval policy never). No
+alternative history rewrite was attempted. The hand-written review commits carry the requested
+pair.
+
+### rework after review round 2 (2026-12-30)
+
+Commit `5e157fb4` on the task branch (trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository).
+
+- **F7 (class: size validated on a descriptor other than the one read).** `readRegularBytes`
+  (`server/src/reads/confine.ts`) takes `refuseOver`: right after the checked open it takes the
+  descriptor's `fstat` size and throws `FileTooLargeError(file, size)` when over, before any byte is
+  read; a file that grows while being read is capped at the read `limit` and refused with the size
+  taken again from the same descriptor. `nodeTreeFs.readBytes` passes `limit - 1`, so the Files
+  content route's size and bytes now come from one descriptor; `readFileView` turns the error into
+  `type: 'too-large'` with the actual size, after the post-read confinement check. `inspect` stays
+  for `meta` and the early refusal; it no longer decides what is read. Checked on the metadata,
+  early oversized, content, text/binary and byte-helper returns.
+- **F8 (class: lossy classification before the deleted fallback).** `nearestAncestor`
+  (`server/src/reads/files.ts`) now starts at the requested path, then each ancestor up to the root,
+  through `fs.kind` (`lstat`): only ENOENT passes to the next level; anything that exists at the
+  requested path (a broken link, a file), any other error, an ancestor that is not a directory, or
+  one that fails confinement refuses.
+- **F9.** The `regularSize` comment no longer links to the private `openRegular`; `npm run docs:api`
+  exits 0.
+- **Tests.** `test/server/reads/files-class-regressions.test.ts` (new): deleted folder below an
+  existing one still listed; broken link at an ancestor, file at the requested path and as an
+  ancestor refused; oversized refusal from `fstat` with its size; a file at the limit read. The
+  round-2 probes `files-review-deleted-link.test.ts` pass unchanged.
+- **Checks.** `npm run test -- test/server`: 149 files, 2736 passed, 1 skipped; `npm run typecheck`,
+  `npm run lint`, `npm run format:check`, `npm run docs:api` pass. Heavy gates are left to the push.
+
+CI: pending for 77a7b7df62a93fac98dcab8781b792598b88811e

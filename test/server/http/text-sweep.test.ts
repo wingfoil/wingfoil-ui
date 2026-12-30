@@ -280,6 +280,10 @@ const RULES: readonly Rule[] = [
     cls: 'c',
   },
   { pattern: /^traceability \.(?:figures\.phaseCompletion\.reason\..+|eventsError\.code)$/, cls: 'e' },
+  // `/palette` (task-134, spec-016 §2): a title is a repository text escaped (and bounded); the
+  // ids, the type and the state of a row are ids, a type name and a state name.
+  { pattern: /^palette \.(?:elements|actions)\[\]\.title$/, cls: 'b', note: 'a title escaped (spec-016 §2)' },
+  { pattern: /^palette \.(?:elements|actions)\[\]\.(?:id|shortId|type|status)$/, cls: 'c' },
   // `/copies` and `/elements/:eid/copies` (task-130, spec-013 §5, §7): a label and the base branch
   // are repository texts escaped by spec-004 §5; a key is `default` or `w` and 16 hex digits; a head
   // is a hex object name.
@@ -413,6 +417,7 @@ const SWEPT_ROUTES: Readonly<Record<string, string>> = {
   '/api/p/:pid/progress': 'progress',
   '/api/projects': 'projects.list.response',
   '/api/p/:pid/traceability': 'traceability',
+  '/api/p/:pid/palette': 'palette',
   '/api/p/:pid/copies': 'copies',
   '/api/p/:pid/elements/:eid/copies': 'element-copies',
 };
@@ -435,6 +440,9 @@ const TODAY_ACTOR =
   "server/http/serialise › descriptorBody › the actor's member name and email and its members' names escaped";
 
 const REACHED_ELSEWHERE: Readonly<Record<string, string>> = {
+  // The hostile fixture holds no pending action; an action's title is written by the same
+  // `paletteTitle` as an element's (reached above), and its rows are read in palette-routes.
+  'palette .actions[].title': 'the same writer as palette .elements[].title: server/http/palette-routes',
   'project .repository.branch': 'git refuses a control character in a ref name: server/http/repository-status',
   'project .repository.upstream': 'as the branch: server/http/repository-status',
   'project .repository.sync.update.lastError.detail.files[]': 'a failed update: server/http/repository-status',
@@ -734,6 +742,7 @@ describe('the sweep of AC-4 (one hostile fixture, every GET route of the project
       ['progress', '/progress'],
       ['traceability', '/traceability'],
       ['traceability', '/traceability?scope=project'],
+      ['palette', '/palette'],
       ['copies', '/copies'],
       ['element-copies', `${detail}/copies`],
     ];

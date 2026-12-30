@@ -17,6 +17,7 @@
  * | `GET /api/p/:pid/events/memory?before=&limit=` | `memory-events.schema.json` — Memory events, newest first (v0.2, task-031) |
  * | `GET /api/p/:pid/progress` | `progress.schema.json` — the progress card's figures (v0.3, task-059: spec-012 §3) |
  * | `GET /api/p/:pid/traceability?scope=` | `traceability.schema.json` — references, completion, coverage, missing references (v0.3, task-074: spec-012 §4) |
+ * | `GET /api/p/:pid/palette` | `palette.schema.json` — the command palette's index: the live elements and the pending actions, bounded (v0.3.3, task-134: spec-016) |
  * | `GET /api/projects/summary` | `projects.summary.response.schema.json` — per listed project its completion and Requires you count, from the functions of `/progress` and `/today` (v0.3.2, task-105: Process Notes of spec-004 and spec-012, 2026-12-10); registered with the `projects` option |
  *
  * Every read goes through the project's snapshot view — one CLI process per command and repository
@@ -68,6 +69,9 @@ import type {
   TodayRow,
   MemoryEventsPage,
   MissingReferences,
+  PaletteAction,
+  PaletteEntry,
+  PaletteResponse,
   Progress,
   Traceability,
   TraceabilityScope,
@@ -892,6 +896,31 @@ async function eventsOrRefuse<T>(read: Promise<T>, log: FastifyBaseLogger): Prom
 }
 
 /**
+ * The rows `/today` places, once per state: every role view, the summary and the palette's actions
+ * place the same rows, described on the texts as read (the email match, D56-4).
+ */
+function todayRowsOf(
+  view: SnapshotView,
+  inputs: Extract<DescriptorInputs, { ok: true }>,
+  events: ElementEvents,
+): Promise<TodayRow[]> {
+  const shortIds = shortIdsOf(inputs.memoryYaml);
+  return view.derived('today rows', async () =>
+    (await view.elements()).matches.map(({ match, localChanges }): TodayRow => ({
+      element: {
+        id: match.id,
+        ...shortIdField(shortIds, match),
+        type: match.type,
+        title: match.title,
+        status: match.status,
+        localChanges,
+      },
+      descriptor: inputs.describe(match, localChanges, events),
+    })),
+  );
+}
+
+/**
  * `GET /api/p/:pid/today?view=` (spec-003 §5, spec-004 §3). `view` must be one of the member's
  * role views (an unidentified user has none), else 400 `invalid-request`, checked after the DNA
  * read and before the other reads; absent → the remembered role view. No partial Today (D31-3):
@@ -910,20 +939,7 @@ async function todayOf(read: ProjectRead, query: Record<string, unknown>): Promi
   const events = await eventsOrRefuse(view.events(), read.log);
   // Once per state: every role view and the summary place the same rows, described on the texts as
   // read (the email match, D56-4).
-  const shortIds = shortIdsOf(inputs.memoryYaml);
-  const described = await view.derived('today rows', async () =>
-    (await view.elements()).matches.map(({ match, localChanges }): TodayRow => ({
-      element: {
-        id: match.id,
-        ...shortIdField(shortIds, match),
-        type: match.type,
-        title: match.title,
-        status: match.status,
-        localChanges,
-      },
-      descriptor: inputs.describe(match, localChanges, events),
-    })),
-  );
+  const described = await todayRowsOf(view, inputs, events);
   // The texts written per request, with this request's roots (review round 1: a memo built while the
   // CLI did not resolve would keep roots without its folder until the state changes).
   const sanitise = await read.toolText();
@@ -973,6 +989,118 @@ async function progressOf(read: ProjectRead, query: Record<string, unknown>): Pr
       '.wingfoil/',
     ),
   );
+}
+
+/** The bounds of the palette's index (spec-016 §2). */
+const PALETTE_TITLE_POINTS = 200;
+const PALETTE_FIELD_UNITS = 256;
+const PALETTE_ELEMENTS = 5_000;
+const PALETTE_ACTIONS = 500;
+const PALETTE_BYTES = 4 * 1024 * 1024;
+/** The body's own keys and braces, kept out of the rows' budget. */
+const PALETTE_ENVELOPE_BYTES = 256;
+
+/** A title cut to 200 code points (`…` after a cut), then written as a repository text (spec-016 §2). */
+function paletteTitle(title: string): string {
+  if (title.length <= PALETTE_TITLE_POINTS) return repositoryText(title);
+  const points = Array.from(title);
+  return repositoryText(
+    points.length > PALETTE_TITLE_POINTS ? `${points.slice(0, PALETTE_TITLE_POINTS).join('')}…` : title,
+  );
+}
+
+/** Whether a row's id, short id, type or state exceeds the field bound (spec-016 §2). */
+function paletteFieldTooLong(row: PaletteEntry): boolean {
+  return [row.id, row.shortId ?? '', row.type, row.status].some((f) => f.length > PALETTE_FIELD_UNITS);
+}
+
+/** The rows of `all` that fit `cap` rows and the shared byte budget, and how many did not. */
+function paletteTake<T extends PaletteEntry>(
+  all: readonly T[],
+  cap: number,
+  budget: { bytes: number },
+): { out: T[]; more: number } {
+  const out: T[] = [];
+  let more = 0;
+  for (const row of all) {
+    const size = Buffer.byteLength(JSON.stringify(row)) + 1;
+    if (out.length >= cap || size > budget.bytes) {
+      // The first row past the byte cap ends the list.
+      if (out.length < cap) budget.bytes = 0;
+      more += 1;
+    } else {
+      budget.bytes -= size;
+      out.push(row);
+    }
+  }
+  return { out, more };
+}
+
+/**
+ * `GET /api/p/:pid/palette` (spec-016, task-134): no query parameter (any → 400 `invalid-request`,
+ * after the project lookup); a refusal of the elements answers as `/elements` does. The actions are
+ * the rows of Requires you in the remembered role view; where they cannot be read they are empty
+ * and `actionsState` says why, never an error. The body once per state and role view.
+ */
+async function paletteOf(read: ProjectRead, query: Record<string, unknown>): Promise<PaletteResponse> {
+  if (Object.keys(query).length > 0) throw invalidRequest();
+  const { view, entry } = read;
+  const list = valueOf(await read.settle(view.elements()));
+  const shortIds = await read.shortIds();
+  let actionsState: PaletteResponse['actionsState'] = 'unavailable';
+  let rows: PaletteAction[] = [];
+  let key = '';
+  try {
+    const dna = await read.settle(view.dna());
+    const inputs = dna.ok ? await read.descriptorInputs() : undefined;
+    if (dna.ok && inputs?.ok) {
+      const ids = identityView(identityOf(view, dna.value.data.team.members), entry.roleView);
+      const events = await view.events();
+      const placed = today(await todayRowsOf(view, inputs, events), ids.identity, ids.roleView);
+      actionsState = placed.requiresYou === null ? 'not-in-team' : 'shown';
+      rows = (placed.requiresYou ?? []).map(({ element: { localChanges: _local, ...element }, action }) => ({
+        ...element,
+        action,
+      }));
+      key = `${actionsState}\0${ids.identity.kind === 'member' ? ids.identity.email : ''}\0${ids.roleView ?? ''}`;
+    }
+  } catch (error) {
+    read.log.warn({ kind: (error as Error).name }, 'palette actions unavailable');
+    actionsState = 'unavailable';
+    rows = [];
+  }
+  const build = (): PaletteResponse => {
+    const fits = (r: PaletteEntry): boolean => !paletteFieldTooLong(r);
+    const entries: PaletteEntry[] = list.matches.map(({ match }) => ({
+      id: match.id,
+      ...shortIdField(shortIds, match),
+      title: match.title,
+      type: match.type,
+      status: match.status,
+    }));
+    const keptActions = rows.filter(fits);
+    const keptEntries = entries.filter(fits);
+    const budget = { bytes: PALETTE_BYTES - PALETTE_ENVELOPE_BYTES };
+    const a = paletteTake(
+      keptActions.map((r) => ({ ...r, title: paletteTitle(r.title) })),
+      PALETTE_ACTIONS,
+      budget,
+    );
+    const e = paletteTake(
+      keptEntries.map((r) => ({ ...r, title: paletteTitle(r.title) })),
+      PALETTE_ELEMENTS,
+      budget,
+    );
+    return {
+      elements: e.out,
+      elementsMore: entries.length - keptEntries.length + e.more,
+      actions: a.out,
+      actionsState,
+      actionsMore: rows.length - keptActions.length + a.more,
+    };
+  };
+  // Once per state and what the actions depend on; an unreadable actions part is not memoised.
+  return actionsState === 'unavailable' ? build() : view.derived(`palette body\0${key}`, async () => build());
 }
 
 /** The capability whose reason the phase figures carry (spec-012 §3, `contracts/capabilities.json`). */
@@ -1559,6 +1687,8 @@ export function registerProjectRoutes(app: FastifyInstance, options: ProjectRout
   );
   // task-059 (v0.3): no query parameter, checked in the handler after the project lookup.
   route<object, Record<string, unknown>>(`${PROJECT_PATH}/progress`, (read, _p, query) => progressOf(read, query));
+  // task-134 (v0.3.3): no query parameter, checked in the handler after the project lookup.
+  route<object, Record<string, unknown>>(`${PROJECT_PATH}/palette`, (read, _p, query) => paletteOf(read, query));
   // task-074 (v0.3): `scope` checked in the handler after the project lookup (D74-3).
   route<object, Record<string, unknown>>(`${PROJECT_PATH}/traceability`, (read, _p, query) =>
     traceabilityOf(read, query),

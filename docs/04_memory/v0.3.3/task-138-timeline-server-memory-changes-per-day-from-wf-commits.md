@@ -64,3 +64,101 @@ task-139, so that one task lists each)
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+**Design (2026-12-30, developer as architect).**
+
+- Specs: `spec-015-timeline-and-git-tree-memory-events-per-day-and-commits-with-lanes` (approved) §1, §2, §6, §8, §9 define the route, the bounds and the tests; no spec is missing or needs revision. Process Notes added to spec-004 (§3) and spec-002 (§2, §4) as spec-015 Consequences ask. AC-4 "submitted at design" is met by spec-015.
+- Classification: AC-1 red-first (the day grouping, `GET /timeline/days`, do not exist); AC-2 red-first (fixture with each verb, merge, rewritten subject, damaged record, `wf(task): approve` -> `skipped: 2`; `parseMemoryLog` has no `skipped` list yet); AC-3 red-first (366/367 dates, 200 events per day, 2 000 per response, `wf(__proto__)` row, control and bidi characters, `TZ` day boundary); AC-4 characterization plus red-first for the schema (`timeline-days.schema.json` through `npm run test:contract`), CHANGELOG *Unreleased* and the docs.
+- Bounds chosen: range 366 dates; 200 events per day cut at a commit boundary; 2 000 events per response filled from the newest day; the git reads are the parse of spec-002, two processes per HEAD, run with the existing guards.
+- Security probes recorded: subject and author with control or bidi characters; `wf(__proto__): add x` as one more `byType` row; a hostile git configuration (guards of spec-010 hold for the parse); a huge history (the parse cap).
+**Green (2026-12-30, developer).**
+
+- Built `server/src/git/timeline.ts` (`timelineDays`), the `skipped` list of `parseMemoryLog`, `SnapshotView.memoryLog()`, `GET /timeline/days` and `contracts/api/timeline-days.schema.json`; CHANGELOG *Unreleased*. Red's two test files pass untouched.
+- Deviations: the older `test/server/git/memory-log.test.ts` expectations gained `skipped` (the result shape changed; one subject naming no id is now in `skipped`), and `test/server/http/text-sweep.test.ts` classes the new schema's fields and exempts the route (events go through `memoryEventBody`). A `wf(config): …` subject naming no id is not counted as skipped (red's test; `config` is no Memory type).
+- Not yet run here: `test:contract` and the three-engine suites (CI gates). First-open time of `/timeline/days` on the large fixture is still to record.
+- To record at green: first-open time of `/timeline/days` on the large fixture (spec-015 §2).
+
+**Refactor (2026-12-30, developer).**
+
+- Read the diff of `timeline.ts`, `memory-log.ts` (`memorySubjectHead` shared by `eventSubject` and the skipped rule), `project-routes.ts` and `snapshot.ts`: no duplication or dead code left, no change made. The earlier stash on this worktree belongs to task-108 and was left alone.
+- Local gates green in the worktree: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`, and `npm run test -- test/server/git test/server/http/timeline-routes.test.ts test/server/http/text-sweep.test.ts` (13 files, 312 tests). `test:contract` and the three-engine suites stay with the CI gates.
+
+**Resumed after the park (2026-12-30, developer) — review F1 answered.**
+
+- First-open measurement (spec-015 §2): new test `test/server/http/timeline-first-open.test.ts`
+  (commit `0e6a88ba` on the task branch, on top of `9a109fe8`) builds the large fixture
+  (`buildLargeFixture`: 500 generated elements, 2 000 commits, asserted by `rev-list --count`),
+  starts a new server (no parse before) and times the first `GET /timeline/days`. Command:
+  `npm run test -- test/server/http/timeline-first-open.test.ts --silent=false --reporter=verbose`.
+  Environment: Linux 6.8, 12 CPUs, Node via fnm, pinned `wingfoil@0.3.2`, real git. Result:
+  **187 ms** (cold, HTTP 200), within the 5 s Today first-open budget (REQ-PERF-01) the test holds
+  it to. The fixture's revision commits are not `wf(…)` commits, so the figure is the cost of
+  reading and parsing the 2 000-commit log, not of building many events.
+- Per-AC evidence (`definition-of-done`), nothing deferred:
+  - AC-1: `test/server/git/timeline-days.test.ts` and `test/server/http/timeline-routes.test.ts` (day grouping, route, events of each verb) pass.
+  - AC-2: fixture with each verb, merge, rewritten subject and malformed subject, `skipped` counted; `test/server/git/memory-log.test.ts` updated; red first (Red commits).
+  - AC-3: 366/367 dates, 200 per day, 2 000 per response, `wf(__proto__)`, control and bidi characters, `TZ` day boundary tested; text sweep `test/server/http/text-sweep.test.ts`; first open 187 ms on the large fixture.
+  - AC-4: `contracts/api/timeline-days.schema.json` checked by `timeline-routes.test.ts` (Ajv) — the `test:contract` run stays with the CI gate; spec-015 describes the read; CHANGELOG *Unreleased* entry.
+- Local gates after the new test: `npm run typecheck`, `npm run lint`, `npm run format:check` pass; the new test passes.
+
+### Review (2026-12-30, reviewer) — rejected
+
+Reviewed `trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits` at
+`9a109fe8`. `git stash show -p stash@{0}` contains task-108 work and was left untouched.
+`git diff --name-only HEAD...design/dev-loop_v0.3.3` is empty.
+
+- **F1 — incomplete required performance evidence.** Spec-015 §2 explicitly requires this task
+  to record the first-open time of `/timeline/days` on the large fixture (500 elements, 2 000
+  commits). Green explicitly leaves that measurement for later, and Refactor supplies no result.
+  `git grep -n -e 'first-open' -e '500 elements' -e '2 000 commits' -- test server
+  docs/04_memory/v0.3.3/task-138-timeline-server-memory-changes-per-day-from-wf-commits.md`
+  finds the outstanding note and the existing large-fixture infrastructure, not a timeline
+  measurement. Record the required cold first-open measurement with command, revision,
+  environment and result before resubmission. The structural remedy for this evidence class is
+  the per-AC evidence checklist required by `definition-of-done` before review: add one line for
+  each AC, tying the actual checks to the criterion, and leave no required measurement deferred.
+
+Independently run in `<worktree>`: `npm run typecheck`, `npm run lint`, `npm run format:check`,
+`npm run docs:api` all exit 0; `npm run test -- test/server/git
+test/server/http/timeline-routes.test.ts test/server/http/text-sweep.test.ts` passes 13 files,
+312 tests. Reviewed the day grouping and caps, skipped-commit parser change, route, shared
+snapshot parse, response schema, text classification and CHANGELOG in commit `7c0b9daa` and
+the later parameter-list corrections. These passing checks do not establish the missing timing.
+The finding belongs to this task and is tracked in the park reason; no separate bug is needed.
+`bug: []` requires no bug state sync. No product code or tests changed in this review.
+
+CI was not independently queried; the heavy gates were not rerun here.
+CI: pending for 9a109fe8.
+
+### Review round 2 (2026-12-30, reviewer) — rejected
+
+Reviewed `trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits` at
+`bccfc262`. Previous F1 is resolved: independently running `npm run test -- test/server/git
+test/server/http/timeline-routes.test.ts test/server/http/text-sweep.test.ts
+test/server/http/timeline-first-open.test.ts --silent=false` passes 14 files, 313 tests and prints
+371 ms for the cold first open on the 500-element, 2 000-commit fixture. `npm run typecheck`,
+`npm run lint`, `npm run format:check` and `npm run docs:api` each exit 0. The stash is task-108's
+work and stays untouched; `git diff --name-only HEAD...design/dev-loop_v0.3.3` is empty.
+
+- **F2 — missing required integration coverage (AC-2, spec-015 §9).**
+  `test/server/http/timeline-routes.test.ts` builds the ordinary kanban fixture, without the
+  required merge, rewritten subject and malformed record. Its test titled "a range over the
+  fixture history lists its days with the events of /events/memory" reads both routes but never
+  compares their events or asserts the expected day counts. The skipped tests in
+  `test/server/git/timeline-days.test.ts` use hand-built log strings, not the required repository.
+  `git grep -n addOperations -- test/server` finds existing real-operation coverage in
+  `project-routes.test.ts` and `snapshot/memory-events.test.ts`; that shared coverage does not
+  exercise the required merge/rewritten/malformed history or the Timeline's skipped total.
+  `git grep -n rewritten -- test`, `git grep -n merge -- test/server/snapshot
+  test/harness/fixtures` and inspection of `builder.ts`, `operations.ts` and the timeline tests
+  establish the missing cases. The earlier AC-2 evidence line overstates what those tests prove.
+  Structural remedy: a reusable timeline fixture variant with each verb, a merge, rewritten
+  subject, damaged record and id-less subject touching Memory paths; assert the actual route's
+  events, day/type counts, exclusions and `skipped: 2` against known expectations. Reuse the
+  operations fixture where useful, and correct the per-AC evidence. This supplements red's tests;
+  no red amendment is required, since no accepted decision is contradicted by those files.
+
+F2 belongs to this task and is tracked in the park reason; no separate bug is needed. `bug: []`
+requires no sync. No code or tests changed during review. CI was not independently queried and
+the heavy gates were not rerun here.
+CI: pending for bccfc262.

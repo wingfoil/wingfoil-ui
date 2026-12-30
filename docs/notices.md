@@ -11,10 +11,69 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:halt-trunk-rejected-task-138-timeline-server-memory-changes-per-day-from-wf-commits -->
+### N-217 · 2026-12-30 · trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
+
+- **Status:** open
+- **Kind:** halt
+- **Opened:** 2026-12-30T13:02:17Z
+- **Line:** trunk
+- **Element:** trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
+- **Reason:** trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits rejected 2 times in review: rule it first (npx wingfoil memory history task-138-timeline-server-memory-changes-per-day-from-wf-commits)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:refresh-trunk-task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
+### N-216 · 2026-12-30 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+
+- **Status:** open
+- **Kind:** refresh
+- **Opened:** 2026-12-30T11:00:40Z
+- **Line:** trunk
+- **Element:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+- **Reason:** task/task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository not updated with design/dev-loop_v0.3.3 before backlog-item.review@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository: merging design/dev-loop_v0.3.3 into it conflicts (Auto-merging CHANGELOG.md), and backlog-item.review@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository would see a stale branch; the step waits
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --check-git && cd <trunk worktrees>/task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.ext.allow=never -c protocol.fd.allow=never merge refs/heads/design/dev-loop_v0.3.3 (solve the conflict and commit in the task's worktree; the next run brings it level and launches backlog-item.review@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository)`
+
+<!-- key:blocked-trunk-task-135-command-palette-web-the-k-dialog/refactor/4 -->
+### N-215 · 2026-12-30 · trunk:task-135-command-palette-web-the-k-dialog
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-30T10:52:06Z
+- **Line:** trunk
+- **Element:** trunk:task-135-command-palette-web-the-k-dialog
+- **Reason:** blocked (run task-135-command-palette-web-the-k-dialog/refactor/4): cannot read the failing CI log (gh run view refused in this headless run) and the failure does not reproduce locally in 321 Chromium e2e tests
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-215 --how "<what solved it>"`
+
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:halt-trunk-stalled -->
+### N-214 · 2026-12-30 · trunk:task-135-command-palette-web-the-k-dialog
+
+- **Status:** closed 2026-12-30T10:10:04Z — the element's branch or the line moved since the stall: the line tries again (loop.on_halt: wait)
+- **Kind:** halt
+- **Opened:** 2026-12-30T10:09:49Z
+- **Line:** trunk
+- **Element:** trunk:task-135-command-palette-web-the-k-dialog
+- **Reason:** trunk:task-135-command-palette-web-the-k-dialog failed its checks twice for the same reason with the head unchanged (1d53c4c2), line design/dev-loop_v0.3.3 at 32c6125a: tests-green: reject: the CI of 1d53c4c2 failed: gates failure (https://github.com/wingfoil/wingfoil-ui/actions/runs/52718152287); do what the check asks by hand, or fix the check, then --resume (with loop.on_halt: wait the line goes on by itself once the element's branch or the line moves)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:halt-trunk-errors -->
+### N-213 · 2026-12-29 · trunk:task-135-command-palette-web-the-k-dialog
+
+- **Status:** closed 2026-12-30T07:56:07Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-29T23:48:49Z
+- **Line:** trunk
+- **Element:** trunk:task-135-command-palette-web-the-k-dialog
+- **Reason:** 3 errors in a row, the last: tests-green: reject: the CI of 7369cab1 failed: gates failure (https://github.com/wingfoil/wingfoil-ui/actions/runs/52637477329); fix the cause first (npx wingfoil agent list)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-134-command-palette-server-the-palette-s-index -->
 ### N-211 · 2026-12-29 · trunk:task-134-command-palette-server-the-palette-s-index
 
-- **Status:** open
+- **Status:** closed 2026-12-29T20:34:42Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-29T19:12:41Z
 - **Line:** trunk
@@ -25,9 +84,16 @@ command it names.
 - **Evidence:** run task-134-command-palette-server-the-palette-s-index/review/3 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-211 --reason 'Approved backlog-item.approve@task:task-134-command-palette-server-the-palette-s-index at 969dcc27: run task-134-command-palette-server-the-palette-s-index/review/3 completed'`
 
-## Closed
+<!-- key:halt-trunk-rejected-task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
+### N-212 · 2026-12-29 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
 
-<!-- runner:closed -->
+- **Status:** closed 2026-12-29T20:34:21Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-29T20:27:13Z
+- **Line:** trunk
+- **Element:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+- **Reason:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository rejected 2 times in review: rule it first (npx wingfoil memory history task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
 
 <!-- key:decision-trunk-task-134-command-palette-server-the-palette-s-index/refactor/5 -->
 ### N-210 · 2026-12-29 · trunk:task-134-command-palette-server-the-palette-s-index
