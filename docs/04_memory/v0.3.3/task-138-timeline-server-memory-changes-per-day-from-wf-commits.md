@@ -129,3 +129,58 @@ The finding belongs to this task and is tracked in the park reason; no separate 
 
 CI was not independently queried; the heavy gates were not rerun here.
 CI: pending for 9a109fe8.
+
+### Review round 2 (2026-12-30, reviewer) — rejected
+
+Reviewed `trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits` at
+`bccfc262`. Previous F1 is resolved: independently running `npm run test -- test/server/git
+test/server/http/timeline-routes.test.ts test/server/http/text-sweep.test.ts
+test/server/http/timeline-first-open.test.ts --silent=false` passes 14 files, 313 tests and prints
+371 ms for the cold first open on the 500-element, 2 000-commit fixture. `npm run typecheck`,
+`npm run lint`, `npm run format:check` and `npm run docs:api` each exit 0. The stash is task-108's
+work and stays untouched; `git diff --name-only HEAD...design/dev-loop_v0.3.3` is empty.
+
+- **F2 — missing required integration coverage (AC-2, spec-015 §9).**
+  `test/server/http/timeline-routes.test.ts` builds the ordinary kanban fixture, without the
+  required merge, rewritten subject and malformed record. Its test titled "a range over the
+  fixture history lists its days with the events of /events/memory" reads both routes but never
+  compares their events or asserts the expected day counts. The skipped tests in
+  `test/server/git/timeline-days.test.ts` use hand-built log strings, not the required repository.
+  `git grep -n addOperations -- test/server` finds existing real-operation coverage in
+  `project-routes.test.ts` and `snapshot/memory-events.test.ts`; that shared coverage does not
+  exercise the required merge/rewritten/malformed history or the Timeline's skipped total.
+  `git grep -n rewritten -- test`, `git grep -n merge -- test/server/snapshot
+  test/harness/fixtures` and inspection of `builder.ts`, `operations.ts` and the timeline tests
+  establish the missing cases. The earlier AC-2 evidence line overstates what those tests prove.
+  Structural remedy: a reusable timeline fixture variant with each verb, a merge, rewritten
+  subject, damaged record and id-less subject touching Memory paths; assert the actual route's
+  events, day/type counts, exclusions and `skipped: 2` against known expectations. Reuse the
+  operations fixture where useful, and correct the per-AC evidence. This supplements red's tests;
+  no red amendment is required, since no accepted decision is contradicted by those files.
+
+F2 belongs to this task and is tracked in the park reason; no separate bug is needed. `bug: []`
+requires no sync. No code or tests changed during review. CI was not independently queried and
+the heavy gates were not rerun here.
+
+### Rework after review round 2 (2026-12-30, developer)
+
+- F2 (whole class: AC-2 integration coverage on a real repository). New reusable fixture variant
+  `test/harness/fixtures/timeline-history.ts` (`addTimelineHistory`) on the `custom` fixture: the
+  nine operations of `addOperations`, plus `reject` and `deprecate` by the approver, a `--no-ff`
+  merge of a side branch, a reworded subject (`reworded: <id> title`, no `wf` head), a `wf` record
+  whose patch holds a NUL byte (text diff forced by `.gitattributes`), a `wf(task): approve`
+  naming no id, and a `wf(config): taxonomy` commit.
+- `test/server/http/timeline-routes.test.ts` gains three tests on that history, through the real
+  route and schema: `skipped: 2` (also on an empty range); one day with 17 creations and 40
+  changes (57 events), all ten verbs present, `byType` rows of each type, the exact from/to of
+  `finalize`, `park`, `sync`, `amend`, `reject`, `deprecate` and the grouped `start` (one sha, two
+  ids); per-element operations for the merged, reworded, id-less and damaged elements (no event
+  from the merge, the reworded subject, the damaged record, the id-less subject); the route's
+  events equal `/events/memory`'s. The misleadingly named older test is renamed to what it checks.
+- Corrected AC-2 evidence: AC-2 is established by `timeline-routes.test.ts` (the real-repository
+  history above, `skipped: 2`), `test/server/git/memory-log.test.ts` and `timeline-days.test.ts`
+  (synthetic strings, the parse's rules); red first for the latter two, the former supplements red.
+- Local: `npm run typecheck`, `npm run lint`, `npm run format:check` pass;
+  `npm run test -- test/server/http/timeline-routes.test.ts test/server/git/timeline-days.test.ts`
+  passes 22 tests. Code commit on the task branch: `test(timeline): fixture with each verb, …`.
+CI: pending for bccfc262.
