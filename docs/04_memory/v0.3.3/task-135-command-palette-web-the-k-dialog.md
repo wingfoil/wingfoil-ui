@@ -133,3 +133,93 @@ and need no restructuring (no behaviour change in this step). The AC-4 documents
 shipped), `CHANGELOG.md` *Unreleased*. Checks in the worktree: `npm run test -- test/web/palette`
 31 passed, `npm run typecheck`, `npm run lint` and `npm run format:check` clean. The three-engine
 e2e and axe runs are gate evidence (`gates.yml`), not run here.
+
+### Start after the review's park (developer, 2026-12-30)
+
+`trunk:task-135-command-palette-web-the-k-dialog`. Every point of the park addressed, committed on
+the task branch (`c7bc262f`):
+
+- **R135-1** — `Palette.tsx` scrolls the active option into view (`scrollIntoView({ block:
+  'nearest' })`, in an effect on the active id and the results) whenever the highlight or the
+  results change; the focus stays on the input. Supplemental browser test
+  `test/e2e/command-palette-scroll.spec.ts` (a 360 px high viewport so the list overflows; ArrowDown
+  through the whole list, the wrap to the first, ArrowUp wrapping to the last; each highlighted
+  option inside the listbox's box; the input keeps the focus). The red files are untouched. Not run
+  locally (browser suites belong to `gates.yml`).
+- **R135-2** — `docs/user-guide.md` now says: an empty query lists the pending actions, then the
+  pages; elements and projects appear once something is typed (spec-016 §5, `rank.test.ts` empty
+  query). The `ux-reference.md` §3 row carries the same contract; the CHANGELOG entry names no
+  empty-query content.
+- **R135-3** — the Version/Date lines of `docs/user-guide.md` (0.73) and `ux-reference.md` (1.49)
+  are back to the phase branch's values, the palette body kept; task-143 bumps them once for the
+  wave (dl-042).
+- **R135-4** — closing evidence per criterion:
+  - **US-S-20 / AC-1** — S-20.1 … S-20.5 → the five tests titled with their ids in
+    `test/e2e/command-palette.spec.ts`; ranking → `test/web/palette/rank.test.ts`; dialog →
+    `test/web/palette/palette.test.tsx`. Handoffs: S-20.3 runs on Traceability until task-139
+    supplies Timeline (spec-016 §9), its Timeline run is the Wave 2 gate task-143's; the three-engine
+    e2e run is `gates.yml`'s (no run existed on the reviewed head).
+  - **AC-2** — Close/Escape/no outside click/focus return/shortcut in the input/Escape over the
+    panel: the dialog tests and the e2e dialog describe; arrows, `aria-activedescendant` and the
+    count: `palette.test.tsx`; the active option's visibility: the new scroll spec.
+  - **AC-3** — axe, both themes: the e2e test "0 serious or critical axe violations…", run by
+    `gates.yml` (not run locally). The approver's inspection against the updated ux-reference is
+    **not performed** by the agent and is not claimed: it stays open for the approver.
+  - **AC-4** — strings: `web/src/i18n/en.json` plus the catalogue check (`npm run lint`);
+    user-guide, ux-reference, `CHANGELOG.md` *Unreleased* updated.
+- Local checks after the changes: `npm run test -- test/web/palette test/docs` 102 passed;
+  `npm run typecheck`, `npm run lint`, `npm run format:check` exit 0.
+
+### Review (2026-12-30, reviewer)
+
+`trunk:task-135-command-palette-web-the-k-dialog`. Reviewed head
+`5e11cd431d8b083fd8126cce7aa572ecf2027de7` against spec-016, US-S-20, the UX reference
+and the reviewer directives. Read the fifteen-file change listed by
+`git diff design/dev-loop_v0.3.3...HEAD --stat`, the current task on the line, and task-134's
+Execution Notes. `git diff --name-only HEAD...design/dev-loop_v0.3.3` is empty.
+`git stash show -p stash@{0}` and its stat identify unrelated task-108/109/110 work: left
+untouched. No source or test was changed during review.
+
+**Checks in `<worktree>`:** `npm run test -- test/web/palette test/docs test/governance`:
+11 files, 161 tests passed (including 31 palette tests). `npm run typecheck`, `npm run lint`,
+`npm run format:check` and `npm run docs:api`: exit 0. `git diff --check` and
+`git status --short` were empty. The browser suites and axe were not run locally; the heavy
+gates belong to CI. The scenario tests are present in `test/e2e/command-palette.spec.ts`;
+S-20.3 uses Traceability until task-139 supplies Timeline, as spec-016 section 9 permits.
+
+**Rejected findings, all within this change and tracked by the park reason:**
+
+- **R135-1 — keyboard accessibility, active-option visibility (AC-2).** Reading the complete
+  `web/src/palette/Palette.tsx` and `palette.css` with `cat` establishes that arrow keys prevent
+  default scrolling and only update `active`; focus stays on the input, while the listbox has
+  `max-height: 50vh; overflow-y: auto`. No option is focused or scrolled into view. Therefore
+  keyboard selection can move below the visible list or wrap to an offscreen option. This is a
+  source-level finding, not a browser reproduction. Reading both palette component and e2e
+  files shows that their arrow tests check ids, not visibility in an overflowing list.
+  Structurally, keep the active descendant visible whenever selection/results change while
+  retaining input focus. Add a supplemental browser regression with enough results to overflow,
+  checking ArrowDown and wrapping ArrowUp against the listbox viewport. Leave red's files
+  untouched; no red amendment is needed.
+- **R135-2 — inaccurate user documentation (AC-4).** `git diff
+  design/dev-loop_v0.3.3...HEAD -- docs/user-guide.md` shows the new section says an empty query
+  shows projects. Spec-016 section 5 and `rank.ts` explicitly exclude projects until typing;
+  the passing empty-query rank tests establish that behavior. Correct the guide to actions
+  first, then pages. Compare the rest of the new section and the UX/CHANGELOG additions with
+  the same spec so the user-facing descriptions share its contract.
+- **R135-3 — shared document version ownership.** The same diff for `docs/user-guide.md` and
+  `docs/00_reference/ux-reference.md` shows task-specific header bumps to 0.74 and 1.50.
+  Definition of Done, Shared headers (dl-042), reserves both Version/Date lines for the wave
+  gate. Restore both headers to the phase branch's values, retaining the palette body changes;
+  let task-143 bump them once for the wave. Both shared documents were checked for this class.
+- **R135-4 — incomplete acceptance evidence.** Reading this element's complete Execution Notes
+  shows refactor ends without the required closing line per Acceptance Criterion (Definition
+  of Done, The criteria before the review). Supply a scenario-to-test closure map and closing
+  evidence for US-S-20 and AC-1 through AC-4, explicitly identifying the permitted Timeline and
+  CI handoffs. Record evidence or an existing approver ruling for the requested inspection;
+  do not represent an unperformed inspection as passed. This review's local checks do not
+  establish browser behavior or an axe result.
+
+`bug: []`: no bug state to synchronise. No outside-change defect or decision was raised.
+`gh run list --commit 5e11cd43 --workflow gates.yml --json
+databaseId,headSha,status,conclusion` returned `[]`; no run to judge on the reviewed head.
+CI: pending for 5e11cd431d8b083fd8126cce7aa572ecf2027de7
