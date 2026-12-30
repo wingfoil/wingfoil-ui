@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-138-timeline-server-memory-changes-per-day-from-wf-commits -->
+### N-222 · 2026-12-30 · trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-30T18:31:20Z
+- **Line:** trunk
+- **Element:** trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
+- **Reason:** backlog-item.approve@task:task-138-timeline-server-memory-changes-per-day-from-wf-commits waits for the approver
+- **Ready:** yes
+- **Head:** 7adff86b
+- **Evidence:** run task-138-timeline-server-memory-changes-per-day-from-wf-commits/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-222 --reason 'Approved backlog-item.approve@task:task-138-timeline-server-memory-changes-per-day-from-wf-commits at 7adff86b: run task-138-timeline-server-memory-changes-per-day-from-wf-commits/review/3 completed'`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
 ### N-221 · 2026-12-30 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
 
