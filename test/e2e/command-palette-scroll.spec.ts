@@ -33,7 +33,21 @@ test.describe('US-S-20 — the active option stays visible (AC-2)', () => {
     await page.keyboard.press('Control+K');
     await expect(palette(page)).toBeVisible();
 
+    // The list is a live snapshot: pages are listed at once, the index adds the pending actions when it
+    // arrives (R135-5). Capture the count, overflow and selection only once the index has loaded (the
+    // loading note gone, no error alert) and the result count has been announced for that settled list.
+    await expect(palette(page).getByText('Loading elements…')).toBeHidden();
+    await expect(palette(page).getByRole('alert')).toHaveCount(0);
     const options = palette(page).getByRole('option');
+    // The announcement trails the list by 200 ms: it is current once it names the rendered options.
+    await expect
+      .poll(async () => {
+        const text = (await palette(page).locator('[aria-live="polite"]').textContent()) ?? '';
+        const announced = /^(\d+) results?$/.exec(text.trim());
+        return announced === null ? -1 : Math.min(Number(announced[1]), 50) - (await options.count());
+      })
+      .toBe(0);
+    await expect(options.first()).toHaveAttribute('aria-selected', 'true');
     const count = await options.count();
     const list = palette(page).getByRole('listbox');
     const overflows = await list.evaluate((el) => el.scrollHeight > el.clientHeight);
