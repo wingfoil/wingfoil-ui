@@ -133,3 +133,57 @@ and need no restructuring (no behaviour change in this step). The AC-4 documents
 shipped), `CHANGELOG.md` *Unreleased*. Checks in the worktree: `npm run test -- test/web/palette`
 31 passed, `npm run typecheck`, `npm run lint` and `npm run format:check` clean. The three-engine
 e2e and axe runs are gate evidence (`gates.yml`), not run here.
+
+### Review (2026-12-30, reviewer)
+
+`trunk:task-135-command-palette-web-the-k-dialog`. Reviewed head
+`5e11cd431d8b083fd8126cce7aa572ecf2027de7` against spec-016, US-S-20, the UX reference
+and the reviewer directives. Read the fifteen-file change listed by
+`git diff design/dev-loop_v0.3.3...HEAD --stat`, the current task on the line, and task-134's
+Execution Notes. `git diff --name-only HEAD...design/dev-loop_v0.3.3` is empty.
+`git stash show -p stash@{0}` and its stat identify unrelated task-108/109/110 work: left
+untouched. No source or test was changed during review.
+
+**Checks in `<worktree>`:** `npm run test -- test/web/palette test/docs test/governance`:
+11 files, 161 tests passed (including 31 palette tests). `npm run typecheck`, `npm run lint`,
+`npm run format:check` and `npm run docs:api`: exit 0. `git diff --check` and
+`git status --short` were empty. The browser suites and axe were not run locally; the heavy
+gates belong to CI. The scenario tests are present in `test/e2e/command-palette.spec.ts`;
+S-20.3 uses Traceability until task-139 supplies Timeline, as spec-016 section 9 permits.
+
+**Rejected findings, all within this change and tracked by the park reason:**
+
+- **R135-1 — keyboard accessibility, active-option visibility (AC-2).** Reading the complete
+  `web/src/palette/Palette.tsx` and `palette.css` with `cat` establishes that arrow keys prevent
+  default scrolling and only update `active`; focus stays on the input, while the listbox has
+  `max-height: 50vh; overflow-y: auto`. No option is focused or scrolled into view. Therefore
+  keyboard selection can move below the visible list or wrap to an offscreen option. This is a
+  source-level finding, not a browser reproduction. Reading both palette component and e2e
+  files shows that their arrow tests check ids, not visibility in an overflowing list.
+  Structurally, keep the active descendant visible whenever selection/results change while
+  retaining input focus. Add a supplemental browser regression with enough results to overflow,
+  checking ArrowDown and wrapping ArrowUp against the listbox viewport. Leave red's files
+  untouched; no red amendment is needed.
+- **R135-2 — inaccurate user documentation (AC-4).** `git diff
+  design/dev-loop_v0.3.3...HEAD -- docs/user-guide.md` shows the new section says an empty query
+  shows projects. Spec-016 section 5 and `rank.ts` explicitly exclude projects until typing;
+  the passing empty-query rank tests establish that behavior. Correct the guide to actions
+  first, then pages. Compare the rest of the new section and the UX/CHANGELOG additions with
+  the same spec so the user-facing descriptions share its contract.
+- **R135-3 — shared document version ownership.** The same diff for `docs/user-guide.md` and
+  `docs/00_reference/ux-reference.md` shows task-specific header bumps to 0.74 and 1.50.
+  Definition of Done, Shared headers (dl-042), reserves both Version/Date lines for the wave
+  gate. Restore both headers to the phase branch's values, retaining the palette body changes;
+  let task-143 bump them once for the wave. Both shared documents were checked for this class.
+- **R135-4 — incomplete acceptance evidence.** Reading this element's complete Execution Notes
+  shows refactor ends without the required closing line per Acceptance Criterion (Definition
+  of Done, The criteria before the review). Supply a scenario-to-test closure map and closing
+  evidence for US-S-20 and AC-1 through AC-4, explicitly identifying the permitted Timeline and
+  CI handoffs. Record evidence or an existing approver ruling for the requested inspection;
+  do not represent an unperformed inspection as passed. This review's local checks do not
+  establish browser behavior or an axe result.
+
+`bug: []`: no bug state to synchronise. No outside-change defect or decision was raised.
+`gh run list --commit 5e11cd43 --workflow gates.yml --json
+databaseId,headSha,status,conclusion` returned `[]`; no run to judge on the reviewed head.
+CI: pending for 5e11cd431d8b083fd8126cce7aa572ecf2027de7
