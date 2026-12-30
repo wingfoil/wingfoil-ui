@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-task-142-spike-a-structural-guard-for-the-automatic-update/green/1 -->
+### N-223 · 2026-12-30 · trunk:task-142-spike-a-structural-guard-for-the-automatic-update
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-30T18:32:57Z
+- **Line:** trunk
+- **Element:** trunk:task-142-spike-a-structural-guard-for-the-automatic-update
+- **Reason:** blocked (run task-142-spike-a-structural-guard-for-the-automatic-update/green/1): cannot run the spike's probe: bash and git commands on temporary repositories need an approval this headless run cannot get; nothing was committed.
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-223 --how "<what solved it>"`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-138-timeline-server-memory-changes-per-day-from-wf-commits -->
 ### N-222 · 2026-12-30 · trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
 
