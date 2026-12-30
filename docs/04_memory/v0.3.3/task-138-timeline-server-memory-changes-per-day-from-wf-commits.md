@@ -82,3 +82,50 @@ task-139, so that one task lists each)
 
 - Read the diff of `timeline.ts`, `memory-log.ts` (`memorySubjectHead` shared by `eventSubject` and the skipped rule), `project-routes.ts` and `snapshot.ts`: no duplication or dead code left, no change made. The earlier stash on this worktree belongs to task-108 and was left alone.
 - Local gates green in the worktree: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`, and `npm run test -- test/server/git test/server/http/timeline-routes.test.ts test/server/http/text-sweep.test.ts` (13 files, 312 tests). `test:contract` and the three-engine suites stay with the CI gates.
+
+**Resumed after the park (2026-12-30, developer) — review F1 answered.**
+
+- First-open measurement (spec-015 §2): new test `test/server/http/timeline-first-open.test.ts`
+  (commit `0e6a88ba` on the task branch, on top of `9a109fe8`) builds the large fixture
+  (`buildLargeFixture`: 500 generated elements, 2 000 commits, asserted by `rev-list --count`),
+  starts a new server (no parse before) and times the first `GET /timeline/days`. Command:
+  `npm run test -- test/server/http/timeline-first-open.test.ts --silent=false --reporter=verbose`.
+  Environment: Linux 6.8, 12 CPUs, Node via fnm, pinned `wingfoil@0.3.2`, real git. Result:
+  **187 ms** (cold, HTTP 200), within the 5 s Today first-open budget (REQ-PERF-01) the test holds
+  it to. The fixture's revision commits are not `wf(…)` commits, so the figure is the cost of
+  reading and parsing the 2 000-commit log, not of building many events.
+- Per-AC evidence (`definition-of-done`), nothing deferred:
+  - AC-1: `test/server/git/timeline-days.test.ts` and `test/server/http/timeline-routes.test.ts` (day grouping, route, events of each verb) pass.
+  - AC-2: fixture with each verb, merge, rewritten subject and malformed subject, `skipped` counted; `test/server/git/memory-log.test.ts` updated; red first (Red commits).
+  - AC-3: 366/367 dates, 200 per day, 2 000 per response, `wf(__proto__)`, control and bidi characters, `TZ` day boundary tested; text sweep `test/server/http/text-sweep.test.ts`; first open 187 ms on the large fixture.
+  - AC-4: `contracts/api/timeline-days.schema.json` checked by `timeline-routes.test.ts` (Ajv) — the `test:contract` run stays with the CI gate; spec-015 describes the read; CHANGELOG *Unreleased* entry.
+- Local gates after the new test: `npm run typecheck`, `npm run lint`, `npm run format:check` pass; the new test passes.
+
+### Review (2026-12-30, reviewer) — rejected
+
+Reviewed `trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits` at
+`9a109fe8`. `git stash show -p stash@{0}` contains task-108 work and was left untouched.
+`git diff --name-only HEAD...design/dev-loop_v0.3.3` is empty.
+
+- **F1 — incomplete required performance evidence.** Spec-015 §2 explicitly requires this task
+  to record the first-open time of `/timeline/days` on the large fixture (500 elements, 2 000
+  commits). Green explicitly leaves that measurement for later, and Refactor supplies no result.
+  `git grep -n -e 'first-open' -e '500 elements' -e '2 000 commits' -- test server
+  docs/04_memory/v0.3.3/task-138-timeline-server-memory-changes-per-day-from-wf-commits.md`
+  finds the outstanding note and the existing large-fixture infrastructure, not a timeline
+  measurement. Record the required cold first-open measurement with command, revision,
+  environment and result before resubmission. The structural remedy for this evidence class is
+  the per-AC evidence checklist required by `definition-of-done` before review: add one line for
+  each AC, tying the actual checks to the criterion, and leave no required measurement deferred.
+
+Independently run in `<worktree>`: `npm run typecheck`, `npm run lint`, `npm run format:check`,
+`npm run docs:api` all exit 0; `npm run test -- test/server/git
+test/server/http/timeline-routes.test.ts test/server/http/text-sweep.test.ts` passes 13 files,
+312 tests. Reviewed the day grouping and caps, skipped-commit parser change, route, shared
+snapshot parse, response schema, text classification and CHANGELOG in commit `7c0b9daa` and
+the later parameter-list corrections. These passing checks do not establish the missing timing.
+The finding belongs to this task and is tracked in the park reason; no separate bug is needed.
+`bug: []` requires no bug state sync. No product code or tests changed in this review.
+
+CI was not independently queried; the heavy gates were not rerun here.
+CI: pending for 9a109fe8.
