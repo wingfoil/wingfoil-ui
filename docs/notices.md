@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
+### N-221 · 2026-12-30 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-30T18:11:04Z
+- **Line:** trunk
+- **Element:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+- **Reason:** backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository waits for the approver
+- **Ready:** yes
+- **Head:** ca55aab2
+- **Evidence:** run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-221 --reason 'Approved backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository at ca55aab2: run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/3 completed'`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-135-command-palette-web-the-k-dialog -->
 ### N-220 · 2026-12-30 · trunk:task-135-command-palette-web-the-k-dialog
 
