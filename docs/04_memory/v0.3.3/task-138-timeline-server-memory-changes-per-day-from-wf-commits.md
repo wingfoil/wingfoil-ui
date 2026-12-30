@@ -184,3 +184,37 @@ the heavy gates were not rerun here.
   `npm run test -- test/server/http/timeline-routes.test.ts test/server/git/timeline-days.test.ts`
   passes 22 tests. Code commit on the task branch: `test(timeline): fixture with each verb, …`.
 CI: pending for bccfc262.
+
+### Review round 3 (2026-12-30, reviewer) — accepted
+
+Reviewed `trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits` at
+`febe2e67806f790da013f3221b7a9d8c41ee9af4`. No remaining findings.
+
+- **F2 resolved / AC-2:** read commit `710ccda3`, `addTimelineHistory` and the route assertions.
+  The reusable real repository includes the operation fixture, reject, deprecate, a side-branch
+  merge, a rewritten subject, a damaged record, an id-less subject and a configuration commit.
+  The tests assert 57 events (17 creations, 40 changes), all ten verbs, exact type counts and
+  selected transitions, grouped commit identity, excluded records, `skipped: 2` even outside the
+  event range, and equality with `/events/memory`. This supplies the missing integration coverage
+  and corrects the earlier AC-2 evidence claim.
+- **AC-1 / AC-3:** reviewed the day grouping, query validation, pagination at commit boundaries,
+  response budget, skipped parser additions, shared snapshot parse and `memoryEventBody`
+  sanitisation. The targeted tests cover date bounds, local-day boundaries, grouped commits,
+  response truncation, prototype-shaped type names, read failures and no additional git process
+  after the parse. The existing guarded `GitReads` path is reused; this task adds no git command
+  or governed write. F1 remains resolved: the cold large-fixture test independently printed
+  **782 ms**, HTTP 200, below its 5 s budget (500 elements, 2 000 commits).
+- **AC-4:** inspected `timeline-days.schema.json`, the spec-002/spec-004 Process Notes naming
+  approved spec-015, and CHANGELOG *Unreleased*. The route tests validate their actual responses
+  with Ajv. The full contract suite remains a CI gate, not a local result claimed here.
+- **Independent checks in `<worktree>`:** `npm run test -- test/server/git
+  test/server/http/timeline-routes.test.ts test/server/http/text-sweep.test.ts
+  test/server/http/timeline-first-open.test.ts --silent=false` passed **14 files, 316 tests**;
+  `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run docs:api` each exited 0.
+- `git diff --name-only HEAD...design/dev-loop_v0.3.3` printed nothing. `git status --short`
+  was clean. `git stash show -p stash@{0}` identifies unrelated task-108 work, left untouched.
+  No product code or tests changed in this review. No screen changes require a new UX or axe
+  check. `bug: []` requires no bug state sync; the runner submits the task after this answer.
+
+CI was not independently queried; heavy gates were not rerun in this headless review.
+CI: pending for febe2e67806f790da013f3221b7a9d8c41ee9af4.
