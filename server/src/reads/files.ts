@@ -16,7 +16,7 @@ import {
   type EntryKind,
   type FilesFs,
 } from './working-tree.js';
-import { NotRegularFileError } from './confine.js';
+import { FileTooLargeError, NotRegularFileError } from './confine.js';
 
 /** Largest file the content route reads (1 MiB, spec-014 §4); above it the type is `too-large`. */
 export const MAX_FILE_VIEW_BYTES = 1024 * 1024;
@@ -147,22 +147,25 @@ async function nearestAncestor(
   const realRoot = await fs.realpath(root);
   let current = lexical;
   const rest: string[] = [];
-  while (current !== '.') {
-    const parent = path.posix.dirname(current);
-    rest.unshift(path.posix.basename(current));
-    current = parent;
+  for (;;) {
+    // The requested path itself first, then each ancestor: one rule at every level (ENOENT only).
     const kind = await fs.kind(path.join(realRoot, current)).catch((cause: unknown) => {
       if (isNotFound(cause)) return undefined;
       throw refusal;
     });
-    if (kind === undefined) continue;
-    const confined = await confineFiles(root, current === '.' ? '' : current, scope, fs).catch((cause: unknown) => {
-      throw cause instanceof WorkingTreeError ? cause : refusal;
-    });
-    if ((await fs.kind(confined.real).catch(() => 'missing')) !== 'directory') throw refusal;
-    return { confined, rest: rest.join('/') };
+    if (kind !== undefined) {
+      // The requested path exists (a broken link, a file): it is not a deleted folder.
+      if (current === lexical) throw refusal;
+      const confined = await confineFiles(root, current === '.' ? '' : current, scope, fs).catch((cause: unknown) => {
+        throw cause instanceof WorkingTreeError ? cause : refusal;
+      });
+      if ((await fs.kind(confined.real).catch(() => 'missing')) !== 'directory') throw refusal;
+      return { confined, rest: rest.join('/') };
+    }
+    if (current === '.') throw refusal;
+    rest.unshift(path.posix.basename(current));
+    current = path.posix.dirname(current);
   }
-  throw refusal;
 }
 
 /** The directory `rel` of the working tree (spec-014 §3). */
@@ -330,6 +333,11 @@ export async function readFileView(
   try {
     bytes = await fs.readBytes(c.real);
   } catch (error) {
+    if (error instanceof FileTooLargeError) {
+      // Grown after the first size: the size of the descriptor read, no byte of it served.
+      await stillInside();
+      return { ...head, size: error.size, type: 'too-large' };
+    }
     throw new WorkingTreeError(error instanceof NotRegularFileError ? 'not-allowed' : 'missing', rel);
   }
   await stillInside();

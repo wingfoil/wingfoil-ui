@@ -50,7 +50,10 @@ function kindOf(entry: Pick<Dirent, 'isFile' | 'isDirectory' | 'isSymbolicLink'>
 
 /** {@link TreeFs} plus the raw bytes of a file (task-136, spec-014 §4): the Files routes' port. */
 export interface FilesFs extends TreeFs {
-  /** The bytes of a regular file, at most `limit` (default 1 MiB + 1), same descriptor rules as `readFile`. */
+  /**
+   * The bytes of a regular file, at most `limit - 1` (default 1 MiB): same descriptor rules as
+   * `readFile`; a bigger file is a `FileTooLargeError` carrying its size, refused before any byte is read.
+   */
   readBytes(file: string, limit?: number): Promise<Buffer>;
   /** The size from the checked descriptor, no byte read: one link, the object the path names (REQ-SEC-06). */
   inspect?(file: string): Promise<number>;
@@ -59,7 +62,8 @@ export interface FilesFs extends TreeFs {
 /** {@link TreeFs} on the local file system, with the bytes read of {@link FilesFs}. */
 export const nodeTreeFs: FilesFs = {
   ...nodeReadFs,
-  readBytes: (file, limit = 1024 * 1024 + 1) => readRegularBytes(file, limit, true),
+  // Over `limit - 1` bytes (by its own descriptor's `fstat`, or grown while read) is a FileTooLargeError.
+  readBytes: (file, limit = 1024 * 1024 + 1) => readRegularBytes(file, limit, true, limit - 1),
   inspect: (file) => regularSize(file, true),
   kind: async (file) => kindOf(await lstat(file)),
   list: async (dir) => (await readdir(dir, { withFileTypes: true })).map((d) => ({ name: d.name, kind: kindOf(d) })),

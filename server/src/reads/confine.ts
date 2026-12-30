@@ -36,14 +36,37 @@ export class NotRegularFileError extends Error {
 const OPEN_FLAGS = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0);
 const CHUNK = 64 * 1024;
 
+/** A regular file larger than the caller accepts, refused from its descriptor (`size`: the largest seen). */
+export class FileTooLargeError extends Error {
+  override name = 'FileTooLargeError';
+
+  constructor(
+    readonly file: string,
+    readonly size: number,
+  ) {
+    super(`${file}: ${size} bytes, too large`);
+  }
+}
+
 /**
  * The read of bug-003: the descriptor opened without following a last-component symlink and
  * without blocking on a FIFO, `fstat`-ed (a regular file only), then read from the descriptor —
- * the object checked is the object read — at most `limit` bytes.
+ * the object checked is the object read — at most `limit` bytes. With `refuseOver`, a file whose
+ * `fstat` size is over it is a {@link FileTooLargeError} with no byte read, and so is one that grew
+ * past it while being read (its size taken again from the same descriptor).
  */
-export async function readRegularBytes(file: string, limit: number, sole = false): Promise<Buffer> {
+export async function readRegularBytes(
+  file: string,
+  limit: number,
+  sole = false,
+  refuseOver?: number,
+): Promise<Buffer> {
   const handle = await openRegular(file, sole);
   try {
+    if (refuseOver !== undefined) {
+      const size = (await handle.stat()).size;
+      if (size > refuseOver) throw new FileTooLargeError(file, size);
+    }
     const chunks: Buffer[] = [];
     let total = 0;
     while (total < limit) {
@@ -53,13 +76,16 @@ export async function readRegularBytes(file: string, limit: number, sole = false
       chunks.push(buffer.subarray(0, bytesRead));
       total += bytesRead;
     }
+    if (refuseOver !== undefined && total > refuseOver) {
+      throw new FileTooLargeError(file, Math.max(total, (await handle.stat()).size));
+    }
     return Buffer.concat(chunks, total);
   } finally {
     await handle.close();
   }
 }
 
-/** The size of a regular file from its checked descriptor, no byte read (`sole`: see {@link openRegular}). */
+/** The size of a regular file from its checked descriptor, no byte read (`sole`: see `openRegular`). */
 export async function regularSize(file: string, sole = false): Promise<number> {
   const handle = await openRegular(file, sole);
   try {
