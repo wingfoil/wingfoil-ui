@@ -313,6 +313,61 @@ test.describe('Worktrees — the branch label, the copy filter and the copy sele
     }
   });
 
+  test('task-144 AC-1: the element id stays readable beside the branch chip at 400 px (feature-a, feature-b, a long branch)', async ({
+    page,
+    fixtures,
+    consoles,
+  }) => {
+    const LONG = `feature-${'long-segment-'.repeat(12)}end`;
+    const fx = await twoWorktrees(fixtures);
+    await addWorktree(fx, 'l', LONG, [{ id: LOGIN, action: 'change' }]);
+    const c = await consoles.start({ projects: [fx] });
+    await page.setViewportSize({ width: 400, height: 800 });
+    await openList(page, c);
+    const keys: Array<{ label: string; eid: string; key: string }> = [];
+    for (const [label, eid] of [
+      ['feature-a', LOGIN],
+      ['feature-b', TIMEOUT],
+      [LONG, LOGIN],
+    ] as const) {
+      await openList(page, c);
+      const key = await chooseCopy(page, label);
+      keys.push({ label, eid, key });
+    }
+    for (const { label, eid, key } of keys) {
+      const view = await openElement(page, c, eid, `?copy=${key}`);
+      const chip = view.locator('.drawer-topline .branch-chip');
+      await expect(chip, label).toBeVisible({ timeout: COLD_READ_MS });
+      const id = view.locator('.drawer-topline .element-id');
+      const m = await id.evaluate((e) => {
+        const el = e as HTMLElement;
+        const w = el.getBoundingClientRect().width;
+        const keep = el.style.whiteSpace;
+        el.style.whiteSpace = 'nowrap';
+        const natural = el.scrollWidth;
+        el.style.whiteSpace = keep;
+        return { w, natural, scroll: el.scrollWidth, client: el.clientWidth };
+      });
+      // The whole id is readable on one line: not clipped, as wide as its text.
+      expect.soft(m.scroll, `${label}: id clipped`).toBeLessThanOrEqual(m.client);
+      expect.soft(m.w, `${label}: id squeezed`).toBeGreaterThanOrEqual(m.natural - 1);
+      // No overlap between the id and the chip or the tags.
+      const idBox = (await id.boundingBox())!;
+      const others = view.locator('.drawer-topline .branch-chip, .drawer-topline .type-tag');
+      for (let i = 0; i < (await others.count()); i++) {
+        const b = (await others.nth(i).boundingBox())!;
+        const apart =
+          idBox.x + idBox.width <= b.x + 0.5 ||
+          b.x + b.width <= idBox.x + 0.5 ||
+          idBox.y + idBox.height <= b.y + 0.5 ||
+          b.y + b.height <= idBox.y + 0.5;
+        expect(apart, `${label}: id overlaps item ${i}`).toBe(true);
+      }
+      const sw = await page.evaluate(() => document.scrollingElement!.scrollWidth);
+      expect(sw, `${label}: sideways scroll`).toBeLessThanOrEqual(400);
+    }
+  });
+
   test('0 serious or critical axe violations on the touched screens, in both themes', async ({
     page,
     fixtures,
