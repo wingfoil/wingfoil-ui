@@ -1217,7 +1217,7 @@ async function memoryEventsOf(read: ProjectRead, query: Record<string, unknown>)
 }
 
 /** The parameters of `GET /timeline/days` (spec-015 §2); any other one is refused. */
-const TIMELINE_PARAMETERS = ['from', 'to', 'offset'];
+const TIMELINE_PARAMETERS = ['to', 'offset', 'from'];
 
 /**
  * `GET /api/p/:pid/timeline/days?from=&to=&offset=` (spec-015 §2, task-138): the Memory events of
