@@ -19,7 +19,13 @@ import { nodeReadFs, type ReadFs } from '../../../server/src/reads/confine.js';
 import type { Snapshots } from '../../../server/src/snapshot/snapshots.js';
 import { createMemoryStateStore } from '../../../server/src/state/memory-store.js';
 import { REPO_ROOT } from '../../harness/cli.js';
-import { buildFixture, copyFixture, type Fixture } from '../../harness/fixtures/index.js';
+import {
+  addTimelineHistory,
+  buildFixture,
+  copyFixture,
+  type Fixture,
+  type TimelineHistoryIds,
+} from '../../harness/fixtures/index.js';
 import { TempWorkspace } from '../../harness/temp-workspace.js';
 import { auditedSnapshots, type AuditedRunner } from '../snapshot/support.js';
 
@@ -43,6 +49,8 @@ function expectSchema(file: string, body: unknown): void {
 
 let ws: TempWorkspace;
 let template: Fixture;
+let historyTemplate: Fixture;
+let history: TimelineHistoryIds;
 let n = 0;
 const registries: Snapshots[] = [];
 const apps: FastifyInstance[] = [];
@@ -50,6 +58,8 @@ const apps: FastifyInstance[] = [];
 beforeAll(async () => {
   ws = await TempWorkspace.create('wfui-timeline-');
   template = await buildFixture('kanban', { root: path.join(await realpath(ws.dir), 'kanban') });
+  historyTemplate = await buildFixture('custom', { root: path.join(await realpath(ws.dir), 'custom') });
+  history = await addTimelineHistory(historyTemplate);
 }, 600_000);
 
 afterEach(async () => {
@@ -67,9 +77,9 @@ interface Console {
   get(url: string): Promise<{ status: number; body: any }>;
 }
 
-async function start(options: { fs?: ReadFs; failLog?: boolean } = {}): Promise<Console> {
+async function start(options: { fs?: ReadFs; failLog?: boolean; from?: Fixture } = {}): Promise<Console> {
   n += 1;
-  const fx = await copyFixture(template, path.join(await realpath(ws.dir), `copy-${n}`));
+  const fx = await copyFixture(options.from ?? template, path.join(await realpath(ws.dir), `copy-${n}`));
   const audited = auditedSnapshots(fx.env, options.fs ? { fs: options.fs } : {});
   if (options.failLog) {
     const run = audited.runner.run.bind(audited.runner);
@@ -109,7 +119,7 @@ describe('GET /api/p/:pid/timeline/days (spec-015 §2)', () => {
     expect(res.body.truncated).toBe(false);
   });
 
-  it('a range over the fixture history lists its days with the events of /events/memory', async () => {
+  it('a one-year range is accepted and a 2000-to-today range refused (the events are compared below)', async () => {
     const c = await start();
     const all = await c.get(`/api/p/${c.pid}/events/memory?limit=100`);
     expect(all.status).toBe(200);
@@ -181,5 +191,90 @@ describe('GET /api/p/:pid/timeline/days (spec-015 §2)', () => {
     const b = await failing.get(`/api/p/${failing.pid}/timeline/days`);
     expect(b.status).toBe(500);
     expect(b.body).toEqual({ error: { code: 'internal', message: 'Internal error' } });
+  });
+});
+
+describe('the history of every verb, a merge, a rewritten subject and malformed records (spec-015 §9)', () => {
+  // The history of `addTimelineHistory`: the nine operations of `addOperations`, `reject` and
+  // `deprecate`, a `--no-ff` merge, a reworded subject, a `wf` record with a NUL in its patch, a
+  // `wf(task): approve` naming no id and a `wf(config)` commit. Its events are known: 17 creations
+  // and 40 other changes, all on the one day of the fixture's clock.
+  const VERBS = ['add', 'amend', 'approve', 'deprecate', 'finalize', 'park', 'reject', 'start', 'submit', 'sync'];
+  const TYPES = [
+    ['adr', 1, 0],
+    ['bug', 2, 2],
+    ['decision-log', 2, 4],
+    ['plan', 1, 2],
+    ['release', 1, 1],
+    ['task', 10, 31],
+  ];
+
+  async function days(c: Console) {
+    const from = new Date(historyTemplate.now.getTime() - 6 * 86_400_000).toISOString().slice(0, 10);
+    const to = new Date(historyTemplate.now.getTime() + 86_400_000).toISOString().slice(0, 10);
+    const res = await c.get(`/api/p/${c.pid}/timeline/days?from=${from}&to=${to}`);
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    expectSchema('timeline-days.schema.json', res.body);
+    return res.body;
+  }
+  const ops = (events: any[], id: string): string[] => events.filter((e) => e.id === id).map((e) => e.operation);
+
+  it('counts the two skipped commits (the damaged record, the subject with no id), whatever the range', async () => {
+    const c = await start({ from: historyTemplate });
+    expect(history.skipped).toBe(2);
+    expect((await days(c)).skipped).toBe(2);
+    const empty = await c.get(`/api/p/${c.pid}/timeline/days?from=2001-01-01&to=2001-01-01`);
+    expect(empty.body).toMatchObject({ days: [], skipped: 2 });
+  });
+
+  it('lists the events of every verb on one day, with the counts per type', async () => {
+    const c = await start({ from: historyTemplate });
+    const body = await days(c);
+    expect(body.days).toHaveLength(1);
+    const [day] = body.days;
+    expect(day).toMatchObject({ creations: 17, changes: 40, more: false });
+    expect(day.events).toHaveLength(57);
+    expect([...new Set(day.events.map((e: any) => e.operation))].sort()).toEqual(VERBS);
+    expect(
+      [...day.byType]
+        .sort((a: any, b: any) => a.type.localeCompare(b.type))
+        .map((t: any) => [t.type, t.creations, t.changes]),
+    ).toEqual(TYPES);
+    expect(body.first).toBe(day.date);
+    const expected = [
+      ['finalize', history.plan, 'active', 'done'],
+      ['park', history.parked, 'in-progress', 'backlog'],
+      ['sync', history.grouped[1], 'in-progress', 'approved'],
+      ['amend', history.amended, 'in-discussion', 'in-discussion'],
+      ['reject', history.rejected, 'pending', 'draft'],
+      ['deprecate', history.deprecated, 'backlog', 'deprecated'],
+    ];
+    for (const [operation, id, from, to] of expected) {
+      expect(
+        day.events.filter((e: any) => e.operation === operation && e.id === id).map((e: any) => [e.from, e.to]),
+        `${operation} ${id}`,
+      ).toEqual([[from, to]]);
+    }
+    // The grouped `start` commit is one event per id, from one sha.
+    const starts = day.events.filter((e: any) => e.operation === 'start' && history.grouped.includes(e.id));
+    expect(starts.map((e: any) => e.id).sort()).toEqual([...history.grouped].sort());
+    expect(new Set(starts.map((e: any) => e.sha)).size).toBe(1);
+  });
+
+  it('reads no event from the merge, the reworded subject, the damaged record, the id-less subject or the configuration commit', async () => {
+    const c = await start({ from: historyTemplate });
+    const { days: listed } = await days(c);
+    const events = listed.flatMap((d: any) => d.events);
+    // Each element of the shapes: its own verbs only, in the log's order (newest first).
+    expect(ops(events, history.merged)).toEqual(['amend', 'approve', 'submit', 'add']); // the side's amend; the NUL amend is skipped
+    expect(ops(events, history.rewritten)).toEqual(['deprecate', 'approve', 'submit', 'add']); // `reworded: …` is no event
+    expect(ops(events, history.idLess)).toEqual(['amend', 'reject', 'submit', 'add']); // `wf(task): approve` is no event
+    expect(events.every((e: any) => !/^Merge /.test(e.reason ?? ''))).toBe(true);
+    // The total is the parse's: every other commit is one event per id, the six excluded ones none.
+    const all = await c.get(`/api/p/${c.pid}/events/memory?limit=100`);
+    expect(all.status).toBe(200);
+    const sameEvents = (e: any) => [e.sha, e.id, e.operation, e.from, e.to];
+    expect(events.map(sameEvents)).toEqual(all.body.events.map(sameEvents));
+    expect(events).toHaveLength(57);
   });
 });
