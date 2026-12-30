@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:halt-trunk-rejected-task-135-command-palette-web-the-k-dialog -->
+### N-218 · 2026-12-30 · trunk:task-135-command-palette-web-the-k-dialog
+
+- **Status:** open
+- **Kind:** halt
+- **Opened:** 2026-12-30T17:15:02Z
+- **Line:** trunk
+- **Element:** trunk:task-135-command-palette-web-the-k-dialog
+- **Reason:** trunk:task-135-command-palette-web-the-k-dialog rejected 2 times in review: rule it first (npx wingfoil memory history task-135-command-palette-web-the-k-dialog)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 <!-- key:refresh-trunk-task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
 ### N-216 · 2026-12-30 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
 
