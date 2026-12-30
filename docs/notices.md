@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:halt-trunk-rejected-task-138-timeline-server-memory-changes-per-day-from-wf-commits -->
+### N-217 · 2026-12-30 · trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
+
+- **Status:** open
+- **Kind:** halt
+- **Opened:** 2026-12-30T13:02:17Z
+- **Line:** trunk
+- **Element:** trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
+- **Reason:** trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits rejected 2 times in review: rule it first (npx wingfoil memory history task-138-timeline-server-memory-changes-per-day-from-wf-commits)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 <!-- key:refresh-trunk-task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
 ### N-216 · 2026-12-30 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
 
