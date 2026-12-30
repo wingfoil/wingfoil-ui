@@ -152,6 +152,15 @@ function PaletteDialog({ pid, onClose }: PaletteProps & { onClose(restoreFocus?:
   const current = results.length === 0 ? -1 : Math.min(active, results.length - 1);
   const optionId = (i: number): string => `${listId}-${i}`;
 
+  // The active option stays visible in the scrolling list whenever the highlight or the results
+  // change; the focus stays on the input (the list is scrolled, not focused).
+  const activeId = current >= 0 ? optionId(current) : undefined;
+  useEffect(() => {
+    if (activeId === undefined) return;
+    const option = document.getElementById(activeId);
+    if (option !== null && typeof option.scrollIntoView === 'function') option.scrollIntoView({ block: 'nearest' });
+  }, [activeId, results]);
+
   // The count is announced once typing settles (200 ms).
   useEffect(() => {
     const timer = setTimeout(() => setAnnounced(intl.formatMessage({ id: 'palette.count' }, { count: total })), 200);
