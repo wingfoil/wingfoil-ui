@@ -50,6 +50,9 @@ the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and
 
 ### Fixed
 
+- **The element id stays readable beside the branch chip at a narrow width** (task-144, bug-072):
+  at 400 px the element page's top line gives the id a line of its own, the chip and *Close* wrap
+  below it; at 1360 px and in the side panel nothing changes.
 - **TT-PERF-02 survives a host network change during navigation** (task-124, bug-067): a navigation
   of `performance.spec.ts` that precedes a measurement (every setup `openConsole` and `page.goto`,
   through one boundary; the timed reads and writes are never retried) that fails with `net::ERR_NETWORK_CHANGED` is retried once and the retry is
