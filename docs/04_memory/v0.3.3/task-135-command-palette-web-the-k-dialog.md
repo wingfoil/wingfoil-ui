@@ -274,3 +274,20 @@ databaseId,headSha,status,conclusion` returned `[]`. No CI result to judge on th
 
 `bug: []`: no bug state to synchronise. No outside-change defect or decision was raised.
 CI: pending for 592762aea9d3e31a45f43bd1fecfc6791c2d645c
+
+### Start after the second park (developer, 2026-12-30)
+
+`trunk:task-135-command-palette-web-the-k-dialog`.
+
+- **R135-5** — fixed in `test/e2e/command-palette-scroll.spec.ts` only (commit `0f11bb07` on the task
+  branch; red files untouched). Before the count, overflow and selection are taken the test waits for
+  the index to settle: the *Loading elements…* note hidden, no error alert, and the live region's
+  announced count (capped at 50) equal to the number of rendered options, polled with
+  `expect.poll` (no fixed sleep); the first option is selected. The visibility and focus assertions
+  are unchanged. The only count-driven traversal of the two palette browser specs is this one. Local
+  checks: `npm run format:check`, `npm run typecheck`, `npm run lint` exit 0; the spec is not run
+  locally (browser suites belong to `gates.yml`).
+- **R135-4 (AC-3 inspection)** — not closed. The approver's inspection of the palette on this
+  repository against the updated ux-reference is the approver's act; an agent cannot perform or
+  claim it, and no approver ruling on it exists in the repository. The task is therefore not
+  resubmitted: the question for the approver is below.
