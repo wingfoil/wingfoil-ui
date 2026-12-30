@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-135-command-palette-web-the-k-dialog -->
+### N-220 · 2026-12-30 · trunk:task-135-command-palette-web-the-k-dialog
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-30T18:03:45Z
+- **Line:** trunk
+- **Element:** trunk:task-135-command-palette-web-the-k-dialog
+- **Reason:** backlog-item.approve@task:task-135-command-palette-web-the-k-dialog waits for the approver
+- **Ready:** yes
+- **Head:** 222d7b2e
+- **Evidence:** run task-135-command-palette-web-the-k-dialog/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-220 --reason 'Approved backlog-item.approve@task:task-135-command-palette-web-the-k-dialog at 222d7b2e: run task-135-command-palette-web-the-k-dialog/review/3 completed'`
+
 <!-- key:refresh-trunk-task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
 ### N-216 · 2026-12-30 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
 
