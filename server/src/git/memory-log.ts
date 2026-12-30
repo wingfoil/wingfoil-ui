@@ -63,6 +63,11 @@ export interface MemoryLog {
   events: MemoryEvent[];
   /** Commits matching the subject rule with no `+status:` line (spec-002 §3 rule 4), by sha. */
   warnings: string[];
+  /**
+   * Commits dropped as malformed (spec-015 §2): a `wf` record damaged or with an unreadable date or
+   * author, a Memory subject naming no id or more than {@link MAX_SUBJECT_IDS}. Newest first.
+   */
+  skipped: string[];
 }
 
 /**
@@ -96,6 +101,26 @@ interface EventSubject {
 }
 
 /**
+ * The head of a `wf(<memory type>): <operation> …` subject, with the distinct ids it names (none
+ * possible), or `undefined` when it is not a Memory operation's subject (spec-015 §2).
+ */
+function memorySubjectHead(
+  subject: string,
+): { type: string; verb: string; rest: string; bracket: number; ids: string[] } | undefined {
+  const head = WF_SUBJECT.exec(subject)?.groups;
+  if (!head) return undefined;
+  const { type, verb, rest } = head as { type: string; verb: string; rest: string };
+  if (CONFIGURATION_SCOPES.includes(type) || verb === RELEASE_OPERATION) return undefined;
+  if (!(MEMORY_OPERATIONS as readonly string[]).includes(verb)) return undefined;
+  // The verb is followed by a blank, or by nothing (a glued `start[…]` is another token).
+  if (rest !== '' && !/^\s/.test(rest)) return undefined;
+  const open = rest.indexOf('[');
+  const words = open < 0 ? rest : rest.slice(0, open);
+  const ids = [...new Set(words.split(ID_SEPARATOR).filter((w) => w !== ''))];
+  return { type, verb, rest, bracket: open, ids };
+}
+
+/**
  * The event a commit subject declares, or `undefined`: a `wf(<type>):<verb> <ids> [<bracket>]`
  * subject whose verb is a Memory operation but `assign` (task-048 D48-2) and whose scope is no
  * configuration scope. The ids are the distinct words before the bracket (or of the whole rest),
@@ -110,17 +135,9 @@ interface EventSubject {
  * {@link MAX_SUBJECT_IDS} distinct ids is no event (a parse warning).
  */
 export function eventSubject(subject: string): EventSubject | undefined {
-  const head = WF_SUBJECT.exec(subject)?.groups;
-  if (!head) return undefined;
-  const { type, verb, rest } = head as { type: string; verb: string; rest: string };
-  if (CONFIGURATION_SCOPES.includes(type) || verb === RELEASE_OPERATION) return undefined;
-  if (!(MEMORY_OPERATIONS as readonly string[]).includes(verb)) return undefined;
-  // The verb is followed by a blank, or by nothing (a glued `start[…]` is another token).
-  if (rest !== '' && !/^\s/.test(rest)) return undefined;
-  const open = rest.indexOf('[');
-  const words = open < 0 ? rest : rest.slice(0, open);
-  const ids = [...new Set(words.split(ID_SEPARATOR).filter((w) => w !== ''))];
-  if (ids.length === 0) return undefined;
+  const head = memorySubjectHead(subject);
+  if (!head || head.ids.length === 0) return undefined;
+  const { type, verb, rest, bracket: open, ids } = head;
   const operation = verb as MemoryOperation;
   const close = open < 0 ? -1 : rest.indexOf(']', open);
   if (close < 0 || rest.slice(close + 1).trim() !== '') return { type, operation, ids };
@@ -337,15 +354,24 @@ export function parseMemoryLog(
   options: { counters?: ParseCounters } = {},
 ): MemoryLog {
   const all = records(stdout, shas);
-  const perRecord: { events: MemoryEvent[]; warning: boolean }[] = all.map(() => ({ events: [], warning: false }));
+  const perRecord: { events: MemoryEvent[]; warning: boolean; skipped: boolean }[] = all.map(() => ({
+    events: [],
+    warning: false,
+    skipped: false,
+  }));
   /** The status of each file, by base name, after the records read so far (oldest first). */
   const statusOf = new Map<string, string>();
   for (let k = all.length - 1; k >= 0; k -= 1) {
     const { sha, damaged, timestamp, author, subject, body, patch: diff } = all[k]!;
     const out = perRecord[k]!;
     const declared = eventSubject(subject);
+    // A Memory operation's subject naming no id (`wf(task): approve`) is malformed; a `wf(config)`
+    // subject is no Memory commit at all (spec-015 §2).
+    const head = declared ? undefined : memorySubjectHead(subject);
+    const noId = head !== undefined && head.type !== 'config';
+    if (noId) out.skipped = true;
     if (damaged) {
-      if (declared || subject === '') out.warning = true;
+      if (declared || subject === '') out.warning = out.skipped = true;
       continue;
     }
     const changes = fileChanges(diff, options.counters);
@@ -358,7 +384,7 @@ export function parseMemoryLog(
       continue;
     }
     if (!ISO_DATE.test(timestamp) || !IDENT.test(author) || declared.ids.length > MAX_SUBJECT_IDS) {
-      out.warning = true;
+      out.warning = out.skipped = true;
       record();
       continue;
     }
@@ -390,11 +416,13 @@ export function parseMemoryLog(
   }
   const events: MemoryEvent[] = [];
   const warnings: string[] = [];
+  const skipped: string[] = [];
   all.forEach(({ sha }, k) => {
     events.push(...perRecord[k]!.events);
     if (perRecord[k]!.warning) warnings.push(sha);
+    if (perRecord[k]!.skipped) skipped.push(sha);
   });
-  return { events, warnings };
+  return { events, warnings, skipped };
 }
 
 /** The events of each element, oldest first. */

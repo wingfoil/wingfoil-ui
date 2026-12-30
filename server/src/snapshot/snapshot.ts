@@ -60,6 +60,7 @@ import {
   MemoryLogFormatError,
   parseMemoryLog,
   type MemoryEvent,
+  type MemoryLog,
 } from '../git/memory-log.js';
 import { ARCHIVED_STATES } from '../presets/wingfoil.js';
 import { DirectReadError, nodeReadFs, type ReadFs } from '../reads/confine.js';
@@ -162,6 +163,8 @@ export type ElementEvents = ReadonlyMap<string, readonly MemoryEvent[]>;
 /** The parsed Memory events of one HEAD: newest first as git lists them, and per element. */
 interface MemoryEvents {
   all: readonly MemoryEvent[];
+  /** The commits the parse skipped (spec-015 §2). */
+  skipped: readonly string[];
   byElement: ElementEvents;
 }
 
@@ -644,7 +647,7 @@ export class ProjectSnapshot {
     if (this.events?.key === key) return this.events.value;
     const value = this.bounded(
       (async (): Promise<MemoryEvents> => {
-        if (head === UNBORN_HEAD) return { all: [], byElement: new Map() };
+        if (head === UNBORN_HEAD) return { all: [], skipped: [], byElement: new Map() };
         const [stdout, shas] = await Promise.all([
           this.options.git.memoryLog(dirs, head),
           this.options.git.memoryLogShas(dirs, head),
@@ -653,7 +656,7 @@ export class ProjectSnapshot {
         for (const sha of log.warnings) {
           this.options.logger?.warn({ pid: this.pid, sha }, 'memory event skipped or without a status line');
         }
-        return { all: log.events, byElement: eventsByElement(log.events) };
+        return { all: log.events, skipped: log.skipped, byElement: eventsByElement(log.events) };
       })(),
       { memo: 'events', kind: 'events', state: logged(key) },
     );
@@ -941,6 +944,15 @@ export class SnapshotView {
    */
   eventLog(): Promise<readonly MemoryEvent[]> {
     return this.memoryEvents().then((events) => events.all);
+  }
+
+  /** The same parse with the commits it skipped (spec-015 §2): the Timeline's days. */
+  memoryLog(): Promise<MemoryLog> {
+    return this.memoryEvents().then((events) => ({
+      events: [...events.all],
+      warnings: [],
+      skipped: [...events.skipped],
+    }));
   }
 
   private memoryEvents(): Promise<MemoryEvents> {
