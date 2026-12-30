@@ -77,3 +77,8 @@ task-139, so that one task lists each)
 - Deviations: the older `test/server/git/memory-log.test.ts` expectations gained `skipped` (the result shape changed; one subject naming no id is now in `skipped`), and `test/server/http/text-sweep.test.ts` classes the new schema's fields and exempts the route (events go through `memoryEventBody`). A `wf(config): …` subject naming no id is not counted as skipped (red's test; `config` is no Memory type).
 - Not yet run here: `test:contract` and the three-engine suites (CI gates). First-open time of `/timeline/days` on the large fixture is still to record.
 - To record at green: first-open time of `/timeline/days` on the large fixture (spec-015 §2).
+
+**Refactor (2026-12-30, developer).**
+
+- Read the diff of `timeline.ts`, `memory-log.ts` (`memorySubjectHead` shared by `eventSubject` and the skipped rule), `project-routes.ts` and `snapshot.ts`: no duplication or dead code left, no change made. The earlier stash on this worktree belongs to task-108 and was left alone.
+- Local gates green in the worktree: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`, and `npm run test -- test/server/git test/server/http/timeline-routes.test.ts test/server/http/text-sweep.test.ts` (13 files, 312 tests). `test:contract` and the three-engine suites stay with the CI gates.
