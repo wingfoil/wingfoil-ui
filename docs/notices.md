@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-task-135-command-palette-web-the-k-dialog/refactor/4 -->
+### N-215 · 2026-12-30 · trunk:task-135-command-palette-web-the-k-dialog
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-30T10:52:06Z
+- **Line:** trunk
+- **Element:** trunk:task-135-command-palette-web-the-k-dialog
+- **Reason:** blocked (run task-135-command-palette-web-the-k-dialog/refactor/4): cannot read the failing CI log (gh run view refused in this headless run) and the failure does not reproduce locally in 321 Chromium e2e tests
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-215 --how "<what solved it>"`
+
 ## Closed
 
 <!-- runner:closed -->
