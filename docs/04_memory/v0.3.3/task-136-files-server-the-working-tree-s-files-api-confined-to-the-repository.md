@@ -364,3 +364,52 @@ Commit `5e157fb4` on the task branch (trunk:task-136-files-server-the-working-tr
   `npm run lint`, `npm run format:check`, `npm run docs:api` pass. Heavy gates are left to the push.
 
 CI: pending for 77a7b7df62a93fac98dcab8781b792598b88811e
+
+### review, round 3 (2026-12-30)
+
+Independent review of trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+at `4d15725e0cedb962fa02dc83606b4f4bc1b99edc`. Read the current task on the line, spec-014,
+the reviewer directives, the previous findings, and the implementation and regression tests,
+including rework `5e157fb4`. The unrelated traceability stash was inspected with
+`git stash show -p stash@{0}` and left alone. No product code or tests changed in this review.
+
+**F7–F9 verified.** The bytes helper checks the content descriptor's size before reading and
+returns `FileTooLargeError` with that size; the Files route retains its post-read confinement
+check when handling that refusal. The deleted-directory walk checks the requested leaf and every
+ancestor through the read port, continuing only on ENOENT. The public documentation build no
+longer links to the private helper. Inspection also covered metadata, early oversized returns,
+normal text and binary returns, descriptor link/inode checks, resolved governed scope, schema
+variants and the git-unavailable route. No additional finding.
+
+**Acceptance evidence.** `npm run test -- test/server/http/files-routes.test.ts
+test/server/http/files-review-http.test.ts test/server/http/files-verification.test.ts
+test/server/reads/files-review-probe.test.ts test/server/reads/files-review-deleted-link.test.ts
+test/server/reads/files-class-regressions.test.ts test/contracts/api-files-schema.test.ts
+test/contracts/api-files-review.test.ts`: 8 files, 67 tests passed.
+
+- AC-1: the HTTP tree cases cover statuses, ignored entries, ordering, deleted folders, labels and
+  the 5 000-entry cap; the verification and review cases cover missing ancestors, broken links,
+  governed aliases, degraded git, the prefix parser, its N/2N probe and the git read trace/snapshot.
+- AC-2: the HTTP content cases cover text, binary, metadata and the byte limit; the unchanged
+  round-two regression and class regressions cover growth before the content open and the limit.
+- AC-3: the HTTP confinement cases cover traversal, encoding, absolute paths, hidden paths,
+  escaping links, governed paths, FIFO/hard links and the parent swap; review probes cover
+  descriptor replacement and deleted-directory confinement.
+- AC-4: both schema suites above passed; spec-014 is approved, spec-004 has its Process Note,
+  and CHANGELOG.md records the server API under Unreleased. `npm run docs:api` passed.
+
+`npm run typecheck`, `npm run lint`, `npm run format:check` and `git diff --check` passed.
+`git diff --name-only HEAD...design/dev-loop_v0.3.3` listed only `docs/notices.md`, a permitted
+runner path. The current task has `bug: []`, so no bug transition is required.
+
+**Existing-reader and documentation checks.** `npm run test --
+test/server/reads/working-tree.test.ts test/server/reads/confine-swap.test.ts
+test/server/http/project-routes.test.ts test/server/git/git.test.ts test/docs test/governance`:
+13 files, 273 tests passed. The two test commands completed without retries; `uptime` during
+the checks reported load averages 41.55, 24.02, 18.53.
+
+**Verdict: ACCEPT.** F7–F9 and the earlier regression cases pass, and the local Definition of Done
+checks above pass. The runner performs the task's `memory submit` after this completed review;
+this session performs no task transition. The heavy CI gates remain the approval's responsibility.
+
+CI: pending for 4d15725e0cedb962fa02dc83606b4f4bc1b99edc
