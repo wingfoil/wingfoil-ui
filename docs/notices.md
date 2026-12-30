@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-135-command-palette-web-the-k-dialog/start/3 -->
+### N-219 · 2026-12-30 · trunk:task-135-command-palette-web-the-k-dialog
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2026-12-30T17:50:04Z
+- **Line:** trunk
+- **Element:** trunk:task-135-command-palette-web-the-k-dialog
+- **Reason:** decision (run task-135-command-palette-web-the-k-dialog/start/3): Do you inspect the command palette on this repository against ux-reference §3/§5 and record the result, or rule in writing that AC-3's inspection is deferred to the Wave 2 gate task-143, so task-135 can be resubmitted?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-219 --reason "<ruling>" [--reject]`
+
 <!-- key:refresh-trunk-task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
 ### N-216 · 2026-12-30 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
 
