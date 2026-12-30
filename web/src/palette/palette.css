@@ -6,6 +6,39 @@
   color: var(--color-text-2);
 }
 
+.palette-trigger .search-icon {
+  display: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* At a narrow width the button is its icon: the label stays for assistive technology only, and the
+   header does not scroll the page sideways (bug-044, N-195). */
+@media (max-width: 480px) {
+  .button.palette-trigger {
+    flex: none;
+    padding: 0 var(--space-2);
+  }
+
+  .palette-trigger .search-icon {
+    display: block;
+  }
+
+  .palette-trigger .palette-keys {
+    display: none;
+  }
+
+  .palette-trigger-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
 .palette-modal {
   width: min(640px, 100%);
 }

@@ -15,6 +15,7 @@ import { paletteQuery, projectsQuery } from '../api/queries.js';
 import { navGroups } from '../routes/nav.js';
 import { ErrorText } from '../shell/ErrorText.js';
 import { HeaderEnd } from '../shell/header-slot.js';
+import { SearchIcon } from '../shell/icons.js';
 import { buildEntries } from './entries.js';
 import { rank, type PaletteItem } from './rank.js';
 import './palette.css';
@@ -89,7 +90,10 @@ export function Palette({ pid }: PaletteProps): ReactNode {
           aria-keyshortcuts={mac ? 'Meta+K' : 'Control+K'}
           onClick={show}
         >
-          <FormattedMessage id="palette.search" />
+          <SearchIcon />
+          <span className="palette-trigger-label">
+            <FormattedMessage id="palette.search" />
+          </span>
           <kbd className="palette-keys">
             <FormattedMessage id="palette.shortcut" values={{ mac }} />
           </kbd>
