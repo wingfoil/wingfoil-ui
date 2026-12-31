@@ -35,6 +35,8 @@ export interface BuildOptions {
   cliVersion?: string;
   /** Test clock (default: now). */
   now?: Date;
+  /** Replaces the kind's own Memory builder (the dated variants, e.g. task-139's timeline variant). */
+  populate?: (project: FixtureProject) => Promise<void>;
 }
 
 /** A built fixture. */
@@ -138,7 +140,7 @@ export async function buildFixture(kind: FixtureKind, options: BuildOptions): Pr
   else await project.wingfoil(['init', '--template', kind === 'scrum' ? 'Scrum' : 'Kanban'], 'setup');
   if (kind === 'unknown') await writeUnknownSchema(project);
   await setUpDna(project, kind);
-  await BUILDERS[kind](project);
+  await (options.populate ?? BUILDERS[kind])(project);
   await project.as('Alex');
   const remoteUrl = await project.publish(remoteDir);
   return { kind, name: kind, dir, remoteDir, remoteUrl, now, env, home };

@@ -1,0 +1,66 @@
+// task-139 — the Timeline page's model (AC-1, AC-2; spec-015 §2; design of 2026-12-31): the search
+// held in the URL, the empty dates of a range filled in, the type filter recounted from `byType`,
+// the fallback range at the first event, the shift by the range's length.
+import { describe, expect, it } from 'vitest';
+import { fallbackRange, fillDays, recount, shiftRange, timelineSearch } from '../../../web/src/timeline/model.js';
+
+const DAY = {
+  date: '2026-09-28',
+  creations: 1,
+  changes: 2,
+  byType: [
+    { type: 'task', creations: 1, changes: 1 },
+    { type: 'bug', creations: 0, changes: 1 },
+  ],
+  events: [],
+  more: false,
+};
+
+describe('timelineSearch', () => {
+  it('keeps from, to, type and day, and drops what is not a date or a type list', () => {
+    expect(timelineSearch({ from: '2026-09-28', to: '2026-09-30', type: 'task', day: '2026-09-28' })).toEqual({
+      from: '2026-09-28',
+      to: '2026-09-30',
+      type: ['task'],
+      day: '2026-09-28',
+    });
+    expect(timelineSearch({ from: 'tomorrow', to: 5, type: 7, day: '28/09' })).toEqual({});
+    expect(timelineSearch({})).toEqual({});
+  });
+});
+
+describe('fillDays', () => {
+  it('lists every date of the range, empty ones with no event', () => {
+    const days = fillDays('2026-09-28', '2026-09-30', [DAY]);
+    expect(days.map((d) => d.date)).toEqual(['2026-09-28', '2026-09-29', '2026-09-30']);
+    expect(days[0]).toMatchObject({ creations: 1, changes: 2 });
+    expect(days[1]).toMatchObject({ creations: 0, changes: 0, events: [], more: false });
+  });
+});
+
+describe('recount', () => {
+  it('keeps the whole day without a type filter', () => {
+    expect(recount(DAY, [])).toMatchObject({ creations: 1, changes: 2 });
+  });
+  it('counts only the chosen types, from byType', () => {
+    expect(recount(DAY, ['bug'])).toMatchObject({ creations: 0, changes: 1 });
+    expect(recount(DAY, ['task', 'bug'])).toMatchObject({ creations: 1, changes: 2 });
+    expect(recount(DAY, ['adr'])).toMatchObject({ creations: 0, changes: 0 });
+  });
+});
+
+describe('ranges', () => {
+  it('falls back to 30 dates from the first event', () => {
+    expect(fallbackRange('2026-09-28')).toEqual({ from: '2026-09-28', to: '2026-10-27' });
+  });
+  it('shifts a range by its own length, earlier and later', () => {
+    expect(shiftRange({ from: '2026-09-28', to: '2026-09-30' }, 'earlier')).toEqual({
+      from: '2026-09-25',
+      to: '2026-09-27',
+    });
+    expect(shiftRange({ from: '2026-09-28', to: '2026-09-30' }, 'later')).toEqual({
+      from: '2026-10-01',
+      to: '2026-10-03',
+    });
+  });
+});
