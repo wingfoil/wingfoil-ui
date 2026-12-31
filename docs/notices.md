@@ -11,6 +11,31 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
+### N-232 · 2026-12-31 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-31T13:33:00Z
+- **Line:** trunk
+- **Element:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+- **Reason:** backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository waits for the approver
+- **Ready:** no: the last run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/5 ended check-failed; failed checks in task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/5; open notices: N-231
+- **Head:** c291d1d3
+- **Evidence:** run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/5 check-failed, checks role-scope:fail
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-232 --reason 'Approved backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository at c291d1d3: run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/5 check-failed, checks role-scope:fail'`
+
+<!-- key:check-failed-trunk-task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/5 -->
+### N-231 · 2026-12-31 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+
+- **Status:** open
+- **Kind:** check
+- **Opened:** 2026-12-31T13:32:52Z
+- **Line:** trunk
+- **Element:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+- **Reason:** backlog-item.review@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository moved task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository to in-review, then failed its post checks: role-scope: reviewer changed test/server/http/files-verification.test.ts, outside role_scope.reviewer.allow (docs/ and docs/04_memory/v0.3.3/task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository.md, the element's own file): undo those changes, or ask for them in the RESULT line
+- **Unblock:** `fix the step's commits, return task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository by hand (its history: cd <runner home> && node scripts/runner/run.mjs --line trunk --read memory history task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository), then close this notice`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width -->
 ### N-230 · 2026-12-31 · trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width
 
@@ -25,21 +50,14 @@ command it names.
 - **Evidence:** run task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width/review/4 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-230 --reason 'Approved backlog-item.approve@task:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width at b0661bf0: run task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width/review/4 completed'`
 
-<!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.green@task:task-142-spike-a-structural-guard-for-the-automatic-update -->
-### N-229 · 2026-12-31 · trunk:task-142-spike-a-structural-guard-for-the-automatic-update
+## Closed
 
-- **Status:** open
-- **Kind:** merge
-- **Opened:** 2026-12-31T11:47:03Z
-- **Line:** trunk
-- **Element:** trunk:task-142-spike-a-structural-guard-for-the-automatic-update
-- **Reason:** backlog-item.green@task:task-142-spike-a-structural-guard-for-the-automatic-update: a check asked to merge design/dev-loop_v0.3.3 into task/task-142-spike-a-structural-guard-for-the-automatic-update, and the merge stopped (Auto-merging docs/04_memory/v0.3.3/task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width.md); the runner undid it: merge it by hand in the worktree, then --resume
-- **Unblock:** `cd <trunk worktrees>/task-142-spike-a-structural-guard-for-the-automatic-update && git merge --no-ff design/dev-loop_v0.3.3`
+<!-- runner:closed -->
 
 <!-- key:blocked-trunk-task-138-timeline-server-memory-changes-per-day-from-wf-commits/done/1 -->
 ### N-228 · 2026-12-31 · trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
 
-- **Status:** open
+- **Status:** closed 2026-12-31T12:30:50Z — the CHANGELOG.md conflict is resolved on the task branch at c7c70807, both entries kept; outside docs it is identical to 944561ca, green in gates.yml run 52954646530
 - **Kind:** blocked
 - **Opened:** 2026-12-31T10:54:42Z
 - **Line:** trunk
@@ -50,7 +68,7 @@ command it names.
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
 ### N-227 · 2026-12-31 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
 
-- **Status:** open
+- **Status:** closed 2026-12-31T12:24:02Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-31T10:54:28Z
 - **Line:** trunk
@@ -61,9 +79,16 @@ command it names.
 - **Evidence:** run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/4 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-227 --reason 'Approved backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository at c14a41d0: run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/4 completed'`
 
-## Closed
+<!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.green@task:task-142-spike-a-structural-guard-for-the-automatic-update -->
+### N-229 · 2026-12-31 · trunk:task-142-spike-a-structural-guard-for-the-automatic-update
 
-<!-- runner:closed -->
+- **Status:** closed 2026-12-31T12:23:49Z — the branch was rebuilt on the line at 269d75c8, without the two commits the runner had rewritten, and the probe notes were added again unchanged (ec0a76ad); test/docs and test/governance pass
+- **Kind:** merge
+- **Opened:** 2026-12-31T11:47:03Z
+- **Line:** trunk
+- **Element:** trunk:task-142-spike-a-structural-guard-for-the-automatic-update
+- **Reason:** backlog-item.green@task:task-142-spike-a-structural-guard-for-the-automatic-update: a check asked to merge design/dev-loop_v0.3.3 into task/task-142-spike-a-structural-guard-for-the-automatic-update, and the merge stopped (Auto-merging docs/04_memory/v0.3.3/task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width.md); the runner undid it: merge it by hand in the worktree, then --resume
+- **Unblock:** `cd <trunk worktrees>/task-142-spike-a-structural-guard-for-the-automatic-update && git merge --no-ff design/dev-loop_v0.3.3`
 
 <!-- key:blocked-trunk-task-135-command-palette-web-the-k-dialog/done/1 -->
 ### N-226 · 2026-12-31 · trunk:task-135-command-palette-web-the-k-dialog
