@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-task-135-command-palette-web-the-k-dialog/done/1 -->
+### N-226 · 2026-12-31 · trunk:task-135-command-palette-web-the-k-dialog
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-31T08:26:04Z
+- **Line:** trunk
+- **Element:** trunk:task-135-command-palette-web-the-k-dialog
+- **Reason:** blocked (run task-135-command-palette-web-the-k-dialog/done/1): npm test on the integration branch produced no result within the background time limit (about 20 minutes) and was stopped, so the merge was not made. The cause is unknown (a hang or a slow suite). The line may need the suite looked at, or a longer limit.
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-226 --how "<what solved it>"`
+
 ## Closed
 
 <!-- runner:closed -->
