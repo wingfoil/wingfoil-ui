@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
+### N-227 · 2026-12-31 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-31T10:54:28Z
+- **Line:** trunk
+- **Element:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+- **Reason:** backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository waits for the approver
+- **Ready:** yes
+- **Head:** c14a41d0
+- **Evidence:** run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/4 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-227 --reason 'Approved backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository at c14a41d0: run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/4 completed'`
+
 ## Closed
 
 <!-- runner:closed -->
