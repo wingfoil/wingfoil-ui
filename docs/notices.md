@@ -11,49 +11,61 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:blocked-trunk-task-142-spike-a-structural-guard-for-the-automatic-update/green/1 -->
-### N-223 · 2026-12-30 · trunk:task-142-spike-a-structural-guard-for-the-automatic-update
+<!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.green@task:task-142-spike-a-structural-guard-for-the-automatic-update -->
+### N-229 · 2026-12-31 · trunk:task-142-spike-a-structural-guard-for-the-automatic-update
+
+- **Status:** open
+- **Kind:** merge
+- **Opened:** 2026-12-31T11:47:03Z
+- **Line:** trunk
+- **Element:** trunk:task-142-spike-a-structural-guard-for-the-automatic-update
+- **Reason:** backlog-item.green@task:task-142-spike-a-structural-guard-for-the-automatic-update: a check asked to merge design/dev-loop_v0.3.3 into task/task-142-spike-a-structural-guard-for-the-automatic-update, and the merge stopped (Auto-merging docs/04_memory/v0.3.3/task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width.md); the runner undid it: merge it by hand in the worktree, then --resume
+- **Unblock:** `cd <trunk worktrees>/task-142-spike-a-structural-guard-for-the-automatic-update && git merge --no-ff design/dev-loop_v0.3.3`
+
+<!-- key:blocked-trunk-task-138-timeline-server-memory-changes-per-day-from-wf-commits/done/1 -->
+### N-228 · 2026-12-31 · trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
 
 - **Status:** open
 - **Kind:** blocked
-- **Opened:** 2026-12-30T18:32:57Z
-- **Line:** trunk
-- **Element:** trunk:task-142-spike-a-structural-guard-for-the-automatic-update
-- **Reason:** blocked (run task-142-spike-a-structural-guard-for-the-automatic-update/green/1): cannot run the spike's probe: bash and git commands on temporary repositories need an approval this headless run cannot get; nothing was committed.
-- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-223 --how "<what solved it>"`
-
-<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-138-timeline-server-memory-changes-per-day-from-wf-commits -->
-### N-222 · 2026-12-30 · trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
-
-- **Status:** open
-- **Kind:** gate
-- **Opened:** 2026-12-30T18:31:20Z
+- **Opened:** 2026-12-31T10:54:42Z
 - **Line:** trunk
 - **Element:** trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
-- **Reason:** backlog-item.approve@task:task-138-timeline-server-memory-changes-per-day-from-wf-commits waits for the approver
-- **Ready:** yes
-- **Head:** 7adff86b
-- **Evidence:** run task-138-timeline-server-memory-changes-per-day-from-wf-commits/review/3 completed
-- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-222 --reason 'Approved backlog-item.approve@task:task-138-timeline-server-memory-changes-per-day-from-wf-commits at 7adff86b: run task-138-timeline-server-memory-changes-per-day-from-wf-commits/review/3 completed'`
+- **Reason:** blocked (run task-138-timeline-server-memory-changes-per-day-from-wf-commits/done/1): merge conflict in CHANGELOG.md when merging design/dev-loop_v0.3.3 into the task-138 integration branch
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-228 --how "<what solved it>"`
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
-### N-221 · 2026-12-30 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+### N-227 · 2026-12-31 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
 
 - **Status:** open
 - **Kind:** gate
-- **Opened:** 2026-12-30T18:11:04Z
+- **Opened:** 2026-12-31T10:54:28Z
 - **Line:** trunk
 - **Element:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
 - **Reason:** backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository waits for the approver
 - **Ready:** yes
-- **Head:** ca55aab2
-- **Evidence:** run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/3 completed
-- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-221 --reason 'Approved backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository at ca55aab2: run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/3 completed'`
+- **Head:** c14a41d0
+- **Evidence:** run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/4 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-227 --reason 'Approved backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository at c14a41d0: run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/4 completed'`
+
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:blocked-trunk-task-135-command-palette-web-the-k-dialog/done/1 -->
+### N-226 · 2026-12-31 · trunk:task-135-command-palette-web-the-k-dialog
+
+- **Status:** closed 2026-12-31T09:43:45Z — npm test was slowed by the tests of other projects (load 34 to 41 on 12 cores); the same suite passed in gates.yml run 52924848519 at bf1c7256 and only documents changed on the line since; the merge can be tried again
+- **Kind:** blocked
+- **Opened:** 2026-12-31T08:26:04Z
+- **Line:** trunk
+- **Element:** trunk:task-135-command-palette-web-the-k-dialog
+- **Reason:** blocked (run task-135-command-palette-web-the-k-dialog/done/1): npm test on the integration branch produced no result within the background time limit (about 20 minutes) and was stopped, so the merge was not made. The cause is unknown (a hang or a slow suite). The line may need the suite looked at, or a longer limit.
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-226 --how "<what solved it>"`
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-135-command-palette-web-the-k-dialog -->
 ### N-220 · 2026-12-30 · trunk:task-135-command-palette-web-the-k-dialog
 
-- **Status:** open
+- **Status:** closed 2026-12-31T08:02:26Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-30T18:03:45Z
 - **Line:** trunk
@@ -64,9 +76,55 @@ command it names.
 - **Evidence:** run task-135-command-palette-web-the-k-dialog/review/3 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-220 --reason 'Approved backlog-item.approve@task:task-135-command-palette-web-the-k-dialog at 222d7b2e: run task-135-command-palette-web-the-k-dialog/review/3 completed'`
 
-## Closed
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
+### N-221 · 2026-12-30 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
 
-<!-- runner:closed -->
+- **Status:** closed 2026-12-31T08:02:26Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-30T18:11:04Z
+- **Line:** trunk
+- **Element:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+- **Reason:** backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository waits for the approver
+- **Ready:** yes
+- **Head:** ca55aab2
+- **Evidence:** run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-221 --reason 'Approved backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository at ca55aab2: run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/3 completed'`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-138-timeline-server-memory-changes-per-day-from-wf-commits -->
+### N-222 · 2026-12-30 · trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
+
+- **Status:** closed 2026-12-31T08:02:26Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-30T18:31:20Z
+- **Line:** trunk
+- **Element:** trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
+- **Reason:** backlog-item.approve@task:task-138-timeline-server-memory-changes-per-day-from-wf-commits waits for the approver
+- **Ready:** yes
+- **Head:** 7adff86b
+- **Evidence:** run task-138-timeline-server-memory-changes-per-day-from-wf-commits/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-222 --reason 'Approved backlog-item.approve@task:task-138-timeline-server-memory-changes-per-day-from-wf-commits at 7adff86b: run task-138-timeline-server-memory-changes-per-day-from-wf-commits/review/3 completed'`
+
+<!-- key:halt-trunk-submit-task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width-review-3 -->
+### N-225 · 2026-12-31 · trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width
+
+- **Status:** closed 2026-12-31T07:49:37Z — false alarm: the reviewer ran memory submit --help, not a submit; task-144 is in-progress and bug-072 in-review, as its review phase asks; the notes of task-144 corrected at 1f975191
+- **Kind:** halt
+- **Opened:** 2026-12-31T07:44:00Z
+- **Line:** trunk
+- **Element:** trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width
+- **Reason:** backlog-item.review@task:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width ran memory submit (no id), which its phase does not hold: that element may now be past a phase that never ran; look at the state (npx wingfoil memory history task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width) and move it back if needed
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:blocked-trunk-task-142-spike-a-structural-guard-for-the-automatic-update/green/1 -->
+### N-223 · 2026-12-30 · trunk:task-142-spike-a-structural-guard-for-the-automatic-update
+
+- **Status:** closed 2026-12-31T07:47:24Z — the probe was run outside the runner on the approver's OK; its findings are in the task's Execution Notes at 5b89b909; what is left is the decision-log of AC-3 and the npm test of AC-4
+- **Kind:** blocked
+- **Opened:** 2026-12-30T18:32:57Z
+- **Line:** trunk
+- **Element:** trunk:task-142-spike-a-structural-guard-for-the-automatic-update
+- **Reason:** blocked (run task-142-spike-a-structural-guard-for-the-automatic-update/green/1): cannot run the spike's probe: bash and git commands on temporary repositories need an approval this headless run cannot get; nothing was committed.
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-223 --how "<what solved it>"`
 
 <!-- key:decision-trunk-task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width/review/2 -->
 ### N-224 · 2026-12-30 · trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width

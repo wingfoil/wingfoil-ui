@@ -895,6 +895,22 @@ from, are the server's.
     the project does not declare, or *ui.yaml not written: .wingfoil/ui.yaml already exists* when a
     file appeared meanwhile (also one only staged or in the last commit). Nothing is written then.
 
+## The command palette (unreleased v0.3.3)
+
+Inside a project, **Ctrl+K** (**⌘K** on a Mac) or the header's **Search** button opens the command
+palette, a dialog that searches the project's pages, its Memory elements (by id, short id or
+title), the other projects of the console and the pending actions of *Today*.
+
+- With nothing typed it lists the pending actions first, then the pages; elements and projects
+  appear once you type. Type to filter; the arrow keys move through the results and wrap (the
+  highlighted result is scrolled into view); **Enter** goes to the chosen entry (an element opens,
+  a project switches, a page opens).
+- *Start an ingestion* is listed as *coming soon* and does nothing (ingestion is v0.4 and later).
+- The palette runs no verb: a pending action opens its element, where the gate footer is.
+- **Close** or Escape closes it and the focus returns to where it was; a click outside does not
+  close it. With no match it says so. The count of results is announced to screen readers.
+- The shortcut is not taken from another text field.
+
 ## Themes, keyboard and accessibility
 
 - **Themes:** light and dark, following your system preference — the page follows a change without

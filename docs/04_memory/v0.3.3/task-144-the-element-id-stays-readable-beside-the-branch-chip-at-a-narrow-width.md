@@ -170,3 +170,41 @@ this requirement is unresolved. After inspecting those four combinations, does t
 accept the top-line layout under AC-3?
 
 CI: pending for eb18b7c637a075a0f852dd68ff6a8769772dfd6d
+
+### Review after N-224 (reviewer, 2026-12-31)
+
+Reviewed `trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width`
+at `25cd784d5a7889e4907895bcea14623f64ae8452`; no remaining code or acceptance findings.
+No product code or tests changed in this review.
+
+- **AC-1 / AC-2:** `npm run test:e2e -- test/e2e/element-topline.spec.ts test/e2e/worktrees.spec.ts`
+  passed all 39 tests on Chromium, Firefox and WebKit (4.1 minutes). The scenarios verify the
+  three branch cases at 400 px, no overlap or sideways scroll, the page at 1360 px with and
+  without the chip, and the side panel at both widths.
+- **AC-3:** the same command passed the DOM-order checks and both-width, both-theme axe matrix
+  with zero serious/critical violations. The approver's ruling N-224 accepts the inspection on
+  this repository at `eb18b7c6`, at 400 and 1360 px in light and dark, including the current and
+  another copy. This inspection is attributed to the ruling, not repeated by this reviewer.
+  `git diff eb18b7c6 HEAD -- web test CHANGELOG.md docs/00_reference/ux-reference.md` was empty,
+  confirming the inspected implementation and tests are unchanged. Reading `element.css` and
+  `ElementPage.tsx` confirms no DOM reorder or focus-property change.
+- **AC-4:** inspected commits `48cdff5c` and `eedb8a27`, the current CSS, characterization tests
+  and CHANGELOG Unreleased: UX reference §4.2 documents the narrow layout; the shared header
+  remains owned by the wave gate. `npm run test -- test/docs` passed 71 tests.
+- `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run docs:api` exited 0.
+  `git diff --name-only HEAD...design/dev-loop_v0.3.3` was empty, establishing phase-branch
+  inclusion. `git diff b7efaf21 HEAD -- test/e2e/worktrees.spec.ts` was empty: red's file is
+  unchanged. `git stash show -p stash@{0}` identifies unrelated task-108/109 work, left untouched.
+- In `<trunk checkout>`, `npx --no-install wingfoil memory submit
+  bug-072-the-branch-chip-squeezes-the-element-id-in-the-element-page-s-top-line-at-400-px`
+  returned `in-progress` to `in-review`, satisfying this step's bug synchronization. The task
+  remains for the runner to submit after a completed answer; this reviewer did not submit it.
+- **Commit metadata blocker:** `git log -1 --format=full` showed that the CLI-created commit
+  `8ed736d834dbe37aedded5fe678f62625fb6799d` carries only `WingFoil-Version`, without the required
+  task citation or attribution pair. Automatic approval review rejected `git commit --amend`
+  both with message arguments and with `--file <temporary file>`, reporting
+  only `approval required by policy, but AskForApproval is set to Never`. No alternative history
+  rewrite was attempted. The review can complete after that commit's required metadata is repaired.
+  Resolved: the runner added the pair afterwards (`14501c9e`); nothing is left to repair.
+
+CI: pending for 25cd784d5a7889e4907895bcea14623f64ae8452
