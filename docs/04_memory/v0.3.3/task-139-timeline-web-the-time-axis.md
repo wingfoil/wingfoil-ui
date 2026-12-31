@@ -120,3 +120,97 @@ linked to its element. Planned in `sprint-planning-rel-v0.3.3-plan` (Sprint `spr
 Docs written (AC-4): `docs/user-guide.md` 0.74 *Timeline*, `docs/00_reference/ux-reference.md` 1.50
 §4.12 (as shipped; author and event-kind filters not shipped), `CHANGELOG.md` *Unreleased*. The e2e on
 three engines, axe in both themes and the approver's inspection stay with `gates.yml` and the review.
+
+### Review (2026-12-31, reviewer) — rejected
+
+Reviewed `trunk:task-139-timeline-web-the-time-axis` at
+`987c860e4c71ab12e5d4c63d6d63808e24fa5d81`, including the design, approved spec-015, task-138's
+Execution Notes, the BDD scenarios, implementation, tests and docs. `git stash show -p stash@{0}`
+contains unrelated task-108 work; left untouched. `git diff --name-only
+HEAD...design/dev-loop_v0.3.3` prints nothing.
+
+- **F1 — incomplete bounded-data retrieval (AC-1/AC-2, spec-015 §2).**
+  `web/src/routes/timeline.tsx` only sends `from` and `to`; `TimelineView.tsx` renders
+  `data.truncated` and `open.more` as notices. There is no single-day fetch or offset request.
+  Thus both cases of this class are affected: older days omitted by the 2 000-event response cap
+  cannot list their events, and days exceeding the 200-event cap cannot list the rest. The design
+  explicitly promises both reads. Structural remedy: a selected-day query with commit-boundary
+  pagination (`offset` is the number of events already returned), loading/error/retry states and
+  a keyboard-operable continuation, retaining complete counts and applying the type filter to
+  every loaded page. Add supplementary tests for both caps and grouped-commit boundaries.
+- **F2 — URL filter state lost on range navigation (AC-1).** Inspected every navigation in
+  `TimelineView.tsx`: Earlier/Later and day selection spread `search`, but automatic fallback
+  passes only `fallback`, and *Go to the first event* passes only `fallbackRange(data.first)`.
+  Opening an old repository with `?type=task`, or following the first-event link with an active
+  filter, drops that selection. Also, type buttons are derived solely from the current range;
+  an active type absent from that range has no button to remove it. Structural remedy: centralise
+  range transitions that preserve type selection and deliberately reset the open day; always
+  expose selected types or a clear-filter control. Supplement red's tests with these transitions.
+- **F3 — dates bypass locale formatting (AC-4).** `DayColumn` renders `day.date` verbatim;
+  the range message interpolates raw `from`/`to`, and the event-list accessible label interpolates
+  raw `open.date`. Only event times use `intl.formatTime`. Structural remedy: one calendar-date
+  display formatter using the console locale with an explicit zone that preserves the API's
+  calendar date; retain ISO dates for URL/API keys. Cover day, range and accessible labels in a
+  locale test, including a zone west of UTC so formatting never shifts the day.
+- **F4 — missing planned verification and required completion evidence.**
+  `rg --files test/web/timeline` lists only `model.test.ts` (6 tests); the planned
+  `view.test.tsx` is absent. `cat test/e2e/timeline.spec.ts` shows the three scenario tests and an
+  empty-state test, with no capped-state test. The tests do not establish type-filter navigation,
+  capped retrieval, or the planned hostile-display probe. Refactor lacks the required per-AC
+  evidence checklist and explicitly defers the approver's inspection, for which the current task
+  records no result. Structural remedy: add supplementary view/integration tests for the design's
+  missing cases, including actual above/below-axis placement rather than text counts alone, then
+  record one evidence line per AC. Obtain and record AC-3's required inspection; if it cannot be
+  met before resubmission, follow the directive's blocked-decision rule. CI remains the normal
+  approval gate; it is not being requested as a prerequisite to this review. Existing red tests
+  need no amendment: these findings require additional coverage, not changing their decisions.
+- **F5 — shared-document header ownership (Definition of Done, Shared headers).**
+  `git show c5585da7` shows both shared headers changed by this task: ux-reference 1.49 → 1.50
+  and user-guide 0.73 → 0.74. The directive reserves both bumps for the wave gate. Revert only
+  this task's header edits, preserving its feature documentation; let the wave gate assign the
+  common versions. Both affected shared documents were checked.
+
+Independent local checks in `<worktree>`: `npm run typecheck`, `npm run lint`,
+`npm run format:check`, `npm run docs:api` all exit 0; `npm run test -- test/web/timeline`
+passes 1 file, 6 tests. These results do not establish the missing view/cap behavior.
+`gh run list --commit 987c860e4c71ab12e5d4c63d6d63808e24fa5d81 --limit 5` exits 0 with no runs.
+The recorded green/refactor runner checks passed on their earlier heads (`docs/runs/`); no heavy
+gate or browser inspection was rerun here. Findings are confined to this task's change and are
+tracked in its park reason; no separate bug or decision element is needed. `bug: []` requires
+no sync. No product code or tests changed during review.
+CI: pending for 987c860e4c71ab12e5d4c63d6d63808e24fa5d81.
+
+### Rework after the review (2026-12-31, developer)
+
+Commits on the task branch: the shared headers (F5), then the page (F1–F4). Each finding is solved
+for its class; no red file changed, the tests are supplements.
+
+- **F1 — bounded data.** `timelineDayQuery` (`web/src/routes/timeline.tsx`) reads the open day on its
+  own (`from` = `to` = the day, `offset` = events already listed, unfiltered as the server counts),
+  page after page by `useInfiniteQuery`; the view lists the loaded pages with the type filter
+  applied, shows loading, the error with *Try again*, the count listed and a keyboard-operable
+  *Show more events*. Both caps are reached the same way (an older day left with counts only, a day
+  past 200). Tests: `test/web/timeline/view.test.tsx` "reads the rest of a capped day…" and "lists
+  the events of an older day the whole-response cap left…", "offers a retry…".
+- **F2 — URL filter state.** `rangeSearch` (`model.ts`) is the one range transition (type kept, day
+  reset) used by the fallback, *Go to the first event*, *Earlier* and *Later*; selected types are
+  always buttons, with *Clear the type filter*. Tests: view.test.tsx "keeps the type filter on the
+  fallback range…", "…on Go to the first event…", model.test.ts `rangeSearch`.
+- **F3 — locale dates.** `useDateLabel` (`TimelineView.tsx`) formats every calendar date (day column,
+  range, events label) with `Intl` in UTC from a noon-UTC instant, so the API's date never moves;
+  event times use the answer's `timeZone`. Tests: view.test.tsx "shows dates as locale calendar
+  dates…" (no ISO date in the page), model.test.ts "formats the API date unmoved" across zones west
+  and east of UTC.
+- **F4 — evidence.** view.test.tsx adds the bars' actual placement (up, date, down, heights from
+  the counts) and the hostile author (`U+202E` shown as `\u202e`). A capped-state e2e needs a
+  fixture of 200+ events and is not added; the caps are covered by the view tests on the real
+  route and query.
+- **F5.** The two headers are back at ux-reference 1.49 and user-guide 0.73; the feature text and
+  the *Show more events*, type and date wording are in both documents.
+
+Per-AC evidence at this head: **AC-1** model tests (6 + 2) and view.test.tsx (7); **AC-2**
+view.test.tsx caps, `timeline.spec.ts` empty state; **AC-3** keyboard-operable buttons and lists,
+axe and the three-engine e2e stay with `gates.yml`; **AC-3's approver inspection has not been done**
+(an agent cannot make it): it is the approver's step before approval, listed here for the review;
+**AC-4** `en.json` strings, `useDateLabel`, docs. Checks run: `npm run typecheck`, `npm run lint`,
+`npm run format:check` exit 0; `npm run test -- test/web` 129 files, 1892 tests pass.
