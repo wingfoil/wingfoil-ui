@@ -11,20 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:blocked-trunk-task-135-command-palette-web-the-k-dialog/done/1 -->
 ### N-226 · 2026-12-31 · trunk:task-135-command-palette-web-the-k-dialog
 
-- **Status:** open
+- **Status:** closed 2026-12-31T09:43:45Z — npm test was slowed by the tests of other projects (load 34 to 41 on 12 cores); the same suite passed in gates.yml run 52924848519 at bf1c7256 and only documents changed on the line since; the merge can be tried again
 - **Kind:** blocked
 - **Opened:** 2026-12-31T08:26:04Z
 - **Line:** trunk
 - **Element:** trunk:task-135-command-palette-web-the-k-dialog
 - **Reason:** blocked (run task-135-command-palette-web-the-k-dialog/done/1): npm test on the integration branch produced no result within the background time limit (about 20 minutes) and was stopped, so the merge was not made. The cause is unknown (a hang or a slow suite). The line may need the suite looked at, or a longer limit.
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-226 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-135-command-palette-web-the-k-dialog -->
 ### N-220 · 2026-12-30 · trunk:task-135-command-palette-web-the-k-dialog
