@@ -25,20 +25,20 @@ command it names.
 - **Evidence:** run task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width/review/4 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-230 --reason 'Approved backlog-item.approve@task:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width at b0661bf0: run task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width/review/4 completed'`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:blocked-trunk-task-138-timeline-server-memory-changes-per-day-from-wf-commits/done/1 -->
 ### N-228 · 2026-12-31 · trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
 
-- **Status:** open
+- **Status:** closed 2026-12-31T12:30:50Z — the CHANGELOG.md conflict is resolved on the task branch at c7c70807, both entries kept; outside docs it is identical to 944561ca, green in gates.yml run 52954646530
 - **Kind:** blocked
 - **Opened:** 2026-12-31T10:54:42Z
 - **Line:** trunk
 - **Element:** trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
 - **Reason:** blocked (run task-138-timeline-server-memory-changes-per-day-from-wf-commits/done/1): merge conflict in CHANGELOG.md when merging design/dev-loop_v0.3.3 into the task-138 integration branch
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-228 --how "<what solved it>"`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
 ### N-227 · 2026-12-31 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
