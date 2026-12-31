@@ -18,6 +18,11 @@ the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and
   per range, 200 events per day and 2 000 per response, cut at a commit boundary (`more`,
   `truncated`); a malformed `wf` commit or a Memory subject naming no id or more than 256 is counted
   in `skipped`. Schema `contracts/api/timeline-days.schema.json`.
+- **Command palette, web** (task-135, US-S-20, spec-016): Ctrl/⌘+K or the header's *Search*
+  button opens a dialog that searches the pages, projects, elements and pending actions of the
+  project (task-134's index), with the combobox/listbox pattern, the result count announced, Close
+  and Escape (not a click outside) and the focus returned to the opener; *Start an ingestion* is
+  shown as coming soon.
 - **Command palette, server** (task-134, spec-016, spec-004 §3): `GET /api/p/<pid>/palette`
   answers the palette's index for the current project from the snapshot the server already holds
   (no process spawned on a warm read): the live elements (id, short id, title, type, state) and the
