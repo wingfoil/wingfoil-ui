@@ -36,10 +36,14 @@ command it names.
 - **Reason:** blocked (run task-138-timeline-server-memory-changes-per-day-from-wf-commits/done/1): merge conflict in CHANGELOG.md when merging design/dev-loop_v0.3.3 into the task-138 integration branch
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-228 --how "<what solved it>"`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
 ### N-227 · 2026-12-31 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
 
-- **Status:** open
+- **Status:** closed 2026-12-31T12:24:02Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-31T10:54:28Z
 - **Line:** trunk
@@ -49,10 +53,6 @@ command it names.
 - **Head:** c14a41d0
 - **Evidence:** run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/4 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-227 --reason 'Approved backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository at c14a41d0: run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/4 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.green@task:task-142-spike-a-structural-guard-for-the-automatic-update -->
 ### N-229 · 2026-12-31 · trunk:task-142-spike-a-structural-guard-for-the-automatic-update
