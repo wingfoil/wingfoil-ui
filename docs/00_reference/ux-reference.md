@@ -720,7 +720,10 @@ with one tab, *Time axis*; per day a list item with a button: bar above (creatio
 (state changes) and the counts as text; empty dates are filled in ("No event"). Type buttons
 (`aria-pressed`) recount the days; *Earlier* / *Later* shift the range by its length. The open day
 lists its events with each id linking to the element page. Empty range: text and *Go to the first
-event*; capped answer: text. Author and event-kind filters are not shipped.
+event*; capped answer: text, and the open day is read on its own (`from` = `to` = the day, `offset`
+page after page, *Show more events*, *Try again*). Range moves keep `type` and drop `day`; a chosen
+type absent from the range stays a pressed button, with *Clear the type filter*. Dates are
+locale-formatted calendar dates. Author and event-kind filters are not shipped.
 Two tabs; **Time axis** is the default.
 - **Time axis** — horizontal arrow, one column per day: bars **above** the axis = Memory
   elements created, **below** = state changes, coloured by element type. Filters: event kind

@@ -118,6 +118,21 @@ export function fallbackRange(first: string): { from: string; to: string } {
   return { from: first, to: addDays(first, DEFAULT_DATES - 1) };
 }
 
+/** The page's search for another range: the type filter kept, the open day deliberately reset. */
+export function rangeSearch(search: TimelineSearch, range: { from: string; to: string }): TimelineSearch {
+  return { ...(search.type ? { type: search.type } : {}), from: range.from, to: range.to };
+}
+
+/** The instant a calendar date is formatted from: noon UTC, shown in UTC, so the API's date never moves. */
+export function dateInstant(date: string): Date {
+  return new Date(`${date}T12:00:00Z`);
+}
+
+/** The events the pages of a day list so far: the `offset` of the next page (unfiltered, as the server counts). */
+export function listedCount(pages: readonly TimelineAnswer[]): number {
+  return pages.reduce((sum, page) => sum + page.days.reduce((n, d) => n + d.events.length, 0), 0);
+}
+
 /** The range moved by its own length (at most 366 dates, as the server). */
 export function shiftRange(
   range: { from: string; to: string },

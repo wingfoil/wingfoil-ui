@@ -2,7 +2,44 @@
 // held in the URL, the empty dates of a range filled in, the type filter recounted from `byType`,
 // the fallback range at the first event, the shift by the range's length.
 import { describe, expect, it } from 'vitest';
-import { fallbackRange, fillDays, recount, shiftRange, timelineSearch } from '../../../web/src/timeline/model.js';
+import {
+  dateInstant,
+  fallbackRange,
+  fillDays,
+  rangeSearch,
+  recount,
+  shiftRange,
+  timelineSearch,
+} from '../../../web/src/timeline/model.js';
+
+describe('rangeSearch and dateInstant (review round 1, F2, F3)', () => {
+  it('keeps the type filter, drops the day, replaces the range', () => {
+    expect(
+      rangeSearch(
+        { from: '2026-01-01', to: '2026-01-02', type: ['bug'], day: '2026-01-01' },
+        { from: '2026-02-01', to: '2026-02-02' },
+      ),
+    ).toEqual({
+      type: ['bug'],
+      from: '2026-02-01',
+      to: '2026-02-02',
+    });
+    expect(rangeSearch({}, { from: '2026-02-01', to: '2026-02-02' })).toEqual({ from: '2026-02-01', to: '2026-02-02' });
+  });
+
+  it('formats the API date unmoved, in a zone west of UTC as in one east of it', () => {
+    for (const zone of ['America/Los_Angeles', 'Pacific/Honolulu', 'Europe/Rome', 'Asia/Tokyo']) {
+      // The same instant in a browser zone: still 28 September (noon UTC is within 12 hours of it).
+      const local = new Intl.DateTimeFormat('en', { timeZone: zone, dateStyle: 'medium' }).format(
+        dateInstant('2026-09-28'),
+      );
+      expect(local).toBe('Sep 28, 2026');
+    }
+    expect(
+      new Intl.DateTimeFormat('it', { timeZone: 'UTC', dateStyle: 'medium' }).format(dateInstant('2026-09-28')),
+    ).toBe('28 set 2026');
+  });
+});
 
 const DAY = {
   date: '2026-09-28',

@@ -910,8 +910,12 @@ later).
   **Earlier** and **Later** move the range by its own length (at most 366 days).
 - The type buttons narrow the counts and the events to the types chosen. The range, the types and
   the open day are in the address, so a copied link shows the same view.
-- A range with more events than the console lists (200 a day, 2 000 in all) shows the counts of the
-  days past the cap and says so; a day cut short says that more events are not listed.
+- A range with more events than one answer lists (200 a day, 2 000 in all) shows the counts of the
+  days past the cap and says so; opening such a day lists its events, and **Show more events**
+  reads the rest of a long day page by page. A day that cannot be read offers **Try again**.
+- **Earlier**, **Later**, *Go to the first event* and the opening range keep the types chosen; a
+  chosen type the range lacks stays on its button, and **Clear the type filter** removes them all.
+  Dates are written in your language's calendar form, as the console's own day.
 - Commits that are not Memory events are not on the axis.
 
 ## The command palette (unreleased v0.3.3)
