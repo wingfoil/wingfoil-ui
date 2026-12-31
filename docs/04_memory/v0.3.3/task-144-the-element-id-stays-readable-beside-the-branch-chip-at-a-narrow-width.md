@@ -142,3 +142,31 @@ Reasons, by class, and what changed:
 - AC-4: `docs/00_reference/ux-reference.md` §4.2 *Top line at a narrow width*; `CHANGELOG.md`
   *Unreleased*. `npm run -s test -- test/docs` — 71 passed. Checks: `npm run -s typecheck`, `lint`,
   `format:check` clean.
+
+### Review round 2 (reviewer, 2026-12-30)
+
+Reviewed `trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width`
+at task head `eb18b7c637a075a0f852dd68ff6a8769772dfd6d`. The automated checks below pass;
+the review is held for the approver's inspection explicitly required by AC-3.
+
+- `npm run test:e2e -- test/e2e/element-topline.spec.ts test/e2e/worktrees.spec.ts`:
+  39 passed on Chromium, Firefox and WebKit. This verifies AC-1's three branch cases at 400 px,
+  AC-2's page and side-panel measurements, and AC-3's DOM-order and two-width, two-theme axe
+  matrix (zero serious/critical violations). The CSS changes no DOM order or focus properties.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`: exit 0.
+  `npm run test -- test/docs`: 71 passed. AC-4's layout paragraph is in UX reference §4.2 and
+  the fix is in CHANGELOG Unreleased; the shared UX header is restored to 1.49 as required.
+- `git diff --name-only HEAD...design/dev-loop_v0.3.3`: empty, so the reviewed head contains
+  the phase branch. `git diff b7efaf21 HEAD -- test/e2e/worktrees.spec.ts`: empty, so red's file
+  is unchanged. Read the implementation and characterization tests in commits `c13600a0`,
+  `48cdff5c` and `eedb8a27`; no additional code finding.
+- `git stash show -p stash@{0}`: unrelated task-108/109 traceability changes, left untouched.
+
+**Hold — approver inspection evidence (AC-3).** The preceding per-criterion notes explicitly
+leave the inspection open; this review has no evidence of the approver inspecting this repository
+at 400 and 1360 px in light and dark. `definition-of-done` says no criterion is left for later
+and requires a decision when one cannot be met. No task or linked bug transition is made while
+this requirement is unresolved. After inspecting those four combinations, does the approver
+accept the top-line layout under AC-3?
+
+CI: pending for eb18b7c637a075a0f852dd68ff6a8769772dfd6d
