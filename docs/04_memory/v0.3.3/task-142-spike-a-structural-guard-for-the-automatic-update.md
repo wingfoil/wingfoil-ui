@@ -81,3 +81,70 @@ the declared risk stays. Last in the release's order (the scope's item 15). Plan
   guard. Key question: `check-attr` reads the working tree's attributes, not the incoming ones, so
   the guard must read the incoming `.gitattributes` blobs (`git show @{u}:<path>`) as well.
 - **Security probes:** the spike is the probe; temporary repositories only, never a listed project.
+
+### Probe run outside the runner (2026-12-31)
+
+N-223: the headless step cannot run git on temporary repositories, so the probe was run in an
+interactive session, on the approver's OK. This section is the evidence for AC-2; what is left for
+the step is the decision-log of AC-3 (from the findings below) and the `npm test` of AC-4. Do not run
+the probe again.
+
+**How.** A throw-away script, kept out of the repository: a bare remote, a pushing clone and the
+user's clone per case, with their own `HOME` and git configuration (git 2.43.0). It calls the
+product's own `fetchArgs`, `mergeArgs`, `noHooksArgs` and `unattendedEnv`, then the arguments of the
+console's status read. The user's configuration points a command at a tracked script
+(`filter.x.smudge = sh tools/run.sh smudge`); the incoming commits replace that script. "Runs" means
+the *incoming* version of the script ran. Two updates in a row per case, three runs of every case;
+the runs differ only in the status read right after the merge and in runs of the *old* script (git
+re-reads a file whose time equals the index's), never in a result of the table.
+
+**Guards tried.** G0 none. G1 the paths of `HEAD..@{u}` against the working tree's attributes. G2 the
+same paths against the incoming attributes (`git check-attr --source=@{u} filter diff merge`), the
+guard of dl-009 action 3. G3 every path of the incoming tree, `filter` only. G4 the temporary
+`info/attributes` (`* -filter -diff -merge`). G5 the configured filters emptied with `-c` for the
+merge only.
+
+Does the incoming script run in the merge / in the console's status read after it (at the latest once
+the user saves a matched file again)?
+
+| Case | G0 | G1 | G2 | G3 | G4, G5 |
+|------|----|----|----|----|--------|
+| Incoming root `.gitattributes`, filter | yes / yes | yes / yes | refused | refused | no / yes |
+| Incoming root `.gitattributes`, diff driver | no / no | no / no | refused | no / no | no / no |
+| Incoming root `.gitattributes`, merge driver | no / no | no / no | refused | no / no | no / no |
+| Incoming nested `.gitattributes`, filter | no (old script) / yes | no (old script) / yes | refused | refused | no / yes |
+| Matched only through `info/attributes`, filter | yes / yes | refused | refused | refused | no / yes |
+| Matched through a macro attribute, filter | yes / yes | yes / yes | refused | refused | no / yes |
+| Matched through `core.attributesFile`, filter | yes / yes | refused | refused | refused | no / yes |
+| Only the script changes; a matched file is in the tree | no / yes | no / yes | **no / yes** | refused | no / yes |
+| Attributes start to match an unchanged file | no / yes | no / yes | **no / yes** | refused | no / yes |
+| `remote.origin.uploadpack` reads the tree (no attribute) | next fetch: yes | yes | yes | **yes** | yes |
+
+**Findings.**
+
+1. A fast-forward never runs a diff or merge driver: refusing on them only adds refusals. Only
+   filters matter.
+2. The working tree's attributes are the wrong ones (G1): an incoming `.gitattributes` passes.
+   `check-attr --source` reads the incoming ones, macros and nested files included, and still applies
+   `info/attributes` and `core.attributesFile`.
+3. G2 holds during the merge in every case tried, but does not close the risk: commits that change
+   only the script pass, and the console's next status read runs it as the `clean` filter.
+4. G3 closes the filter cases, at the price of the feature: a repository with one filtered file (any
+   git-lfs repository) is never updated automatically, whatever the incoming commits change.
+5. G4 and G5 leave the matched files unfiltered in the working tree (with git-lfs, pointers instead of
+   files) and git reports them clean: neither a status nor `git checkout -- <file>` repairs them. G4
+   also writes a file shared by every worktree of the repository, which a killed console leaves behind.
+6. No attribute guard sees the commands the configuration names without attributes: with
+   `uploadpack`, the next automatic fetch runs the incoming script under all six. `core.sshCommand`
+   and credential helpers are of the same kind (not run here).
+7. False refusals: G1, G2 and G3 also refuse a driver that is named but not configured, which runs
+   nothing.
+
+**Convergence: no.** No guard tried closes the declared residual of spec-010 §6. **Residual risk:**
+unchanged; it needs `autoUpdate` turned on and a command in the user's own configuration that runs or
+reads a file of the working tree. **Recommendation:** keep the declared risk with `autoUpdate` off by
+default, ship no guard, close dl-009 action 3 and dl-021 Decision 5's spike with the decision-log.
+
+Not covered: git-lfs itself, `filter.<x>.process`, Windows and macOS, other git versions. A case with
+`merge.verifySignatures` and a tracked `gpg.program` was tried and gave no result (the stub signature
+was never trusted, so no update went through).
