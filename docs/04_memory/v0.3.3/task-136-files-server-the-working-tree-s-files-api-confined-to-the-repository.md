@@ -459,3 +459,53 @@ transition applies.
 `memory submit` after the completed answer; this session performs no task transition or push.
 
 CI: pending for 5661e6effb5b2fbfdd9190bad7d104107cdb44d1
+
+### review, round 5 (2026-12-31)
+
+Independent review of trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository,
+after the rejection naming coverage in CI run 52954551573 at `5661e6ef`. Read the current element
+on the line, spec-014 and the reviewer directives. `git stash show -p stash@{0}` shows unrelated
+traceability work; left it alone. `git diff --name-only HEAD...design/dev-loop_v0.3.3` was empty
+at review entry.
+
+**Rejection addressed.** `git show df2a1143` establishes that the requested test-only rework is
+already committed: `files-verification.test.ts` uses `3 * small + 250`, median timings over seven
+samples, a 50,000-row warm-up and 100,000/400,000-row inputs. The input construction stays outside
+the measured interval. These are large enough that a quadratic full-prefix scan entails roughly
+5 billion versus 80 billion row visits; the 250 ms allowance is scheduling headroom, rather than
+the old 5 ms allowance at 40,000/80,000 rows. This is a cost-model assessment, not an executed
+quadratic mutation benchmark. `rg '250' test` confirms the same additive allowance in the other
+growth tests; `rg 'small \* 3 \+ 5|3 \* small \+ 5' test` finds no remaining copy of this bound.
+`git diff 5661e6ef HEAD -- server contracts/api` is empty: the single-pass parser and all product
+code and schemas stay unchanged. No implementation was rewritten. Commit `b8de502b` corrects
+only the stale test title to describe the actual N-to-4N samples and timing headroom.
+
+**Acceptance evidence.** Rechecked the parser, descriptor confinement, deleted-directory walk,
+governed scope and content-schema variants against spec-014; no new finding. `npm run test --
+test/server/http/files-routes.test.ts test/server/http/files-review-http.test.ts
+test/server/http/files-verification.test.ts test/server/reads/files-review-probe.test.ts
+test/server/reads/files-review-deleted-link.test.ts test/server/reads/files-class-regressions.test.ts
+test/contracts/api-files-schema.test.ts test/contracts/api-files-review.test.ts` passed:
+8 files, 67 tests, including the revised growth probe.
+
+- AC-1: the tree and verification tests cover statuses, ignored entries, labels, ordering, the
+  entry cap, missing ancestors, degraded git, the prefix parser, growth and git trace/snapshot.
+- AC-2: the content and class regressions cover text, binary, metadata, the byte bound and growth
+  at the content descriptor open, retaining the actual size without reading oversized content.
+- AC-3: the confinement and review tests cover traversal, encoding, links, governed scope,
+  special files, descriptor replacement, parent swaps and deleted-directory confinement.
+- AC-4: both Files schema suites pass; approved spec-014, the spec-004 Process Note and the
+  existing CHANGELOG entry remain the documentation of the API. `npm run docs:api` passed.
+
+`npm run test -- test/server/reads/working-tree.test.ts test/server/reads/confine-swap.test.ts
+test/server/http/project-routes.test.ts test/server/git/git.test.ts test/docs test/governance`
+passed: 13 files, 273 tests. `npm run typecheck`, `npm run lint`, `npm run format:check`,
+`npm run docs:api` and `git diff --check` passed. No failing test was retried. The element has
+`bug: []`, so no bug transition applies.
+
+**Verdict: ACCEPT.** The rejected timing bound is repaired in the committed test rework. This
+review commits the title correction and these notes. The runner performs `memory submit` after
+the completed answer; this session performs no task transition or push. The revised coverage
+gate remains unverified locally and belongs to the CI approval gate.
+
+CI: pending for b8de502bff6c5e8f0356a9a8f7da92d1af621994
