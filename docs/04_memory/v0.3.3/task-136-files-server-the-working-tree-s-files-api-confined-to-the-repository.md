@@ -17,7 +17,7 @@ bug: []                # optional — LIST of bug ids this task closes. Two case
 depends_on: ["task-133-wave-1-gate-v0.3.3"]         # optional — ids of tasks whose Execution Notes constrain this one; authored at planning time, may be appended during design
 flow: ""               # optional — "direct — <reason>" for a task with no red-first criterion (a gate task, a characterization-only task): the runner skips its red (dl-028); empty = test-first
 tmpl_version: 260703   # Orignal template version
-rejection_reason: "gates.yml run 52924873178 at 4d15725e: contract and coverage failed, the other jobs passed. One failing test in both: test/contracts/api-docs-label-schema.test.ts, \"a file has its path, its label, its size and its content\". Its sample has content without type and lines, which file-content.schema.json refuses since F4. Fix the sample only: add type \"text\" and lines 1; keep the schema and the product code as they are. Run npm run test:contract before the review"
+rejection_reason: "gates.yml run 52954551573 at 5661e6ef: coverage failed, every other job that ran passed. One failing test: test/server/http/files-verification.test.ts, \"grows linearly: 2N rows cost less than three times N rows\" (18.2 ms against a bound of 17.5 ms). parseTreeStatus is a single pass and stays as it is; the 5 ms constant of the bound is too small for a CI machine. Fix the test only: use the form of the other growth tests, 3 * small + 250, with sizes at which a quadratic parser would still exceed it"
 ---
 
 ## Description
@@ -414,3 +414,48 @@ checks above pass. The runner performs the task's `memory submit` after this com
 this session performs no task transition. The heavy CI gates remain the approval's responsibility.
 
 CI: pending for 4d15725e0cedb962fa02dc83606b4f4bc1b99edc
+
+### review, round 4 (2026-12-31)
+
+Independent review of trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+at `5661e6effb5b2fbfdd9190bad7d104107cdb44d1`, after the rejection naming CI run
+52924873178. Read the current element on the line, spec-014, the reviewer directives and the
+rework. `git stash show -p stash@{0}` shows unrelated traceability work; left it alone.
+
+**Rejection addressed.** The requested sample change was already committed as `6264ece0`:
+`test/contracts/api-docs-label-schema.test.ts` supplies `type: 'text'` and `lines: 1` for `x`.
+`35297a52` formats it and adds the schema's fields to the exported `FileContent` TypeScript
+interface. No further code or test edit was needed in this review. `git diff 4d15725e HEAD --
+server contracts/api` is empty: the server implementation and JSON schemas remain unchanged.
+The contract suite checks the sample class across all contract files, including the F4 negative
+metadata regression: `npm run test:contract` passed, 29 files passed, 1 skipped; 579 tests
+passed, 3 skipped. This settles the failure named in the rejection; coverage itself awaits CI.
+
+**Acceptance evidence.** Rechecked the confinement and descriptor helpers, deleted fallback,
+governed aliases and schema variants against spec-014; no new finding. `npm run test --
+test/server/http/files-routes.test.ts test/server/http/files-review-http.test.ts
+test/server/http/files-verification.test.ts test/server/reads/files-review-probe.test.ts
+test/server/reads/files-review-deleted-link.test.ts test/server/reads/files-class-regressions.test.ts
+test/contracts/api-files-schema.test.ts test/contracts/api-files-review.test.ts` passed:
+8 files, 67 tests.
+
+- AC-1: the tree and verification tests cover statuses, ignored entries, labels, ordering, the
+  entry cap, missing ancestors, degraded git, the prefix parser and git trace/snapshot probes.
+- AC-2: the content and class regressions cover text, binary, metadata, the byte bound and growth
+  at the content descriptor open, retaining the actual size without reading oversized content.
+- AC-3: the confinement and review tests cover traversal, encoding, links, governed scope,
+  special files, descriptor replacement, parent swaps and deleted-directory confinement.
+- AC-4: the full contract suite above passes; spec-014 is approved and the existing spec-004
+  Process Note and CHANGELOG entry remain the documentation of the change.
+
+`npm run test -- test/server/reads/working-tree.test.ts test/server/reads/confine-swap.test.ts
+test/server/http/project-routes.test.ts test/server/git/git.test.ts test/docs test/governance`
+passed: 13 files, 273 tests. `npm run typecheck`, `npm run lint`, `npm run format:check`,
+`npm run docs:api` and `git diff --check` passed. No test retry. `git diff --name-only
+HEAD...design/dev-loop_v0.3.3` was empty at review entry. The element has `bug: []`, so no bug
+transition applies.
+
+**Verdict: ACCEPT.** Only these review notes changed in this session. The runner performs
+`memory submit` after the completed answer; this session performs no task transition or push.
+
+CI: pending for 5661e6effb5b2fbfdd9190bad7d104107cdb44d1
