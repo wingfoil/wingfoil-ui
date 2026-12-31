@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:check-failed-trunk-task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/5 -->
+### N-231 · 2026-12-31 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+
+- **Status:** open
+- **Kind:** check
+- **Opened:** 2026-12-31T13:32:52Z
+- **Line:** trunk
+- **Element:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+- **Reason:** backlog-item.review@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository moved task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository to in-review, then failed its post checks: role-scope: reviewer changed test/server/http/files-verification.test.ts, outside role_scope.reviewer.allow (docs/ and docs/04_memory/v0.3.3/task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository.md, the element's own file): undo those changes, or ask for them in the RESULT line
+- **Unblock:** `fix the step's commits, return task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository by hand (its history: cd <runner home> && node scripts/runner/run.mjs --line trunk --read memory history task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository), then close this notice`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width -->
 ### N-230 · 2026-12-31 · trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width
 
