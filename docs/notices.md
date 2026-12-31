@@ -11,38 +11,14 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-138-timeline-server-memory-changes-per-day-from-wf-commits -->
-### N-222 · 2026-12-30 · trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
+## Closed
 
-- **Status:** open
-- **Kind:** gate
-- **Opened:** 2026-12-30T18:31:20Z
-- **Line:** trunk
-- **Element:** trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
-- **Reason:** backlog-item.approve@task:task-138-timeline-server-memory-changes-per-day-from-wf-commits waits for the approver
-- **Ready:** yes
-- **Head:** 7adff86b
-- **Evidence:** run task-138-timeline-server-memory-changes-per-day-from-wf-commits/review/3 completed
-- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-222 --reason 'Approved backlog-item.approve@task:task-138-timeline-server-memory-changes-per-day-from-wf-commits at 7adff86b: run task-138-timeline-server-memory-changes-per-day-from-wf-commits/review/3 completed'`
-
-<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
-### N-221 · 2026-12-30 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
-
-- **Status:** open
-- **Kind:** gate
-- **Opened:** 2026-12-30T18:11:04Z
-- **Line:** trunk
-- **Element:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
-- **Reason:** backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository waits for the approver
-- **Ready:** yes
-- **Head:** ca55aab2
-- **Evidence:** run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/3 completed
-- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-221 --reason 'Approved backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository at ca55aab2: run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/3 completed'`
+<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-135-command-palette-web-the-k-dialog -->
 ### N-220 · 2026-12-30 · trunk:task-135-command-palette-web-the-k-dialog
 
-- **Status:** open
+- **Status:** closed 2026-12-31T08:02:26Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-30T18:03:45Z
 - **Line:** trunk
@@ -53,9 +29,33 @@ command it names.
 - **Evidence:** run task-135-command-palette-web-the-k-dialog/review/3 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-220 --reason 'Approved backlog-item.approve@task:task-135-command-palette-web-the-k-dialog at 222d7b2e: run task-135-command-palette-web-the-k-dialog/review/3 completed'`
 
-## Closed
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
+### N-221 · 2026-12-30 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
 
-<!-- runner:closed -->
+- **Status:** closed 2026-12-31T08:02:26Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-30T18:11:04Z
+- **Line:** trunk
+- **Element:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+- **Reason:** backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository waits for the approver
+- **Ready:** yes
+- **Head:** ca55aab2
+- **Evidence:** run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-221 --reason 'Approved backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository at ca55aab2: run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/3 completed'`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-138-timeline-server-memory-changes-per-day-from-wf-commits -->
+### N-222 · 2026-12-30 · trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
+
+- **Status:** closed 2026-12-31T08:02:26Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-30T18:31:20Z
+- **Line:** trunk
+- **Element:** trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
+- **Reason:** backlog-item.approve@task:task-138-timeline-server-memory-changes-per-day-from-wf-commits waits for the approver
+- **Ready:** yes
+- **Head:** 7adff86b
+- **Evidence:** run task-138-timeline-server-memory-changes-per-day-from-wf-commits/review/3 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-222 --reason 'Approved backlog-item.approve@task:task-138-timeline-server-memory-changes-per-day-from-wf-commits at 7adff86b: run task-138-timeline-server-memory-changes-per-day-from-wf-commits/review/3 completed'`
 
 <!-- key:halt-trunk-submit-task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width-review-3 -->
 ### N-225 · 2026-12-31 · trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width
