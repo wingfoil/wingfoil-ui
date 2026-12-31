@@ -11,17 +11,6 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:decision-trunk-task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width/review/2 -->
-### N-224 · 2026-12-30 · trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width
-
-- **Status:** open
-- **Kind:** decision
-- **Opened:** 2026-12-30T19:56:58Z
-- **Line:** trunk
-- **Element:** trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width
-- **Reason:** decision (run task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width/review/2): After inspecting this repository at 400 and 1360 px in light and dark, does the approver accept the AC-3 top-line layout for trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width?
-- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-224 --reason "<ruling>" [--reject]`
-
 <!-- key:blocked-trunk-task-142-spike-a-structural-guard-for-the-automatic-update/green/1 -->
 ### N-223 · 2026-12-30 · trunk:task-142-spike-a-structural-guard-for-the-automatic-update
 
@@ -78,6 +67,17 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:decision-trunk-task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width/review/2 -->
+### N-224 · 2026-12-30 · trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width
+
+- **Status:** closed 2026-12-31T07:37:24Z — approved by the approver: AC-3 accepted: the top line was inspected on this repository at eb18b7c6, at 400 and 1360 px, light and dark; the id is whole at 400 px on the current copy and on another copy, nothing overlaps, no sideways scroll; 1360 px and the side panel stay on one row
+- **Kind:** decision
+- **Opened:** 2026-12-30T19:56:58Z
+- **Line:** trunk
+- **Element:** trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width
+- **Reason:** decision (run task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width/review/2): After inspecting this repository at 400 and 1360 px in light and dark, does the approver accept the AC-3 top-line layout for trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width?
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-224 --reason "<ruling>" [--reject]`
 
 <!-- key:refresh-trunk-task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
 ### N-216 · 2026-12-30 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
