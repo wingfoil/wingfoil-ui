@@ -405,8 +405,14 @@ export interface FileContent {
   label: string;
   /** Bytes. */
   size: number;
-  /** UTF-8 text. */
+  /** `text`, `binary` or `too-large`; absent with `meta=true`. */
+  type?: 'text' | 'binary' | 'too-large';
+  /** UTF-8 text; only for `type: 'text'`. */
   content: string;
+  /** Line count; only for `type: 'text'`. */
+  lines?: number;
+  /** The git status of the file, when asked. */
+  status?: 'unchanged' | 'modified' | 'added' | 'deleted' | 'untracked' | 'conflicted' | 'changed' | 'ignored';
 }
 
 /** A copy of the project's repository, as a body names it (`copies.schema.json`; spec-013 §1). */
