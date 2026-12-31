@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width -->
+### N-230 · 2026-12-31 · trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2026-12-31T11:51:55Z
+- **Line:** trunk
+- **Element:** trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width
+- **Reason:** backlog-item.approve@task:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width waits for the approver
+- **Ready:** yes
+- **Head:** b0661bf0
+- **Evidence:** run task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width/review/4 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-230 --reason 'Approved backlog-item.approve@task:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width at b0661bf0: run task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width/review/4 completed'`
+
 <!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.green@task:task-142-spike-a-structural-guard-for-the-automatic-update -->
 ### N-229 · 2026-12-31 · trunk:task-142-spike-a-structural-guard-for-the-automatic-update
 
