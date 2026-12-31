@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:halt-trunk-submit-task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width-review-3 -->
+### N-225 · 2026-12-31 · trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width
+
+- **Status:** open
+- **Kind:** halt
+- **Opened:** 2026-12-31T07:44:00Z
+- **Line:** trunk
+- **Element:** trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width
+- **Reason:** backlog-item.review@task:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width ran memory submit (no id), which its phase does not hold: that element may now be past a phase that never ran; look at the state (npx wingfoil memory history task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width) and move it back if needed
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 <!-- key:blocked-trunk-task-142-spike-a-structural-guard-for-the-automatic-update/green/1 -->
 ### N-223 · 2026-12-30 · trunk:task-142-spike-a-structural-guard-for-the-automatic-update
 
