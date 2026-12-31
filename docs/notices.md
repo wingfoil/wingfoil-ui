@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:blocked-trunk-task-138-timeline-server-memory-changes-per-day-from-wf-commits/done/1 -->
+### N-228 · 2026-12-31 · trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
+
+- **Status:** open
+- **Kind:** blocked
+- **Opened:** 2026-12-31T10:54:42Z
+- **Line:** trunk
+- **Element:** trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
+- **Reason:** blocked (run task-138-timeline-server-memory-changes-per-day-from-wf-commits/done/1): merge conflict in CHANGELOG.md when merging design/dev-loop_v0.3.3 into the task-138 integration branch
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-228 --how "<what solved it>"`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
 ### N-227 · 2026-12-31 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
 
