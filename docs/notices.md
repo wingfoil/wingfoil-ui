@@ -25,17 +25,6 @@ command it names.
 - **Evidence:** run task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width/review/4 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-230 --reason 'Approved backlog-item.approve@task:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width at b0661bf0: run task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width/review/4 completed'`
 
-<!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.green@task:task-142-spike-a-structural-guard-for-the-automatic-update -->
-### N-229 · 2026-12-31 · trunk:task-142-spike-a-structural-guard-for-the-automatic-update
-
-- **Status:** open
-- **Kind:** merge
-- **Opened:** 2026-12-31T11:47:03Z
-- **Line:** trunk
-- **Element:** trunk:task-142-spike-a-structural-guard-for-the-automatic-update
-- **Reason:** backlog-item.green@task:task-142-spike-a-structural-guard-for-the-automatic-update: a check asked to merge design/dev-loop_v0.3.3 into task/task-142-spike-a-structural-guard-for-the-automatic-update, and the merge stopped (Auto-merging docs/04_memory/v0.3.3/task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width.md); the runner undid it: merge it by hand in the worktree, then --resume
-- **Unblock:** `cd <trunk worktrees>/task-142-spike-a-structural-guard-for-the-automatic-update && git merge --no-ff design/dev-loop_v0.3.3`
-
 <!-- key:blocked-trunk-task-138-timeline-server-memory-changes-per-day-from-wf-commits/done/1 -->
 ### N-228 · 2026-12-31 · trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
 
@@ -64,6 +53,17 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.green@task:task-142-spike-a-structural-guard-for-the-automatic-update -->
+### N-229 · 2026-12-31 · trunk:task-142-spike-a-structural-guard-for-the-automatic-update
+
+- **Status:** closed 2026-12-31T12:23:49Z — the branch was rebuilt on the line at 269d75c8, without the two commits the runner had rewritten, and the probe notes were added again unchanged (ec0a76ad); test/docs and test/governance pass
+- **Kind:** merge
+- **Opened:** 2026-12-31T11:47:03Z
+- **Line:** trunk
+- **Element:** trunk:task-142-spike-a-structural-guard-for-the-automatic-update
+- **Reason:** backlog-item.green@task:task-142-spike-a-structural-guard-for-the-automatic-update: a check asked to merge design/dev-loop_v0.3.3 into task/task-142-spike-a-structural-guard-for-the-automatic-update, and the merge stopped (Auto-merging docs/04_memory/v0.3.3/task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width.md); the runner undid it: merge it by hand in the worktree, then --resume
+- **Unblock:** `cd <trunk worktrees>/task-142-spike-a-structural-guard-for-the-automatic-update && git merge --no-ff design/dev-loop_v0.3.3`
 
 <!-- key:blocked-trunk-task-135-command-palette-web-the-k-dialog/done/1 -->
 ### N-226 · 2026-12-31 · trunk:task-135-command-palette-web-the-k-dialog
