@@ -12,6 +12,11 @@ the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and
 
 ### Added
 
+- **Command palette, web** (task-135, US-S-20, spec-016): Ctrl/⌘+K or the header's *Search*
+  button opens a dialog that searches the pages, projects, elements and pending actions of the
+  project (task-134's index), with the combobox/listbox pattern, the result count announced, Close
+  and Escape (not a click outside) and the focus returned to the opener; *Start an ingestion* is
+  shown as coming soon.
 - **Command palette, server** (task-134, spec-016, spec-004 §3): `GET /api/p/<pid>/palette`
   answers the palette's index for the current project from the snapshot the server already holds
   (no process spawned on a warm read): the live elements (id, short id, title, type, state) and the

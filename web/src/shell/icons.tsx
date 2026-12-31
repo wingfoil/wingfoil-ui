@@ -177,3 +177,18 @@ export function FolderIcon(): ReactNode {
     </svg>
   );
 }
+
+/** The magnifier of the header's Search button at a narrow width (task-135). */
+export function SearchIcon(): ReactNode {
+  return (
+    <svg className="search-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path
+        d="M7 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm3.3 7.8 3.2 3.2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
