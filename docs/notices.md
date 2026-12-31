@@ -22,17 +22,6 @@ command it names.
 - **Reason:** backlog-item.review@task:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width ran memory submit (no id), which its phase does not hold: that element may now be past a phase that never ran; look at the state (npx wingfoil memory history task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width) and move it back if needed
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
 
-<!-- key:blocked-trunk-task-142-spike-a-structural-guard-for-the-automatic-update/green/1 -->
-### N-223 · 2026-12-30 · trunk:task-142-spike-a-structural-guard-for-the-automatic-update
-
-- **Status:** open
-- **Kind:** blocked
-- **Opened:** 2026-12-30T18:32:57Z
-- **Line:** trunk
-- **Element:** trunk:task-142-spike-a-structural-guard-for-the-automatic-update
-- **Reason:** blocked (run task-142-spike-a-structural-guard-for-the-automatic-update/green/1): cannot run the spike's probe: bash and git commands on temporary repositories need an approval this headless run cannot get; nothing was committed.
-- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-223 --how "<what solved it>"`
-
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-138-timeline-server-memory-changes-per-day-from-wf-commits -->
 ### N-222 · 2026-12-30 · trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
 
@@ -78,6 +67,17 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:blocked-trunk-task-142-spike-a-structural-guard-for-the-automatic-update/green/1 -->
+### N-223 · 2026-12-30 · trunk:task-142-spike-a-structural-guard-for-the-automatic-update
+
+- **Status:** closed 2026-12-31T07:47:24Z — the probe was run outside the runner on the approver's OK; its findings are in the task's Execution Notes at 5b89b909; what is left is the decision-log of AC-3 and the npm test of AC-4
+- **Kind:** blocked
+- **Opened:** 2026-12-30T18:32:57Z
+- **Line:** trunk
+- **Element:** trunk:task-142-spike-a-structural-guard-for-the-automatic-update
+- **Reason:** blocked (run task-142-spike-a-structural-guard-for-the-automatic-update/green/1): cannot run the spike's probe: bash and git commands on temporary repositories need an approval this headless run cannot get; nothing was committed.
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --close N-223 --how "<what solved it>"`
 
 <!-- key:decision-trunk-task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width/review/2 -->
 ### N-224 · 2026-12-30 · trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width
