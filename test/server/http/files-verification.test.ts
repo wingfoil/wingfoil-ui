@@ -47,10 +47,12 @@ describe('the status parser (spec-014 §3)', () => {
       }
       return times.sort((a, b) => a - b)[3] ?? 0;
     };
-    cost(20_000);
-    const small = cost(40_000);
-    const large = cost(80_000);
-    expect(large).toBeLessThan(small * 3 + 5);
+    cost(50_000);
+    const small = cost(100_000);
+    const large = cost(400_000);
+    // Four times the rows: linear stays near 4x small; a quadratic parser costs 16x small,
+    // far above 3 * small + 250 at these sizes. The constant absorbs a slow CI machine.
+    expect(large).toBeLessThan(3 * small + 250);
   });
 });
 
