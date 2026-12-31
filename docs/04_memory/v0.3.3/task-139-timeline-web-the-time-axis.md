@@ -114,3 +114,9 @@ linked to its element. Planned in `sprint-planning-rel-v0.3.3-plan` (Sprint `spr
   author and an id asserts they show escaped.
 - Size check: about one active day (model + view + route + css + fixture + three e2e + docs).
   `depends_on` stays task-138.
+
+**Refactor (2026-12-31, developer).** No code change needed: `npm run typecheck`, `npm run lint`,
+`npm run format:check` and `npm run test -- test/web/timeline` (6 tests) pass on the green commit.
+Docs written (AC-4): `docs/user-guide.md` 0.74 *Timeline*, `docs/00_reference/ux-reference.md` 1.50
+§4.12 (as shipped; author and event-kind filters not shipped), `CHANGELOG.md` *Unreleased*. The e2e on
+three engines, axe in both themes and the approver's inspection stay with `gates.yml` and the review.
