@@ -35,7 +35,7 @@ describe('the status parser (spec-014 §3)', () => {
     expect(parseTreeStatus(out, '')).toHaveLength(4);
   });
 
-  it('grows linearly: 2N rows cost less than three times N rows', () => {
+  it('bounds parser growth from N to 4N rows with CI timing headroom', () => {
     const output = (n: number) => Array.from({ length: n }, (_, i) => ` M dir/file-${i}.txt`).join('\0');
     const cost = (n: number) => {
       const text = output(n);
