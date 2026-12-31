@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.green@task:task-142-spike-a-structural-guard-for-the-automatic-update -->
+### N-229 · 2026-12-31 · trunk:task-142-spike-a-structural-guard-for-the-automatic-update
+
+- **Status:** open
+- **Kind:** merge
+- **Opened:** 2026-12-31T11:47:03Z
+- **Line:** trunk
+- **Element:** trunk:task-142-spike-a-structural-guard-for-the-automatic-update
+- **Reason:** backlog-item.green@task:task-142-spike-a-structural-guard-for-the-automatic-update: a check asked to merge design/dev-loop_v0.3.3 into task/task-142-spike-a-structural-guard-for-the-automatic-update, and the merge stopped (Auto-merging docs/04_memory/v0.3.3/task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width.md); the runner undid it: merge it by hand in the worktree, then --resume
+- **Unblock:** `cd <trunk worktrees>/task-142-spike-a-structural-guard-for-the-automatic-update && git merge --no-ff design/dev-loop_v0.3.3`
+
 <!-- key:blocked-trunk-task-138-timeline-server-memory-changes-per-day-from-wf-commits/done/1 -->
 ### N-228 · 2026-12-31 · trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
 
