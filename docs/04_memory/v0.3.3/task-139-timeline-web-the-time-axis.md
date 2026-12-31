@@ -214,3 +214,47 @@ axe and the three-engine e2e stay with `gates.yml`; **AC-3's approver inspection
 (an agent cannot make it): it is the approver's step before approval, listed here for the review;
 **AC-4** `en.json` strings, `useDateLabel`, docs. Checks run: `npm run typecheck`, `npm run lint`,
 `npm run format:check` exit 0; `npm run test -- test/web` 129 files, 1892 tests pass.
+
+### Review round 2 (2026-12-31, reviewer) — rejected
+
+Reviewed `trunk:task-139-timeline-web-the-time-axis` at
+`522fe17e`, including rework commits `7b5030d9`, `f2d95cf7` and `5161ea22`.
+The saved stash is unrelated task-108 work and was left untouched. The ancestry check
+`git diff --name-only HEAD...design/dev-loop_v0.3.3` prints nothing.
+
+Earlier F1, F2, F3 and F5 are addressed: the selected-day infinite query sends cumulative,
+unfiltered event offsets; range transitions preserve the selected types and reset the day;
+selected types remain removable; calendar dates use the locale in UTC; shared document headers
+are restored. Supplementary view tests cover both cap paths, fallback and first-event links,
+date display, hostile author text and initial-query retry. F4 is only partially addressed.
+
+- **F6 — stale presentation assertions in red (AC-1/AC-3/AC-4).**
+  `git grep -n -e '2026-09-' -e 'Events of' -- test/e2e/timeline.spec.ts
+  test/e2e/accessibility.spec.ts test/web/timeline` identifies every affected case: R-02.1,
+  R-02.2, R-03.1 and the empty-range test all select day columns by ISO visible text;
+  R-02.2 also expects `Events of 2026-09-28`. `column` uses `hasText`, not a date attribute.
+  `TimelineView.tsx` now correctly shows `Sep 28, 2026` and labels the list
+  `Events of Sep 28, 2026`; the passing view tests explicitly assert these and the absence of
+  ISO date text. Thus the original browser assertions cannot match the new display.
+  Structural remedy: amend the red test's shared column helper and all presentation expectations
+  to the console's locale-formatted calendar dates, retaining ISO dates for URL assertions.
+  This follows the accepted task's AC-4 and ux-reference §4.12; green/refactor must not edit red.
+
+  Red amendment (trunk:task-139-timeline-web-the-time-axis): test/e2e/timeline.spec.ts
+
+- **F4 remains — required completion evidence deferred (AC-3).** The rework explicitly says
+  the approver inspection has not been done and assigns it to a later approval step.
+  `definition-of-done` *The criteria before the review* (dl-042) says that no criterion is left
+  for later; an unmet criterion ends the preceding step with `RESULT: blocked decision`.
+  Record the approver's inspection on this repository against ux-reference §4.12 before
+  resubmission, or obtain and record an explicit approver ruling through that blocked-decision
+  path. An agent's inspection cannot substitute for the named approver. The per-AC checklist
+  must distinguish that evidence from CI gates, which review does not wait for.
+
+Independent checks in `<worktree>`: `npm run test -- test/web/timeline` passes **2 files,
+15 tests**; `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run docs:api`
+each exit 0. Browser suites and axe were not rerun here; the e2e mismatch above is established
+by source inspection and the passing route/view integration tests, not a claimed browser run.
+CI was not independently queried. Findings belong to this task and are tracked in its park reason;
+no separate bug is needed. `bug: []` requires no sync. No product code or tests changed.
+CI: pending for 522fe17e.
