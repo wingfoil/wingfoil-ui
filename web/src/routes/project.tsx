@@ -18,6 +18,7 @@ import { useMemo, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { SidePanel } from '../element/SidePanel.js';
 import { panelSearch } from '../element/side-panel.js';
+import { Palette } from '../palette/Palette.js';
 import { HowToJoinProvider } from '../project/HowToJoin.js';
 import { ProjectHeader } from '../project/ProjectHeader.js';
 import { GitStatus } from '../repository/GitStatus.js';
@@ -86,6 +87,7 @@ function ProjectLayout(): ReactNode {
         <Outlet />
       </main>
       {panel !== undefined && !onElementPage && <SidePanel key={pid} pid={pid} eid={panel} />}
+      <Palette key={`palette-${pid}`} pid={pid} />
     </HowToJoinProvider>
   );
 }
