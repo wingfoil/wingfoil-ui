@@ -15,6 +15,7 @@
  * | `GET /api/p/:pid/files/tree?path=`, `/files/content?path=` | `file-tree.schema.json`, `file-content.schema.json` |
  * | `GET /api/p/:pid/today?view=` | `today.schema.json` — Requires you, Waiting on others, all-roles summary (v0.2, task-031) |
  * | `GET /api/p/:pid/events/memory?before=&limit=` | `memory-events.schema.json` — Memory events, newest first (v0.2, task-031) |
+ * | `GET /api/p/:pid/timeline/days?from=&to=&offset=` | `timeline-days.schema.json` — Memory events per local day (v0.3.3, task-138, spec-015 §2) |
  * | `GET /api/p/:pid/progress` | `progress.schema.json` — the progress card's figures (v0.3, task-059: spec-012 §3) |
  * | `GET /api/p/:pid/traceability?scope=` | `traceability.schema.json` — references, completion, coverage, missing references (v0.3, task-074: spec-012 §4) |
  * | `GET /api/p/:pid/palette` | `palette.schema.json` — the command palette's index: the live elements and the pending actions, bounded (v0.3.3, task-134: spec-016) |
@@ -90,6 +91,7 @@ import { branchLabels, COPY_KEY, listCopies, resolveBase, type BaseResult, type 
 import { GitReadError } from '../git/git.js';
 import { repositoryStatus, type SyncStatus } from '../git/sync-status.js';
 import { MEMORY_EVENTS_MAX_LIMIT, memoryDirectories, memoryEventsPage } from '../git/memory-log.js';
+import { TimelineRequestError, timelineDays, type TimelineDays } from '../git/timeline.js';
 import { directivesForRoleView, identityView } from '../identity/identity.js';
 import { identityOf } from '../identity/snapshot-identity.js';
 import { ARCHIVED_QUERY, BUG_FIELD, DONE_FIELD, TRACEABILITY_SCOPES } from '../presets/api.js';
@@ -1214,6 +1216,43 @@ async function memoryEventsOf(read: ProjectRead, query: Record<string, unknown>)
   return { ...page, events: page.events.map((e) => memoryEventBody(e, sanitise)) };
 }
 
+/** The parameters of `GET /timeline/days` (spec-015 §2); any other one is refused. */
+const TIMELINE_PARAMETERS = Object.keys({ from: 0, to: 0, offset: 0 });
+
+/**
+ * `GET /api/p/:pid/timeline/days?from=&to=&offset=` (spec-015 §2, task-138): the Memory events of
+ * the cached parse per local day of the server's zone; no git process after the parse. A malformed
+ * query → 400 `invalid-request`; an unreadable `memory.yaml` or a failed parse answer as
+ * `/events/memory` does.
+ */
+async function timelineDaysOf(read: ProjectRead, query: Record<string, unknown>): Promise<TimelineDays> {
+  if (Object.keys(query).some((key) => !TIMELINE_PARAMETERS.includes(key))) throw invalidRequest();
+  const { from, to, offset } = query;
+  for (const value of [from, to, offset]) if (value !== undefined && typeof value !== 'string') throw invalidRequest();
+  if (offset !== undefined && !/^(?:0|[1-9][0-9]{0,8})$/.test(offset as string)) throw invalidRequest();
+  valueOf(await read.settle(read.view.memoryTypes(), '.wingfoil/'));
+  const log = await eventsOrRefuse(read.view.memoryLog(), read.log);
+  const sanitise = await read.toolText();
+  try {
+    const days = timelineDays(
+      log,
+      {
+        ...(from !== undefined ? { from: from as string } : {}),
+        ...(to !== undefined ? { to: to as string } : {}),
+        ...(offset !== undefined ? { offset: Number(offset) } : {}),
+      },
+      Intl.DateTimeFormat().resolvedOptions().timeZone,
+    );
+    return {
+      ...days,
+      days: days.days.map((d) => ({ ...d, events: d.events.map((e) => memoryEventBody(e, sanitise)) })),
+    };
+  } catch (error) {
+    if (error instanceof TimelineRequestError) throw invalidRequest();
+    throw error;
+  }
+}
+
 /** Path of the projects summary (task-105 D105-1). */
 export const PROJECTS_SUMMARY_PATH = '/api/projects/summary';
 
@@ -1617,6 +1656,10 @@ export function registerProjectRoutes(app: FastifyInstance, options: ProjectRout
   route<object, Record<string, unknown>>(`${PROJECT_PATH}/today`, (read, _p, query) => todayOf(read, query));
   route<object, Record<string, unknown>>(`${PROJECT_PATH}/events/memory`, (read, _p, query) =>
     memoryEventsOf(read, query),
+  );
+  // task-138 (v0.3.3): `from`, `to`, `offset` checked in the handler after the project lookup.
+  route<object, Record<string, unknown>>(`${PROJECT_PATH}/timeline/days`, (read, _p, query) =>
+    timelineDaysOf(read, query),
   );
   // task-059 (v0.3): no query parameter, checked in the handler after the project lookup.
   route<object, Record<string, unknown>>(`${PROJECT_PATH}/progress`, (read, _p, query) => progressOf(read, query));

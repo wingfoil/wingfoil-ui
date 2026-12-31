@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://wingfoil-ui.local/contracts/api/timeline-days.schema.json",
+  "title": "GET /api/p/:pid/timeline/days?from=&to=&offset=",
+  "description": "The time axis (spec-015 §2, task-138): the Memory events of the cached parse (spec-002 §3) per local day of the server's zone, oldest day first, days with no event absent. creations counts the add events, changes every other one; both are complete whatever events lists. A day lists at most 200 events and a response 2000, cut at a commit boundary (more, truncated). skipped is the number of malformed commits of the whole parse; first the date of its oldest event.",
+  "type": "object",
+  "required": ["from", "to", "timeZone", "days", "skipped", "truncated", "first"],
+  "properties": {
+    "from": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "to": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "timeZone": { "type": "string" },
+    "days": {
+      "type": "array",
+      "maxItems": 366,
+      "items": {
+        "type": "object",
+        "required": ["date", "creations", "changes", "byType", "events", "more"],
+        "properties": {
+          "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "creations": { "type": "integer", "minimum": 0 },
+          "changes": { "type": "integer", "minimum": 0 },
+          "byType": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["type", "creations", "changes"],
+              "properties": {
+                "type": { "type": "string" },
+                "creations": { "type": "integer", "minimum": 0 },
+                "changes": { "type": "integer", "minimum": 0 }
+              },
+              "additionalProperties": false
+            }
+          },
+          "events": {
+            "type": "array",
+            "maxItems": 455,
+            "items": {
+              "type": "object",
+              "required": ["sha", "timestamp", "author", "operation", "type", "id", "from", "to", "approver", "reason"],
+              "properties": {
+                "sha": { "type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$" },
+                "timestamp": { "type": "string" },
+                "author": { "type": "string" },
+                "operation": {
+                  "enum": [
+                    "add",
+                    "submit",
+                    "approve",
+                    "reject",
+                    "deprecate",
+                    "start",
+                    "finalize",
+                    "sync",
+                    "amend",
+                    "park"
+                  ]
+                },
+                "type": { "type": "string" },
+                "id": { "type": "string" },
+                "from": { "type": ["string", "null"] },
+                "to": { "type": ["string", "null"] },
+                "approver": { "type": ["string", "null"] },
+                "reason": { "type": ["string", "null"] }
+              },
+              "additionalProperties": false
+            }
+          },
+          "more": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "skipped": { "type": "integer", "minimum": 0 },
+    "truncated": { "type": "boolean" },
+    "first": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+  },
+  "additionalProperties": false
+}

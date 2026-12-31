@@ -165,6 +165,17 @@ const RULES: readonly Rule[] = [
   // task-072 review round 1 F-2: only shown (the bell's *Updates*), as a history entry's states.
   { pattern: /^memory-events \.events\[\]\.(?:from|to)$/, cls: 'b', note: BUG_035 },
   { pattern: /^memory-events \.events\[\]\.(?:author|approver|reason)$/, cls: 'a', note: 'commit text (bug-027)' },
+  // `/timeline/days` (task-138, spec-015 §2): dates and the zone are server-made; the events are
+  // `/events/memory`'s, sanitised by the same writer; a type is a key from the subject.
+  { pattern: /^timeline-days \.(?:from|to|first|timeZone|days\[\]\.date)$/, cls: 'e' },
+  { pattern: /^timeline-days \.days\[\]\.(?:byType\[\]|events\[\])\.(?:type|id)$/, cls: 'c', note: 'keys (D56-8)' },
+  { pattern: /^timeline-days \.days\[\]\.events\[\]\.(?:sha|timestamp)$/, cls: 'e' },
+  { pattern: /^timeline-days \.days\[\]\.events\[\]\.(?:from|to)$/, cls: 'b', note: BUG_035 },
+  {
+    pattern: /^timeline-days \.days\[\]\.events\[\]\.(?:author|approver|reason)$/,
+    cls: 'a',
+    note: 'commit text (bug-027)',
+  },
   // Directives.
   { pattern: /^directives? \.(?:entries\[\]|entry)\.frontmatter\.(?:name|title)$/, cls: 'b', note: BUG_035 },
   {
@@ -424,6 +435,8 @@ const SWEPT_ROUTES: Readonly<Record<string, string>> = {
 const EXEMPT_ROUTES: Readonly<Record<string, string>> = {
   '/api/server': 'server-made (the version, the shell warnings): class (e)',
   '/api/settings': "the user's own settings: class (e)",
+  '/api/p/:pid/timeline/days':
+    "dates, counts and the events of /events/memory through the same memoryEventBody (task-138 spec-015 §2); a type is a key: test/server/git/timeline-days.test.ts, the route's own test",
   '/api/events': 'the event stream: names of events and keys (spec-004 §6)',
   '/api/projects/summary':
     'ids, codes, numbers and the role view, a role name (class (c), (e)): no repository text (task-105 D105-2)',

@@ -200,7 +200,7 @@ describe('parseMemoryLog', () => {
   });
 
   it('accepts CRLF bodies and an empty log', () => {
-    expect(parse('')).toEqual({ events: [], warnings: [] });
+    expect(parse('')).toEqual({ events: [], warnings: [], skipped: [] });
     const out = record(
       13,
       'wf(task): reject task-001-login-form [pending → draft]',
@@ -309,7 +309,7 @@ describe('the WingFoil 0.3 operations (task-048)', () => {
         '',
         filePatch(T1, ['-release: ""', '+release: "v0.1"']) + filePatch(T2, ['-release: ""', '+release: "v0.1"']),
       );
-    expect(parse(out)).toEqual({ events: [], warnings: [] });
+    expect(parse(out)).toEqual({ events: [], warnings: [], skipped: [] });
   });
 
   it('reads no event for a verb outside the eleven, a verbless subject or a configuration scope', () => {
@@ -328,7 +328,7 @@ describe('the WingFoil 0.3 operations (task-048)', () => {
       ) +
       record(24, 'wf(dna): add task-001-login-form', '', filePatch(T1, ['-status: done', '+status: draft'])) +
       record(23, 'wf(workflow): create task-001-login-form', '', filePatch(T1, ['-status: draft', '+status: done']));
-    expect(parse(out)).toEqual({ events: [], warnings: [] });
+    expect(parse(out)).toEqual({ events: [], warnings: [], skipped: [] });
   });
 });
 
@@ -360,7 +360,7 @@ describe('grouped ids: cost and repetition (task-048 review round 1, M-1)', () =
   it(`reads no event, with a warning, from a subject naming more than ${String(MAX_SUBJECT_IDS)} ids`, () => {
     const ids = Array.from({ length: MAX_SUBJECT_IDS + 1 }, (_, i) => `t-${i}`);
     const out = record(32, `wf(task): start ${ids.join(', ')} [backlog → in-progress]`, '', move(0) + move(1));
-    expect(parse(out)).toEqual({ events: [], warnings: [SHA(32)] });
+    expect(parse(out)).toEqual({ events: [], warnings: [SHA(32)], skipped: [SHA(32)] });
   });
 
   it('counts distinct ids against the cap: a long repetition of one id is one event', () => {
@@ -428,7 +428,8 @@ describe('subjects as WingFoil reads them (task-048 review round 1, m-1)', () =>
   it('still reads no event for a verb glued to its bracket or a subject naming no id', () => {
     const out =
       record(42, 'wf(task): start[backlog → in-progress]', '', moved) + record(41, 'wf(task): start', '', moved);
-    expect(parse(out)).toEqual({ events: [], warnings: [] });
+    // The subject naming no id is malformed: listed in `skipped` (spec-015 §2, task-138).
+    expect(parse(out)).toEqual({ events: [], warnings: [], skipped: [SHA(41)] });
   });
 });
 
@@ -526,7 +527,7 @@ describe('framing (review round 1, finding 1 — as WingFoil bug-050 / task-086)
     const one = approve(1, 'task-001-login-form', '');
     expect(() => parseMemoryLog(one, [SHA(1), SHA(2)])).toThrow(MemoryLogFormatError);
     expect(() => parseMemoryLog(one, ['z'.repeat(40)])).toThrow(MemoryLogFormatError);
-    expect(parseMemoryLog('', [])).toEqual({ events: [], warnings: [] });
+    expect(parseMemoryLog('', [])).toEqual({ events: [], warnings: [], skipped: [] });
   });
 });
 
@@ -580,7 +581,7 @@ describe('the element file (review round 1, finding 6)', () => {
       '',
       filePatch('docs/memory/task/task-004-session-timeout.md', ['-status: pending', '+status: approved']),
     );
-    expect(parse(elsewhere)).toEqual({ events: [], warnings: [] });
+    expect(parse(elsewhere)).toEqual({ events: [], warnings: [], skipped: [] });
   });
 });
 
