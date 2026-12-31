@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:halt-trunk-rejected-task-139-timeline-web-the-time-axis -->
+### N-233 · 2026-12-31 · trunk:task-139-timeline-web-the-time-axis
+
+- **Status:** open
+- **Kind:** halt
+- **Opened:** 2026-12-31T15:01:23Z
+- **Line:** trunk
+- **Element:** trunk:task-139-timeline-web-the-time-axis
+- **Reason:** trunk:task-139-timeline-web-the-time-axis rejected 2 times in review: rule it first (npx wingfoil memory history task-139-timeline-web-the-time-axis)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
 ### N-232 · 2026-12-31 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
 
