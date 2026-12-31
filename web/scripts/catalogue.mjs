@@ -47,6 +47,8 @@ export const AREAS = [
   'traceability',
   // task-135: the command palette (spec-016).
   'palette',
+  // task-139: the Timeline page (spec-015, an area added the same way).
+  'timeline',
 ];
 
 /**
