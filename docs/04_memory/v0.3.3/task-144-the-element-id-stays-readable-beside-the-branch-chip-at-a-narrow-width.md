@@ -202,8 +202,9 @@ No product code or tests changed in this review.
 - **Commit metadata blocker:** `git log -1 --format=full` showed that the CLI-created commit
   `8ed736d834dbe37aedded5fe678f62625fb6799d` carries only `WingFoil-Version`, without the required
   task citation or attribution pair. Automatic approval review rejected `git commit --amend`
-  both with message arguments and with `--file /tmp/task-144-bug-sync-message.txt`, reporting
+  both with message arguments and with `--file <temporary file>`, reporting
   only `approval required by policy, but AskForApproval is set to Never`. No alternative history
   rewrite was attempted. The review can complete after that commit's required metadata is repaired.
+  Resolved: the runner added the pair afterwards (`14501c9e`); nothing is left to repair.
 
 CI: pending for 25cd784d5a7889e4907895bcea14623f64ae8452
