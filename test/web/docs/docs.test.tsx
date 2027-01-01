@@ -263,12 +263,12 @@ describe('a document', () => {
     await waitFor(() => expect(within(article).getByText('decision').nextElementSibling?.textContent).toBe('not shown in the UI'));
   });
 
-  it('a document the server serves outside the index opens in the UI', async () => {
+  it('a document the server serves outside the index that is not Markdown links to the Files page', async () => {
     stubApi(api({ [content('src/index.ts')]: doc('src/index.ts', 'x') }));
     renderApp(`/p/${PID}/docs/docs/01_vision/links.md`);
     const article = await screen.findByRole('article');
     expect((await within(article).findByRole('link', { name: 'source' })).getAttribute('href')).toBe(
-      `/p/${PID}/docs/src/index.ts`,
+      `/p/${PID}/files/src/index.ts`,
     );
   });
 
