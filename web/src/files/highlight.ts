@@ -82,12 +82,23 @@ const LITERALS = new Set(['true', 'false', 'null', 'undefined', 'None', 'True', 
 
 const COMMENT: Record<Language, string> = { yaml: '#', json: '(?!)', code: '//|#|/\\*', plain: '(?!)' };
 
+/**
+ * One sticky scanner per language. Every alternative, once its first character matches, succeeds
+ * without backtracking into a retry at a later position: a string that is not closed runs to the end
+ * of the line (`(?:"|\\?$)`), so a line of opening quotes costs one pass, not one pass per quote.
+ */
 function scanner(language: Language): RegExp {
   return new RegExp(
-    `(?<c>(?:${COMMENT[language]}).*)|(?<s>"(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')|(?<n>\\b\\d[\\d._]*\\b)|(?<w>[A-Za-z_][\\w-]*)`,
+    `(?<c>(?:${COMMENT[language]})[^]*)|(?<s>"(?:[^"\\\\]|\\\\[^])*(?:"|\\\\?$)|'(?:[^'\\\\]|\\\\[^])*(?:'|\\\\?$))|(?<n>\\b\\d[\\d._]*\\b)|(?<w>[A-Za-z_][\\w-]*)`,
     'gy',
   );
 }
+
+/** A JSON string is a key when a colon follows it (sticky, so no slice of the rest of the line). */
+const JSON_COLON = /\s*:/y;
+
+/** Lines longer than this are shown as plain text: the work of the tokenizer per line is bounded. */
+export const MAX_HIGHLIGHT_LINE = 10_000;
 
 const SCANNERS: Record<Language, RegExp> = {
   yaml: scanner('yaml'),
@@ -101,7 +112,13 @@ const YAML_KEY = /^(\s*(?:-\s+)*)("[^"]*"|'[^']*'|[^\s:#'"-][^:#]*?)(?=:(?:\s|$)
 
 /** The tokens of one line (plain text is joined, so that the concatenation is the line). */
 export function highlightLine(line: string, language: Language): Token[] {
-  if (language === 'plain') return [{ text: line }];
+  if (language === 'plain' || line.length > MAX_HIGHLIGHT_LINE) return [{ text: line }];
+  return tokenizeLine(line, language).tokens;
+}
+
+/** The tokenizer without the length bound, with its work counted (the growth tests read `steps`). */
+export function tokenizeLine(line: string, language: Language): { tokens: Token[]; steps: number } {
+  let steps = 0;
   const out: Token[] = [];
   const push = (text: string, cls?: string) => {
     if (text === '') return;
@@ -121,6 +138,7 @@ export function highlightLine(line: string, language: Language): Token[] {
   const re = SCANNERS[language];
   let pos = from;
   while (pos < line.length) {
+    steps += 1;
     re.lastIndex = pos;
     const m = re.exec(line);
     if (!m) {
@@ -132,7 +150,8 @@ export function highlightLine(line: string, language: Language): Token[] {
     const g = m.groups!;
     if (g.c !== undefined) push(text, 'hljs-comment');
     else if (g.s !== undefined) {
-      const isKey = language === 'json' && /^\s*:/.test(line.slice(pos + text.length));
+      JSON_COLON.lastIndex = pos + text.length;
+      const isKey = language === 'json' && JSON_COLON.test(line);
       push(text, isKey ? 'hljs-attr' : 'hljs-string');
     } else if (g.n !== undefined) push(text, 'hljs-number');
     else if (LITERALS.has(text)) push(text, 'hljs-literal');
@@ -140,7 +159,7 @@ export function highlightLine(line: string, language: Language): Token[] {
     else push(text);
     pos += text.length;
   }
-  return out;
+  return { tokens: out, steps };
 }
 
 /** The lines of `content` (a final newline ends the last line, it does not start another). */

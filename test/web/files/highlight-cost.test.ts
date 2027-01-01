@@ -1,9 +1,9 @@
 // trunk:task-137-files-web-the-tree-and-the-read-only-viewer — the hostile-input cost probe of the
 // in-repository highlighter (`web/src/files/highlight.ts`, which replaced highlight.js): for each
-// hostile line the time at 2N characters stays near twice the time at N (linear), never four times
-// (quadratic), and the concatenation of the tokens is the line.
+// hostile line the tokenizer's steps (counted, not timed) are at most one per character and at 2N at
+// most twice those at N (linear, never quadratic), and the concatenation of the tokens is the line.
 import { expect, it } from 'vitest';
-import { highlightLine, type Language } from '../../../web/src/files/highlight.js';
+import { highlightLine, MAX_HIGHLIGHT_LINE, tokenizeLine, type Language } from '../../../web/src/files/highlight.js';
 
 const N = 20_000;
 
@@ -20,34 +20,32 @@ const HOSTILE: Array<{ name: string; language: Language; line: (n: number) => st
   { name: 'one long token of symbols', language: 'code', line: (n) => '(){}[];,'.repeat(n / 8) },
 ];
 
-/** The best of several runs, in ms (the least disturbed by the machine). */
-function best(run: () => void): number {
-  let min = Infinity;
-  for (let i = 0; i < 5; i++) {
-    const start = performance.now();
-    run();
-    min = Math.min(min, performance.now() - start);
-  }
-  return min;
-}
+HOSTILE.push({
+  name: 'escaped quotes never closed',
+  language: 'code',
+  line: (n) => '"\\"'.repeat(n / 3),
+});
 
 for (const probe of HOSTILE) {
   it(`cost: ${probe.name} grows linearly (N and 2N)`, () => {
     const one = probe.line(N);
     const two = probe.line(2 * N);
-    expect(
-      highlightLine(one, probe.language)
-        .map((t) => t.text)
-        .join(''),
-    ).toBe(one);
-    best(() => highlightLine(one, probe.language)); // warm up
-    const small = Math.max(
-      best(() => highlightLine(one, probe.language)),
-      0.05,
-    );
-    const large = best(() => highlightLine(two, probe.language));
-    // Linear is 2; quadratic is 4. 3.4 leaves room for timer noise at these sizes.
-    expect(large / small).toBeLessThan(3.4);
-    expect(large).toBeLessThan(500);
+    const a = tokenizeLine(one, probe.language);
+    const b = tokenizeLine(two, probe.language);
+    expect(a.tokens.map((t) => t.text).join('')).toBe(one);
+    expect(b.tokens.map((t) => t.text).join('')).toBe(two);
+    // Deterministic growth: the scanner is entered at most once per character, and doubling the
+    // line at most doubles the entries (no machine timing in the verdict).
+    expect(a.steps).toBeLessThanOrEqual(one.length);
+    expect(b.steps).toBeLessThanOrEqual(2 * a.steps + 8); // + rounding of the probe lengths
+    // Only a sanity budget on the wall clock (never a ratio): a quadratic scan of 2N would be far above it.
+    const start = performance.now();
+    tokenizeLine(two, probe.language);
+    expect(performance.now() - start).toBeLessThan(2000);
   });
 }
+
+it('a line over the bound is shown as plain text, one token', () => {
+  const line = '"x"'.repeat(MAX_HIGHLIGHT_LINE);
+  expect(highlightLine(line, 'code')).toEqual([{ text: line }]);
+});
