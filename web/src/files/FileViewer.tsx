@@ -15,10 +15,15 @@ import { BoundedSource, RenderLoading } from '../docs/BoundedSource.js';
 import { useDocumentRender } from '../docs/DocumentView.js';
 import { useLinkLookup } from '../docs/link-lookup.js';
 import { QueryError, refusedKind } from '../docs/QueryError.js';
-import { documentHref, finishDocument, type FinishOptions } from '../docs/render.js';
+import {
+  documentHref,
+  finishDocument,
+  RENDER_BYTE_LIMIT,
+  RENDER_LINE_LIMIT,
+  type FinishOptions,
+} from '../docs/render.js';
 import { classifyLink, resolveLink } from '../docs/links.js';
 import { RenderedArticle, useRenderTexts } from '../docs/RenderedArticle.js';
-import { RENDER_BYTE_LIMIT, RENDER_LINE_LIMIT } from '../docs/render.js';
 import { highlightLine, languageOf, splitLines } from './highlight.js';
 
 /** Props of {@link FileViewer}. */
@@ -139,11 +144,11 @@ function Actions(): ReactNode {
   return (
     <div className="files-actions" role="group" aria-label={intl.formatMessage({ id: 'files.actions.label' })}>
       {[
-        <FormattedMessage id="files.action.new" key="new" />,
-        <FormattedMessage id="files.action.edit" key="edit" />,
-        <FormattedMessage id="files.action.delete" key="delete" />,
-      ].map((name) => (
-        <button key={name.key} type="button" className="button" disabled>
+        ['new', <FormattedMessage id="files.action.new" />],
+        ['edit', <FormattedMessage id="files.action.edit" />],
+        ['delete', <FormattedMessage id="files.action.delete" />],
+      ].map(([key, name]) => (
+        <button key={key as string} type="button" className="button" disabled>
           <span>{name}</span>
           <span className="files-coming">
             <FormattedMessage id="files.action.coming" />
