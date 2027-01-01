@@ -258,3 +258,27 @@ by source inspection and the passing route/view integration tests, not a claimed
 CI was not independently queried. Findings belong to this task and are tracked in its park reason;
 no separate bug is needed. `bug: []` requires no sync. No product code or tests changed.
 CI: pending for 522fe17e.
+
+### Approver's inspection (2026-12-31) — changes asked
+
+Inspected at `522fe17e` on this repository (design/dev-loop_v0.3.3), at 1360 and 400 px, light and dark,
+against ux-reference §4.12 and the prototype's time axis. AC-3's inspection has been made: its outcome is
+the points below. The correction is inspected again at the approval gate, by the approver; the review does
+not wait for that second inspection and does not reject for it.
+
+- **I1 — one axis.** Each day is a box of its own, with its date under its own bar: the dates sit at 9
+  different heights and no axis joins the days. Draw one axis common to the whole range: creations rise
+  from it, state changes fall from it, every day on the same line; the dates and the counts aligned across
+  the days, the empty days included.
+- **I2 — the latest day in view.** The range opens at its oldest day; the last days are out of sight to the
+  right (list 1076 px wide, content 3416 px). On opening, the newest day of the range is in view, or the
+  open day when the URL names one, at 1360 and 400 px.
+- **I3 — comparable bars.** Heights stop at 8 events: 12 and 52 state changes look the same. Scale the bars
+  to the largest count of the range, one scale for both sides, with a visible minimum for 1.
+- **I4 — author's name.** The events show `Name <email>`; the history, the bell and *Recent activity* show
+  the name alone (`memberName`, `web/src/element/model.ts`). Use it here, still through `keyText`.
+- **I5 — what is not shipped.** Bars are not coloured by element type: accepted for this version; say it in
+  ux-reference §4.12 and `docs/user-guide.md` beside the author and event-kind filters.
+
+I1 and I2 are covered by a browser test in a new e2e file (positions are not measurable in the unit
+tests). The day button keeps the full locale date in its accessible name, whatever the visible label.
