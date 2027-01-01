@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:state-trunk-sw-life-cycle-1-plan-backlog-item.red@task:task-139-timeline-web-the-time-axis -->
+### N-234 · 2027-01-01 · trunk:task-139-timeline-web-the-time-axis
+
+- **Status:** open
+- **Kind:** state
+- **Opened:** 2027-01-01T09:12:05Z
+- **Line:** trunk
+- **Element:** trunk:task-139-timeline-web-the-time-axis
+- **Reason:** backlog-item.red@task:task-139-timeline-web-the-time-axis must move task:task-139-timeline-web-the-time-axis out of backlog, and no action of its phase lets its launch do it (an element.set_state that is no plain submit, no memory.submit): the step is not launched
+- **Unblock:** `give backlog-item.red a memory.submit action, or turn on hand_records.set_state in config/runner.yaml (cd <runner home> && node scripts/runner/run.mjs --check-config lists such phases); then run the line again`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
 ### N-232 · 2026-12-31 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
 
