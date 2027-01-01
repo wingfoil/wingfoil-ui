@@ -6,7 +6,7 @@
  * auto-waiting `expect`.
  */
 import type { Page } from '@playwright/test';
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { ServerEventName } from '../../../contracts/src/index.js';
 import { pinnedCli } from '../../harness/cli.js';
@@ -93,6 +93,7 @@ export async function mutateAndWait(
 
 /** Write `content` to `file` (relative to the fixture) and commit it with `message`. */
 export async function commitFile(fixture: Fixture, file: string, content: string, message: string): Promise<void> {
+  await mkdir(path.dirname(path.join(fixture.dir, file)), { recursive: true });
   await writeFile(path.join(fixture.dir, file), content);
   await git(fixture.dir, ['add', '--', file], fixture.env);
   await git(fixture.dir, ['commit', '--quiet', '-m', message], fixture.env);
