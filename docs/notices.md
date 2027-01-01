@@ -15,6 +15,28 @@ command it names.
 
 <!-- runner:closed -->
 
+<!-- key:halt-trunk-rejected-task-139-timeline-web-the-time-axis -->
+### N-236 · 2027-01-01 · trunk:task-139-timeline-web-the-time-axis
+
+- **Status:** closed 2027-01-01T15:45:00Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2027-01-01T15:44:01Z
+- **Line:** trunk
+- **Element:** trunk:task-139-timeline-web-the-time-axis
+- **Reason:** trunk:task-139-timeline-web-the-time-axis rejected 2 times in review: rule it first (npx wingfoil memory history task-139-timeline-web-the-time-axis)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:decision-trunk-task-137-files-web-the-tree-and-the-read-only-viewer/design/1 -->
+### N-235 · 2027-01-01 · trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+
+- **Status:** closed 2027-01-01T15:44:55Z — approved by the approver: Approved: amend scenario R-10.1 in files.feature to a YAML file outside the governed folders, config/settings.yaml, added to the copy of the fixture the test uses. REQ-ARC-04 and spec-014 section 4 stay as approved. The governed state has its own e2e test in this task: .wingfoil/memory.yaml is listed, its content is not served, and the page says why and links to where it is shown
+- **Kind:** decision
+- **Opened:** 2027-01-01T15:36:01Z
+- **Line:** trunk
+- **Element:** trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+- **Reason:** decision (run task-137-files-web-the-tree-and-the-read-only-viewer/design/1): Approve amending scenario R-10.1 (files.feature) to open a YAML file outside the governed folders, keeping REQ-ARC-04 and spec-014 §4 as approved? (Reject means serving .wingfoil/*.yaml in Files, which revises REQ-ARC-04 and spec-014.)
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-235 --reason "<ruling>" [--reject]`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
 ### N-232 · 2026-12-31 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
 

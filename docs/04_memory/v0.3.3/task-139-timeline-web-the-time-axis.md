@@ -361,3 +361,70 @@ the state is rejected again. In that one step, test first:
   `1 state change` and `No event` in the day's list item.
 - **Before the end of the step:** run the two e2e files on Chromium beside the local checks, and record the
   evidence per acceptance criterion in these notes.
+
+### Rework after the third review (2027-01-01, developer)
+
+Commits on the task branch, test first: red tests for I1–I4 (`test/web/timeline/model.test.ts` bar
+scale, `view.test.tsx` scale and author, new `test/e2e/timeline-axis.spec.ts` at 1360 and 400 px; 6
+unit tests red), then the implementation, then the docs. F6 is commit `cc6aa8cf` (not edited again).
+
+- **I1 — one axis.** Every day is a grid of the same four rows (96 px creations, 28 px date, 96 px state
+  changes, counts), columns joined with no gap: dates on one line, bars rising from and falling from it,
+  counts aligned, empty days included (`timeline.css`). First run of the e2e showed a 9 px drift of the
+  lower bars caused by an auto-height date row (a bold selected date): the row is fixed and the selected
+  day is marked by background only.
+- **I2 — newest day in view.** `useLayoutEffect` centres the open day, else the last column, once per
+  range (`TimelineView.tsx`).
+- **I3 — scale.** `barScale`/`barHeight` (`model.ts`): one scale for both sides (largest count of the range,
+  recounted for the chosen types), 96 px at most, 6 px at least for a non-zero count.
+- **I4 — author.** `keyText(memberName(event.author))`; a hostile name still shows escaped.
+- **I5 — docs.** ux-reference §4.12 and user-guide *Timeline* say bars are not coloured by type (with the
+  author and event-kind filters); CHANGELOG *Unreleased* updated; shared headers untouched (wave gate).
+
+Per-AC evidence at `3d1051bc`: **AC-1** `npm run test -- test/web/timeline` 2 files, 20 tests pass;
+`npm run test:e2e:chromium -- test/e2e/timeline.spec.ts test/e2e/timeline-axis.spec.ts` 10 passed
+(R-02.1, R-02.2, R-03.1, the empty range, and I1/I2 at 1360 and 400 px). **AC-2** the empty-range e2e and
+the cap tests of `view.test.tsx`. **AC-3** keyboard-operable buttons and lists; the approver's inspection
+is recorded above (I1–I5) and its correction is re-inspected by the approver at the approval gate; axe in
+both themes is in R-02.1 on Chromium here, and the three-engine run stays with `gates.yml` (not run
+here). **AC-4** `en.json` catalogue (`npm run lint` includes the check), `useDateLabel`, docs above.
+Local checks exit 0: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`.
+
+### Review round 4 (2027-01-01, reviewer) — rejected
+
+Reviewed `trunk:task-139-timeline-web-the-time-axis` at
+`6183aa4bbc3cacc6be62b1f265dbe381940edc0a`, including rework commits `31431c89`, `11fc9f9a`
+and `3d1051bc`, the amended scenario tests, approved spec-015, task-138's Execution Notes and
+the approver's inspection/order. The unrelated task-108 stash remains untouched.
+`git diff --name-only HEAD...design/dev-loop_v0.3.3` prints nothing.
+
+F6 is addressed by the locale-date amendment. I2, I3, I4 and I5 are addressed by the scrolling,
+range-wide scale, shared author formatter and feature documentation. AC-3's human inspection
+is recorded; its correction's re-inspection stays at approval under the approver's explicit ruling.
+
+- **F8 — incomplete shared-axis geometry (I1, AC-1/AC-3).** The dates and counts now align
+  vertically, but the axis still consists of separated segments. `timeline.css` puts the
+  `border-block` on `.timeline-date`, while `.timeline-day-button` uses `justify-items: center`
+  and `min-width: 120px`. The date label keeps its intrinsic width, leaving a gap on each side.
+  Both border sides and every day column (including empty days) share this cause. The new
+  `timeline-axis.spec.ts` I1 test checks vertical positions but never checks that adjacent
+  axis segments meet. Structural remedy: stretch the axis-bearing date cell across its column
+  (or draw the axis on one shared layer), retaining centred text and the aligned bar origins;
+  add horizontal-continuity assertions for adjacent columns, including empty days and differing
+  date-label widths, at both viewport sizes. This supplements the tests; no red amendment is needed.
+
+Independent browser probe: temporarily added, after the existing date-alignment assertions,
+`expect(Math.abs(d28.x + d28.width - d29.x)).toBeLessThan(1)` and the corresponding 29-to-30
+assertion to I1. `npm run test:e2e:chromium -- test/e2e/timeline-axis.spec.ts --grep I1` failed
+both tests at the first new assertion: **27 px**, expected less than 1, at **1360 and 400 px**.
+The temporary assertions were removed after the measurement; no product code or test changes remain.
+
+Independent baseline checks in `<worktree>`: `npm run test -- test/web/timeline` passes **2 files,
+20 tests**; `npm run test:e2e:chromium -- test/e2e/timeline.spec.ts test/e2e/timeline-axis.spec.ts`
+passes **10 tests**, including the three BDD scenarios, empty range, geometry/scroll cases and
+R-02.1's axe scan in both themes. `npm run typecheck`, `npm run lint`, `npm run format:check`
+and `npm run docs:api` each exit 0. Those baseline geometry assertions miss horizontal continuity,
+as the additional probe establishes. Firefox/WebKit and CI were not independently run or queried.
+The finding belongs to this task's change and is recorded in its park reason; no separate bug is
+needed. `bug: []` requires no sync.
+CI: pending for 6183aa4bbc3cacc6be62b1f265dbe381940edc0a.
