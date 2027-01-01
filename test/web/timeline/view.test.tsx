@@ -167,8 +167,46 @@ it('shows dates as locale calendar dates, never as ISO strings, and the bars abo
   expect(parts[0]).toContain('timeline-bar-up');
   expect(parts[1]).toContain('timeline-date');
   expect(parts[2]).toContain('timeline-bar-down');
-  expect((button.children[0] as HTMLElement).style.height).toBe('6px');
-  expect((button.children[2] as HTMLElement).style.height).toBe('6px');
+  // one scale for the range: the largest count (1 here) is the full height
+  expect((button.children[0] as HTMLElement).style.height).toBe('96px');
+  expect((button.children[2] as HTMLElement).style.height).toBe('96px');
+});
+
+it('scales both sides to the largest count of the range, with a visible minimum (I3)', async () => {
+  const many = (n: number): Record<string, unknown>[] => Array.from({ length: n }, (_, i) => event(i + 1));
+  stubApi(
+    api({
+      [`${BASE}${RANGE}`]: answer('2026-09-28', '2026-09-30', [
+        day('2026-09-28', many(12)),
+        day('2026-09-29', many(52)),
+        day('2026-09-30', many(1)),
+      ]),
+    }),
+  );
+  renderApp(`/p/${PID}/timeline${RANGE}`);
+  const height = async (label: RegExp): Promise<number> =>
+    parseInt(((await screen.findByRole('button', { name: label })).children[2] as HTMLElement).style.height, 10);
+  const twelve = await height(/Sep 28, 2026/);
+  const fiftyTwo = await height(/Sep 29, 2026/);
+  const one = await height(/Sep 30, 2026/);
+  expect(fiftyTwo).toBe(96);
+  expect(twelve).toBeGreaterThan(one);
+  expect(twelve).toBeLessThan(fiftyTwo);
+  expect(one).toBe(6);
+});
+
+it('shows the author by name, as the history does, and still escaped (I4)', async () => {
+  stubApi(
+    api({
+      [`${BASE}${RANGE}`]: answer('2026-09-28', '2026-09-30', [day('2026-09-30', [event(1)])]),
+      [`${BASE}?from=2026-09-30&to=2026-09-30`]: answer('2026-09-30', '2026-09-30', [day('2026-09-30', [event(1)])]),
+    }),
+  );
+  renderApp(`/p/${PID}/timeline${RANGE}&day=2026-09-30`);
+  const list = await screen.findByRole('list', { name: /Events of/ });
+  await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(1));
+  expect(list.textContent).toContain('Sam');
+  expect(list.textContent).not.toContain('s@x');
 });
 
 it('shows hostile author text with visible escapes', async () => {

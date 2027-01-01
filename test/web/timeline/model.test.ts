@@ -3,6 +3,11 @@
 // the fallback range at the first event, the shift by the range's length.
 import { describe, expect, it } from 'vitest';
 import {
+  BAR_MAX_PX,
+  BAR_MIN_PX,
+  barHeight,
+  barScale,
+  type TimelineDay,
   dateInstant,
   fallbackRange,
   fillDays,
@@ -99,5 +104,37 @@ describe('ranges', () => {
       from: '2026-10-01',
       to: '2026-10-03',
     });
+  });
+});
+
+describe('the bar scale (approver inspection I3)', () => {
+  const mk = (date: string, creations: number, changes: number): TimelineDay => ({
+    date,
+    creations,
+    changes,
+    byType: [{ type: 'task', creations, changes }],
+    events: [],
+    more: false,
+  });
+
+  it('takes the largest count of the range, both sides together', () => {
+    const days = [mk('2026-09-28', 3, 12), mk('2026-09-29', 0, 52), mk('2026-09-30', 7, 0)];
+    expect(barScale(days, [])).toBe(52);
+    expect(barScale([], [])).toBe(0);
+  });
+
+  it('recounts the scale for the chosen types', () => {
+    const bug: TimelineDay = { ...mk('2026-09-29', 0, 40), byType: [{ type: 'bug', creations: 0, changes: 40 }] };
+    expect(barScale([mk('2026-09-28', 1, 2), bug], ['task'])).toBe(2);
+  });
+
+  it('makes 12 and 52 different, keeps 0 at nothing and 1 visible', () => {
+    expect(barHeight(0, 52)).toBe(0);
+    expect(barHeight(52, 52)).toBe(BAR_MAX_PX);
+    expect(barHeight(12, 52)).toBeLessThan(barHeight(52, 52));
+    expect(barHeight(12, 52)).toBeGreaterThan(BAR_MIN_PX);
+    expect(barHeight(1, 52)).toBe(BAR_MIN_PX);
+    expect(barHeight(1, 1)).toBe(BAR_MAX_PX);
+    expect(barHeight(3, 0)).toBe(0);
   });
 });
