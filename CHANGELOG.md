@@ -12,6 +12,12 @@ the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and
 
 ### Added
 
+- **Timeline, server — the time axis** (task-138, spec-015 §2): `GET /api/p/<pid>/timeline/days?from=&to=&offset=`
+  answers the Memory events of the cached `wf(…)` parse per local day of the server's zone (creations
+  and state changes, by type, the events listed). No git process after the parse. Bounded: 366 dates
+  per range, 200 events per day and 2 000 per response, cut at a commit boundary (`more`,
+  `truncated`); a malformed `wf` commit or a Memory subject naming no id or more than 256 is counted
+  in `skipped`. Schema `contracts/api/timeline-days.schema.json`.
 - **Command palette, web** (task-135, US-S-20, spec-016): Ctrl/⌘+K or the header's *Search*
   button opens a dialog that searches the pages, projects, elements and pending actions of the
   project (task-134's index), with the combobox/listbox pattern, the result count announced, Close
