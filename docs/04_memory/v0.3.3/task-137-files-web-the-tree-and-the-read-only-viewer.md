@@ -444,3 +444,34 @@ browser execution is not re-established by the component suite above.
    the regression fail. This is a coverage gap, not a claim that the current scanner is quadratic.
 
 CI: pending for b04f13e4c43a5e408b682e37f4af01077268c6ea
+
+### Rework after review round 3 (developer, 2027-01-02)
+
+**Finding 2 (fixtures), `e1992d8f` in `<worktree>`.** The double-quote probe was
+`'"\\"'.repeat(n / 3)`, whose next opening quote closed the previous string. It is now one opening
+`"` followed by `\"` repeated, like the single-quote probe (one opening `'` then `\'` repeated), and
+both probes are named by their kind. A new `it.each` in `test/web/files/highlight-cost.test.ts`
+asserts the fixture itself (exactly one opening quote plus the escaped ones, no `hljs-string` token),
+so it cannot silently become closed strings. The counted N/2N checks are kept.
+Regression sensitivity (mutation, run in `<worktree>`): with the failed-quote shortcut in
+`tokenizeLine` disabled (`if (false && isQuote && unclosed.has(ch))`),
+`npm run test -- test/web/files/highlight-cost.test.ts` fails both new probes
+(`escaped double quotes never closed`, `escaped single quotes never closed`:
+`expected 100030001 to be less than or equal to 80004`); restored, 15 tests pass.
+
+**Finding 1 (test-first), stated honestly.** The ordered rework (`2ed13167`, `b025998d`) was written
+with its tests in one commit and no red run was taken before the implementation: that requirement
+was missed and is not repaired by a historical red. What can be verified is the tests' sensitivity
+to the pre-fix code. I restored the pre-fix `web/src/files/highlight.ts` and `web/src/files/files.css`
+(`git checkout 2ed13167^ -- <those files>`, reverted afterwards) and ran the new tests:
+
+- `npm run test -- test/web/files/highlight-quotes.test.ts test/web/files/highlight-cost.test.ts`:
+  4 failed: the apostrophe in YAML (`'s file # a comment` was one `hljs-string`), the unclosed `"` in
+  code (`"abc // tail` one string), and the two fixture tests (a string token where none is allowed).
+- `npm run test:e2e:chromium -- test/e2e/files.spec.ts`: 2 failed, 7 passed: the 400 px geometry
+  (`New top`: -9.08 px, the text above its button) and the pressed view (`underline` is `none`).
+
+With the fixes restored: `npm run test -- test/web/files test/docs test/governance` (14 files, 164
+tests), `npm run typecheck`, `npm run lint`, `npm run format:check`: exit 0. The e2e of Firefox and
+WebKit, axe and the smokes stay on CI. The missed red is left to the approver's and reviewer's
+judgment; from here on a rework records its failing command before the implementation changes.
