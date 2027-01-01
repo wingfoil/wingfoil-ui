@@ -300,3 +300,92 @@ Start step of the second pass: the task returns to `in-progress`; no code or tes
   1360 and 400 px, unit tests for the bar scale (I3) and the author's name through `memberName` and
   `keyText` (I4); I5 is docs at green (ux-reference §4.12 and user-guide, beside the author and event-kind
   filters; headers stay with the wave gate).
+
+### Review round 3 (2027-01-01, reviewer) — rejected
+
+Reviewed `trunk:task-139-timeline-web-the-time-axis` at
+`b588be57d2049820bb37d8fc8eaedc45aae7372d`. `git stash show -p stash@{0}` shows unrelated
+task-108 work; left untouched. `git diff --name-only HEAD...design/dev-loop_v0.3.3` is empty.
+`git log --oneline -- web/src/timeline test/e2e/timeline.spec.ts` shows no implementation or
+test rework since round 2. The latest start notes describe future work instead of doing the
+rework required by Definition of Done's start-after-park rule.
+
+- **F6 persists — stale presentation assertions in red.** `cat test/e2e/timeline.spec.ts`
+  confirms the shared column helper and all four tests still select ISO visible dates; R-02.2
+  still expects `Events of 2026-09-28`. `cat web/src/timeline/TimelineView.tsx` confirms locale
+  dates are rendered instead. Amend the shared helper and every affected presentation assertion
+  to locale dates, retaining ISO URL assertions. Green/start must not edit red's files.
+
+  Red amendment (trunk:task-139-timeline-web-the-time-axis): test/e2e/timeline.spec.ts
+
+- **F7 — inspection corrections not implemented (I1–I4, AC-1/AC-3).** Checked both bar sides,
+  all day columns including empty days, range rendering and event rendering in
+  `TimelineView.tsx`, `timeline.css` and `model.ts`. Each button still independently centres its
+  content, both heights still use `Math.min(count, 8) * 6`, there is no scroll-to-day effect,
+  and authors still use `keyText(event.author)` without `memberName`. Structural remedy:
+  one shared axis with aligned date/count rows, a range-wide scale shared by both bar sides
+  with a visible minimum, scrolling to the selected or newest day after layout, and shared
+  author-name formatting through `memberName` then `keyText`. Add the inspection's required
+  browser geometry/visibility tests at 1360 and 400 px and unit coverage for scale and author
+  formatting, test first. `rg --files test/web/timeline test/e2e` shows no new inspection e2e
+  file. Complete I5's explicit documentation of the accepted lack of type colouring alongside
+  those corrections, and record a current per-AC evidence checklist.
+
+AC-3's approver inspection is recorded above and satisfies the earlier missing-inspection
+finding; no second inspection is required before review, per that ruling. The findings here
+are the unimplemented corrections and the outstanding red amendment, not that human gate.
+Independent checks in `<worktree>`: `npm run test -- test/web/timeline` passes 2 files,
+15 tests; `npm run typecheck`, `npm run lint`, `npm run format:check`, and `npm run docs:api`
+exit 0. No browser suite, axe scan or CI run was independently executed or queried in this
+review; passing unit tests do not establish browser geometry or repair the stale e2e selectors.
+No product code or tests changed. Findings are inside this task's change and recorded in the
+park reason; no separate bug is needed. `bug: []` requires no sync.
+CI: pending for b588be57d2049820bb37d8fc8eaedc45aae7372d.
+
+### Approver's order after the third review (2027-01-01)
+
+**The next `start` does the rework.** After a review's park no design, red, green or refactor step is
+offered again: `start` is followed by `review` (dl-032, `definition-of-done` › *start*; W-58). The
+"Restart" section above, which leaves the work to later steps, is superseded: a `start` that only moves
+the state is rejected again. In that one step, test first:
+
+- **F6 is done.** The red amendment of `test/e2e/timeline.spec.ts` is commit `cc6aa8cf` on the task branch,
+  ordered by the approver and made by hand, because runner 1.2.31 refuses `--red-amend` on a task in
+  `backlog` (N-234). `npx playwright test --project=chromium test/e2e/timeline.spec.ts`, with that file on
+  the code of `522fe17e`: 4 passed. The file is not edited again by the rework.
+- **F7 is this step's work:** implement I1–I4 and write I5 in the documents, with the tests they need. These
+  are new files, or the unit tests of `test/web/timeline`: a new e2e file for I1 and I2 at 1360 and 400 px,
+  unit tests for I3 and I4.
+- **The day button's accessible name** contains the date as the page shows it today (`Sep 28, 2026`, medium
+  date style): the amended test finds the day by it. The counts stay readable as `1 creation`,
+  `1 state change` and `No event` in the day's list item.
+- **Before the end of the step:** run the two e2e files on Chromium beside the local checks, and record the
+  evidence per acceptance criterion in these notes.
+
+### Rework after the third review (2027-01-01, developer)
+
+Commits on the task branch, test first: red tests for I1–I4 (`test/web/timeline/model.test.ts` bar
+scale, `view.test.tsx` scale and author, new `test/e2e/timeline-axis.spec.ts` at 1360 and 400 px; 6
+unit tests red), then the implementation, then the docs. F6 is commit `cc6aa8cf` (not edited again).
+
+- **I1 — one axis.** Every day is a grid of the same four rows (96 px creations, 28 px date, 96 px state
+  changes, counts), columns joined with no gap: dates on one line, bars rising from and falling from it,
+  counts aligned, empty days included (`timeline.css`). First run of the e2e showed a 9 px drift of the
+  lower bars caused by an auto-height date row (a bold selected date): the row is fixed and the selected
+  day is marked by background only.
+- **I2 — newest day in view.** `useLayoutEffect` centres the open day, else the last column, once per
+  range (`TimelineView.tsx`).
+- **I3 — scale.** `barScale`/`barHeight` (`model.ts`): one scale for both sides (largest count of the range,
+  recounted for the chosen types), 96 px at most, 6 px at least for a non-zero count.
+- **I4 — author.** `keyText(memberName(event.author))`; a hostile name still shows escaped.
+- **I5 — docs.** ux-reference §4.12 and user-guide *Timeline* say bars are not coloured by type (with the
+  author and event-kind filters); CHANGELOG *Unreleased* updated; shared headers untouched (wave gate).
+
+Per-AC evidence at `3d1051bc`: **AC-1** `npm run test -- test/web/timeline` 2 files, 20 tests pass;
+`npm run test:e2e:chromium -- test/e2e/timeline.spec.ts test/e2e/timeline-axis.spec.ts` 10 passed
+(R-02.1, R-02.2, R-03.1, the empty range, and I1/I2 at 1360 and 400 px). **AC-2** the empty-range e2e and
+the cap tests of `view.test.tsx`. **AC-3** keyboard-operable buttons and lists; the approver's inspection
+is recorded above (I1–I5) and its correction is re-inspected by the approver at the approval gate; axe in
+both themes is in R-02.1 on Chromium here, and the three-engine run stays with `gates.yml` (not run
+here). **AC-4** `en.json` catalogue (`npm run lint` includes the check), `useDateLabel`, docs above.
+Local checks exit 0: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`.

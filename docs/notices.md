@@ -11,21 +11,25 @@ command it names.
 
 <!-- runner:open -->
 
-<!-- key:state-trunk-sw-life-cycle-1-plan-backlog-item.red@task:task-139-timeline-web-the-time-axis -->
-### N-234 · 2027-01-01 · trunk:task-139-timeline-web-the-time-axis
+<!-- key:decision-trunk-task-137-files-web-the-tree-and-the-read-only-viewer/design/1 -->
+### N-235 · 2027-01-01 · trunk:task-137-files-web-the-tree-and-the-read-only-viewer
 
 - **Status:** open
-- **Kind:** state
-- **Opened:** 2027-01-01T09:12:05Z
+- **Kind:** decision
+- **Opened:** 2027-01-01T15:36:01Z
 - **Line:** trunk
-- **Element:** trunk:task-139-timeline-web-the-time-axis
-- **Reason:** backlog-item.red@task:task-139-timeline-web-the-time-axis must move task:task-139-timeline-web-the-time-axis out of backlog, and no action of its phase lets its launch do it (an element.set_state that is no plain submit, no memory.submit): the step is not launched
-- **Unblock:** `give backlog-item.red a memory.submit action, or turn on hand_records.set_state in config/runner.yaml (cd <runner home> && node scripts/runner/run.mjs --check-config lists such phases); then run the line again`
+- **Element:** trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+- **Reason:** decision (run task-137-files-web-the-tree-and-the-read-only-viewer/design/1): Approve amending scenario R-10.1 (files.feature) to open a YAML file outside the governed folders, keeping REQ-ARC-04 and spec-014 §4 as approved? (Reject means serving .wingfoil/*.yaml in Files, which revises REQ-ARC-04 and spec-014.)
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-235 --reason "<ruling>" [--reject]`
+
+## Closed
+
+<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
 ### N-232 · 2026-12-31 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
 
-- **Status:** open
+- **Status:** closed 2027-01-01T15:23:03Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-31T13:33:00Z
 - **Line:** trunk
@@ -36,9 +40,16 @@ command it names.
 - **Evidence:** run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/5 check-failed, checks role-scope:fail
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-232 --reason 'Approved backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository at c291d1d3: run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/5 check-failed, checks role-scope:fail'`
 
-## Closed
+<!-- key:state-trunk-sw-life-cycle-1-plan-backlog-item.red@task:task-139-timeline-web-the-time-axis -->
+### N-234 · 2027-01-01 · trunk:task-139-timeline-web-the-time-axis
 
-<!-- runner:closed -->
+- **Status:** closed 2027-01-01T15:22:42Z — the red amendment of test/e2e/timeline.spec.ts was made by hand on the approver's order, commit cc6aa8cf on the task branch: runner 1.2.31 refuses --red-amend on a task in backlog
+- **Kind:** state
+- **Opened:** 2027-01-01T09:12:05Z
+- **Line:** trunk
+- **Element:** trunk:task-139-timeline-web-the-time-axis
+- **Reason:** backlog-item.red@task:task-139-timeline-web-the-time-axis must move task:task-139-timeline-web-the-time-axis out of backlog, and no action of its phase lets its launch do it (an element.set_state that is no plain submit, no memory.submit): the step is not launched
+- **Unblock:** `give backlog-item.red a memory.submit action, or turn on hand_records.set_state in config/runner.yaml (cd <runner home> && node scripts/runner/run.mjs --check-config lists such phases); then run the line again`
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width -->
 ### N-230 · 2026-12-31 · trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width
