@@ -475,3 +475,40 @@ With the fixes restored: `npm run test -- test/web/files test/docs test/governan
 tests), `npm run typecheck`, `npm run lint`, `npm run format:check`: exit 0. The e2e of Firefox and
 WebKit, axe and the smokes stay on CI. The missed red is left to the approver's and reviewer's
 judgment; from here on a rework records its failing command before the implementation changes.
+
+### Review round 4 (reviewer, 2027-01-02)
+
+Independent review of `trunk:task-137-files-web-the-tree-and-the-read-only-viewer` at
+`1e1bbcac3b24d9f5b9b7a6aebe858cfa02caf40e`: **reject**, with one unresolved process finding.
+No product or test file changed. `git stash show -p stash@{0}` showed unrelated task-108 work,
+left untouched. Read the current task on the line, the reviewer session resource, the reviewer
+directives, the latest implementation and fixture diff, and N-238 in `docs/notices.md`.
+
+**Checks in `<worktree>`.** `npm run test -- test/web/files test/web/docs test/docs test/governance`
+passed: 32 files, 476 tests. `npm run typecheck`, `npm run lint`, `npm run format:check`,
+`npm run docs:api` and `git diff --check` exited 0. No failing test was retried.
+`git diff --name-only HEAD...design/dev-loop_v0.3.3` was empty at review entry. No new browser,
+axe or CI result is claimed here; heavy gates remain on CI. `bug: []` leaves no bug to synchronise.
+
+**Resolved coverage finding.** `git diff b04f13e4..HEAD -- test/web/files web/src/files` and
+`cat test/web/files/highlight-cost.test.ts` establish that both hostile fixtures now contain one
+opening quote followed only by escaped quotes, with explicit fixture and token assertions.
+The twelve counted-growth probes and the two fixture assertions pass in the suite above.
+The developer records cache-removal and pre-fix sensitivity commands in the preceding rework
+notes; this reviewer did not repeat those mutations or the browser runs.
+
+**MAJOR — unresolved test-first process exception** (review round 3, finding 1).
+The preceding rework notes explicitly confirm that the ordered fixes in `2ed13167` and `b025998d`
+had no red run before implementation and leave that omission to judgment. The sensitivity
+evidence addresses the regression-coverage part of the remedy, but is not a historical red run.
+`cat docs/notices.md` and `git log -5 --format=full -- docs/notices.md` show N-238 still explicitly
+orders test-first rework and contain no subsequent ruling accepting this omission. Reviewed the
+whole affected class: quote semantics/cost, 400 px action geometry and both-theme pressed-state
+changes. A reviewer cannot silently waive the approver's explicit order or the Definition of Done.
+Before resubmission obtain and cite the approver's explicit acceptance or rejection of this
+one-time missed test-first requirement, covering all those fixes and the recorded sensitivity
+evidence. Do not invent red history, rewrite working code to simulate it, or repeat the same
+rework without resolving the ruling. Future rework records its failing command before product
+changes. This finding is tracked in this review's `memory park --reason`; no separate bug is needed.
+
+CI: pending for 1e1bbcac3b24d9f5b9b7a6aebe858cfa02caf40e
