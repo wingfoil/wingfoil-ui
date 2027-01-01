@@ -278,3 +278,52 @@ Not run here: the e2e and axe on three engines and both smokes (`gates.yml` on C
 | AC-4 strings and docs | catalogue check in `npm run lint` (exit 0); user guide *Files*, ux-reference §4.13, changelog *Unreleased* committed in `1c3c0f86` |
 | spec-014 §4 items 1–3 | `docs.test.tsx`, `review-regressions.test.tsx` (passing) |
 | Security probes | `security-probes.test.tsx`, `files.test.tsx` HTML payload, `highlight-cost.test.ts` (passing) |
+
+### Review round 2 (reviewer, 2027-01-01)
+
+Independent review of `trunk:task-137-files-web-the-tree-and-the-read-only-viewer` at
+`94b28f3e886d6b1b2c253b718926d350eaefba7b`: **reject**. No product source or tests changed in
+this review. `git stash show -p stash@{0}` again showed unrelated task-108 work; left untouched.
+
+**Checks in `<worktree>`.** `npm run test -- test/web/files test/web/docs test/docs test/governance`
+exited 1: 30 files passed, 1 failed; 465 tests passed, 2 failed. Both failures are in
+`test/web/files/highlight-cost.test.ts`: "unterminated double quotes" measured a 2N/N ratio of
+4.216621378442663 and "backslash run" 3.5218061107858607, each above the asserted 3.4 bound
+(line 50). These checks ran alongside the local static checks; this run does not establish an
+asymptotic complexity diagnosis. It does establish that the submitted cost tests are not reliably
+green in the required targeted suite. They were not retried. The five previous review regression
+tests and both new security probes passed in that same run.
+
+`npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run docs:api` each exited 0.
+`git diff --name-only HEAD...design/dev-loop_v0.3.3` printed nothing. `git status --short` was
+empty in both checkouts before these notes. No browser, axe or new CI run is claimed here;
+`bug: []` leaves no bug state to synchronise.
+
+**Findings (also recorded in this review's `memory park --reason`).**
+
+1. **MAJOR — failing parser-cost verification / determinism.** The new hostile-input probe fails
+   for two cases in the targeted suite above. Inspecting all ten probes in
+   `test/web/files/highlight-cost.test.ts` shows they share wall-clock best-of-five ratio assertions;
+   inspecting `web/src/files/highlight.ts` shows all highlighted languages share the scanner and
+   token assembly loop. Investigate both the implementation's growth and the measurement method
+   across those shared paths. Structural remedy: bounded parser work with reproducible growth
+   verification for every path; fix any nonlinear path or unstable measurement, preserving the
+   hostile-input and N/2N coverage rather than retrying or merely loosening the threshold. Until
+   resolved, the rework's claim that this criterion passes is superseded by this run.
+2. **MAJOR — unresolved acceptance criterion and unapproved UX deviations.** AC-3's approver
+   inspection remains explicitly pending in the rework table. `rg -A 35 '^### 4.13 Files'
+   docs/00_reference/ux-reference.md` lists three differences and explicitly says they are not
+   approved: the omitted type badge, omitted GitHub control and replacement highlighter. The
+   earlier review already required resolving reference differences against accepted decisions;
+   documenting them as pending does not resolve them. Structural remedy: obtain and cite the
+   approver's inspection/ruling for all three differences, or implement the required reference
+   behaviour; update the reference and the per-criterion evidence with that ruling before returning
+   to review. `definition-of-done` requires unmet criteria to be raised as a blocked decision in
+   the implementing step; `ux-consistency` rejects deviations without a cited approved element.
+
+The unreadable-document notices, metadata-only shared link query, directory ownership and empty
+directory navigation fixes are covered by the passing previous review regressions. The user guide,
+reference and changelog now have the requested Files text (`git diff --stat c1145d13^ HEAD -- docs
+CHANGELOG.md`); the unresolved issues above prevent acceptance despite those improvements.
+
+CI: pending for 94b28f3e886d6b1b2c253b718926d350eaefba7b.
