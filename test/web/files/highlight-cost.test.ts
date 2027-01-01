@@ -21,15 +21,30 @@ const HOSTILE: Array<{ name: string; language: Language; line: (n: number) => st
 ];
 
 HOSTILE.push({
-  name: 'escaped quotes never closed',
+  name: 'escaped double quotes never closed',
   language: 'code',
-  line: (n) => '"\\"'.repeat(n / 3),
+  // one opening double quote, then only escaped double quotes: no later quote can close it
+  line: (n) => '"' + '\\"'.repeat(n / 2),
 });
 
 HOSTILE.push({
   name: 'escaped single quotes never closed',
   language: 'yaml',
   line: (n) => "'" + "\\'".repeat(n / 2),
+});
+
+// The fixtures of the two unclosed kinds keep their meaning: one opening quote, then escaped quotes
+// only, so no string is ever closed (a fixture that closes its strings proves nothing).
+it.each([
+  ['"', '\\"', 'escaped double quotes never closed'],
+  ["'", "\\'", 'escaped single quotes never closed'],
+])('fixture: one opening %s then only escaped quotes is never a string (%s)', (quote, escaped, name) => {
+  const probe = HOSTILE.find((p) => p.name === name)!;
+  const line = probe.line(200);
+  expect(line).toBe(quote + escaped.repeat(100));
+  expect(line.split(quote).length - 1).toBe(101);
+  const { tokens } = tokenizeLine(line, probe.language);
+  expect(tokens.some((t) => t.cls === 'hljs-string')).toBe(false);
 });
 
 for (const probe of HOSTILE) {
