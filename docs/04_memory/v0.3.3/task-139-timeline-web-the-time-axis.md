@@ -341,3 +341,23 @@ review; passing unit tests do not establish browser geometry or repair the stale
 No product code or tests changed. Findings are inside this task's change and recorded in the
 park reason; no separate bug is needed. `bug: []` requires no sync.
 CI: pending for b588be57d2049820bb37d8fc8eaedc45aae7372d.
+
+### Approver's order after the third review (2027-01-01)
+
+**The next `start` does the rework.** After a review's park no design, red, green or refactor step is
+offered again: `start` is followed by `review` (dl-032, `definition-of-done` › *start*; W-58). The
+"Restart" section above, which leaves the work to later steps, is superseded: a `start` that only moves
+the state is rejected again. In that one step, test first:
+
+- **F6 is done.** The red amendment of `test/e2e/timeline.spec.ts` is commit `cc6aa8cf` on the task branch,
+  ordered by the approver and made by hand, because runner 1.2.31 refuses `--red-amend` on a task in
+  `backlog` (N-234). `npx playwright test --project=chromium test/e2e/timeline.spec.ts`, with that file on
+  the code of `522fe17e`: 4 passed. The file is not edited again by the rework.
+- **F7 is this step's work:** implement I1–I4 and write I5 in the documents, with the tests they need. These
+  are new files, or the unit tests of `test/web/timeline`: a new e2e file for I1 and I2 at 1360 and 400 px,
+  unit tests for I3 and I4.
+- **The day button's accessible name** contains the date as the page shows it today (`Sep 28, 2026`, medium
+  date style): the amended test finds the day by it. The counts stay readable as `1 creation`,
+  `1 state change` and `No event` in the day's list item.
+- **Before the end of the step:** run the two e2e files on Chromium beside the local checks, and record the
+  evidence per acceptance criterion in these notes.
