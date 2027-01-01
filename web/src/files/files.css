@@ -86,6 +86,32 @@
   gap: var(--space-2);
 }
 
+/* The disabled actions: the label may wrap at a narrow width, the button grows with it (no fixed height). */
+.files-actions .button {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 34px;
+  padding-block: var(--space-1);
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* The pressed view: the inverted colours of the other toggles, and also a heavier weight, an underline
+   and a leading mark, so that the state does not rest on colour alone (both themes). */
+.files-toggle .button[aria-pressed='true'] {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.files-toggle .button[aria-pressed='true']::before {
+  content: '✓' / '';
+  text-decoration: none;
+}
+
 .files-status {
   flex: none;
   margin-inline-start: auto;

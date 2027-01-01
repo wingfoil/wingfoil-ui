@@ -96,6 +96,56 @@ test.describe('US-R-10 — tree and viewer', () => {
       await expect(button).toContainText('Coming after v1.0');
     }
   });
+
+  test('R-10.4 — At 400 px the "Coming after v1.0" text stays inside its button', async ({
+    page,
+    fixtures,
+    consoles,
+  }) => {
+    const c = await consoles.start({ projects: [await fixtures.get('custom')] });
+    await page.setViewportSize({ width: 400, height: 800 });
+    await openConsole(page, c, { path: filesPath(c, 'README.md') });
+    for (const name of ['New', 'Edit', 'Delete']) {
+      const button = page.getByRole('button', { name: new RegExp(`^${name}`) });
+      await expect(button).toBeVisible();
+      const box = await button.evaluate((el) => {
+        const b = el.getBoundingClientRect();
+        const t = el.querySelector('.files-coming')!.getBoundingClientRect();
+        return { top: t.top - b.top, bottom: b.bottom - t.bottom, left: t.left - b.left, right: b.right - t.right };
+      });
+      for (const [side, gap] of Object.entries(box)) expect(gap, `${name} ${side}`).toBeGreaterThanOrEqual(-0.5);
+    }
+  });
+
+  test('R-10.3 — The pressed view differs from the other by more than colour, in both themes', async ({
+    page,
+    fixtures,
+    consoles,
+  }) => {
+    const c = await consoles.start({ projects: [await fixtures.get('custom')] });
+    await openConsole(page, c, { path: filesPath(c, VISION) });
+    const preview = page.getByRole('button', { name: /Preview$/ });
+    const source = page.getByRole('button', { name: /Source$/ });
+    for (const scheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      const look = (b: typeof preview) =>
+        b.evaluate((el) => {
+          const s = getComputedStyle(el);
+          return {
+            weight: s.fontWeight,
+            underline: s.textDecorationLine,
+            mark: getComputedStyle(el, '::before').content,
+          };
+        });
+      const pressed = await look(preview);
+      const other = await look(source);
+      expect(pressed.underline, scheme).toContain('underline');
+      expect(other.underline, scheme).not.toContain('underline');
+      expect(Number(pressed.weight), scheme).toBeGreaterThan(Number(other.weight));
+      expect(pressed.mark, scheme).toContain('✓');
+      expect(other.mark, scheme).not.toContain('✓');
+    }
+  });
 });
 
 test.describe('US-R-11 — confinement', () => {
