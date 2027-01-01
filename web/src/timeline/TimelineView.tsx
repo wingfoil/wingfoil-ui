@@ -6,11 +6,14 @@
  */
 import type { InfiniteData, UseInfiniteQueryResult, UseQueryResult } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { QueryError } from '../docs/QueryError.js';
+import { memberName } from '../element/model.js';
 import { keyText } from '../text/key-text.js';
 import {
+  barHeight,
+  barScale,
   dateInstant,
   fallbackRange,
   fillDays,
@@ -75,7 +78,7 @@ function EventItem({
         )}
       </span>
       {SPACE}
-      <span className="muted">{keyText(event.author)}</span>
+      <span className="muted">{keyText(memberName(event.author))}</span>
     </li>
   );
 }
@@ -112,7 +115,23 @@ export function TimelineView({ pid, search, answer, dayEvents }: TimelineViewPro
     () => [...new Set([...(data?.days ?? []).flatMap((d) => d.byType.map((t) => t.type)), ...types])].sort(),
     [data, types],
   );
+  const scale = useMemo(() => barScale(days, types), [days, types]);
   const open = days.find((d) => d.date === search.day);
+
+  // On opening a range the open day (or else the newest day) is brought into view, after layout.
+  const list = useRef<HTMLOListElement>(null);
+  const scrolledTo = useRef<string | null>(null);
+  const rangeKey = data ? `${data.from}..${data.to}` : null;
+  useLayoutEffect(() => {
+    const el = list.current;
+    if (!el || rangeKey === null || scrolledTo.current === rangeKey) return;
+    const target =
+      el.querySelector<HTMLElement>('[aria-pressed="true"]') ?? el.querySelector<HTMLElement>('li:last-child button');
+    if (!target) return;
+    scrolledTo.current = rangeKey;
+    const left = target.offsetLeft + target.offsetWidth / 2 - el.clientWidth / 2;
+    el.scrollLeft = Math.max(0, left);
+  });
   const empty = data !== undefined && data.days.length === 0;
 
   const toggleType = (type: string): void => {
@@ -184,12 +203,13 @@ export function TimelineView({ pid, search, answer, dayEvents }: TimelineViewPro
             <FormattedMessage id="timeline.truncated" />
           </p>
         )}
-        <ol className="timeline-days" aria-label={intl.formatMessage({ id: 'timeline.days.label' })}>
+        <ol ref={list} className="timeline-days" aria-label={intl.formatMessage({ id: 'timeline.days.label' })}>
           {days.map((d) => (
             <DayColumn
               key={d.date}
               day={d}
               types={types}
+              scale={scale}
               selected={d.date === search.day}
               onOpen={() => go({ ...search, day: d.date }, true)}
             />
@@ -269,11 +289,13 @@ export function TimelineView({ pid, search, answer, dayEvents }: TimelineViewPro
 function DayColumn({
   day,
   types,
+  scale,
   selected,
   onOpen,
 }: {
   day: TimelineDay;
   types: readonly string[];
+  scale: number;
   selected: boolean;
   onOpen: () => void;
 }): ReactNode {
@@ -283,27 +305,29 @@ function DayColumn({
   return (
     <li className="timeline-day">
       <button type="button" className="timeline-day-button" aria-pressed={selected} onClick={onOpen}>
-        <span className="timeline-bar timeline-bar-up" style={{ height: `${Math.min(counts.creations, 8) * 6}px` }} />
+        <span className="timeline-bar timeline-bar-up" style={{ height: `${barHeight(counts.creations, scale)}px` }} />
         <span className="timeline-date">{dateLabel(day.date)}</span>
-        <span className="timeline-bar timeline-bar-down" style={{ height: `${Math.min(counts.changes, 8) * 6}px` }} />
-        {none ? (
-          <span className="muted">
-            <FormattedMessage id="timeline.day.none" />
-          </span>
-        ) : (
-          <>
-            {counts.creations > 0 && (
-              <span>
-                <FormattedMessage id="timeline.day.creations" values={{ count: counts.creations }} />
-              </span>
-            )}
-            {counts.changes > 0 && (
-              <span>
-                <FormattedMessage id="timeline.day.changes" values={{ count: counts.changes }} />
-              </span>
-            )}
-          </>
-        )}
+        <span className="timeline-bar timeline-bar-down" style={{ height: `${barHeight(counts.changes, scale)}px` }} />
+        <span className="timeline-counts">
+          {none ? (
+            <span className="muted">
+              <FormattedMessage id="timeline.day.none" />
+            </span>
+          ) : (
+            <>
+              {counts.creations > 0 && (
+                <span>
+                  <FormattedMessage id="timeline.day.creations" values={{ count: counts.creations }} />
+                </span>
+              )}
+              {counts.changes > 0 && (
+                <span>
+                  <FormattedMessage id="timeline.day.changes" values={{ count: counts.changes }} />
+                </span>
+              )}
+            </>
+          )}
+        </span>
       </button>
     </li>
   );

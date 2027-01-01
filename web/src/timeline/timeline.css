@@ -40,25 +40,30 @@
   font-weight: 600;
 }
 
+/* One axis for the range: every day is the same four rows (creations, date, state changes, counts), so
+   the dates sit on one line, creations rise from it and state changes fall from it (inspection I1). */
 .timeline-days {
   display: flex;
-  gap: 4px;
+  gap: 0;
   margin: 0;
   padding: 0 0 var(--space-1);
   overflow-x: auto;
   list-style: none;
 }
 
-.timeline-day-button {
+.timeline-days > li {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-width: 110px;
-  padding: 6px;
-  border: 1px solid var(--color-divider);
-  border-radius: 6px;
+  flex: 0 0 auto;
+}
+
+.timeline-day-button {
+  display: grid;
+  grid-template-rows: 96px 28px 96px auto;
+  justify-items: center;
+  align-items: start;
+  min-width: 120px;
+  padding: 0;
+  border: 0;
   background: var(--color-bg);
   color: var(--color-text);
   font: inherit;
@@ -67,7 +72,24 @@
 }
 
 .timeline-day-button[aria-pressed='true'] {
-  border-color: var(--color-text);
+  background: var(--color-surface-2);
+}
+
+.timeline-date {
+  box-sizing: border-box;
+  align-self: stretch;
+  height: 28px;
+  padding: 4px 6px;
+  white-space: nowrap;
+  border-block: 1px solid var(--color-text);
+  text-align: center;
+}
+
+.timeline-counts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 6px;
 }
 
 .timeline-bar {
@@ -75,7 +97,12 @@
   background: var(--color-text-2);
 }
 
+.timeline-bar-up {
+  align-self: end;
+}
+
 .timeline-bar-down {
+  align-self: start;
   background-image: repeating-linear-gradient(45deg, var(--color-bg) 0 2px, transparent 2px 4px);
 }
 

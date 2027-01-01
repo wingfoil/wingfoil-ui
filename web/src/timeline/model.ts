@@ -113,6 +113,26 @@ export function recount(day: TimelineDay, types: readonly string[]): { creations
   return { creations, changes };
 }
 
+/** The height of the longest bar, and of the shortest bar of a day that has events (px). */
+export const BAR_MAX_PX = 96;
+export const BAR_MIN_PX = 6;
+
+/** The largest count, creations or state changes, of any day of the range (one scale for both sides). */
+export function barScale(days: readonly TimelineDay[], types: readonly string[]): number {
+  let max = 0;
+  for (const d of days) {
+    const { creations, changes } = recount(d, types);
+    max = Math.max(max, creations, changes);
+  }
+  return max;
+}
+
+/** A bar's height for `count` on a scale of `max`: 0 for nothing, never under the minimum otherwise. */
+export function barHeight(count: number, max: number): number {
+  if (count <= 0 || max <= 0) return 0;
+  return Math.max(BAR_MIN_PX, Math.round((count / max) * BAR_MAX_PX));
+}
+
 /** The range that starts at the first event: 30 dates. */
 export function fallbackRange(first: string): { from: string; to: string } {
   return { from: first, to: addDays(first, DEFAULT_DATES - 1) };
