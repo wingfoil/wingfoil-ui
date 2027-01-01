@@ -83,13 +83,15 @@ const LITERALS = new Set(['true', 'false', 'null', 'undefined', 'None', 'True', 
 const COMMENT: Record<Language, string> = { yaml: '#', json: '(?!)', code: '//|#|/\\*', plain: '(?!)' };
 
 /**
- * One sticky scanner per language. Every alternative, once its first character matches, succeeds
- * without backtracking into a retry at a later position: a string that is not closed runs to the end
- * of the line (`(?:"|\\?$)`), so a line of opening quotes costs one pass, not one pass per quote.
+ * One sticky scanner per language. A string is a quote, its body and the same quote: a quote that is
+ * never closed does not match and is plain text (the scan goes on after it). The failure of a kind of
+ * quote is remembered per line (`tokenizeLine`): when no closing quote follows one opening quote, none
+ * follows any later one of that kind (the scan state after a quote is the same), so each kind fails
+ * at most once per line and a line of opening quotes costs a bounded number of passes.
  */
 function scanner(language: Language): RegExp {
   return new RegExp(
-    `(?<c>(?:${COMMENT[language]})[^]*)|(?<s>"(?:[^"\\\\]|\\\\[^])*(?:"|\\\\?$)|'(?:[^'\\\\]|\\\\[^])*(?:'|\\\\?$))|(?<n>\\b\\d[\\d._]*\\b)|(?<w>[A-Za-z_][\\w-]*)`,
+    `(?<c>(?:${COMMENT[language]})[^]*)|(?<s>"(?:[^"\\\\]|\\\\[^])*"|'(?:[^'\\\\]|\\\\[^])*')|(?<n>\\b\\d[\\d._]*\\b)|(?<w>[A-Za-z_][\\w-]*)`,
     'gy',
   );
 }
@@ -116,7 +118,11 @@ export function highlightLine(line: string, language: Language): Token[] {
   return tokenizeLine(line, language).tokens;
 }
 
-/** The tokenizer without the length bound, with its work counted (the growth tests read `steps`). */
+/**
+ * The tokenizer without the length bound, with its work counted (the growth tests read `steps`): one
+ * per scanner entry plus the characters a match consumed, plus the rest of the line for a quote that
+ * is not closed (its failed scan, at most once per kind of quote).
+ */
 export function tokenizeLine(line: string, language: Language): { tokens: Token[]; steps: number } {
   let steps = 0;
   const out: Token[] = [];
@@ -136,17 +142,29 @@ export function tokenizeLine(line: string, language: Language): { tokens: Token[
     }
   }
   const re = SCANNERS[language];
+  const unclosed = new Set<string>();
   let pos = from;
   while (pos < line.length) {
-    steps += 1;
+    const ch = line[pos]!;
+    const isQuote = ch === '"' || ch === "'";
+    if (isQuote && unclosed.has(ch)) {
+      steps += 1;
+      push(ch);
+      pos += 1;
+      continue;
+    }
     re.lastIndex = pos;
     const m = re.exec(line);
     if (!m) {
-      push(line[pos]!);
+      // On a quote character only an opening quote without its closing one fails to match.
+      steps += isQuote ? line.length - pos : 1;
+      if (isQuote) unclosed.add(ch);
+      push(ch);
       pos += 1;
       continue;
     }
     const text = m[0];
+    steps += 1 + text.length;
     const g = m.groups!;
     if (g.c !== undefined) push(text, 'hljs-comment');
     else if (g.s !== undefined) {

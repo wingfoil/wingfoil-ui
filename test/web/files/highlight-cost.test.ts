@@ -26,6 +26,12 @@ HOSTILE.push({
   line: (n) => '"\\"'.repeat(n / 3),
 });
 
+HOSTILE.push({
+  name: 'escaped single quotes never closed',
+  language: 'yaml',
+  line: (n) => "'" + "\\'".repeat(n / 2),
+});
+
 for (const probe of HOSTILE) {
   it(`cost: ${probe.name} grows linearly (N and 2N)`, () => {
     const one = probe.line(N);
@@ -36,8 +42,9 @@ for (const probe of HOSTILE) {
     expect(b.tokens.map((t) => t.text).join('')).toBe(two);
     // Deterministic growth: the scanner is entered at most once per character, and doubling the
     // line at most doubles the entries (no machine timing in the verdict).
-    expect(a.steps).toBeLessThanOrEqual(one.length);
-    expect(b.steps).toBeLessThanOrEqual(2 * a.steps + 8); // + rounding of the probe lengths
+    // steps = scanner entries + consumed characters + at most one failed scan per kind of quote.
+    expect(a.steps).toBeLessThanOrEqual(4 * one.length);
+    expect(b.steps).toBeLessThanOrEqual(2 * a.steps + 16); // + rounding of the probe lengths
     // Only a sanity budget on the wall clock (never a ratio): a quadratic scan of 2N would be far above it.
     const start = performance.now();
     tokenizeLine(two, probe.language);
