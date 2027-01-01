@@ -901,10 +901,15 @@ from, are the server's.
 per day, read from the `wf(…)` commits. One tab, **Time axis**, is shown (the git tree joins it
 later).
 
-- Each day of the range is one column: the creations above the axis and the state changes below, as
-  bars and as text ("1 creation", "2 state changes"), so the figures never depend on colour. The
-  columns are a list: Tab reaches each day; activating one lists its events — time, the element
-  (a link to its page), *created* or *from → to*, and who did it.
+- Each day of the range is one column on one axis common to the whole range: the dates sit on one
+  line, the creations rise above it and the state changes fall below it, as bars and as text ("1
+  creation", "2 state changes"), so the figures never depend on colour. Both sides share one scale,
+  the largest count of the range, and a day with events always shows a visible bar. The page opens
+  with the open day (else the newest day) in view. The columns are a list: Tab reaches each day;
+  activating one lists its events — time, the element (a link to its page), *created* or *from →
+  to*, and who did it (the name, as the history shows it).
+- Not shipped: the bars are not coloured by element type, and there are no author or event-kind
+  filters.
 - A day with no event reads *No event*. The first open shows the last 30 days; a repository whose
   history is older opens at its first event, and an empty range offers *Go to the first event*.
   **Earlier** and **Later** move the range by its own length (at most 366 days).

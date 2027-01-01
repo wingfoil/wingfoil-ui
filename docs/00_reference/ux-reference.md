@@ -716,14 +716,20 @@ Sub-tabs (one row, scrolls horizontally when narrow):
 **Planned in v0.3.3** (R6, R7; `patch-v0.3.3`, dl-021 Decision 5). **Shipped (task-139):** the Time
 axis, as below; the git tree is not shipped yet (task-141 updates this section).
 **As shipped — Time axis:** route `/p/<id>/timeline`, search `from`, `to`, `type`, `day`. A tablist
-with one tab, *Time axis*; per day a list item with a button: bar above (creations), date, bar below
-(state changes) and the counts as text; empty dates are filled in ("No event"). Type buttons
+with one tab, *Time axis*; one axis common to the range: every day is a list item with a button of
+the same four rows, so the dates sit on one line, the bars above it (creations) and below it (state
+changes) grow from it and the counts (text) line up; empty dates are filled in ("No event"). One
+scale for both sides, the largest count of the range (96 px), a day with events never under 6 px. On
+opening, the open day (else the newest day of the range) is scrolled into view. Bars are **not**
+coloured by element type (accepted for this version, with the author and event-kind filters
+below). Type buttons
 (`aria-pressed`) recount the days; *Earlier* / *Later* shift the range by its length. The open day
 lists its events with each id linking to the element page. Empty range: text and *Go to the first
 event*; capped answer: text, and the open day is read on its own (`from` = `to` = the day, `offset`
 page after page, *Show more events*, *Try again*). Range moves keep `type` and drop `day`; a chosen
 type absent from the range stays a pressed button, with *Clear the type filter*. Dates are
-locale-formatted calendar dates. Author and event-kind filters are not shipped.
+locale-formatted calendar dates; an event shows the author's name (as the history does). Author and
+event-kind filters and the colouring of bars by element type are not shipped.
 Two tabs; **Time axis** is the default.
 - **Time axis** — horizontal arrow, one column per day: bars **above** the axis = Memory
   elements created, **below** = state changes, coloured by element type. Filters: event kind

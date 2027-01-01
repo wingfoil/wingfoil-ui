@@ -13,7 +13,8 @@ the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and
 ### Added
 
 - **Timeline, web — the time axis** (task-139, US-R-02, US-R-03, spec-015 §2): `/p/<id>/timeline`
-  shows per day the creations and state changes as bars and as text (a list of days, readable
+  shows per day the creations and state changes as bars on one axis common to the range, one scale
+  for both sides, the newest (or open) day in view, the author by name, and as text (a list of days, readable
   without colour and by keyboard), the events of the open day each linking to its element, a type
   filter, *Earlier* / *Later*, the range, filter and day kept in the URL, and the empty and capped
   states with their text.
