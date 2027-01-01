@@ -15,6 +15,28 @@ command it names.
 
 <!-- runner:closed -->
 
+<!-- key:decision-trunk-task-137-files-web-the-tree-and-the-read-only-viewer/start/3 -->
+### N-238 · 2027-01-01 · trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+
+- **Status:** closed 2027-01-01T22:31:05Z — approved by the approver: All three deviations of ux-reference 4.13 are approved for v0.3.3: no type badge, no GitHub control (deferred), the in-repository highlighter. The approver inspection of AC-3 is done at 94b28f3e. First merge design/dev-loop_v0.3.3 into the task branch: the full inspection note is there, in this task element (commit 6e39a255). Then, test first, in this same start: (1) at 400 px the text Coming after v1.0 overflows the New, Edit and Delete buttons: keep it inside, with an e2e test on the geometry; (2) Preview and Source: show which one is pressed, not by colour alone, in both themes; (3) since a3d103f5 an unclosed quote, such as the apostrophe in the user's file, colours the rest of the line as a string and hides a comment after it: leave an unclosed quote as plain text, with the scan still linear. Item A of the note (cost) is otherwise done in a3d103f5. Then write the ruling in ux-reference 4.13, record the evidence per acceptance criterion, and submit.
+- **Kind:** decision
+- **Opened:** 2027-01-01T22:29:46Z
+- **Line:** trunk
+- **Element:** trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+- **Reason:** decision (run task-137-files-web-the-tree-and-the-read-only-viewer/start/3): Approver, please rule on the three §4.13 deviations of task-137 (AC-3): (1) no fixed-width type badge on files, (2) no "GitHub ↗" control (spec-014 serves no remote address), (3) in-repository highlighter instead of highlight.js. Approve to accept all three as deviations (I then cite the ruling in the reference and the AC-3 evidence, and submit), or reject to have the badge and the GitHub control built.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-238 --reason "<ruling>" [--reject]`
+
+<!-- key:halt-trunk-rejected-task-137-files-web-the-tree-and-the-read-only-viewer -->
+### N-237 · 2027-01-01 · trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+
+- **Status:** closed 2027-01-01T22:23:55Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2027-01-01T21:12:23Z
+- **Line:** trunk
+- **Element:** trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+- **Reason:** trunk:task-137-files-web-the-tree-and-the-read-only-viewer rejected 2 times in review: rule it first (npx wingfoil memory history task-137-files-web-the-tree-and-the-read-only-viewer)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 <!-- key:halt-trunk-rejected-task-139-timeline-web-the-time-axis -->
 ### N-236 · 2027-01-01 · trunk:task-139-timeline-web-the-time-axis
 
