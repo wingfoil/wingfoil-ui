@@ -743,12 +743,16 @@ Source adds `?view=source`).
   links to other files stay in the console). States: binary and too large (with size), outside the
   repository, missing, governed (with a link to the element page, Directives or Configuration).
 - **New / Edit / Delete** are shown disabled with "Coming after v1.0": the console writes no file.
-- **Deviations from the prototype, for the approver's inspection (AC-3):**
-  (1) no fixed-width *type badge* on files — the status letter is the only badge; (2) no "GitHub ↗"
-  control — spec-014 serves no remote address and the task's acceptance criteria do not name the
-  control, so none was built; (3) the highlighter is in-repository, not highlight.js (`npm install`
-  was refused in the headless run). These three are not approved deviations until the approver rules
-  on them at the inspection.
+- The **Preview / Source** toggle shows the pressed view by more than colour (inverted colours, a
+  heavier weight, an underline and a leading check mark), in both themes. At 400 px the disabled actions
+  grow in height so that "Coming after v1.0" stays inside its button.
+- **Deviations from the prototype, approved by the approver at the inspection of AC-3 (ruling N-238 on
+  `trunk:task-137-files-web-the-tree-and-the-read-only-viewer`, inspected at `94b28f3e`, light and dark,
+  1360 and 400 px):** (1) no fixed-width *type badge* on files — the file name carries the extension and
+  the status letter is the only badge; (2) no "GitHub ↗" control — deferred (spec-014 serves no remote
+  address), as "Open on GitHub" already is in the Documentation view; (3) the highlighter is in the
+  repository, not highlight.js, and a block comment is highlighted on its first line only (accepted). A
+  quote that is never closed is plain text: it does not colour the rest of the line.
 
 ## 5. Interaction rules
 
