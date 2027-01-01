@@ -327,3 +327,33 @@ reference and changelog now have the requested Files text (`git diff --stat c114
 CHANGELOG.md`); the unresolved issues above prevent acceptance despite those improvements.
 
 CI: pending for 94b28f3e886d6b1b2c253b718926d350eaefba7b.
+
+### Approver's inspection and order after the second review (2027-01-01)
+
+**Inspection (AC-3)** at `94b28f3e`, light and dark, 1360 and 400 px, on a built console: the tree and its
+keys, YAML, JSON and TypeScript files, a Markdown file in Preview and Source, and the modified, untracked,
+deleted, governed, binary, too large, link-outside and missing states show as ux-reference §4.13 says; no
+sideways page scroll; the only console errors are the 404 answers of the refused files.
+
+**Ruling on the three differences of ux-reference §4.13:** all three are approved for v0.3.3.
+
+1. No fixed-width type badge: the file name carries the extension, the status letter stays the only badge.
+2. No "GitHub ↗" control: deferred, as "Open on GitHub" already is in the Documentation view.
+3. The in-repository highlighter stays in place of highlight.js, with item A below. A block comment
+   highlighted on its first line only is accepted.
+
+**The next `start` does the rework, test first** (after a park `start` is followed by `review`; a `start` that
+only moves the state is rejected again):
+
+- **A. The highlighter's cost.** The two cases the review saw fail are linear: measured alone, N to 2N at
+  20 000 characters gives 1.7 and 2.1. An uncovered case is quadratic: an unterminated string full of escaped
+  quotes (`"` followed by `\"` repeated), where each later quote scans the rest of the line again: 71 ms at
+  20 000 characters, 285 ms at 40 000, 3.1 s for a line of 130 KB, which is within the viewer's bounds. Make
+  the scan linear for both quote kinds and add this case to `test/web/files/highlight-cost.test.ts`. Make the
+  growth check independent of the machine's load (count the work done, not the time); keep the ten cases.
+- **B. The disabled actions at 400 px.** "Coming after v1.0" wraps to three lines and overflows the *New*,
+  *Edit* and *Delete* buttons. The text stays inside its button at 400 px; e2e test on the geometry.
+- **C. Preview | Source.** The pressed button looks like the other one. Show the pressed state, not by colour
+  alone, in both themes.
+- **D. Documents.** Write the ruling in ux-reference §4.13 in place of "not approved deviations", and record
+  the evidence per acceptance criterion in these notes.
