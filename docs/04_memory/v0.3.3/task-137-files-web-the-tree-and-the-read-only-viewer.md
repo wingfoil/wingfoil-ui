@@ -69,3 +69,79 @@ task-136's API. Planned in `sprint-planning-rel-v0.3.3-plan` (Sprint `sprint-004
      - design: tech-specs found missing/needing revision (`definition-of-done` › design).
      - red/green/refactor: deviations from the plan above, blockers, scope surprises.
      - review: rejection reasons and what changed on the next pass. -->
+
+### Design (developer as architect)
+
+**Read:** spec-014 (approved; §2 confinement, §3 tree, §4 content, §5 schemas), `files.feature`
+(`@v0.3.3`), `web/src/routes/docs.tsx` and `web/src/docs/` (the bounded, CSP-safe render, the link
+check), `routes/nav.ts` (`NAV_ORDER.files` exists, group `repository`), `contracts/api/file-tree` and
+`file-content` schemas (already widened by task-136), ux-reference §4.13. No spec is missing: the web
+part builds on spec-014's bodies only. Spec-014 §4 item 1–3 (the documentation view's changes) are
+carried by this task.
+
+**Decision for the approver (blocks red):** scenario **R-10.1** opens `.wingfoil/memory.yaml`, a file of
+a *governed* folder. Spec-014 §4 / REQ-ARC-04 (approved, unchanged) answer it 404 `not-allowed`, so the
+scenario cannot pass as written, and the page would show the "governed" state instead. Recommended:
+amend R-10.1 in `files.feature` to a YAML file outside the governed folders (or to a fixture file added
+for it), and keep REQ-ARC-04; the governed state then has an e2e of its own in this task. The other
+way, serving `.wingfoil/*.yaml` in Files, revises REQ-ARC-04 and spec-014 §4 (spec-014 *Consequences*).
+
+**Design.**
+
+- **Routes:** `web/src/routes/files.tsx`, `/p/$pid/files` (nav group `repository`, `NAV_ORDER.files`,
+  label from the catalogue) and the splat `/p/$pid/files/$`: the chosen path is the URL (AC-1); lazy
+  pages (`web/src/files/pages.tsx`) so the highlighter stays out of the entry chunk. Query keys under
+  `['p', pid, 'files', …]` (refreshed by `repo`): `tree(path)` → `GET /files/tree?path=`, `content(path)`
+  → `GET /files/content?path=`.
+- **Tree (`FilesTree.tsx`):** ARIA tree pattern (`role=tree`/`treeitem`/`group`, roving tabindex,
+  Up/Down/Left/Right/Home/End, Enter selects, `aria-expanded` on directories, `aria-selected`); one
+  level per request, loaded on first expand; the root level loads open; the directories on the way to
+  the URL's path are expanded. Status mark = text ("modified", "untracked", …) plus a letter badge, not
+  colour alone; `symlink`/`other` are listed, not expandable (a symlink is selectable: the server
+  decides, R-11.2); `governed: true` entries carry the "governed" note; `deleted` entries are marked and
+  their content is `missing`; `more > 0` shows "N more not listed"; `git: unavailable` shows a note.
+  Names display `label`, keys use `name`/`path` (spec-014 §5).
+- **Viewer (`FileViewer.tsx`):** header with the full `label`, size, status; a line-numbered code block
+  (line numbers outside the text flow, not copied); states from `type` (`binary`, `too-large` with size)
+  and from the refusal kinds (`outside` → "Not shown: the link points outside the repository" for a
+  symlink entry, "outside the repository" otherwise; `missing`; `not-allowed` → "governed" with a link to
+  the element page, Directives or Configuration). Text is always React text; highlighting and the Markdown
+  render run within the v0.3.1 bounds (2 000 lines, 128 KiB: beyond them plain text with the notice of
+  `BoundedSource`, `lines` says it before rendering).
+- **Markdown:** `.md`/`.markdown` files get Preview | Source (`aria-pressed` buttons, Preview default,
+  kept in the URL `view=source`) through the existing `useDocumentRender` / `RenderedArticle` (sanitised,
+  bounded, CSP-safe); Source is the numbered code view.
+- **Edit actions:** *New*, *Edit*, *Delete* are `disabled` buttons with the text "Coming after v1.0"
+  (R-10.4); no `onClick`, no request but GET (AC-2).
+- **Highlighter (chosen by size and licence):** `highlight.js` core (BSD-3-Clause, no dependencies,
+  ~20 KB core) with only the registered languages yaml, json, typescript/javascript, css, xml/html,
+  bash, markdown, python, diff, ini/toml, plaintext, in the lazy chunk; classes only (no inline style,
+  CSP). Rejected: shiki (oniguruma wasm, large grammars, inline styles), prism (global state, plugin
+  surface). Its output is `hljs-*` spans over escaped text, DOMPurify last as the render does; a payload
+  file (`<script>`, `<img onerror>`) shows as text. New runtime dependency: `npm audit --omit=dev` run
+  and recorded at green; the lockfile is part of the diff.
+- **Documentation view (spec-014 §4 items 1–3):** `type: "too-large"` on 200 in place of the 404 kind;
+  `documentContentQuery` of a link check asks `meta=true`; a 200 is a *document* only for a Markdown
+  path, else a *file* linking to `/p/<id>/files/<path>`; a `binary`/`too-large` document shows the
+  unreadable state. `ProbeAnswer` gains `file`.
+- **Strings and docs:** ids `files.*` in `web/src/i18n/en.json`; user-guide *Files*; ux-reference §4.13
+  rewritten to what shipped (version bump); `CHANGELOG.md` *Unreleased*.
+- **Size:** about one day (tree, viewer, highlighter, docs-view changes); the Markdown preview reuses
+  the existing render, so no split.
+
+**Acceptance criteria classification.**
+
+| Criterion | Class | Test |
+|-----------|-------|------|
+| R-10.1 YAML, line numbers, highlighting | red-first (blocked on the decision above) | e2e `test/e2e/files.spec.ts`, titled R-10.1 |
+| R-10.2 modified mark, working-tree content | red-first | e2e R-10.2 (an uncommitted edit of README.md) |
+| R-10.3 Preview / Source | red-first | e2e R-10.3 |
+| R-10.4 edit actions coming | red-first | e2e R-10.4 |
+| R-11.1 `../../etc/hosts` refused | red-first | e2e R-11.1 (API request with the token) |
+| R-11.2 symlink out | red-first | e2e R-11.2 (fixture copy with `notes/hosts` → `/etc/hosts`) |
+| AC-1 tree, URL keeps the path, states | red-first | `test/web/files/*.test.tsx` (tree keys, states, URL) |
+| AC-2 read-only | red-first | web test: the three buttons disabled, no non-GET request |
+| AC-3 three engines, a11y | characterization | axe in both themes, keyboard e2e, `gates.yml` |
+| AC-4 strings and docs | characterization | catalogue check, doc review |
+| Docs-view link check, `too-large` on `type` | red-first | `test/web/docs/*` (a `.ts` link is a *file*), documentation e2e |
+| Security probes (HTML/script file, Markdown payload, name with bidi/`<`) | red-first | web test + e2e, recorded at green |
