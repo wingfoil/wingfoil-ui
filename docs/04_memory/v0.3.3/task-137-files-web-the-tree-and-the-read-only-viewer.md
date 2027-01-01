@@ -79,12 +79,14 @@ check), `routes/nav.ts` (`NAV_ORDER.files` exists, group `repository`), `contrac
 part builds on spec-014's bodies only. Spec-014 §4 item 1–3 (the documentation view's changes) are
 carried by this task.
 
-**Decision for the approver (blocks red):** scenario **R-10.1** opens `.wingfoil/memory.yaml`, a file of
-a *governed* folder. Spec-014 §4 / REQ-ARC-04 (approved, unchanged) answer it 404 `not-allowed`, so the
-scenario cannot pass as written, and the page would show the "governed" state instead. Recommended:
-amend R-10.1 in `files.feature` to a YAML file outside the governed folders (or to a fixture file added
-for it), and keep REQ-ARC-04; the governed state then has an e2e of its own in this task. The other
-way, serving `.wingfoil/*.yaml` in Files, revises REQ-ARC-04 and spec-014 §4 (spec-014 *Consequences*).
+**Decision (approved, N-235):** scenario **R-10.1** opened `.wingfoil/memory.yaml`, a file of a
+*governed* folder, which spec-014 §4 / REQ-ARC-04 answer 404 `not-allowed`. The approver ruled: R-10.1
+in `files.feature` now opens `config/settings.yaml`, a YAML file outside the governed folders, added to
+the copy of the custom fixture the e2e uses (done at red, not in the shared fixture); REQ-ARC-04 and
+spec-014 §4 stay as approved. The governed state has an e2e of its own in this task:
+`.wingfoil/memory.yaml` is listed in the tree, its content is not served, and the page says why and
+links to where it is shown (element page, Directives or Configuration). The scenario text is amended on
+the task branch in this step.
 
 **Design.**
 
@@ -133,7 +135,8 @@ way, serving `.wingfoil/*.yaml` in Files, revises REQ-ARC-04 and spec-014 §4 (s
 
 | Criterion | Class | Test |
 |-----------|-------|------|
-| R-10.1 YAML, line numbers, highlighting | red-first (blocked on the decision above) | e2e `test/e2e/files.spec.ts`, titled R-10.1 |
+| R-10.1 YAML (`config/settings.yaml`), line numbers, highlighting | red-first | e2e `test/e2e/files.spec.ts`, titled R-10.1 |
+| Governed file listed, content not served, page explains and links | red-first | e2e `.wingfoil/memory.yaml` in `files.spec.ts` |
 | R-10.2 modified mark, working-tree content | red-first | e2e R-10.2 (an uncommitted edit of README.md) |
 | R-10.3 Preview / Source | red-first | e2e R-10.3 |
 | R-10.4 edit actions coming | red-first | e2e R-10.4 |
