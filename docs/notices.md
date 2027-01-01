@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-137-files-web-the-tree-and-the-read-only-viewer/design/1 -->
+### N-235 · 2027-01-01 · trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2027-01-01T15:36:01Z
+- **Line:** trunk
+- **Element:** trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+- **Reason:** decision (run task-137-files-web-the-tree-and-the-read-only-viewer/design/1): Approve amending scenario R-10.1 (files.feature) to open a YAML file outside the governed folders, keeping REQ-ARC-04 and spec-014 §4 as approved? (Reject means serving .wingfoil/*.yaml in Files, which revises REQ-ARC-04 and spec-014.)
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-235 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
