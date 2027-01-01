@@ -148,3 +148,133 @@ the task branch in this step.
 | AC-4 strings and docs | characterization | catalogue check, doc review |
 | Docs-view link check, `too-large` on `type` | red-first | `test/web/docs/*` (a `.ts` link is a *file*), documentation e2e |
 | Security probes (HTML/script file, Markdown payload, name with bidi/`<`) | red-first | web test + e2e, recorded at green |
+
+### Review (2027-01-01)
+
+Independent review of `trunk:task-137-files-web-the-tree-and-the-read-only-viewer` at
+`980ac42b934b04e38e7d062ae7dbe562a2dab66c`: **reject**. The reviewer changes no product source or
+test file written by red. Commit `6bf80627` on the task branch adds
+`test/web/files/review-regressions.test.tsx`, five intentionally failing regression tests for the
+rework. `git stash show -p stash@{0}` showed unrelated task-108 traceability work; it was left alone.
+
+**Checks run in `<worktree>`.**
+
+- `npm run test -- test/web/files test/web/docs test/docs test/governance`: 28 files, 450 tests
+  passed before the review regressions were added.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api`: exit 0 on the
+  reviewed implementation. After adding the regressions, `npm run typecheck` passed again;
+  `npm run format -- --log-level warn test/web/files/review-regressions.test.tsx` formatted the new
+  test (exit 0; `git diff --name-only` showed no changes to any tracked file). The regression file
+  is deliberately red, not evidence that the final suite is green.
+- `npm run test -- test/web/files/review-regressions.test.tsx`: five failures, each reproduced
+  against the application with API stubs: missing binary notice, missing too-large notice, no
+  `meta=true` on a link probe, a group not owned by its directory treeitem, and Right on an open
+  empty directory moving focus to its next sibling.
+- `git diff --name-only HEAD...design/dev-loop_v0.3.3`: empty at the reviewed head, so the phase
+  branch's changes are present. `bug: []` leaves no bug state to synchronise. The run record
+  `docs/runs/task-137-files-web-the-tree-and-the-read-only-viewer.jsonl` reports
+  `tests-green:pass` for refactor/2 at `22844d15`; this review does not claim a new browser or axe
+  run. Heavy gates remain on CI, as the Definition of Done requires.
+
+**Findings (tracked in this review's `memory park --reason`).**
+
+1. **MAJOR — incomplete API contract migration** (spec-014 §4 items 1 and 3).
+   `web/src/docs/pages.tsx` passes absent content to the renderer for `binary` and `too-large`;
+   `DocumentView.tsx` handles errors but not these successful unreadable bodies. Both document
+   states display no explanation. The two regression tests fail to find the required notices.
+   Structural remedy: classify the content body's readable/unreadable states before invoking the
+   renderer and render an explicit unreadable notice with the size for both cases; test the 200
+   bodies, not only the retired 404 kind.
+2. **MAJOR — unnecessary repository reads** (spec-014 §4 item 2).
+   `web/src/docs/link-lookup.ts` still calls `documentContentQuery`, which omits `meta=true`
+   (`web/src/routes/docs.tsx`). Thus up to 100 link targets have their content read instead of
+   metadata only. The shared hook also serves element bodies and the new Files preview: those
+   callers share the defect. Structural remedy: a distinct metadata query/key used by every link
+   probe, keeping display-content queries separate; classify a successful metadata answer by its
+   path extension as the spec requires. The regression observes a target request without `meta`.
+3. **MAJOR — tree accessibility and navigation model** (AC-3).
+   `web/src/files/FilesTree.tsx` renders each nested `role=group` beside its parent `treeitem`,
+   without `aria-owns`; the directory therefore does not own its child group. Its Right handler
+   also treats the next visible item as a child: on an expanded empty directory it focuses the
+   next sibling. Both fail the new regressions. The recursive Entry/Level implementation applies
+   these cases at every depth. Structural remedy: encode parent/child ownership in the tree and
+   use that relationship for child navigation, with no movement when there is no child (including
+   an empty, loading or failed level); verify the nested tree with keyboard and both-theme axe.
+4. **MAJOR — missing user documentation and reference alignment** (AC-4).
+   `git diff --stat c1145d13^ HEAD -- docs` contains no user-guide or ux-reference update, and the
+   changelog has no task-137 entry. `cat docs/user-guide.md` has no Files section;
+   `cat docs/00_reference/ux-reference.md` §4.13 still says the task must replace its planned text.
+   Its file type badge and GitHub control are absent from the implementation, with no cited
+   approved deviation. Complete all three named documents and resolve those reference differences
+   against accepted decisions; leave their shared Version/Date headers for the wave gate.
+5. **MAJOR — missing Definition of Done evidence**.
+   `cat` of this element in `<trunk checkout>` showed only design notes before this review: no
+   red, green, refactor notes or final line per acceptance criterion. The design names
+   highlight.js, but commit `6323f4fd` substitutes `web/src/files/highlight.ts`; its reason is in
+   the commit only. The design's hostile-input cost probe and N/2N growth assertions for that new
+   parser are absent from the task's tests and notes, as are the planned Markdown-payload and
+   hostile-name probes. Structural remedy: record the actual implementation deviation, restore
+   the phase evidence from verifiable commands/run records, add the missing parser/security
+   checks, and account for every acceptance criterion (including the required approver inspection)
+   before review. Existing CI success does not establish these omitted criteria.
+
+CI: pending for 6bf80627 (review regression tests added after the reviewed implementation head).
+
+### Rework after the review (developer, 2027-01-01)
+
+**Phase record (restored from the task branch's commits and `docs/runs/task-137-files-web-the-tree-and-the-read-only-viewer.jsonl`).**
+
+- *red:* the e2e file `test/e2e/files.spec.ts` (R-10.1 … R-10.4, R-11.1, R-11.2, the governed state),
+  the web tests `test/web/files/files.test.tsx` (tree keys, states, URL, read-only, HTML payload) and
+  the docs-view tests; the review added `test/web/files/review-regressions.test.tsx` (5 red tests,
+  `6bf80627`).
+- *green:* commit `6323f4fd` (the page, tree, viewer, docs-view changes), then the e2e fixture fixes
+  (`556eecb7`, `7033ea00`).
+- *refactor:* `db55d0bd` (duplicate import merged, the edit actions listed as data).
+- *rework (this step):* `fd65f99d` (code and tests), `1c3c0f86` (documents).
+
+**Deviation recorded: the highlighter.** The design chose `highlight.js`. `npm install` is refused in
+the headless run, so commit `6323f4fd` wrote `web/src/files/highlight.ts`, a line tokenizer (YAML keys,
+strings, numbers, comments, literals, keywords) emitting `hljs-*` classes; no runtime dependency was
+added, so `npm audit --omit=dev` has nothing new to audit. The approver may still ask for
+`highlight.js`; ux-reference §4.13 lists it among the deviations for inspection.
+
+**Rework, finding by finding (each class, not only the reproduced cases).**
+
+1. *Unreadable 200 bodies in Documentation:* `DocumentView` classifies `type` (`binary`,
+   `too-large`) before any render and shows a notice with the size (`docs.document.binary`,
+   `docs.document.tooLarge`); the renderer is not invoked for them. Tests: the two regressions.
+2. *Link probes read content:* `documentMetaQuery` (key `docs/meta/<path>`, `meta=true`) is the only
+   query of `useLinkLookup`, which every caller shares (Documentation, element bodies, Files preview);
+   the display query `documentContentQuery` is separate. The answer is classified by extension
+   (`probeAnswer`). The docs tests' link-check stubs now use the `meta=true` URL.
+3. *Tree model:* an open directory's treeitem has `aria-owns` of its group (id from the encoded path)
+   and `aria-labelledby` of its own row (so its name is not the names of the owned items); Right moves
+   only to an item whose path is under the directory, so an empty, loading or failed level keeps the
+   focus. Recursive `Entry`/`Level` apply it at every depth.
+4. *Documents:* user guide *Files*, ux-reference §4.13 as built with three differences named for the
+   approver (type badge, "GitHub ↗", highlighter), changelog entry. The shared Version/Date headers
+   are left to the wave gate.
+5. *Evidence and probes:* `test/web/files/highlight-cost.test.ts` (10 hostile lines, N = 20 000 and
+   2N, ratio of best-of-5 times < 3.4, concatenation of the tokens is the line);
+   `test/web/files/security-probes.test.tsx` (a Markdown payload through Preview: no script, iframe,
+   handler attribute or `javascript:` link, `window.__pwned` unset; a file name with markup and an
+   escaped bidi control is text in the tree and header).
+
+**Commands run in `<worktree>`:** `npm run typecheck`, `npm run lint` (with the catalogue check),
+`npm run docs:api`, `npm run format:check` after `npm run format`: exit 0. `npm run test -- test/web
+test/docs test/governance`: 141 files, 2034 tests passed (the five review regressions included).
+Not run here: the e2e and axe on three engines and both smokes (`gates.yml` on CI, dl-016).
+
+**Acceptance criteria.**
+
+| Criterion | Evidence |
+|-----------|----------|
+| US-R-10 R-10.1 … R-10.4 | e2e titled by scenario in `test/e2e/files.spec.ts`; passing on CI is the gate's, not claimed here |
+| US-R-11 R-11.1, R-11.2 | e2e in the same file |
+| AC-1 tree, viewer, URL, states | `test/web/files/files.test.tsx`, `review-regressions.test.tsx` (passing) |
+| AC-2 read-only | `files.test.tsx` AC-2 (disabled buttons, GET only; passing) |
+| AC-3 tree pattern | `files.test.tsx`, `review-regressions.test.tsx` (ownership, Right on an empty folder; passing); axe in both themes and three engines: CI (`gates.yml`), not run here; **approver inspection on this repository against ux-reference §4.13: pending**, with its three named differences |
+| AC-4 strings and docs | catalogue check in `npm run lint` (exit 0); user guide *Files*, ux-reference §4.13, changelog *Unreleased* committed in `1c3c0f86` |
+| spec-014 §4 items 1–3 | `docs.test.tsx`, `review-regressions.test.tsx` (passing) |
+| Security probes | `security-probes.test.tsx`, `files.test.tsx` HTML payload, `highlight-cost.test.ts` (passing) |
