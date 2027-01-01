@@ -18,6 +18,8 @@ import { renderApp, serverInfo, stubApi, type FakeApi } from '../shell/render.js
 const PID = 'p_fx';
 const API = `/api/p/${PID}`;
 const content = (path: string) => `${API}/files/content?path=${encodeURIComponent(path)}`;
+// The link checks read metadata only (spec-014 §4 item 2, task-137): their own key.
+const meta = (path: string) => `${content(path)}&meta=true`;
 // task-072 D72-6: the label the server sends with each path (a plain path's label is the path).
 const doc = (path: string, text: string) => ({ status: 200, body: { path, label: path, size: text.length, content: text } });
 const refused = (kind: string) => ({
@@ -85,8 +87,8 @@ function api(over: FakeApi = {}): FakeApi {
         warnings: [],
       },
     },
-    [content('docs/01_vision/missing-file.md')]: refused('missing'),
-    [content('src/index.ts')]: refused('not-allowed'),
+    [meta('docs/01_vision/missing-file.md')]: refused('missing'),
+    [meta('src/index.ts')]: refused('not-allowed'),
     ...over,
   };
 }
@@ -255,7 +257,7 @@ describe('a document', () => {
     stubApi(
       api({
         [`${API}/elements`]: { status: 500, body: { error: { code: 'internal', message: 'x' } } },
-        [content('docs/04_memory/dls/dl-001-x.md')]: refused('not-allowed'),
+        [meta('docs/04_memory/dls/dl-001-x.md')]: refused('not-allowed'),
       }),
     );
     renderApp(`/p/${PID}/docs/docs/01_vision/links.md`);
@@ -264,7 +266,7 @@ describe('a document', () => {
   });
 
   it('a document the server serves outside the index that is not Markdown links to the Files page', async () => {
-    stubApi(api({ [content('src/index.ts')]: doc('src/index.ts', 'x') }));
+    stubApi(api({ [meta('src/index.ts')]: doc('src/index.ts', 'x') }));
     renderApp(`/p/${PID}/docs/docs/01_vision/links.md`);
     const article = await screen.findByRole('article');
     expect((await within(article).findByRole('link', { name: 'source' })).getAttribute('href')).toBe(
@@ -307,7 +309,7 @@ describe('a document', () => {
 
   it('the server answering outside for a link check marks it "outside the repository" (review F8)', async () => {
     // e.g. a symlink inside the repository leading out of it.
-    stubApi(api({ [content('src/index.ts')]: refused('outside') }));
+    stubApi(api({ [meta('src/index.ts')]: refused('outside') }));
     renderApp(`/p/${PID}/docs/docs/01_vision/links.md`);
     const article = await screen.findByRole('article');
     await waitFor(() =>

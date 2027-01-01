@@ -39,11 +39,22 @@ const LETTER: Record<string, string> = {
   changed: '•',
 };
 
+/** The id of a directory's child group: the group its treeitem owns (`aria-owns`). */
+function groupId(path: string): string {
+  return 'files-group-' + encodeURIComponent(path);
+}
+
 function Entry(props: LevelProps & { entry: FileTreeEntry; tabStop: boolean }): ReactNode {
   const { entry, depth, expanded, selected, tabStop } = props;
   const isDir = entry.kind === 'directory';
   const open = isDir && expanded.has(entry.path);
   const status = entry.status && LETTER[entry.status] ? entry.status : undefined;
+  // An open directory owns its group: its name is its own row, not the names of the items it owns.
+  const base = 'files-label-' + encodeURIComponent(entry.path);
+  const nameId = base + '-name';
+  const statusId = base + '-status';
+  const governedId = base + '-governed';
+  const labelledby = [nameId, status ? statusId : '', entry.governed ? governedId : ''].filter(Boolean).join(' ');
   return (
     <li role="none">
       <div
@@ -54,6 +65,7 @@ function Entry(props: LevelProps & { entry: FileTreeEntry; tabStop: boolean }): 
         aria-level={depth + 1}
         aria-selected={entry.path === selected}
         {...(isDir ? { 'aria-expanded': open } : {})}
+        {...(open ? { 'aria-owns': groupId(entry.path), 'aria-labelledby': labelledby } : {})}
         data-path={entry.path}
         data-kind={entry.kind}
         onFocus={() => props.onFocus(entry.path)}
@@ -64,14 +76,16 @@ function Entry(props: LevelProps & { entry: FileTreeEntry; tabStop: boolean }): 
           aria-hidden="true"
           data-twisty={isDir ? (open ? 'expanded' : 'collapsed') : 'none'}
         />
-        <span className="files-name">{entry.label}</span>
+        <span className="files-name" id={nameId}>
+          {entry.label}
+        </span>
         {status && (
-          <span className={`files-status files-status-${status}`}>
+          <span className={`files-status files-status-${status}`} id={statusId}>
             <span aria-hidden="true">{LETTER[status]}</span> <FormattedMessage id="files.status" values={{ status }} />
           </span>
         )}
         {entry.governed && (
-          <span className="files-status files-status-governed">
+          <span className="files-status files-status-governed" id={governedId}>
             <FormattedMessage id="files.governed.note" />
           </span>
         )}
@@ -83,11 +97,12 @@ function Entry(props: LevelProps & { entry: FileTreeEntry; tabStop: boolean }): 
 
 function Level(props: LevelProps): ReactNode {
   const { pid, path, root, focus } = props;
+  const id = root ? undefined : groupId(path);
   const answer = useQuery(filesTreeQuery(pid, path));
   const level = answer.data;
   if (!level) {
     return answer.error ? null : (
-      <ul role={root ? 'none' : 'group'} className="files-level">
+      <ul id={id} role={root ? 'none' : 'group'} className="files-level">
         <li role="none" className="muted">
           <FormattedMessage id="files.loading" />
         </li>
@@ -96,7 +111,7 @@ function Level(props: LevelProps): ReactNode {
   }
   const first = level.entries[0]?.path;
   return (
-    <ul role={root ? 'none' : 'group'} className="files-level">
+    <ul id={id} role={root ? 'none' : 'group'} className="files-level">
       {level.git === 'unavailable' && root && (
         <li role="none" className="muted">
           <FormattedMessage id="files.tree.gitUnavailable" />
@@ -151,7 +166,11 @@ export function FilesTree(props: FilesTreeProps): ReactNode {
           if (isDir && !open) {
             event.preventDefault();
             onToggle(path, true);
-          } else if (isDir) go(items[at + 1]);
+          } else if (isDir) {
+            // a child belongs to the group this directory owns: none for an empty, loading or failed level
+            const next = items[at + 1];
+            if (next?.dataset.path?.startsWith(path + '/')) go(next);
+          }
           return;
         case 'ArrowLeft':
           if (isDir && open) {

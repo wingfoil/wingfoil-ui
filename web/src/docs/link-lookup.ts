@@ -8,7 +8,7 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { elementsQuery } from '../api/queries.js';
-import { docsIndexQuery, documentContentQuery } from '../routes/docs.js';
+import { docsIndexQuery, documentMetaQuery } from '../routes/docs.js';
 import { useResolvedLinks } from './DocumentView.js';
 import type { LinkLookup, ProbeAnswer } from './links.js';
 import { refusedKind } from './QueryError.js';
@@ -77,7 +77,7 @@ export function useLinkLookup(
   const toProbe = unknown.slice(0, MAX_LINK_CHECKS);
   const overCap = unknown.slice(MAX_LINK_CHECKS);
   const probes = useQueries({
-    queries: toProbe.map((p) => documentContentQuery(pid, p)),
+    queries: toProbe.map((p) => documentMetaQuery(pid, p)),
     combine: (results) => {
       const answers = new Map<string, ProbeAnswer>(overCap.map((p) => [p, 'hidden']));
       results.forEach((r, i) => {
