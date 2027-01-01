@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:decision-trunk-task-137-files-web-the-tree-and-the-read-only-viewer/start/3 -->
+### N-238 · 2027-01-01 · trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+
+- **Status:** open
+- **Kind:** decision
+- **Opened:** 2027-01-01T22:29:46Z
+- **Line:** trunk
+- **Element:** trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+- **Reason:** decision (run task-137-files-web-the-tree-and-the-read-only-viewer/start/3): Approver, please rule on the three §4.13 deviations of task-137 (AC-3): (1) no fixed-width type badge on files, (2) no "GitHub ↗" control (spec-014 serves no remote address), (3) in-repository highlighter instead of highlight.js. Approve to accept all three as deviations (I then cite the ruling in the reference and the AC-3 evidence, and submit), or reject to have the badge and the GitHub control built.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-238 --reason "<ruling>" [--reject]`
+
 ## Closed
 
 <!-- runner:closed -->
