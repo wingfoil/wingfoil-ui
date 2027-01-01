@@ -25,10 +25,14 @@ command it names.
 - **Evidence:** run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/5 check-failed, checks role-scope:fail
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-232 --reason 'Approved backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository at c291d1d3: run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/5 check-failed, checks role-scope:fail'`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width -->
 ### N-230 · 2026-12-31 · trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width
 
-- **Status:** open
+- **Status:** closed 2027-01-01T09:12:04Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-31T11:51:55Z
 - **Line:** trunk
@@ -38,10 +42,6 @@ command it names.
 - **Head:** b0661bf0
 - **Evidence:** run task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width/review/4 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-230 --reason 'Approved backlog-item.approve@task:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width at b0661bf0: run task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width/review/4 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:halt-trunk-rejected-task-139-timeline-web-the-time-axis -->
 ### N-233 · 2026-12-31 · trunk:task-139-timeline-web-the-time-axis
