@@ -11,7 +11,7 @@ export interface Token {
   text: string;
 }
 
-export type Language ='yaml' | 'json' | 'code' | 'plain';
+export type Language = 'yaml' | 'json' | 'code' | 'plain';
 
 const CODE_EXTENSIONS = new Set([
   'ts',

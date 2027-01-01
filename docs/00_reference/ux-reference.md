@@ -728,15 +728,27 @@ Two tabs; **Time axis** is the default.
   [from → to]` commit convention.
 
 ### 4.13 Files
-**Planned in v0.3.3** (R8; `patch-v0.3.3`, dl-021 Decision 5): not shipped yet — its task updates
-this section to what shipped.
-Read-only repository browser.
-- Left: folder tree (folders: caret + name; files: fixed-width type badge + name).
-- Right: viewer with full path on its own line, size, "GitHub ↗". Code / YAML / JSON with
-  line numbers and syntax highlighting; Markdown with **Preview / Source** toggle; links
-  between files stay in the browser.
-- **New / Edit / Delete** are shown disabled ("coming"): later they will write the file and
-  commit through the server, subject to the permissions WingFoil defines (L6).
+**v0.3.3 (task-137, R8, US-R-10, US-R-11; spec-014):** read-only repository browser of the working
+tree, `/p/<id>/files` and `/p/<id>/files/<path>` (the chosen path is the address; a Markdown file in
+Source adds `?view=source`).
+- Left: the folder tree, an ARIA tree (`tree`/`treeitem`/`group`, an open folder owns its group):
+  Up/Down, Right (opens, or goes to the first child; stays on an empty folder), Left (closes, or goes
+  to the parent), Home/End, Enter/Space; `aria-expanded` on folders; one level per request, loaded on
+  first open. A file differing from HEAD carries a letter and a word (modified, added, deleted,
+  untracked, conflicted); governed files carry "governed"; "N more not listed"; a note when git is
+  unavailable.
+- Right: viewer with the file's label, size and status; code / YAML / JSON with line numbers outside
+  the text flow and syntax highlighting (a small in-repository tokenizer emitting `hljs-*` classes);
+  Markdown with a **Preview / Source** toggle (Preview through the bounded, CSP-safe render of §4.9;
+  links to other files stay in the console). States: binary and too large (with size), outside the
+  repository, missing, governed (with a link to the element page, Directives or Configuration).
+- **New / Edit / Delete** are shown disabled with "Coming after v1.0": the console writes no file.
+- **Deviations from the prototype, for the approver's inspection (AC-3):**
+  (1) no fixed-width *type badge* on files — the status letter is the only badge; (2) no "GitHub ↗"
+  control — spec-014 serves no remote address and the task's acceptance criteria do not name the
+  control, so none was built; (3) the highlighter is in-repository, not highlight.js (`npm install`
+  was refused in the headless run). These three are not approved deviations until the approver rules
+  on them at the inspection.
 
 ## 5. Interaction rules
 
