@@ -214,3 +214,89 @@ axe and the three-engine e2e stay with `gates.yml`; **AC-3's approver inspection
 (an agent cannot make it): it is the approver's step before approval, listed here for the review;
 **AC-4** `en.json` strings, `useDateLabel`, docs. Checks run: `npm run typecheck`, `npm run lint`,
 `npm run format:check` exit 0; `npm run test -- test/web` 129 files, 1892 tests pass.
+
+### Review round 2 (2026-12-31, reviewer) — rejected
+
+Reviewed `trunk:task-139-timeline-web-the-time-axis` at
+`522fe17e`, including rework commits `7b5030d9`, `f2d95cf7` and `5161ea22`.
+The saved stash is unrelated task-108 work and was left untouched. The ancestry check
+`git diff --name-only HEAD...design/dev-loop_v0.3.3` prints nothing.
+
+Earlier F1, F2, F3 and F5 are addressed: the selected-day infinite query sends cumulative,
+unfiltered event offsets; range transitions preserve the selected types and reset the day;
+selected types remain removable; calendar dates use the locale in UTC; shared document headers
+are restored. Supplementary view tests cover both cap paths, fallback and first-event links,
+date display, hostile author text and initial-query retry. F4 is only partially addressed.
+
+- **F6 — stale presentation assertions in red (AC-1/AC-3/AC-4).**
+  `git grep -n -e '2026-09-' -e 'Events of' -- test/e2e/timeline.spec.ts
+  test/e2e/accessibility.spec.ts test/web/timeline` identifies every affected case: R-02.1,
+  R-02.2, R-03.1 and the empty-range test all select day columns by ISO visible text;
+  R-02.2 also expects `Events of 2026-09-28`. `column` uses `hasText`, not a date attribute.
+  `TimelineView.tsx` now correctly shows `Sep 28, 2026` and labels the list
+  `Events of Sep 28, 2026`; the passing view tests explicitly assert these and the absence of
+  ISO date text. Thus the original browser assertions cannot match the new display.
+  Structural remedy: amend the red test's shared column helper and all presentation expectations
+  to the console's locale-formatted calendar dates, retaining ISO dates for URL assertions.
+  This follows the accepted task's AC-4 and ux-reference §4.12; green/refactor must not edit red.
+
+  Red amendment (trunk:task-139-timeline-web-the-time-axis): test/e2e/timeline.spec.ts
+
+- **F4 remains — required completion evidence deferred (AC-3).** The rework explicitly says
+  the approver inspection has not been done and assigns it to a later approval step.
+  `definition-of-done` *The criteria before the review* (dl-042) says that no criterion is left
+  for later; an unmet criterion ends the preceding step with `RESULT: blocked decision`.
+  Record the approver's inspection on this repository against ux-reference §4.12 before
+  resubmission, or obtain and record an explicit approver ruling through that blocked-decision
+  path. An agent's inspection cannot substitute for the named approver. The per-AC checklist
+  must distinguish that evidence from CI gates, which review does not wait for.
+
+Independent checks in `<worktree>`: `npm run test -- test/web/timeline` passes **2 files,
+15 tests**; `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run docs:api`
+each exit 0. Browser suites and axe were not rerun here; the e2e mismatch above is established
+by source inspection and the passing route/view integration tests, not a claimed browser run.
+CI was not independently queried. Findings belong to this task and are tracked in its park reason;
+no separate bug is needed. `bug: []` requires no sync. No product code or tests changed.
+CI: pending for 522fe17e.
+
+### Approver's inspection (2026-12-31) — changes asked
+
+Inspected at `522fe17e` on this repository (design/dev-loop_v0.3.3), at 1360 and 400 px, light and dark,
+against ux-reference §4.12 and the prototype's time axis. AC-3's inspection has been made: its outcome is
+the points below. The correction is inspected again at the approval gate, by the approver; the review does
+not wait for that second inspection and does not reject for it.
+
+- **I1 — one axis.** Each day is a box of its own, with its date under its own bar: the dates sit at 9
+  different heights and no axis joins the days. Draw one axis common to the whole range: creations rise
+  from it, state changes fall from it, every day on the same line; the dates and the counts aligned across
+  the days, the empty days included.
+- **I2 — the latest day in view.** The range opens at its oldest day; the last days are out of sight to the
+  right (list 1076 px wide, content 3416 px). On opening, the newest day of the range is in view, or the
+  open day when the URL names one, at 1360 and 400 px.
+- **I3 — comparable bars.** Heights stop at 8 events: 12 and 52 state changes look the same. Scale the bars
+  to the largest count of the range, one scale for both sides, with a visible minimum for 1.
+- **I4 — author's name.** The events show `Name <email>`; the history, the bell and *Recent activity* show
+  the name alone (`memberName`, `web/src/element/model.ts`). Use it here, still through `keyText`.
+- **I5 — what is not shipped.** Bars are not coloured by element type: accepted for this version; say it in
+  ux-reference §4.12 and `docs/user-guide.md` beside the author and event-kind filters.
+
+I1 and I2 are covered by a browser test in a new e2e file (positions are not measurable in the unit
+tests). The day button keeps the full locale date in its accessible name, whatever the visible label.
+
+### Restart after the second review and the inspection (2026-12-31, developer)
+
+Start step of the second pass: the task returns to `in-progress`; no code or test is written in this step
+(start owns the transition only). What the next steps take up, so none is left for later:
+
+- **F4 (AC-3 inspection)** is met by the approver's inspection above (1360 and 400 px, light and dark,
+  against ux-reference §4.12); its outcome is I1–I5. The second inspection of the correction happens at the
+  approval gate by the approver, as the approver wrote. The per-AC checklist at resubmission separates that
+  human evidence from the `gates.yml` gates.
+- **F6 (red amendment, `test/e2e/timeline.spec.ts`)** belongs to the red step: the shared column helper and
+  every presentation assertion (R-02.1, R-02.2, R-03.1, the empty range, `Events of ...`) move to the
+  console's locale dates (`Sep 28, 2026`), ISO dates kept only in URL assertions; the whole class is the
+  column selection by visible date, so the helper is the one point of change. Green and refactor do not edit it.
+- **I1–I5** are red first too: a new e2e file for the common axis (I1) and the newest day in view (I2) at
+  1360 and 400 px, unit tests for the bar scale (I3) and the author's name through `memberName` and
+  `keyText` (I4); I5 is docs at green (ux-reference §4.12 and user-guide, beside the author and event-kind
+  filters; headers stay with the wave gate).

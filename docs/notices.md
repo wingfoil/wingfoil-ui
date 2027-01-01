@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:state-trunk-sw-life-cycle-1-plan-backlog-item.red@task:task-139-timeline-web-the-time-axis -->
+### N-234 · 2027-01-01 · trunk:task-139-timeline-web-the-time-axis
+
+- **Status:** open
+- **Kind:** state
+- **Opened:** 2027-01-01T09:12:05Z
+- **Line:** trunk
+- **Element:** trunk:task-139-timeline-web-the-time-axis
+- **Reason:** backlog-item.red@task:task-139-timeline-web-the-time-axis must move task:task-139-timeline-web-the-time-axis out of backlog, and no action of its phase lets its launch do it (an element.set_state that is no plain submit, no memory.submit): the step is not launched
+- **Unblock:** `give backlog-item.red a memory.submit action, or turn on hand_records.set_state in config/runner.yaml (cd <runner home> && node scripts/runner/run.mjs --check-config lists such phases); then run the line again`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
 ### N-232 · 2026-12-31 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
 
@@ -25,21 +36,14 @@ command it names.
 - **Evidence:** run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/5 check-failed, checks role-scope:fail
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-232 --reason 'Approved backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository at c291d1d3: run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/5 check-failed, checks role-scope:fail'`
 
-<!-- key:check-failed-trunk-task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/5 -->
-### N-231 · 2026-12-31 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+## Closed
 
-- **Status:** open
-- **Kind:** check
-- **Opened:** 2026-12-31T13:32:52Z
-- **Line:** trunk
-- **Element:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
-- **Reason:** backlog-item.review@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository moved task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository to in-review, then failed its post checks: role-scope: reviewer changed test/server/http/files-verification.test.ts, outside role_scope.reviewer.allow (docs/ and docs/04_memory/v0.3.3/task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository.md, the element's own file): undo those changes, or ask for them in the RESULT line
-- **Unblock:** `fix the step's commits, return task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository by hand (its history: cd <runner home> && node scripts/runner/run.mjs --line trunk --read memory history task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository), then close this notice`
+<!-- runner:closed -->
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width -->
 ### N-230 · 2026-12-31 · trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width
 
-- **Status:** open
+- **Status:** closed 2027-01-01T09:12:04Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-31T11:51:55Z
 - **Line:** trunk
@@ -50,9 +54,27 @@ command it names.
 - **Evidence:** run task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width/review/4 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-230 --reason 'Approved backlog-item.approve@task:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width at b0661bf0: run task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width/review/4 completed'`
 
-## Closed
+<!-- key:halt-trunk-rejected-task-139-timeline-web-the-time-axis -->
+### N-233 · 2026-12-31 · trunk:task-139-timeline-web-the-time-axis
 
-<!-- runner:closed -->
+- **Status:** closed 2027-01-01T09:11:56Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-31T15:01:23Z
+- **Line:** trunk
+- **Element:** trunk:task-139-timeline-web-the-time-axis
+- **Reason:** trunk:task-139-timeline-web-the-time-axis rejected 2 times in review: rule it first (npx wingfoil memory history task-139-timeline-web-the-time-axis)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:check-failed-trunk-task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/5 -->
+### N-231 · 2026-12-31 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+
+- **Status:** closed 2027-01-01T09:10:26Z — accepted by the approver: the reviewer's commit b8de502b changes only the title of one test, to match its samples; no assertion or product code changed
+- **Kind:** check
+- **Opened:** 2026-12-31T13:32:52Z
+- **Line:** trunk
+- **Element:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+- **Reason:** backlog-item.review@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository moved task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository to in-review, then failed its post checks: role-scope: reviewer changed test/server/http/files-verification.test.ts, outside role_scope.reviewer.allow (docs/ and docs/04_memory/v0.3.3/task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository.md, the element's own file): undo those changes, or ask for them in the RESULT line
+- **Unblock:** `fix the step's commits, return task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository by hand (its history: cd <runner home> && node scripts/runner/run.mjs --line trunk --read memory history task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository), then close this notice`
 
 <!-- key:blocked-trunk-task-138-timeline-server-memory-changes-per-day-from-wf-commits/done/1 -->
 ### N-228 · 2026-12-31 · trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
