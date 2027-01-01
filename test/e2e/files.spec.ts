@@ -66,12 +66,13 @@ test.describe('US-R-10 — tree and viewer', () => {
 
   test('R-10.2 — Mark a file that differs from HEAD', async ({ page, fixtures, consoles }) => {
     const custom = await fixtures.copy('custom');
-    await appendFile(path.join(custom.dir, 'README.md'), '\nAn uncommitted line.\n');
+    await commitFile(custom, 'notes.txt', 'A committed line.\n', 'chore: notes of the scenarios');
+    await appendFile(path.join(custom.dir, 'notes.txt'), 'An uncommitted line.\n');
     const c = await consoles.start({ projects: [custom] });
     await openConsole(page, c, { path: filesPath(c) });
-    await expect(item(page, 'README.md')).toContainText('modified');
-    await item(page, 'README.md').click();
-    await expect(page.getByRole('region', { name: 'README.md' })).toContainText('An uncommitted line.');
+    await expect(item(page, 'notes.txt')).toContainText('modified');
+    await item(page, 'notes.txt').click();
+    await expect(page.getByRole('region', { name: 'notes.txt' })).toContainText('An uncommitted line.');
   });
 
   test('R-10.3 — Toggle a Markdown file between preview and source', async ({ page, fixtures, consoles }) => {
