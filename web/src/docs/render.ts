@@ -252,6 +252,13 @@ function rewriteLink(a: HTMLAnchorElement, link: LinkClass, options: FinishOptio
       a.setAttribute('href', `/p/${encodeURIComponent(options.pid)}/e/${encodeURIComponent(link.eid)}`);
       a.dataset.docNav = '';
       return;
+    case 'file':
+      a.setAttribute(
+        'href',
+        `/p/${encodeURIComponent(options.pid)}/files/${link.path.split('/').map(encodeURIComponent).join('/')}`,
+      );
+      a.dataset.docNav = '';
+      return;
     case 'refused':
     case 'unresolved': {
       const text = document.createElement('span');

@@ -47,6 +47,8 @@ export const AREAS = [
   'traceability',
   // task-135: the command palette (spec-016).
   'palette',
+  // task-137: the Files page (spec-014).
+  'files',
 ];
 
 /**
