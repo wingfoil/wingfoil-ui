@@ -30,9 +30,19 @@ async function openTimeline(
   return { c, cleanup: () => rm(root, { recursive: true, force: true }) };
 }
 
-/** The column of `date`: a list item of the axis, named by its date. */
+/** An API date as the page shows it: the user's locale (the browser's, en-US here), never moved by a zone. */
+function shown(date: string): string {
+  return new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(
+    new Date(`${date}T12:00:00Z`),
+  );
+}
+
+/** The column of `date`: the list item of the axis whose button is named by its date, as shown. */
 function column(page: Page, date: string): Locator {
-  return page.getByRole('list', { name: 'Days' }).getByRole('listitem').filter({ hasText: date });
+  return page
+    .getByRole('list', { name: 'Days' })
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('button', { name: shown(date) }) });
 }
 
 test.describe('US-R-02 — time axis', () => {
@@ -54,7 +64,7 @@ test.describe('US-R-02 — time axis', () => {
     const { c, cleanup } = await openTimeline(page, consoles);
     try {
       await column(page, '2026-09-28').getByRole('button').click();
-      const events = page.getByRole('list', { name: 'Events of 2026-09-28' });
+      const events = page.getByRole('list', { name: `Events of ${shown('2026-09-28')}` });
       const created = events.getByRole('listitem').filter({ hasText: `${TIMELINE_VARIANT_TASK} · created` });
       const submitted = events.getByRole('listitem').filter({ hasText: `${TIMELINE_VARIANT_TASK} · draft → pending` });
       await expect(created).toHaveCount(1);
