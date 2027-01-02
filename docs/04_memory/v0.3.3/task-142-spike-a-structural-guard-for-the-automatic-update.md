@@ -239,3 +239,59 @@ is an environment limitation, not a product finding. These review results can be
 rework; do not invent missing historical green results or repeat the external probe.
 
 CI: pending for 550b297c26de048db8338670241c3e3bcf2ce6b9.
+
+### Review (reviewer, 2027-01-02) — rejected, round 2
+
+Reviewed `trunk:task-142-spike-a-structural-guard-for-the-automatic-update` at
+`432976896ca41ce79572df838d66e47af78d2ae2`.
+
+- **F1 resolved:** `git show c6efff0b --
+  docs/04_memory/v0.3.3/task-142-spike-a-structural-guard-for-the-automatic-update.md`
+  confirms the green execution record, the four acceptance evidence entries and the correction
+  of the stale remaining-work statement. `git log --format='%h %ad %s' --date=iso` confirms the
+  probe commit on 2026-12-31; the same command scoped to `dl-045` confirms both decision-log
+  commits that day. This supports the bounded spike's scope; exact active hours remain
+  unrecorded, as the evidence explicitly says. The run record in
+  `docs/runs/task-142-spike-a-structural-guard-for-the-automatic-update.jsonl` confirms
+  `green/3` and `refactor/1` with `tests-green:pass` on `531df6f8`. No historical local test
+  result has been invented.
+- **AC-2 attribution:** `git show --stat c1cc3542` and
+  `git grep -n -A 14 '### N-223' -- docs/notices.md` confirm the external session's probe
+  record and the approver's authorization. The table covers the requested root and nested
+  attributes, filter/diff/merge drivers and `info/attributes`, with and without guards.
+  The external probe was not repeated, as this task instructs; its observations remain that
+  session's evidence, with the recorded coverage limits.
+- **AC-3 traceability:** reading `dl-045`, dl-009 action 3, dl-021 Decision 5, spec-010 section 6
+  and the planning exit criterion confirms that the findings, unchanged residual and
+  recommendation are recorded. `dl-045` remains `draft`, pending the approver; this review
+  accepts the spike's recorded output, not the decision-log on the approver's behalf.
+- **AC-4 and integration:** `git diff 2d7d4738 HEAD -- server/src/git/transport.ts
+  server/src/state` and `git diff --name-only HEAD...design/dev-loop_v0.3.3` are empty.
+  `git diff --stat 550b297c HEAD` lists only this task's Memory body and run record. The
+  rework changes no product code or tests. No UI, API or public command changes need new
+  documentation or accessibility checks. `bug: []` requires no bug state synchronization.
+
+Local checks on `<worktree>`: `npm run typecheck`, `npm run lint` and
+`npm run format:check` passed. `npm run test --cache=<temporary npm cache>` ran the full suite
+with a writable cache: exit 1, 371 files passed, one failed, one skipped; 6,039 tests passed,
+one failed, four skipped. Packaging passed; the failure is the finding below.
+
+- **F2 — public-text path leakage / failing acceptance check (AC-4).**
+  `test/docs/public-text.test.ts` reports the concrete absolute npm-cache path at lines 185
+  and 236 of this element. `git grep -n -e wingfoil-task142-npm-cache --
+  docs/04_memory/v0.3.3/task-142-spike-a-structural-guard-for-the-automatic-update.md
+  docs/04_memory/design/dls/dl-045-spike-result-no-structural-guard-converges-for-the-automatic-update.md`
+  finds exactly those two occurrences in the task and none in the decision-log. The structural
+  correction is to record machine-local command arguments with descriptive placeholders
+  (for example `--cache=<temporary npm cache>`) throughout the evidence, keeping real paths
+  only in executed commands. Replace both occurrences and check the whole task's text for
+  this class before resubmission; run `npm run test -- test/docs/public-text.test.ts` and
+  record a clean full-suite result with a writable cache. Keep the public-text guard intact.
+  This finding is in this task's own change and is tracked by the park reason, with no
+  separate bug and no red amendment.
+
+The saved stash is unrelated task-108 work (`git stash show -p stash@{0}`), left untouched.
+F1 is resolved, but F2 prevents acceptance. The reviewer parks the task for rework; no task
+submission or bug state synchronization is performed.
+
+CI: pending for 432976896ca41ce79572df838d66e47af78d2ae2.
