@@ -22,6 +22,7 @@ export const DOCS_LABELS = defineMessages({ nav: { id: 'shell.nav.documentation'
 export const docsKeys = {
   index: (pid: string) => queryKeys.project(pid, 'docs'),
   content: (pid: string, path: string) => queryKeys.project(pid, 'docs', 'content', path),
+  meta: (pid: string, path: string) => queryKeys.project(pid, 'docs', 'meta', path),
 };
 
 /** `GET /api/p/:pid/docs`. */
@@ -38,6 +39,21 @@ export function documentContentQuery(pid: string, path: string) {
     queryKey: docsKeys.content(pid, path),
     queryFn: ({ signal }) =>
       apiGet<FileContent>(`/api/p/${encodeURIComponent(pid)}/files/content?path=${encodeURIComponent(path)}`, signal),
+  });
+}
+
+/**
+ * `GET /api/p/:pid/files/content?path=&meta=true`: the link probes' answer, path and size only
+ * (spec-014 §4 item 2) — a key of its own, apart from the display content of {@link documentContentQuery}.
+ */
+export function documentMetaQuery(pid: string, path: string) {
+  return queryOptions({
+    queryKey: docsKeys.meta(pid, path),
+    queryFn: ({ signal }) =>
+      apiGet<FileContent>(
+        `/api/p/${encodeURIComponent(pid)}/files/content?path=${encodeURIComponent(path)}&meta=true`,
+        signal,
+      ),
   });
 }
 

@@ -18,6 +18,15 @@ the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and
   without colour and by keyboard), the events of the open day each linking to its element, a type
   filter, *Earlier* / *Later*, the range, filter and day kept in the URL, and the empty and capped
   states with their text.
+- **Files, web — the tree and the read-only viewer** (task-137, US-R-10, US-R-11, spec-014): the
+  *Files* page (`/p/<id>/files/<path>`): the working tree as an ARIA tree (arrow keys,
+  `aria-expanded`, an open folder owns its group), the files differing from HEAD marked by a letter
+  and a word, a viewer with line numbers and highlighting (an in-repository tokenizer, no new
+  dependency), Markdown *Preview* / *Source* through the bounded, CSP-safe render, the binary,
+  too-large, outside, missing and governed states, and *New*, *Edit*, *Delete* disabled with *Coming
+  after v1.0*. Documentation shows the binary and too-large states of the widened content API and
+  its link checks read metadata only (`meta=true`, a query key of their own); a served file that is
+  not Markdown opens on Files.
 - **Timeline, server — the time axis** (task-138, spec-015 §2): `GET /api/p/<pid>/timeline/days?from=&to=&offset=`
   answers the Memory events of the cached `wf(…)` parse per local day of the server's zone (creations
   and state changes, by type, the events listed). No git process after the parse. Bounded: 366 dates

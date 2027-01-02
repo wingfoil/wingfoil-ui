@@ -743,15 +743,31 @@ Two tabs; **Time axis** is the default.
   [from → to]` commit convention.
 
 ### 4.13 Files
-**Planned in v0.3.3** (R8; `patch-v0.3.3`, dl-021 Decision 5): not shipped yet — its task updates
-this section to what shipped.
-Read-only repository browser.
-- Left: folder tree (folders: caret + name; files: fixed-width type badge + name).
-- Right: viewer with full path on its own line, size, "GitHub ↗". Code / YAML / JSON with
-  line numbers and syntax highlighting; Markdown with **Preview / Source** toggle; links
-  between files stay in the browser.
-- **New / Edit / Delete** are shown disabled ("coming"): later they will write the file and
-  commit through the server, subject to the permissions WingFoil defines (L6).
+**v0.3.3 (task-137, R8, US-R-10, US-R-11; spec-014):** read-only repository browser of the working
+tree, `/p/<id>/files` and `/p/<id>/files/<path>` (the chosen path is the address; a Markdown file in
+Source adds `?view=source`).
+- Left: the folder tree, an ARIA tree (`tree`/`treeitem`/`group`, an open folder owns its group):
+  Up/Down, Right (opens, or goes to the first child; stays on an empty folder), Left (closes, or goes
+  to the parent), Home/End, Enter/Space; `aria-expanded` on folders; one level per request, loaded on
+  first open. A file differing from HEAD carries a letter and a word (modified, added, deleted,
+  untracked, conflicted); governed files carry "governed"; "N more not listed"; a note when git is
+  unavailable.
+- Right: viewer with the file's label, size and status; code / YAML / JSON with line numbers outside
+  the text flow and syntax highlighting (a small in-repository tokenizer emitting `hljs-*` classes);
+  Markdown with a **Preview / Source** toggle (Preview through the bounded, CSP-safe render of §4.9;
+  links to other files stay in the console). States: binary and too large (with size), outside the
+  repository, missing, governed (with a link to the element page, Directives or Configuration).
+- **New / Edit / Delete** are shown disabled with "Coming after v1.0": the console writes no file.
+- The **Preview / Source** toggle shows the pressed view by more than colour (inverted colours, a
+  heavier weight, an underline and a leading check mark), in both themes. At 400 px the disabled actions
+  grow in height so that "Coming after v1.0" stays inside its button.
+- **Deviations from the prototype, approved by the approver at the inspection of AC-3 (ruling N-238 on
+  `trunk:task-137-files-web-the-tree-and-the-read-only-viewer`, inspected at `94b28f3e`, light and dark,
+  1360 and 400 px):** (1) no fixed-width *type badge* on files — the file name carries the extension and
+  the status letter is the only badge; (2) no "GitHub ↗" control — deferred (spec-014 serves no remote
+  address), as "Open on GitHub" already is in the Documentation view; (3) the highlighter is in the
+  repository, not highlight.js, and a block comment is highlighted on its first line only (accepted). A
+  quote that is never closed is plain text: it does not colour the rest of the line.
 
 ## 5. Interaction rules
 

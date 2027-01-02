@@ -49,6 +49,8 @@ export const AREAS = [
   'palette',
   // task-139: the Timeline page (spec-015, an area added the same way).
   'timeline',
+  // task-137: the Files page (spec-014).
+  'files',
 ];
 
 /**

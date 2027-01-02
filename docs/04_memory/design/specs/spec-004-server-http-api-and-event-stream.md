@@ -738,3 +738,8 @@ goes away by itself when the stream reconnects. A network failure is not rendere
   defined once by
   `spec-015-timeline-and-git-tree-memory-events-per-day-and-commits-with-lanes` §2 and §6; the text
   of §3 stays as approved.
+- 2027-01-02 — `trunk:task-140-git-tree-server-commits-with-lanes` design: the routes
+  `GET /api/p/:pid/git/commits` and `GET /api/p/:pid/git/commits/:sha` are defined once by
+  `spec-015-timeline-and-git-tree-memory-events-per-day-and-commits-with-lanes` §3–§6; §5's 404
+  `not-found` gains two `detail.kind` values, `unknown-ref` and `unknown-commit` (added to the
+  refusal schema by task-140). The text of §3 and §5 stays as approved.

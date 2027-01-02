@@ -9,6 +9,7 @@ import { directivesViewRoute } from './directives.js';
 import { documentationRoute } from './docs.js';
 import { dnaRoute } from './dna.js';
 import { elementRoute } from './element.js';
+import { filesRoute } from './files.js';
 import { memoryRoute } from './memory.js';
 import { projectRoute } from './project.js';
 import { rootRoute } from './root.js';
@@ -38,6 +39,7 @@ export const PROJECT_ROUTES = [
   configurationRoutes,
   traceabilityRoute,
   timelineRoute,
+  filesRoute,
 ] as const;
 
 /** Every route of the application. */

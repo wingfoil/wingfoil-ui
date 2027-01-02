@@ -923,6 +923,39 @@ later).
   Dates are written in your language's calendar form, as the console's own day.
 - Commits that are not Memory events are not on the axis.
 
+## Files (unreleased v0.3.3)
+
+**Files** (`/p/<id>/files`, group *Repository*) is a read-only browser of the project's working
+tree: the files as they are on disk now, not as committed. The address keeps the chosen file
+(`/p/<id>/files/<path>`), so a page can be shared or reloaded; a Markdown file in *Source* adds
+`?view=source`.
+
+- **The tree** (left) lists one folder level per request, loaded when you open the folder. It is a
+  tree for the keyboard: **Up** and **Down** move, **Right** opens a folder or goes to its first
+  entry, **Left** closes it or goes to its parent, **Home** and **End** go to the first and last
+  visible entry, **Enter** or **Space** opens a folder or chooses a file. A file that differs from
+  `HEAD` carries its state as a letter and a word (*modified*, *added*, *deleted*, *untracked*,
+  *conflicted*), never colour alone; when git cannot say, a note says that no file is marked. A
+  long folder ends with "N more not listed". A symbolic link is listed and can be chosen; the
+  console decides what it shows.
+- **The viewer** (right) shows the file's name, its size and its state; a text file is shown with
+  line numbers (not copied with the text) and, for YAML, JSON, Markdown and the usual code
+  languages, with syntax highlighting. Content and names are always shown as text, never as
+  markup. A file longer than 2 000 lines or 128 KiB is shown as plain text under a notice.
+- **Markdown** files open in *Preview* (the same sanitised, bounded render as the Documentation
+  view; a link to another file stays in the console) with *Source* as the other button.
+- **Not shown**: a *binary* file or one that is *too large* says so with its size; a path that
+  leads outside the repository (also a link whose target is outside) and a missing file say so. The
+  files of the *governed* state (`.wingfoil/`, the Memory and plans folders) are listed and marked
+  *governed*, but their content is not served: the page says why and links to where the console
+  shows them (the element page, *Directives* or *Configuration*).
+- **New**, **Edit** and **Delete** are shown disabled with *Coming after v1.0*: the console writes
+  no file.
+
+A link in a document to a repository file that is not Markdown (for example a source file) opens
+it here. The documentation view checks such links with the file's metadata only, without reading
+its content.
+
 ## The command palette (unreleased v0.3.3)
 
 Inside a project, **Ctrl+K** (**⌘K** on a Mac) or the header's **Search** button opens the command
