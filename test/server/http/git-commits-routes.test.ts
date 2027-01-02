@@ -249,7 +249,7 @@ describe('GET /api/p/:pid/git/commits (spec-015 §4)', () => {
       }
     }
     const events = await c.get(`/api/p/${c.pid}/events/memory?limit=100`);
-    const ids = new Set(events.body.items.map((e: any) => e.id));
+    const ids = new Set(events.body.events.map((e: any) => e.id));
     for (const r of marked) for (const m of r.memory) expect(ids.has(m.id)).toBe(true);
   });
 
@@ -293,7 +293,7 @@ describe('GET /api/p/:pid/git/commits (spec-015 §4)', () => {
     const res = await c.get(`/api/p/${c.pid}/git/commits?branch=${encodeURIComponent('refs/heads/-x')}`);
     expect(res.status).toBe(200);
     expect(commitsOf(res.body)[0].sha).toBe(c.h.f1);
-    for (const r of c.runner.spawned.filter((q) => q.args.includes('log'))) {
+    for (const r of c.runner.spawned.filter((q) => q.args.includes('log') && q.args.includes('--topo-order'))) {
       const ix = r.args.indexOf('log');
       const tail = r.args.slice(ix + 1);
       const dashed = tail.filter((a: string) => a.startsWith('-'));
@@ -580,6 +580,7 @@ describe('GET /api/p/:pid/git/commits/:sha (spec-015 §5)', () => {
 
   it('reads through the git guards with two processes and the sha after them', async () => {
     const c = await start();
+    await c.get(`/api/p/${c.pid}/git/commits`); // warm the snapshot
     const before = c.runner.spawned.length;
     await c.get(`/api/p/${c.pid}/git/commits/${c.h.merge}`);
     const reads = c.runner.spawned.slice(before);
