@@ -428,3 +428,40 @@ as the additional probe establishes. Firefox/WebKit and CI were not independentl
 The finding belongs to this task's change and is recorded in its park reason; no separate bug is
 needed. `bug: []` requires no sync.
 CI: pending for 6183aa4bbc3cacc6be62b1f265dbe381940edc0a.
+
+### Review round 5 (2027-01-02, reviewer) — accepted
+
+Reviewed `trunk:task-139-timeline-web-the-time-axis` at
+`5997494d9ecd334d6079166d34cd444f6777ea66`, including F8's fix `7d69e224`, the earlier
+rework, spec-015, task-138's Execution Notes and the approver's inspection/order. No remaining
+findings. `git stash show -p stash@{0}` contains unrelated task-108 work, left untouched;
+`git diff --name-only HEAD...design/dev-loop_v0.3.3` prints nothing.
+
+- **F8 / I1 resolved:** `git show 7d69e224` and `cat web/src/timeline/timeline.css` establish
+  that the axis-bearing date cell stretches across its column, retaining centred text. The
+  supplemented I1 browser tests measure each date cell against its button and both adjacent
+  boundaries, including the empty day, at 1360 and 400 px. Both pass independently. Both border
+  sides use that same stretched cell; the correction removes the intrinsic-width cause across
+  all columns rather than adjusting individual labels.
+- **AC-1:** `npm run test:e2e:chromium -- test/e2e/timeline.spec.ts
+  test/e2e/timeline-axis.spec.ts` passes **10 tests**: R-02.1, R-02.2, R-03.1, empty range,
+  continuous/aligned axis and selected/newest-day visibility at both widths. `npm run test --
+  test/web/timeline` passes **2 files, 20 tests**, including URL filter preservation, locale
+  dates, range-wide scaling and author formatting. R-03.2 remains task-141's scope as specified.
+- **AC-2:** the same unit/view run covers both bounded-data paths, cumulative pagination offsets
+  and retry; the browser run covers the empty range and first-event navigation.
+- **AC-3:** R-02.1's `scanThemes` passes in both themes. Source inspection of `TimelineView.tsx`
+  confirms native day/type/pagination buttons, day/event lists and labelled event links. The
+  approver's inspection is recorded above; re-inspection of the correction stays at approval
+  under the explicit ruling. Firefox/WebKit and the complete heavy gates remain the CI approval
+  gate; they were not run locally in this review.
+- **AC-4:** inspected `en.json`, `useDateLabel`, user-guide *Timeline* and ux-reference §4.12;
+  the docs describe the shared axis, scaling, scrolling, pagination and accepted absence of
+  type colouring. Shared document headers remain reserved for the wave gate.
+
+Independent local checks in `<worktree>`: `npm run typecheck`, `npm run lint`,
+`npm run format:check` and `npm run docs:api` each exit 0. `git status --short` is empty.
+`gh run list --commit 5997494d --limit 5` exits 0 with no runs. No product code or tests changed
+during this review. `bug: []` requires no bug state sync. The runner submits the task after
+this answer; no task transition was run by the reviewer.
+CI: pending for 5997494d9ecd334d6079166d34cd444f6777ea66.
