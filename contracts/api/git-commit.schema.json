@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://wingfoil-ui.local/contracts/api/git-commit.schema.json",
+  "title": "GET /api/p/:pid/git/commits/:sha",
+  "description": "One commit (spec-015 §5, task-140): its full message (at most 64 KiB, messageTruncated), its author and committer as text, and its changed files against the first parent (--root for a root commit), at most 1 000 (filesMore counts the rest, null when the count is unknown). A file's path is a key, its label the escaped display form. memory lists the Memory events of the spec-002 parse at this commit.",
+  "type": "object",
+  "required": [
+    "sha",
+    "parents",
+    "timestamp",
+    "author",
+    "committedAt",
+    "committer",
+    "message",
+    "messageTruncated",
+    "files",
+    "filesMore"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "sha": { "$ref": "#/definitions/sha" },
+    "parents": { "type": "array", "items": { "$ref": "#/definitions/sha" } },
+    "timestamp": { "type": "string" },
+    "author": { "type": "string" },
+    "committedAt": { "type": "string" },
+    "committer": { "type": "string" },
+    "message": { "type": "string" },
+    "messageTruncated": { "type": "boolean" },
+    "files": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "required": ["path", "label", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "path": { "type": "string" },
+          "label": { "type": "string" },
+          "status": { "enum": ["added", "modified", "deleted", "type-changed", "other"] }
+        }
+      }
+    },
+    "filesMore": { "type": ["integer", "null"], "minimum": 0 },
+    "memory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "id", "operation", "from", "to"],
+        "additionalProperties": false,
+        "properties": {
+          "type": { "type": "string" },
+          "id": { "type": "string" },
+          "operation": { "type": "string" },
+          "from": { "type": ["string", "null"] },
+          "to": { "type": ["string", "null"] }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "sha": { "type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$" }
+  }
+}

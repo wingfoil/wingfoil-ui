@@ -12,6 +12,15 @@ the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and
 
 ### Added
 
+- **Git tree, server — commits with lanes** (task-140, spec-015 §3–§6): `GET /api/p/<pid>/git/commits?branch=&author=&memory=&offset=&limit=`
+  answers a page of the walk of commits (hash, parents, subject, author, date, refs) with a lane per
+  commit computed on the server, the Memory commits carrying the element and verb of the `wf(…)` parse,
+  filtered by branch (an entry of the ref listing only), author and Memory-only; and
+  `GET /api/p/<pid>/git/commits/<sha>` a commit's message and changed files against its first parent.
+  Bounded: 5 000 commits per walk, 500 rows per page, 1 000 files and 64 KiB of message per commit;
+  every git read runs through the read guards, no caller value reaches a command line but a listed or
+  hex-validated sha. Schemas `contracts/api/git-commits.schema.json`, `git-commit.schema.json`; the
+  git refusal schema names `unknown-ref` and `unknown-commit`.
 - **Timeline, server — the time axis** (task-138, spec-015 §2): `GET /api/p/<pid>/timeline/days?from=&to=&offset=`
   answers the Memory events of the cached `wf(…)` parse per local day of the server's zone (creations
   and state changes, by type, the events listed). No git process after the parse. Bounded: 366 dates

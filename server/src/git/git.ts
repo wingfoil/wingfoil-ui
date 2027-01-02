@@ -127,6 +127,46 @@ export const GIT_READ_ARGS = {
     '--max-count=50',
     '--format=%H%x1f%ct%x1f%s%x1e',
   ],
+  // task-140 (spec-015 §4.1): the ref listing, names then shas in the same order (HEAD first)…
+  refNames: ['--no-optional-locks', 'rev-parse', '--symbolic-full-name', 'HEAD', '--branches', '--remotes'],
+  refShas: ['--no-optional-locks', 'rev-parse', 'HEAD', '--branches', '--remotes'],
+  // …HEAD alone, for the degraded listing…
+  headSha: ['--no-optional-locks', 'rev-parse', 'HEAD'],
+  // …the walk (§4.2; the start shas and `--` follow)…
+  walk: [
+    '--no-optional-locks',
+    '-c',
+    'log.showSignature=false',
+    'log',
+    '--no-color',
+    '--no-ext-diff',
+    '--no-textconv',
+    '--topo-order',
+    '--max-count=5000',
+    '--format=%H%x00%P%x00%aI%x00%an <%ae>%x00%s%x00',
+  ],
+  // …and one commit (§5; the sha and `--` follow).
+  commit: [
+    '--no-optional-locks',
+    '-c',
+    'log.showSignature=false',
+    'log',
+    '-1',
+    '--no-walk',
+    '--no-color',
+    '--format=%H%x00%P%x00%aI%x00%an <%ae>%x00%cI%x00%cn <%ce>%x00%B%x00',
+  ],
+  commitFiles: [
+    '--no-optional-locks',
+    'diff-tree',
+    '-r',
+    '-z',
+    '--no-commit-id',
+    '--name-status',
+    '--no-renames',
+    '--no-ext-diff',
+    '--no-textconv',
+  ],
 } as const;
 
 /** No fsmonitor program (task-034 W4-5): prefixed to every read of {@link GitReads}. */
@@ -696,6 +736,37 @@ export class GitReads {
       if (executable !== (atHead.mode === '100755')) return false;
     }
     return (await this.worktreeBlob(file)) === atHead.blob;
+  }
+
+  /** spec-015 §4.1: the symbolic full names of HEAD, the local and the remote-tracking branches. */
+  async refNames(): Promise<string> {
+    return (await this.read(GIT_READ_ARGS.refNames)).stdout;
+  }
+
+  /** spec-015 §4.1: the shas of the same refs, in the same order. */
+  async refShas(): Promise<string> {
+    return (await this.read(GIT_READ_ARGS.refShas)).stdout;
+  }
+
+  /** The sha of HEAD (throws when it does not resolve). */
+  async headSha(): Promise<string> {
+    return (await this.read(GIT_READ_ARGS.headSha)).stdout;
+  }
+
+  /** spec-015 §4.2: the walk from the start `shas` (already validated), at most 5 000 commits. */
+  async walk(shas: readonly string[]): Promise<string> {
+    return (await this.read([...GIT_READ_ARGS.walk, ...shas, '--'])).stdout;
+  }
+
+  /** spec-015 §5: one commit's record; `sha` is 40 or 64 lowercase hex digits. */
+  async commitRecord(sha: string): Promise<string> {
+    return (await this.read([...GIT_READ_ARGS.commit, sha, '--'])).stdout;
+  }
+
+  /** spec-015 §5: the files `sha` changes against its first parent (`--root` when it has none). */
+  async commitFiles(sha: string, firstParent: string | undefined): Promise<string> {
+    const args = [...GIT_READ_ARGS.commitFiles, ...(firstParent === undefined ? ['--root'] : [firstParent]), sha, '--'];
+    return (await this.read(args)).stdout;
   }
 
   /** The paths the commit `sha` changes (against its first parent), relative to the repository's top level. */

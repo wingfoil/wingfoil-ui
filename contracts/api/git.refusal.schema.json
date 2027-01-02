@@ -44,6 +44,18 @@
           "not": { "required": ["detail"] }
         },
         {
+          "description": "task-140 (spec-015 §5): a git tree route's 404 names what was not found: unknown-ref (a branch that is not in the ref listing) or unknown-commit (a sha that is not a commit).",
+          "properties": {
+            "code": { "const": "not-found" },
+            "detail": {
+              "type": "object",
+              "required": ["kind"],
+              "properties": { "kind": { "enum": ["unknown-ref", "unknown-commit"] } }
+            }
+          },
+          "required": ["detail"]
+        },
+        {
           "properties": {
             "code": { "const": "local-changes-in-the-way" },
             "detail": { "$ref": "repository.schema.json#/definitions/files" }

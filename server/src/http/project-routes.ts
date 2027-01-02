@@ -92,6 +92,55 @@ import { GitReadError } from '../git/git.js';
 import { repositoryStatus, type SyncStatus } from '../git/sync-status.js';
 import { MEMORY_EVENTS_MAX_LIMIT, memoryDirectories, memoryEventsPage } from '../git/memory-log.js';
 import { TimelineRequestError, timelineDays, type TimelineDays } from '../git/timeline.js';
+import {
+  isSha,
+  listRefs,
+  marksOf,
+  readCommit,
+  readCommitFiles,
+  walkOf,
+  type MemoryMark,
+  type ParentLine,
+  type RefEntry,
+} from '../git/commit-walk.js';
+
+/** The body of `GET /git/commits` (`git-commits.schema.json`). */
+interface GitCommits {
+  head: { sha: string; ref?: string } | null;
+  refs: { name: string; label: string; kind: 'branch' | 'remote'; sha: string }[];
+  refsMore: boolean;
+  refsState: 'listed' | 'unavailable';
+  commits: {
+    sha: string;
+    parents: ParentLine[];
+    lane: number;
+    timestamp: string;
+    author: string;
+    subject: string;
+    refs: string[];
+    memory?: MemoryMark[];
+  }[];
+  more: boolean;
+  width: number;
+  filtered: boolean;
+  truncated: boolean;
+  skipped: number;
+}
+
+/** The body of `GET /git/commits/:sha` (`git-commit.schema.json`). */
+interface GitCommit {
+  sha: string;
+  parents: string[];
+  timestamp: string;
+  author: string;
+  committedAt: string;
+  committer: string;
+  message: string;
+  messageTruncated: boolean;
+  files: { path: string; label: string; status: string }[];
+  filesMore: number | null;
+  memory?: MemoryMark[];
+}
 import { directivesForRoleView, identityView } from '../identity/identity.js';
 import { identityOf } from '../identity/snapshot-identity.js';
 import { ARCHIVED_QUERY, BUG_FIELD, DONE_FIELD, TRACEABILITY_SCOPES } from '../presets/api.js';
@@ -1256,6 +1305,138 @@ async function timelineDaysOf(read: ProjectRead, query: Record<string, unknown>)
   }
 }
 
+/** The parameters of `GET /git/commits` (spec-015 §4.4); any other one is refused. */
+const GIT_COMMITS_PARAMETERS = Object.keys({ branch: 0, author: 0, memory: 0, offset: 0, limit: 0 });
+
+/** A ref or path name as one line of display text: unsafe characters, newlines and tabs escaped visibly. */
+const nameLabel = (name: string): string => repositoryText(name).replace(/\n/g, '\\n').replace(/\t/g, '\\t');
+
+/** The Memory marks of the parse by commit, as a body: the states are shown text (class (b)). */
+function memoryMarksBody(marks: readonly MemoryMark[] | undefined): { memory?: MemoryMark[] } {
+  if (marks === undefined || marks.length === 0) return {};
+  return {
+    memory: marks.map((m) => ({
+      ...m,
+      from: m.from === null ? null : repositoryText(m.from),
+      to: m.to === null ? null : repositoryText(m.to),
+    })),
+  };
+}
+
+/** The Memory marks of the default copy's parse; none (logged by kind) when it cannot be read. */
+async function marksOfRead(read: ProjectRead): Promise<Map<string, MemoryMark[]>> {
+  try {
+    return marksOf(await read.view.memoryLog());
+  } catch (error) {
+    read.log.warn({ kind: (error as Error).name }, 'git tree: Memory commits unavailable');
+    return new Map();
+  }
+}
+
+/** A failed git read of the git tree as 500 `internal`, logged by kind only. */
+async function treeOrRefuse<T>(read: Promise<T>, log: FastifyBaseLogger): Promise<T> {
+  try {
+    return await read;
+  } catch (error) {
+    if (error instanceof Refused) throw error;
+    log.warn({ kind: (error as Error).name }, 'git tree unavailable');
+    throw new Refused({ status: 500, error: { code: 'internal', message: 'Internal error' } });
+  }
+}
+
+/**
+ * `GET /api/p/:pid/git/commits?branch=&author=&memory=&offset=&limit=` (spec-015 §4, task-140): the
+ * walk with its lanes, filtered and paged; `branch` only ever an entry of the ref listing.
+ */
+async function gitCommitsOf(read: ProjectRead, query: Record<string, unknown>): Promise<GitCommits> {
+  if (Object.keys(query).some((key) => !GIT_COMMITS_PARAMETERS.includes(key))) throw invalidRequest();
+  const { branch, author, memory, offset, limit } = query;
+  for (const value of [branch, author, memory, offset, limit]) {
+    if (value !== undefined && typeof value !== 'string') throw invalidRequest();
+  }
+  if (memory !== undefined && memory !== 'true') throw invalidRequest();
+  if (offset !== undefined && !/^(?:0|[1-9][0-9]{0,3})$/.test(offset as string)) throw invalidRequest();
+  if (limit !== undefined && !/^[1-9][0-9]{0,2}$/.test(limit as string)) throw invalidRequest();
+  const from = offset === undefined ? 0 : Number(offset);
+  const size = limit === undefined ? 200 : Number(limit);
+  if (from > 4999 || size > 500) throw invalidRequest();
+
+  const git = read.snapshot.git;
+  const listing = await treeOrRefuse(listRefs(git), read.log);
+  let picked: RefEntry | undefined;
+  if (branch !== undefined) {
+    picked = listing.refs.find((r) => r.name === branch);
+    if (picked === undefined) throw refuse(404, 'not-found', 'Not found', { kind: 'unknown-ref' });
+  }
+  const sanitise = await read.toolText();
+  const walk = await treeOrRefuse(walkOf(read.snapshot, git, listing, picked), read.log);
+  const marks = listing.head === null ? new Map<string, MemoryMark[]>() : await marksOfRead(read);
+  const email = typeof author === 'string' ? author.toLowerCase() : undefined;
+  const filtered = email !== undefined || memory === 'true';
+  const shown = walk.rows.filter((r) => {
+    if (memory === 'true' && !marks.has(r.sha)) return false;
+    if (email !== undefined) {
+      const m = /<([^<>]*)>$/.exec(r.author);
+      if ((m?.[1] ?? '').toLowerCase() !== email) return false;
+    }
+    return true;
+  });
+  const names = new Map<string, string[]>();
+  for (const r of listing.refs) names.set(r.sha, [...(names.get(r.sha) ?? []), r.name]);
+  const page = shown.slice(from, from + size);
+  return {
+    head: listing.head,
+    refs: listing.refs.map((r) => ({
+      name: r.name,
+      label: nameLabel(r.name.replace(/^refs\/(?:heads|remotes)\//, '')),
+      kind: r.kind,
+      sha: r.sha,
+    })),
+    refsMore: listing.refsMore,
+    refsState: listing.state === 'unavailable' ? 'unavailable' : 'listed',
+    commits: page.map((r) => ({
+      sha: r.sha,
+      parents: r.parentLines,
+      lane: r.lane,
+      timestamp: r.timestamp,
+      author: sanitise(r.author),
+      subject: sanitise(r.subject),
+      refs: names.get(r.sha) ?? [],
+      ...memoryMarksBody(marks.get(r.sha)),
+    })),
+    more: from + size < shown.length,
+    width: walk.width,
+    filtered,
+    truncated: walk.truncated,
+    skipped: walk.skipped,
+  };
+}
+
+/** `GET /api/p/:pid/git/commits/:sha` (spec-015 §5, task-140): one commit, its files against its first parent. */
+async function gitCommitOf(read: ProjectRead, sha: string, query: Record<string, unknown>): Promise<GitCommit> {
+  if (Object.keys(query).length > 0 || !isSha(sha)) throw invalidRequest();
+  const git = read.snapshot.git;
+  const record = await treeOrRefuse(readCommit(git, sha), read.log);
+  if (record === undefined) throw refuse(404, 'not-found', 'Not found', { kind: 'unknown-commit' });
+  const { files, more } = await treeOrRefuse(readCommitFiles(git, sha, record.parents[0]), read.log);
+  const sanitise = await read.toolText();
+  // Only a `wf(…)` subject can be a Memory event (spec-002 §3 rule 1): no parse is read for any other.
+  const marks = record.message.startsWith('wf(') ? (await marksOfRead(read)).get(sha) : undefined;
+  return {
+    sha,
+    parents: record.parents,
+    timestamp: record.timestamp,
+    author: sanitise(record.author),
+    committedAt: record.committedAt,
+    committer: sanitise(record.committer),
+    message: sanitise(record.message),
+    messageTruncated: record.messageTruncated,
+    files: files.map((f) => ({ path: f.path, label: nameLabel(f.path), status: f.status })),
+    filesMore: more,
+    ...memoryMarksBody(marks),
+  };
+}
+
 /** Path of the projects summary (task-105 D105-1). */
 export const PROJECTS_SUMMARY_PATH = '/api/projects/summary';
 
@@ -1727,6 +1908,11 @@ export function registerProjectRoutes(app: FastifyInstance, options: ProjectRout
   // task-138 (v0.3.3): `from`, `to`, `offset` checked in the handler after the project lookup.
   route<object, Record<string, unknown>>(`${PROJECT_PATH}/timeline/days`, (read, _p, query) =>
     timelineDaysOf(read, query),
+  );
+  // task-140 (v0.3.3): the git tree; its query is checked in the handler after the project lookup.
+  route<object, Record<string, unknown>>(`${PROJECT_PATH}/git/commits`, (read, _p, query) => gitCommitsOf(read, query));
+  route<{ sha: string }, Record<string, unknown>>(`${PROJECT_PATH}/git/commits/:sha`, (read, params, query) =>
+    gitCommitOf(read, params.sha, query),
   );
   // task-059 (v0.3): no query parameter, checked in the handler after the project lookup.
   route<object, Record<string, unknown>>(`${PROJECT_PATH}/progress`, (read, _p, query) => progressOf(read, query));

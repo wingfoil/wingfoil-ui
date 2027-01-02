@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://wingfoil-ui.local/contracts/api/git-commits.schema.json",
+  "title": "GET /api/p/:pid/git/commits?branch=&author=&memory=&offset=&limit=",
+  "description": "The git tree (spec-015 §4, task-140): a page of the walk of commits with a lane per commit computed over the unfiltered walk. head is null for an empty repository; refs is the ref listing (name a key, label its escaped display form; refsState unavailable when the listing degraded); each commit's parents name the lane of the parent's line and whether the parent is in the walk; memory lists the Memory events of the spec-002 parse at that commit. filtered is true when author or memory hid rows; truncated when the walk hit its 5 000 commits; skipped counts damaged records.",
+  "type": "object",
+  "required": ["head", "refs", "refsMore", "refsState", "commits", "more", "width", "filtered", "truncated", "skipped"],
+  "additionalProperties": false,
+  "properties": {
+    "head": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["sha"],
+          "additionalProperties": false,
+          "properties": {
+            "sha": { "$ref": "#/definitions/sha" },
+            "ref": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "refs": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "required": ["name", "label", "kind", "sha"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "label": { "type": "string" },
+          "kind": { "enum": ["branch", "remote"] },
+          "sha": { "$ref": "#/definitions/sha" }
+        }
+      }
+    },
+    "refsMore": { "type": "boolean" },
+    "refsState": { "enum": ["listed", "unavailable"] },
+    "commits": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "required": ["sha", "parents", "lane", "timestamp", "author", "subject", "refs"],
+        "additionalProperties": false,
+        "properties": {
+          "sha": { "$ref": "#/definitions/sha" },
+          "parents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["sha", "lane", "inWalk"],
+              "additionalProperties": false,
+              "properties": {
+                "sha": { "$ref": "#/definitions/sha" },
+                "lane": { "type": "integer", "minimum": 0 },
+                "inWalk": { "type": "boolean" }
+              }
+            }
+          },
+          "lane": { "type": "integer", "minimum": 0 },
+          "timestamp": { "type": "string" },
+          "author": { "type": "string" },
+          "subject": { "type": "string" },
+          "refs": { "type": "array", "items": { "type": "string" } },
+          "memory": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["type", "id", "operation", "from", "to"],
+              "additionalProperties": false,
+              "properties": {
+                "type": { "type": "string" },
+                "id": { "type": "string" },
+                "operation": { "type": "string" },
+                "from": { "type": ["string", "null"] },
+                "to": { "type": ["string", "null"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "more": { "type": "boolean" },
+    "width": { "type": "integer", "minimum": 0 },
+    "filtered": { "type": "boolean" },
+    "truncated": { "type": "boolean" },
+    "skipped": { "type": "integer", "minimum": 0 }
+  },
+  "definitions": {
+    "sha": { "type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$" }
+  }
+}
