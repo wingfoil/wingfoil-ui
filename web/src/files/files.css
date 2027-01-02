@@ -1,0 +1,210 @@
+/*
+ * The Files page (ux-reference §4.13): the tree beside the viewer. Colours only through the tokens
+ * of tokens.css; the token classes follow the highlighter's `hljs-*` names.
+ */
+.files-page {
+  display: grid;
+  grid-template-columns: minmax(200px, 320px) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .files-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.files-tree {
+  overflow: auto;
+  max-height: calc(100vh - var(--header-height) - var(--space-8));
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) 0;
+}
+
+.files-level {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.files-item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding-block: 2px;
+  padding-inline-end: var(--space-2);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.files-item:hover {
+  background: var(--color-surface-2);
+}
+
+.files-item:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.files-item-selected {
+  background: var(--tone-active-bg);
+  color: var(--tone-active-fg);
+}
+
+.files-twisty {
+  flex: none;
+  width: 1em;
+}
+
+.files-twisty[data-twisty='collapsed']::before {
+  content: '▸';
+}
+
+.files-twisty[data-twisty='expanded']::before {
+  content: '▾';
+}
+
+.files-meta {
+  display: inline-flex;
+  gap: var(--space-3);
+}
+
+.files-meta > span + span::before {
+  content: '·';
+  margin-inline-end: var(--space-3);
+}
+
+.files-status > [aria-hidden] {
+  margin-inline-end: var(--space-1);
+}
+
+.files .button,
+.files-actions .button {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+/* The disabled actions: the label may wrap at a narrow width, the button grows with it (no fixed height). */
+.files-actions .button {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 34px;
+  padding-block: var(--space-1);
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* The pressed view: the inverted colours of the other toggles, and also a heavier weight, an underline
+   and a leading mark, so that the state does not rest on colour alone (both themes). */
+.files-toggle .button[aria-pressed='true'] {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.files-toggle .button[aria-pressed='true']::before {
+  content: '✓' / '';
+  text-decoration: none;
+}
+
+.files-status {
+  flex: none;
+  margin-inline-start: auto;
+  font-size: 12px;
+  color: var(--tone-human-fg);
+}
+
+.files-status-governed {
+  color: var(--color-text-muted);
+}
+
+.files-main {
+  min-width: 0;
+}
+
+.files-viewer-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.files-viewer-title {
+  margin: 0;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.files-actions,
+.files-toggle {
+  display: flex;
+  gap: var(--space-2);
+  margin-block: var(--space-2);
+}
+
+.files-actions {
+  margin-inline-start: auto;
+  margin-block: 0;
+}
+
+.files-coming {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.files-code {
+  margin: var(--space-3) 0 0;
+  overflow: auto;
+  padding: var(--space-2) 0;
+  background: var(--color-surface);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  counter-reset: none;
+}
+
+.files-line {
+  display: block;
+  min-height: 1.5em;
+  padding-inline-end: var(--space-3);
+  white-space: pre;
+}
+
+/* The line number is generated content: it is not selected or copied with the text. */
+.files-line::before {
+  content: attr(data-line);
+  display: inline-block;
+  width: 4ch;
+  margin-inline-end: var(--space-3);
+  text-align: end;
+  color: var(--color-text-muted);
+  user-select: none;
+}
+
+.files-code .hljs-attr {
+  color: var(--color-primary);
+}
+
+.files-code .hljs-string {
+  color: var(--tone-done-fg);
+}
+
+.files-code .hljs-number,
+.files-code .hljs-literal {
+  color: var(--tone-human-fg);
+}
+
+.files-code .hljs-comment {
+  color: var(--color-text-muted);
+}
+
+.files-code .hljs-keyword {
+  color: var(--tone-attention-fg);
+}

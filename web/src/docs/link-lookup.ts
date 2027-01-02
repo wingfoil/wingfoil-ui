@@ -8,7 +8,7 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { elementsQuery } from '../api/queries.js';
-import { docsIndexQuery, documentContentQuery } from '../routes/docs.js';
+import { docsIndexQuery, documentMetaQuery } from '../routes/docs.js';
 import { useResolvedLinks } from './DocumentView.js';
 import type { LinkLookup, ProbeAnswer } from './links.js';
 import { refusedKind } from './QueryError.js';
@@ -20,8 +20,12 @@ export const MAX_LINK_CHECKS = 100;
 const NOTHING: LinkLookup = { documents: new Set(), elements: new Map(), probes: new Map() };
 
 /** The server's answer for a probed path, from its content query. */
-function probeAnswer(result: { data?: unknown; error: unknown }): ProbeAnswer | undefined {
-  if (result.data !== undefined) return 'served';
+function probeAnswer(result: { data?: unknown; error: unknown }, path: string): ProbeAnswer | undefined {
+  if (result.data !== undefined) {
+    const type = (result.data as { type?: string }).type;
+    if (type === 'binary' || type === 'too-large' || !/\.(md|markdown)$/i.test(path)) return 'file';
+    return 'served';
+  }
   if (!result.error) return undefined;
   const kind = refusedKind(result.error);
   return kind === 'missing' || kind === 'outside' ? kind : 'hidden';
@@ -73,11 +77,11 @@ export function useLinkLookup(
   const toProbe = unknown.slice(0, MAX_LINK_CHECKS);
   const overCap = unknown.slice(MAX_LINK_CHECKS);
   const probes = useQueries({
-    queries: toProbe.map((p) => documentContentQuery(pid, p)),
+    queries: toProbe.map((p) => documentMetaQuery(pid, p)),
     combine: (results) => {
       const answers = new Map<string, ProbeAnswer>(overCap.map((p) => [p, 'hidden']));
       results.forEach((r, i) => {
-        const answer = probeAnswer(r);
+        const answer = probeAnswer(r, toProbe[i]!);
         if (answer) answers.set(toProbe[i]!, answer);
       });
       return answers;

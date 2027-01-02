@@ -25,6 +25,8 @@ export type LinkTarget =
 export type ProbeAnswer =
   /** A document the server serves: it opens in the UI. */
   | 'served'
+  /** A served file that is not Markdown: it opens on the Files page (task-137). */
+  | 'file'
   /** `missing`: nothing there. */
   | 'missing'
   /** `outside`: it leads out of the repository (e.g. a symlink). */
@@ -41,6 +43,8 @@ export type LinkClass =
   | { kind: 'anchor'; fragment: string }
   | { kind: 'document'; path: string; fragment: string }
   | { kind: 'element'; eid: string }
+  /** A file that is not a document: it opens on the Files page (task-137). */
+  | { kind: 'file'; path: string }
   | { kind: 'refused'; mark: RefusalMark }
   /** Waiting for the elements or the server's answer about `path`. */
   | { kind: 'unresolved'; path: string };
@@ -106,7 +110,7 @@ export function resolveLink(raw: string, documentPath: string): LinkTarget {
   return { kind: 'path', path: segments.join('/'), fragment };
 }
 
-const MARK_OF_ANSWER: Record<Exclude<ProbeAnswer, 'served'>, RefusalMark> = {
+const MARK_OF_ANSWER: Record<Exclude<ProbeAnswer, 'served' | 'file'>, RefusalMark> = {
   missing: 'broken',
   outside: 'outside',
   hidden: 'hidden',
@@ -134,6 +138,7 @@ export function classifyLink(target: LinkTarget, lookup: LinkLookup): LinkClass 
   const answer = lookup.probes.get(path);
   if (answer === undefined) return { kind: 'unresolved', path };
   if (answer === 'served') return { kind: 'document', path, fragment: target.fragment };
+  if (answer === 'file') return { kind: 'file', path };
   return { kind: 'refused', mark: MARK_OF_ANSWER[answer] };
 }
 
