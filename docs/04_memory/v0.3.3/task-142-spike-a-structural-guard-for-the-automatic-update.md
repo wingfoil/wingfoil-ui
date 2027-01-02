@@ -145,6 +145,13 @@ unchanged; it needs `autoUpdate` turned on and a command in the user's own confi
 reads a file of the working tree. **Recommendation:** keep the declared risk with `autoUpdate` off by
 default, ship no guard, close dl-009 action 3 and dl-021 Decision 5's spike with the decision-log.
 
+### Refactor
+
+- Nothing to clean: the spike ships no code (AC-4). The branch carries no change to `mergeArgs` or
+  to `autoUpdate`'s default, and the throw-away probe was kept out of the repository. The findings
+  are recorded in `dl-045-spike-result-no-structural-guard-converges-for-the-automatic-update`.
+  The docs name no guard, so none needed an update.
+
 Not covered: git-lfs itself, `filter.<x>.process`, Windows and macOS, other git versions. A case with
 `merge.verifySignatures` and a tracked `gpg.program` was tried and gave no result (the stub signature
 was never trusted, so no update went through).
