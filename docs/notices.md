@@ -25,10 +25,14 @@ command it names.
 - **Evidence:** run task-139-timeline-web-the-time-axis/review/5 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-241 --reason 'Approved backlog-item.approve@task:task-139-timeline-web-the-time-axis at cf91e1f0: run task-139-timeline-web-the-time-axis/review/5 completed'`
 
+## Closed
+
+<!-- runner:closed -->
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-137-files-web-the-tree-and-the-read-only-viewer -->
 ### N-240 · 2027-01-02 · trunk:task-137-files-web-the-tree-and-the-read-only-viewer
 
-- **Status:** open
+- **Status:** closed 2027-01-02T08:37:09Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2027-01-02T07:31:24Z
 - **Line:** trunk
@@ -38,10 +42,6 @@ command it names.
 - **Head:** 26c0b12c
 - **Evidence:** run task-137-files-web-the-tree-and-the-read-only-viewer/review/5 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-240 --reason 'Approved backlog-item.approve@task:task-137-files-web-the-tree-and-the-read-only-viewer at 26c0b12c: run task-137-files-web-the-tree-and-the-read-only-viewer/review/5 completed'`
-
-## Closed
-
-<!-- runner:closed -->
 
 <!-- key:halt-trunk-rejected-task-137-files-web-the-tree-and-the-read-only-viewer -->
 ### N-239 · 2027-01-01 · trunk:task-137-files-web-the-tree-and-the-read-only-viewer
