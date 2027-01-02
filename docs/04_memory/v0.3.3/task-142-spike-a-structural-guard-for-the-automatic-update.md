@@ -182,7 +182,7 @@ What the green step did, from the git history (`git log` on the branch), not fro
   default are untouched. `npm run typecheck`, `npm run lint`, `npm run format:check` passed.
   `npm test`: 371 files passed, 1 skipped, 6,030 tests passed, 14 skipped; the packaging suite
   failed in setup with `EROFS` on the sandbox's read-only user npm cache. With a writable cache,
-  `npm run test --cache=/tmp/wingfoil-task142-npm-cache -- test/package/pack.test.ts` passed all 10
+  `npm run test --cache=<temporary npm cache> -- test/package/pack.test.ts` passed all 10
   packaging tests. So the full run is not one clean pass on that machine; the failure is the
   environment's, not the product's, and the product is unchanged.
 
@@ -233,7 +233,7 @@ Local checks on `<worktree>`: `npm run typecheck`, `npm run lint` and `npm run f
 passed. `npm test` exited 1: 371 files passed, one skipped, and the packaging suite failed in
 setup because `npm pack --dry-run --json --ignore-scripts` could not write to the sandbox's
 read-only user npm cache (`EROFS`); 6,030 tests passed, 14 skipped. A targeted environment
-correction, `npm run test --cache=/tmp/wingfoil-task142-npm-cache -- test/package/pack.test.ts`,
+correction, `npm run test --cache=<temporary npm cache> -- test/package/pack.test.ts`,
 passed all 10 packaging tests. The full run is not described as passing, and the cache refusal
 is an environment limitation, not a product finding. These review results can be cited by the
 rework; do not invent missing historical green results or repeat the external probe.
