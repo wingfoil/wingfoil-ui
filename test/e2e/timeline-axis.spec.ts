@@ -28,6 +28,9 @@ async function openTimeline(
   await openConsole(page, c, { path: `/p/${c.pids[0]}/timeline${query}` });
   await expect(page.getByRole('tab', { name: 'Time axis' })).toBeVisible({ timeout: COLD_READ_MS });
   await expect(page.getByRole('list', { name: 'Days' }).getByRole('listitem').first()).toBeVisible();
+  // At a narrow width the sidebar stacks above the page and its git status, read about 1 s later,
+  // pushes the whole page down: wait for it before anything is measured.
+  await expect(page.getByRole('button', { name: 'Fetch', exact: true })).toBeVisible({ timeout: COLD_READ_MS });
   return () => rm(root, { recursive: true, force: true });
 }
 
