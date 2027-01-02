@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:halt-trunk-rejected-task-137-files-web-the-tree-and-the-read-only-viewer -->
+### N-239 · 2027-01-01 · trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+
+- **Status:** open
+- **Kind:** halt
+- **Opened:** 2027-01-01T23:45:57Z
+- **Line:** trunk
+- **Element:** trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+- **Reason:** trunk:task-137-files-web-the-tree-and-the-read-only-viewer rejected 2 times in review: rule it first (npx wingfoil memory history task-137-files-web-the-tree-and-the-read-only-viewer)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 ## Closed
 
 <!-- runner:closed -->
