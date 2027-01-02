@@ -11,6 +11,20 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-139-timeline-web-the-time-axis -->
+### N-241 · 2027-01-02 · trunk:task-139-timeline-web-the-time-axis
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2027-01-02T07:37:23Z
+- **Line:** trunk
+- **Element:** trunk:task-139-timeline-web-the-time-axis
+- **Reason:** backlog-item.approve@task:task-139-timeline-web-the-time-axis waits for the approver
+- **Ready:** yes
+- **Head:** cf91e1f0
+- **Evidence:** run task-139-timeline-web-the-time-axis/review/5 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-241 --reason 'Approved backlog-item.approve@task:task-139-timeline-web-the-time-axis at cf91e1f0: run task-139-timeline-web-the-time-axis/review/5 completed'`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-137-files-web-the-tree-and-the-read-only-viewer -->
 ### N-240 · 2027-01-02 · trunk:task-137-files-web-the-tree-and-the-read-only-viewer
 
