@@ -512,3 +512,21 @@ rework without resolving the ruling. Future rework records its failing command b
 changes. This finding is tracked in this review's `memory park --reason`; no separate bug is needed.
 
 CI: pending for 1e1bbcac3b24d9f5b9b7a6aebe858cfa02caf40e
+
+### Approver's ruling after the fourth review (2027-01-02)
+
+**The missed test-first is accepted, once, for this rework only** (rounds 3 and 4, finding 1). It covers the quote
+semantics and cost, the 400 px action geometry and the pressed view: `2ed13167`, `b025998d` and the fixture
+correction `e1992d8f`. The recorded sensitivity runs against the pre-fix code are accepted in place of the red
+run (4 unit tests and 2 e2e tests failing before the fixes). No red history is invented and no working code is
+rewritten. The rule of `definition-of-done` stays as it is for every later rework.
+
+**Two tests added to red's file are accepted too, once:** `b025998d` appends to `test/e2e/files.spec.ts` the 400 px
+geometry and the pressed-view tests; it changes none of red's existing tests.
+
+**Inspection repeated** at `1e1bbcac`, light and dark, 1360 and 400 px: the actions' text is inside its button
+(72 px high at 400 px, 34 px at 1360), the pressed view shows a mark, an underline and inverted colours, no
+sideways page scroll, no console error. AC-3's inspection is done.
+
+**The next `start` has no product code to change:** it cites this ruling in the evidence per acceptance criterion
+and submits. That is the whole rework, not a start that only moves the state.
