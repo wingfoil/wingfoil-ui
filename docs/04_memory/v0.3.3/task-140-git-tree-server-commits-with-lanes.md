@@ -97,3 +97,11 @@ Acceptance criteria classified:
   CHANGELOG entry is not testable (done at green).
 
 Size: about one active day, within the note above. `flow` stays test-first.
+
+### Refactor (2027-01-02)
+
+Gates on the branch: `npm run typecheck`, `npm run lint`, `npm run format:check` clean; the task's
+specs (`test/server/http/git-commits-routes.test.ts`, `test/contracts/api-git-commits-schema.test.ts`,
+`test/server/http/text-sweep.test.ts`) green, 45 tests. One cleanup in `server/src/git/commit-walk.ts`:
+the twice-written parents split is one `splitParents`. `CHANGELOG.md` *Unreleased* already carries the
+entry. The stash found in the worktree belongs to another task (task-109) and was left as it is.
