@@ -155,3 +155,46 @@ default, ship no guard, close dl-009 action 3 and dl-021 Decision 5's spike with
 Not covered: git-lfs itself, `filter.<x>.process`, Windows and macOS, other git versions. A case with
 `merge.verifySignatures` and a tracked `gpg.program` was tried and gave no result (the stub signature
 was never trusted, so no update went through).
+
+### Review (reviewer, 2027-01-02) — rejected
+
+Reviewed `trunk:task-142-spike-a-structural-guard-for-the-automatic-update` at
+`550b297c26de048db8338670241c3e3bcf2ce6b9`. The saved stash is unrelated task-108 work
+(`git stash show -p stash@{0}`), and was left untouched. The external probe was not repeated:
+N-223's closed entry in `docs/notices.md` attributes it to the session outside the runner, and
+the task explicitly says not to run it again. Its findings remain that session's evidence.
+
+- **F1 — incomplete acceptance evidence / execution trace.** Reading this element and searching
+  its headings and evidence with `git grep -n -e '^### Green' -e '^### Refactor' -e 'AC-1'
+  -e 'npm test' -- docs/04_memory/v0.3.3/task-142-spike-a-structural-guard-for-the-automatic-update.md`
+  finds no green-step section or completed test result. The probe section still says AC-3 and
+  AC-4 remain to be done, while refactor supplies no per-criterion completion record.
+  `definition-of-done` requires each step's Execution Notes and, before review, one evidence
+  line per Acceptance Criterion. Checking all four criteria finds no completion evidence for
+  the active-day bound (AC-1) or recorded `npm test` outcome (AC-4); AC-2 has the attributed probe
+  table, and AC-3 has the draft `dl-045-spike-result-no-structural-guard-converges-for-the-automatic-update`.
+  Before resubmission, add the missing green execution record and a complete AC-1 through AC-4
+  evidence summary, with commands, revisions and outcomes where applicable, the active-time
+  accounting, the external probe attribution and the decision-log's pending approval. Correct
+  the stale statement of remaining work. This is one documentation class, addressed across
+  all criteria; it asks for no product change and no repeat of the external probe.
+
+Other evidence: `git diff --name-only HEAD...design/dev-loop_v0.3.3` is empty.
+`git diff 2d7d4738 HEAD -- server/src/git/transport.ts server/src/state` is empty, so the
+transport and state implementation have no change against the start revision. The decision-log
+records non-convergence, residual risk and the recommendation, tracing to dl-009 action 3 and
+dl-021 Decision 5. The run record reports green/3 and refactor/1 with `tests-green:pass` on
+`531df6f8`; that bound-check record is not a recorded local `npm test` result in the Execution
+Notes. `bug: []` requires no bug state synchronization. F1 belongs to this task's change and is
+tracked by the park reason, with no separate bug.
+
+Local checks on `<worktree>`: `npm run typecheck`, `npm run lint` and `npm run format:check`
+passed. `npm test` exited 1: 371 files passed, one skipped, and the packaging suite failed in
+setup because `npm pack --dry-run --json --ignore-scripts` could not write to the sandbox's
+read-only user npm cache (`EROFS`); 6,030 tests passed, 14 skipped. A targeted environment
+correction, `npm run test --cache=/tmp/wingfoil-task142-npm-cache -- test/package/pack.test.ts`,
+passed all 10 packaging tests. The full run is not described as passing, and the cache refusal
+is an environment limitation, not a product finding. These review results can be cited by the
+rework; do not invent missing historical green results or repeat the external probe.
+
+CI: pending for 550b297c26de048db8338670241c3e3bcf2ce6b9.
