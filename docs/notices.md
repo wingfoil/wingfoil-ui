@@ -22,17 +22,6 @@ command it names.
 - **Reason:** trunk:task-142-spike-a-structural-guard-for-the-automatic-update rejected 2 times in review: rule it first (npx wingfoil memory history task-142-spike-a-structural-guard-for-the-automatic-update)
 - **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
 
-<!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.refactor@task:task-140-git-tree-server-commits-with-lanes -->
-### N-242 · 2027-01-02 · trunk:task-140-git-tree-server-commits-with-lanes
-
-- **Status:** open
-- **Kind:** merge
-- **Opened:** 2027-01-02T10:08:19Z
-- **Line:** trunk
-- **Element:** trunk:task-140-git-tree-server-commits-with-lanes
-- **Reason:** backlog-item.refactor@task:task-140-git-tree-server-commits-with-lanes: a check asked to merge design/dev-loop_v0.3.3 into task/task-140-git-tree-server-commits-with-lanes, and the merge stopped (Auto-merging CHANGELOG.md); the runner undid it: merge it by hand in the worktree, then --resume
-- **Unblock:** `cd <trunk worktrees>/task-140-git-tree-server-commits-with-lanes && git merge --no-ff design/dev-loop_v0.3.3`
-
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-139-timeline-web-the-time-axis -->
 ### N-241 · 2027-01-02 · trunk:task-139-timeline-web-the-time-axis
 
@@ -50,6 +39,17 @@ command it names.
 ## Closed
 
 <!-- runner:closed -->
+
+<!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.refactor@task:task-140-git-tree-server-commits-with-lanes -->
+### N-242 · 2027-01-02 · trunk:task-140-git-tree-server-commits-with-lanes
+
+- **Status:** closed 2027-01-02T16:23:05Z — the line merged by hand into the task's branch at 5578dce6, both CHANGELOG entries kept
+- **Kind:** merge
+- **Opened:** 2027-01-02T10:08:19Z
+- **Line:** trunk
+- **Element:** trunk:task-140-git-tree-server-commits-with-lanes
+- **Reason:** backlog-item.refactor@task:task-140-git-tree-server-commits-with-lanes: a check asked to merge design/dev-loop_v0.3.3 into task/task-140-git-tree-server-commits-with-lanes, and the merge stopped (Auto-merging CHANGELOG.md); the runner undid it: merge it by hand in the worktree, then --resume
+- **Unblock:** `cd <trunk worktrees>/task-140-git-tree-server-commits-with-lanes && git merge --no-ff design/dev-loop_v0.3.3`
 
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-137-files-web-the-tree-and-the-read-only-viewer -->
 ### N-240 · 2027-01-02 · trunk:task-137-files-web-the-tree-and-the-read-only-viewer
