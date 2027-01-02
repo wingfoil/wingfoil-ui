@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.refactor@task:task-140-git-tree-server-commits-with-lanes -->
+### N-242 · 2027-01-02 · trunk:task-140-git-tree-server-commits-with-lanes
+
+- **Status:** open
+- **Kind:** merge
+- **Opened:** 2027-01-02T10:08:19Z
+- **Line:** trunk
+- **Element:** trunk:task-140-git-tree-server-commits-with-lanes
+- **Reason:** backlog-item.refactor@task:task-140-git-tree-server-commits-with-lanes: a check asked to merge design/dev-loop_v0.3.3 into task/task-140-git-tree-server-commits-with-lanes, and the merge stopped (Auto-merging CHANGELOG.md); the runner undid it: merge it by hand in the worktree, then --resume
+- **Unblock:** `cd <trunk worktrees>/task-140-git-tree-server-commits-with-lanes && git merge --no-ff design/dev-loop_v0.3.3`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-139-timeline-web-the-time-axis -->
 ### N-241 · 2027-01-02 · trunk:task-139-timeline-web-the-time-axis
 
