@@ -84,6 +84,8 @@ export function DocumentView({
   const hrefOf = useCallback((fragment: string) => documentHref(pid, path, fragment), [pid, path]);
 
   const kind = refusedKind(content.error);
+  // A 200 whose body carries no text (spec-014 §4 items 1 and 3): named before anything is rendered.
+  const unreadable = content.data?.type === 'binary' ? 'binary' : content.data?.type === 'too-large' ? 'tooLarge' : undefined;
   return (
     <div className="page docs-document">
       <div className="docs-toolbar">
@@ -104,7 +106,16 @@ export function DocumentView({
           <FormattedMessage id="docs.document.loading" />
         </p>
       )}
-      {rendered?.status === 'loading' ? (
+      {unreadable !== undefined && (
+        <p role="status" className="docs-error">
+          {unreadable === 'binary' ? (
+            <FormattedMessage id="docs.document.binary" values={{ size: content.data?.size ?? 0 }} />
+          ) : (
+            <FormattedMessage id="docs.document.tooLarge" values={{ size: content.data?.size ?? 0 }} />
+          )}
+        </p>
+      )}
+      {unreadable !== undefined ? null : rendered?.status === 'loading' ? (
         <RenderLoading />
       ) : rendered?.status === 'source' && content.data ? (
         <BoundedSource source={content.data.content} reason={rendered.reason} label={content.data.label} />

@@ -836,14 +836,15 @@ describe('GET /api/p/:pid/docs and /files (R-08.1, REQ-SEC-06)', () => {
 
   it('lists the working tree one level at a time, confined', async () => {
     const c = await start(customTemplate);
-    // v0.1: the documentation folders only (spec-004 §3 "v0.1 (docs)").
+    // spec-014 §3 (task-136): the whole working tree, the Memory folder flagged governed.
     const res = await c.get(`/api/p/${c.pid}/files/tree?path=docs`);
     expect(res.status).toBe(200);
     expectSchema('file-tree.schema.json', res.body);
-    expect(res.body.entries.map((e: any) => e.name)).toEqual(['01_vision']);
+    expect(res.body.entries.map((e: any) => e.name)).toEqual(['01_vision', '04_memory']);
+    expect(res.body.entries.find((e: any) => e.name === '04_memory').governed).toBe(true);
     const top = await c.get(`/api/p/${c.pid}/files/tree`);
-    expect(top.status).toBe(404);
-    expect(top.body.error.detail.kind).toBe('not-allowed');
+    expect(top.status).toBe(200);
+    expectSchema('file-tree.schema.json', top.body);
     const out = await c.get(`/api/p/${c.pid}/files/tree?path=..`);
     expect(out.status).toBe(404);
     expect(out.body.error.detail.kind).toBe('outside');

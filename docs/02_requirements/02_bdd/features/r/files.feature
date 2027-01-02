@@ -10,8 +10,8 @@ Feature: Files (read-only)
 
   @US-R-10 @v0.3.3 @nominal @fx-custom
   Scenario: R-10.1 — View a YAML file with line numbers and highlighting
-    When I open Files and select ".wingfoil/memory.yaml"
-    Then the viewer shows the full path ".wingfoil/memory.yaml", its size and line numbers
+    When I open Files and select "config/settings.yaml"
+    Then the viewer shows the full path "config/settings.yaml", its size and line numbers
     And the YAML keys are highlighted
 
   @US-R-10 @v0.3.3 @edge @fx-custom

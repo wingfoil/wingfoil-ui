@@ -11,10 +11,133 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.refactor@task:task-140-git-tree-server-commits-with-lanes -->
+### N-242 · 2027-01-02 · trunk:task-140-git-tree-server-commits-with-lanes
+
+- **Status:** open
+- **Kind:** merge
+- **Opened:** 2027-01-02T10:08:19Z
+- **Line:** trunk
+- **Element:** trunk:task-140-git-tree-server-commits-with-lanes
+- **Reason:** backlog-item.refactor@task:task-140-git-tree-server-commits-with-lanes: a check asked to merge design/dev-loop_v0.3.3 into task/task-140-git-tree-server-commits-with-lanes, and the merge stopped (Auto-merging CHANGELOG.md); the runner undid it: merge it by hand in the worktree, then --resume
+- **Unblock:** `cd <trunk worktrees>/task-140-git-tree-server-commits-with-lanes && git merge --no-ff design/dev-loop_v0.3.3`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-139-timeline-web-the-time-axis -->
+### N-241 · 2027-01-02 · trunk:task-139-timeline-web-the-time-axis
+
+- **Status:** open
+- **Kind:** gate
+- **Opened:** 2027-01-02T07:37:23Z
+- **Line:** trunk
+- **Element:** trunk:task-139-timeline-web-the-time-axis
+- **Reason:** backlog-item.approve@task:task-139-timeline-web-the-time-axis waits for the approver
+- **Ready:** yes
+- **Head:** cf91e1f0
+- **Evidence:** run task-139-timeline-web-the-time-axis/review/5 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-241 --reason 'Approved backlog-item.approve@task:task-139-timeline-web-the-time-axis at cf91e1f0: run task-139-timeline-web-the-time-axis/review/5 completed'`
+
+## Closed
+
+<!-- runner:closed -->
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-137-files-web-the-tree-and-the-read-only-viewer -->
+### N-240 · 2027-01-02 · trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+
+- **Status:** closed 2027-01-02T08:37:09Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2027-01-02T07:31:24Z
+- **Line:** trunk
+- **Element:** trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+- **Reason:** backlog-item.approve@task:task-137-files-web-the-tree-and-the-read-only-viewer waits for the approver
+- **Ready:** yes
+- **Head:** 26c0b12c
+- **Evidence:** run task-137-files-web-the-tree-and-the-read-only-viewer/review/5 completed
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-240 --reason 'Approved backlog-item.approve@task:task-137-files-web-the-tree-and-the-read-only-viewer at 26c0b12c: run task-137-files-web-the-tree-and-the-read-only-viewer/review/5 completed'`
+
+<!-- key:halt-trunk-rejected-task-137-files-web-the-tree-and-the-read-only-viewer -->
+### N-239 · 2027-01-01 · trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+
+- **Status:** closed 2027-01-02T07:27:30Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2027-01-01T23:45:57Z
+- **Line:** trunk
+- **Element:** trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+- **Reason:** trunk:task-137-files-web-the-tree-and-the-read-only-viewer rejected 2 times in review: rule it first (npx wingfoil memory history task-137-files-web-the-tree-and-the-read-only-viewer)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:decision-trunk-task-137-files-web-the-tree-and-the-read-only-viewer/start/3 -->
+### N-238 · 2027-01-01 · trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+
+- **Status:** closed 2027-01-01T22:31:05Z — approved by the approver: All three deviations of ux-reference 4.13 are approved for v0.3.3: no type badge, no GitHub control (deferred), the in-repository highlighter. The approver inspection of AC-3 is done at 94b28f3e. First merge design/dev-loop_v0.3.3 into the task branch: the full inspection note is there, in this task element (commit 6e39a255). Then, test first, in this same start: (1) at 400 px the text Coming after v1.0 overflows the New, Edit and Delete buttons: keep it inside, with an e2e test on the geometry; (2) Preview and Source: show which one is pressed, not by colour alone, in both themes; (3) since a3d103f5 an unclosed quote, such as the apostrophe in the user's file, colours the rest of the line as a string and hides a comment after it: leave an unclosed quote as plain text, with the scan still linear. Item A of the note (cost) is otherwise done in a3d103f5. Then write the ruling in ux-reference 4.13, record the evidence per acceptance criterion, and submit.
+- **Kind:** decision
+- **Opened:** 2027-01-01T22:29:46Z
+- **Line:** trunk
+- **Element:** trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+- **Reason:** decision (run task-137-files-web-the-tree-and-the-read-only-viewer/start/3): Approver, please rule on the three §4.13 deviations of task-137 (AC-3): (1) no fixed-width type badge on files, (2) no "GitHub ↗" control (spec-014 serves no remote address), (3) in-repository highlighter instead of highlight.js. Approve to accept all three as deviations (I then cite the ruling in the reference and the AC-3 evidence, and submit), or reject to have the badge and the GitHub control built.
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-238 --reason "<ruling>" [--reject]`
+
+<!-- key:halt-trunk-rejected-task-137-files-web-the-tree-and-the-read-only-viewer -->
+### N-237 · 2027-01-01 · trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+
+- **Status:** closed 2027-01-01T22:23:55Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2027-01-01T21:12:23Z
+- **Line:** trunk
+- **Element:** trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+- **Reason:** trunk:task-137-files-web-the-tree-and-the-read-only-viewer rejected 2 times in review: rule it first (npx wingfoil memory history task-137-files-web-the-tree-and-the-read-only-viewer)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:halt-trunk-rejected-task-139-timeline-web-the-time-axis -->
+### N-236 · 2027-01-01 · trunk:task-139-timeline-web-the-time-axis
+
+- **Status:** closed 2027-01-01T15:45:00Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2027-01-01T15:44:01Z
+- **Line:** trunk
+- **Element:** trunk:task-139-timeline-web-the-time-axis
+- **Reason:** trunk:task-139-timeline-web-the-time-axis rejected 2 times in review: rule it first (npx wingfoil memory history task-139-timeline-web-the-time-axis)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:decision-trunk-task-137-files-web-the-tree-and-the-read-only-viewer/design/1 -->
+### N-235 · 2027-01-01 · trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+
+- **Status:** closed 2027-01-01T15:44:55Z — approved by the approver: Approved: amend scenario R-10.1 in files.feature to a YAML file outside the governed folders, config/settings.yaml, added to the copy of the fixture the test uses. REQ-ARC-04 and spec-014 section 4 stay as approved. The governed state has its own e2e test in this task: .wingfoil/memory.yaml is listed, its content is not served, and the page says why and links to where it is shown
+- **Kind:** decision
+- **Opened:** 2027-01-01T15:36:01Z
+- **Line:** trunk
+- **Element:** trunk:task-137-files-web-the-tree-and-the-read-only-viewer
+- **Reason:** decision (run task-137-files-web-the-tree-and-the-read-only-viewer/design/1): Approve amending scenario R-10.1 (files.feature) to open a YAML file outside the governed folders, keeping REQ-ARC-04 and spec-014 §4 as approved? (Reject means serving .wingfoil/*.yaml in Files, which revises REQ-ARC-04 and spec-014.)
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-235 --reason "<ruling>" [--reject]`
+
+<!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
+### N-232 · 2026-12-31 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+
+- **Status:** closed 2027-01-01T15:23:03Z — the approver ruled the gate
+- **Kind:** gate
+- **Opened:** 2026-12-31T13:33:00Z
+- **Line:** trunk
+- **Element:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+- **Reason:** backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository waits for the approver
+- **Ready:** no: the last run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/5 ended check-failed; failed checks in task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/5; open notices: N-231
+- **Head:** c291d1d3
+- **Evidence:** run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/5 check-failed, checks role-scope:fail
+- **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-232 --reason 'Approved backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository at c291d1d3: run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/5 check-failed, checks role-scope:fail'`
+
+<!-- key:state-trunk-sw-life-cycle-1-plan-backlog-item.red@task:task-139-timeline-web-the-time-axis -->
+### N-234 · 2027-01-01 · trunk:task-139-timeline-web-the-time-axis
+
+- **Status:** closed 2027-01-01T15:22:42Z — the red amendment of test/e2e/timeline.spec.ts was made by hand on the approver's order, commit cc6aa8cf on the task branch: runner 1.2.31 refuses --red-amend on a task in backlog
+- **Kind:** state
+- **Opened:** 2027-01-01T09:12:05Z
+- **Line:** trunk
+- **Element:** trunk:task-139-timeline-web-the-time-axis
+- **Reason:** backlog-item.red@task:task-139-timeline-web-the-time-axis must move task:task-139-timeline-web-the-time-axis out of backlog, and no action of its phase lets its launch do it (an element.set_state that is no plain submit, no memory.submit): the step is not launched
+- **Unblock:** `give backlog-item.red a memory.submit action, or turn on hand_records.set_state in config/runner.yaml (cd <runner home> && node scripts/runner/run.mjs --check-config lists such phases); then run the line again`
+
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width -->
 ### N-230 · 2026-12-31 · trunk:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width
 
-- **Status:** open
+- **Status:** closed 2027-01-01T09:12:04Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-31T11:51:55Z
 - **Line:** trunk
@@ -25,21 +148,32 @@ command it names.
 - **Evidence:** run task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width/review/4 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-230 --reason 'Approved backlog-item.approve@task:task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width at b0661bf0: run task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width/review/4 completed'`
 
-<!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.green@task:task-142-spike-a-structural-guard-for-the-automatic-update -->
-### N-229 · 2026-12-31 · trunk:task-142-spike-a-structural-guard-for-the-automatic-update
+<!-- key:halt-trunk-rejected-task-139-timeline-web-the-time-axis -->
+### N-233 · 2026-12-31 · trunk:task-139-timeline-web-the-time-axis
 
-- **Status:** open
-- **Kind:** merge
-- **Opened:** 2026-12-31T11:47:03Z
+- **Status:** closed 2027-01-01T09:11:56Z — resumed by the approver
+- **Kind:** halt
+- **Opened:** 2026-12-31T15:01:23Z
 - **Line:** trunk
-- **Element:** trunk:task-142-spike-a-structural-guard-for-the-automatic-update
-- **Reason:** backlog-item.green@task:task-142-spike-a-structural-guard-for-the-automatic-update: a check asked to merge design/dev-loop_v0.3.3 into task/task-142-spike-a-structural-guard-for-the-automatic-update, and the merge stopped (Auto-merging docs/04_memory/v0.3.3/task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width.md); the runner undid it: merge it by hand in the worktree, then --resume
-- **Unblock:** `cd <trunk worktrees>/task-142-spike-a-structural-guard-for-the-automatic-update && git merge --no-ff design/dev-loop_v0.3.3`
+- **Element:** trunk:task-139-timeline-web-the-time-axis
+- **Reason:** trunk:task-139-timeline-web-the-time-axis rejected 2 times in review: rule it first (npx wingfoil memory history task-139-timeline-web-the-time-axis)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
+<!-- key:check-failed-trunk-task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/5 -->
+### N-231 · 2026-12-31 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+
+- **Status:** closed 2027-01-01T09:10:26Z — accepted by the approver: the reviewer's commit b8de502b changes only the title of one test, to match its samples; no assertion or product code changed
+- **Kind:** check
+- **Opened:** 2026-12-31T13:32:52Z
+- **Line:** trunk
+- **Element:** trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
+- **Reason:** backlog-item.review@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository moved task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository to in-review, then failed its post checks: role-scope: reviewer changed test/server/http/files-verification.test.ts, outside role_scope.reviewer.allow (docs/ and docs/04_memory/v0.3.3/task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository.md, the element's own file): undo those changes, or ask for them in the RESULT line
+- **Unblock:** `fix the step's commits, return task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository by hand (its history: cd <runner home> && node scripts/runner/run.mjs --line trunk --read memory history task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository), then close this notice`
 
 <!-- key:blocked-trunk-task-138-timeline-server-memory-changes-per-day-from-wf-commits/done/1 -->
 ### N-228 · 2026-12-31 · trunk:task-138-timeline-server-memory-changes-per-day-from-wf-commits
 
-- **Status:** open
+- **Status:** closed 2026-12-31T12:30:50Z — the CHANGELOG.md conflict is resolved on the task branch at c7c70807, both entries kept; outside docs it is identical to 944561ca, green in gates.yml run 52954646530
 - **Kind:** blocked
 - **Opened:** 2026-12-31T10:54:42Z
 - **Line:** trunk
@@ -50,7 +184,7 @@ command it names.
 <!-- key:gate-trunk-sw-life-cycle-1-plan-backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository -->
 ### N-227 · 2026-12-31 · trunk:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository
 
-- **Status:** open
+- **Status:** closed 2026-12-31T12:24:02Z — the approver ruled the gate
 - **Kind:** gate
 - **Opened:** 2026-12-31T10:54:28Z
 - **Line:** trunk
@@ -61,9 +195,16 @@ command it names.
 - **Evidence:** run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/4 completed
 - **Unblock:** `cd <runner home> && node scripts/runner/gate.mjs --line trunk N-227 --reason 'Approved backlog-item.approve@task:task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository at c14a41d0: run task-136-files-server-the-working-tree-s-files-api-confined-to-the-repository/review/4 completed'`
 
-## Closed
+<!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.green@task:task-142-spike-a-structural-guard-for-the-automatic-update -->
+### N-229 · 2026-12-31 · trunk:task-142-spike-a-structural-guard-for-the-automatic-update
 
-<!-- runner:closed -->
+- **Status:** closed 2026-12-31T12:23:49Z — the branch was rebuilt on the line at 269d75c8, without the two commits the runner had rewritten, and the probe notes were added again unchanged (ec0a76ad); test/docs and test/governance pass
+- **Kind:** merge
+- **Opened:** 2026-12-31T11:47:03Z
+- **Line:** trunk
+- **Element:** trunk:task-142-spike-a-structural-guard-for-the-automatic-update
+- **Reason:** backlog-item.green@task:task-142-spike-a-structural-guard-for-the-automatic-update: a check asked to merge design/dev-loop_v0.3.3 into task/task-142-spike-a-structural-guard-for-the-automatic-update, and the merge stopped (Auto-merging docs/04_memory/v0.3.3/task-144-the-element-id-stays-readable-beside-the-branch-chip-at-a-narrow-width.md); the runner undid it: merge it by hand in the worktree, then --resume
+- **Unblock:** `cd <trunk worktrees>/task-142-spike-a-structural-guard-for-the-automatic-update && git merge --no-ff design/dev-loop_v0.3.3`
 
 <!-- key:blocked-trunk-task-135-command-palette-web-the-k-dialog/done/1 -->
 ### N-226 · 2026-12-31 · trunk:task-135-command-palette-web-the-k-dialog

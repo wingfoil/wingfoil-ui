@@ -30,7 +30,14 @@ describe('docs.schema.json', () => {
 
 describe('file-content.schema.json', () => {
   it('a file has its path, its label, its size and its content', () => {
-    const file: FileContent = { path: 'docs/a\u202e.md', label: 'docs/a\\u202e.md', size: 1, content: 'x' };
+    const file: FileContent = {
+      path: 'docs/a\u202e.md',
+      label: 'docs/a\\u202e.md',
+      size: 1,
+      type: 'text',
+      lines: 1,
+      content: 'x',
+    };
     expect(validContent(file), JSON.stringify(validContent.errors)).toBe(true);
   });
 

@@ -14,7 +14,9 @@ const API = `/api/p/${PID}`;
 const content = (path: string) => `${API}/files/content?path=${encodeURIComponent(path)}`;
 const doc = (path: string, text: string) => ({ status: 200, body: { path, label: path, size: text.length, content: text } });
 const DOC = 'docs/01_vision/links.md';
-const MISSING = content('docs/01_vision/missing-file.md');
+// The link checks read metadata only (spec-014 §4 item 2, task-137).
+const meta = (path: string) => `${content(path)}&meta=true`;
+const MISSING = meta('docs/01_vision/missing-file.md');
 
 const LINKS = [
   '# Links',
@@ -141,13 +143,13 @@ it('a focused link keeps the focus by its key when a refetched body replaces the
 // focus by its key in the new group (`patchLinks`' `restoreFocus`).
 it('a focused link whose group changes keeps the focus by its key', async () => {
   const api = answers(`${LINKS}\n[served](served.md)\n`);
-  api[content('docs/01_vision/served.md')] = doc('docs/01_vision/served.md', '# Served');
+  api[meta('docs/01_vision/served.md')] = doc('docs/01_vision/served.md', '# Served');
   let release!: () => void;
   const gate = new Promise<void>((resolve) => (release = resolve));
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
-      if (url === content('docs/01_vision/served.md')) await gate;
+      if (url === meta('docs/01_vision/served.md')) await gate;
       const a = api[url] ?? { status: 404, body: { error: { code: 'not-found', message: 'Not found' } } };
       return new Response(JSON.stringify(a.body), { status: a.status, headers: { 'content-type': 'application/json' } });
     }),

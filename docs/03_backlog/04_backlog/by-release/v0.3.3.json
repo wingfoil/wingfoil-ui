@@ -285,8 +285,8 @@
           "steps": [
             "Given the console is running with the custom fixture open",
             "And I am Jordan",
-            "When I open Files and select \".wingfoil/memory.yaml\"",
-            "Then the viewer shows the full path \".wingfoil/memory.yaml\", its size and line numbers",
+            "When I open Files and select \"config/settings.yaml\"",
+            "Then the viewer shows the full path \"config/settings.yaml\", its size and line numbers",
             "And the YAML keys are highlighted"
           ]
         },

@@ -2,9 +2,9 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://wingfoil-ui.local/contracts/api/file-tree.schema.json",
   "title": "GET /api/p/:pid/files/tree",
-  "description": "One directory level of the working tree, confined to the repository (REQ-SEC-06); .git is not listed.",
+  "description": "One directory level of the project's working tree with the git status of each entry (R8, spec-014 §3), confined to the project (REQ-SEC-06); .git is not listed and ignored entries are not listed. name and path are keys, label is the display string.",
   "type": "object",
-  "required": ["path", "entries"],
+  "required": ["path", "entries", "more"],
   "properties": {
     "path": {
       "type": "string"
@@ -13,20 +13,44 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["name", "path", "kind"],
+        "required": ["name", "label", "path", "kind"],
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "The raw name, a key."
+          },
+          "label": {
+            "type": "string",
+            "description": "The name with every unsafe character as a visible escape (spec-004 §5)."
           },
           "path": {
             "type": "string"
           },
           "kind": {
             "enum": ["file", "directory", "symlink", "other"]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "enum": ["unchanged", "modified", "added", "deleted", "untracked", "conflicted", "changed", "ignored"]
+          },
+          "governed": {
+            "const": true
           }
         },
         "additionalProperties": false
       }
+    },
+    "more": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The entries beyond the 5 000 listed."
+    },
+    "git": {
+      "enum": ["unavailable"],
+      "description": "Present when git could not give the status: the entries carry none."
     }
   },
   "additionalProperties": false

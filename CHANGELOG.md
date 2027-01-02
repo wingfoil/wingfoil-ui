@@ -12,6 +12,21 @@ the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and
 
 ### Added
 
+- **Files, web — the tree and the read-only viewer** (task-137, US-R-10, US-R-11, spec-014): the
+  *Files* page (`/p/<id>/files/<path>`): the working tree as an ARIA tree (arrow keys,
+  `aria-expanded`, an open folder owns its group), the files differing from HEAD marked by a letter
+  and a word, a viewer with line numbers and highlighting (an in-repository tokenizer, no new
+  dependency), Markdown *Preview* / *Source* through the bounded, CSP-safe render, the binary,
+  too-large, outside, missing and governed states, and *New*, *Edit*, *Delete* disabled with *Coming
+  after v1.0*. Documentation shows the binary and too-large states of the widened content API and
+  its link checks read metadata only (`meta=true`, a query key of their own); a served file that is
+  not Markdown opens on Files.
+- **Timeline, server — the time axis** (task-138, spec-015 §2): `GET /api/p/<pid>/timeline/days?from=&to=&offset=`
+  answers the Memory events of the cached `wf(…)` parse per local day of the server's zone (creations
+  and state changes, by type, the events listed). No git process after the parse. Bounded: 366 dates
+  per range, 200 events per day and 2 000 per response, cut at a commit boundary (`more`,
+  `truncated`); a malformed `wf` commit or a Memory subject naming no id or more than 256 is counted
+  in `skipped`. Schema `contracts/api/timeline-days.schema.json`.
 - **Command palette, web** (task-135, US-S-20, spec-016): Ctrl/⌘+K or the header's *Search*
   button opens a dialog that searches the pages, projects, elements and pending actions of the
   project (task-134's index), with the combobox/listbox pattern, the result count announced, Close
@@ -23,6 +38,14 @@ the npm version `wingfoil-ui@0.3.1`, its patch `v0.3.2` the git tag `v0.3.2` and
   *Requires you* actions of *Today*, with `actionsState` (`shown`, `not-in-team`, `unavailable`).
   Bounded: titles cut at 200 code points and escaped, 5 000 elements, 500 actions, 4 MiB; what is
   left out is counted (`elementsMore`, `actionsMore`). Schema `contracts/api/palette.schema.json`.
+- **Files, server** (task-136, R8, spec-014): `GET /api/p/<pid>/files/tree` and `/files/content` serve
+  the project's whole working tree, not only documents — each entry with its git status (`git status
+  --porcelain=v1`, ignored entries and `.git` not listed, at most 5 000 entries and `more`), a file
+  with its `type` (`text`, `binary`, or `too-large` above 1 MiB, now a 200 body and no longer a 404),
+  `lines` and `status`, `meta=true` for a size check without a read; every path is confined (`..`,
+  absolute, encoded separators, links out of the project, `.git`, a parent swapped after the check),
+  and the governed folders are listed but never read. An entry's `name` is now the raw key and
+  `label` its escaped display string (`file-tree.schema.json`, `file-content.schema.json`).
 - **Configuration › Identity** (task-129, US-S-12, US-S-13): a fourth, read-only tab showing the git
   email the console reads, its source (the `GIT_AUTHOR_EMAIL` variable, repository, global or system
   configuration — the optional `source` field of the identity in the API and its schema), the matched
