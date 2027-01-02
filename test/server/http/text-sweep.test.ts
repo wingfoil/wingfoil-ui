@@ -313,6 +313,16 @@ const RULES: readonly Rule[] = [
     cls: 'b',
     note: 'a branch label (spec-013 §4)',
   },
+  // `/git/commits` and `/git/commits/:sha` (task-140, spec-015 §3-§6): an author, a subject, a
+  // message, a ref name and a file path are repository texts escaped by the route; the object
+  // names, the timestamps, the Memory event's type, id, operation and states are ids and keys.
+  {
+    pattern:
+      /^git-commits? \.(?:(?:commits\[\]\.)?(?:author|subject|refs\[\])|committer|message|files\[\]\.(?:path|label)|refs\[\]\.(?:name|label)|head\.ref)$/,
+    cls: 'b',
+    note: 'repository texts escaped by the git tree routes (spec-015)',
+  },
+  { pattern: /^git-commits? \..+$/, cls: 'c' },
 ];
 
 /** The class of `key` (`<schema> <path>`), or `undefined`. */
@@ -439,6 +449,10 @@ const EXEMPT_ROUTES: Readonly<Record<string, string>> = {
   '/api/settings': "the user's own settings: class (e)",
   '/api/p/:pid/timeline/days':
     "dates, counts and the events of /events/memory through the same memoryEventBody (task-138 spec-015 §2); a type is a key: test/server/git/timeline-days.test.ts, the route's own test",
+  '/api/p/:pid/git/commits':
+    "commit subjects, authors and ref names escaped by the route, the rest ids and numbers (task-140 spec-015 §3-§5): the route's own test test/server/http/git-commits-routes.test.ts",
+  '/api/p/:pid/git/commits/:sha':
+    "one commit's message and files, escaped by the route (task-140 spec-015 §6): test/server/http/git-commits-routes.test.ts",
   '/api/events': 'the event stream: names of events and keys (spec-004 §6)',
   '/api/projects/summary':
     'ids, codes, numbers and the role view, a role name (class (c), (e)): no repository text (task-105 D105-2)',

@@ -296,12 +296,12 @@ export async function readCommitFiles(
   git: GitReads,
   sha: string,
   firstParent: string | undefined,
-): Promise<{ files: CommitFile[]; more: number | null }> {
+): Promise<{ more: number | null; files: CommitFile[] }> {
   let out: string;
   try {
     out = await git.commitFiles(sha, firstParent);
   } catch (error) {
-    if (error instanceof GitReadError) return { files: [], more: null };
+    if (error instanceof GitReadError) return { more: null, files: [] };
     throw error;
   }
   const t = out.split('\0');
