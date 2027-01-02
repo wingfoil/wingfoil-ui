@@ -11,6 +11,17 @@ command it names.
 
 <!-- runner:open -->
 
+<!-- key:halt-trunk-rejected-task-142-spike-a-structural-guard-for-the-automatic-update -->
+### N-243 · 2027-01-02 · trunk:task-142-spike-a-structural-guard-for-the-automatic-update
+
+- **Status:** open
+- **Kind:** halt
+- **Opened:** 2027-01-02T11:20:23Z
+- **Line:** trunk
+- **Element:** trunk:task-142-spike-a-structural-guard-for-the-automatic-update
+- **Reason:** trunk:task-142-spike-a-structural-guard-for-the-automatic-update rejected 2 times in review: rule it first (npx wingfoil memory history task-142-spike-a-structural-guard-for-the-automatic-update)
+- **Unblock:** `cd <runner home> && node scripts/runner/run.mjs --line trunk --resume`
+
 <!-- key:merge-trunk-sw-life-cycle-1-plan-backlog-item.refactor@task:task-140-git-tree-server-commits-with-lanes -->
 ### N-242 · 2027-01-02 · trunk:task-140-git-tree-server-commits-with-lanes
 
