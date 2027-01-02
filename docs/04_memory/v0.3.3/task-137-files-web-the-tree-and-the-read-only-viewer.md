@@ -555,3 +555,47 @@ test/governance`: 32 files, 476 tests passed; `typecheck`, `lint`, `format:check
 | AC-4 strings and docs | `npm run lint` catalogue check; user guide, ux-reference §4.13, changelog |
 | spec-014 §4 items 1–3 | `docs.test.tsx`, `review-regressions.test.tsx` (passed) |
 | Security probes, quote semantics and cost | `security-probes.test.tsx`, `highlight-cost.test.ts` (counted N/2N growth), `highlight-quotes.test.ts` (passed); missed test-first accepted once by the approver's ruling above |
+
+### Review round 5 (reviewer, 2027-01-02)
+
+Independent review of `trunk:task-137-files-web-the-tree-and-the-read-only-viewer` at
+`d4ddb94f675c8ff399c5466b4409fc8322c92c2a`: **ACCEPT**. Read the current element in
+`<trunk checkout>`, the reviewer session resource and directives, spec-014, task-136's Execution
+Notes, the Files implementation and regression tests, the shared documentation link lookup,
+ux-reference section 4.13 and the approver's ruling after review round 4.
+`git stash show -p stash@{0}` shows unrelated traceability work; left untouched.
+
+**Round 4 resolved.** `git show 0587417f --` establishes the recorded one-time ruling: the
+approver accepts the missed test-first requirement for quote semantics/cost, 400 px actions and
+the pressed view, the recorded pre-fix sensitivity evidence, and the two appended e2e tests.
+It also records the repeated light/dark inspection at 1360 and 400 px. This is an explicit
+exception for this rework, not a claim that a historical red run occurred.
+`git diff 1e1bbcac..HEAD -- web test contracts server` is empty: no product or test change since
+the last review. The start's per-criterion table now cites the ruling. No new blocking finding.
+
+**Verification in `<worktree>`.**
+
+- `npm run test -- test/web/files test/web/docs test/docs test/governance`: 32 files, 476 tests
+  passed, including both escaped-quote fixtures, counted N/2N probes, quote semantics, security
+  payloads and the five earlier review regressions. No failing test was retried.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run docs:api` and
+  `git diff --check`: exit 0.
+- `git diff --name-only HEAD...design/dev-loop_v0.3.3`: empty at review entry.
+- `gh run list --commit d4ddb94f --limit 5 --json databaseId,status,conclusion,headSha`: `[]`.
+  No new browser or axe execution is claimed; the heavy gates remain at CI approval.
+
+**Acceptance evidence.** US-R-10 and US-R-11 map to the scenario-titled tests in
+`test/e2e/files.spec.ts`; their browser results await CI at this head. AC-1 and AC-2 are covered
+by the passing Files component suite (tree, viewer, URL, states and disabled actions). AC-3's
+tree ownership/navigation regressions pass; the approver's inspection and deviations are recorded
+in N-238 and the ruling after round 4, with the three-engine/axe checks remaining CI gates.
+AC-4 is recorded in the user guide, ux-reference section 4.13 and changelog; the catalogue,
+documentation and governance checks above pass. Spec-014 section 4's unreadable 200 bodies and
+metadata-only link checks pass in the documentation regression suite. The hostile-name,
+Markdown/HTML payload and parser probes pass in the Files suite. The task has `bug: []`, so no
+linked bug needs synchronisation.
+
+Only these review notes changed. The runner performs the task's `memory submit` after the
+completed answer; this session performs no state transition or push.
+
+CI: pending for d4ddb94f675c8ff399c5466b4409fc8322c92c2a
