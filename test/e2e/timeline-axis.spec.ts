@@ -63,6 +63,19 @@ for (const width of WIDTHS) {
         const d30 = await box(column(page, '2026-09-30').locator('.timeline-date'));
         expect(Math.abs(d28.y - d29.y)).toBeLessThan(1);
         expect(Math.abs(d28.y - d30.y)).toBeLessThan(1);
+        // the axis is continuous: each date cell spans its whole column (whatever its date's width,
+        // the empty day included) and adjacent cells touch, so no gap breaks the line
+        for (const [date, d] of [
+          ['2026-09-28', d28],
+          ['2026-09-29', d29],
+          ['2026-09-30', d30],
+        ] as const) {
+          const col = await box(column(page, date).getByRole('button'));
+          expect(Math.abs(d.x - col.x)).toBeLessThan(1);
+          expect(Math.abs(d.width - col.width)).toBeLessThan(1);
+        }
+        expect(Math.abs(d28.x + d28.width - d29.x)).toBeLessThan(1);
+        expect(Math.abs(d29.x + d29.width - d30.x)).toBeLessThan(1);
         // creations rise from the axis (2026-09-28 has one), state changes fall from it (09-28 and 09-30 have one)
         const up28 = await box(column(page, '2026-09-28').locator('.timeline-bar-up'));
         expect(up28.height).toBeGreaterThan(0);

@@ -78,6 +78,7 @@
 .timeline-date {
   box-sizing: border-box;
   align-self: stretch;
+  justify-self: stretch;
   height: 28px;
   padding: 4px 6px;
   white-space: nowrap;
