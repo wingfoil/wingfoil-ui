@@ -95,6 +95,7 @@ export interface WalkCommit {
 }
 
 const validParents = (text: string): boolean => text === '' || text.split(' ').every((p) => SHA.test(p));
+const splitParents = (text: string): string[] => (text === '' ? [] : text.split(' '));
 
 /** The records of a walk's output (§4.2): a damaged record is skipped and counted, the reader resynchronises. */
 export function parseWalk(out: string): { commits: WalkCommit[]; skipped: number } {
@@ -123,7 +124,7 @@ export function parseWalk(out: string): { commits: WalkCommit[]; skipped: number
     } else {
       commits.push({
         sha,
-        parents: parents === '' ? [] : parents.split(' '),
+        parents: splitParents(parents),
         timestamp: timestamp as string,
         author: author as string,
         subject,
@@ -269,7 +270,7 @@ export async function readCommit(git: GitReads, sha: string): Promise<CommitReco
   const truncated = bytes.length > MAX_MESSAGE_BYTES;
   return {
     sha,
-    parents: parents === '' ? [] : parents.split(' '),
+    parents: splitParents(parents),
     timestamp: timestamp as string,
     author: author as string,
     committedAt: committedAt as string,
